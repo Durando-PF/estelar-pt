@@ -2,6 +2,30 @@
 
 Newest first.
 
+## 2026-11-27 — A4: the trail as a space map
+
+Owner asked for a prettier trail "like Overcooked's world map, with planets and asteroids"; layout agreed on a
+Whiteboard (https://claude.ai/artifact/3J9ptHyyQKRNoi6U7WehqY), owner's call: go with the best guesses.
+**Done**
+- The home screen is now one long horizontal space map (`renderTrail`, `trailLayout`): four sectors from
+  `content/trail.js` `SECTORS` (Órbita inicial, Cinturão de asteroides, Nebulosa, Fronteira) with their own
+  scenery (moons, asteroid rocks, nebula puffs, dust), a hyperspace lane, a cut-paper-style planet per grammar
+  unit (colours in `LOOKS`) and a space station per cargo unit, each step a beacon button on the lane, a
+  mothership under every boss, and hex fog over everything still locked, which slides back when a unit opens.
+- Your ship sits on the focused step and flies to the next one (CSS transition); the map scrolls to keep it
+  centred. Keyboard arrows / D-pad walk the beacons in path order (same buttons, same card and gating as
+  before); mouse wheel scrolls sideways and the map can be dragged; touch scrolls natively.
+- Drawn once per visit as one static SVG + buttons; only the ship, the current beacon and a few stars move.
+  `Gráficos: Leves` turns those animations and the fog slide off. No logic, data or save change.
+- Tests: `test_trail.py` checks the ship follows focus, the wheel scrolls sideways and the fog starts at the
+  first locked unit; `test_mobile.py` now checks the map frame fits the phone, the current step is in view and
+  no step is cut off (the old "no node off-screen" check no longer applies to a sideways map);
+  `test_content.py` checks sectors. ALL PASS. Screenshots: desktop (new player, v3 player, fog), iPhone both ways.
+
+**Known limitations**
+- 2.5D vector art, not 3D. Sector scenery is generated from a fixed seed (same every visit).
+- Portrait phones show the map in a band with empty space above and below.
+
 ## 2026-11-27 — A3: bubble stream, 68 words in 3 cargo units, spaced-repetition memory (save v4)
 
 Owner feedback: a steady flow of more bubbles, many more words, and words that are known well should come

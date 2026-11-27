@@ -43,10 +43,16 @@ def main():
             c.ok(page.evaluate("document.body.classList.contains('touch')"), f"{name}: touch mode not detected")
             # trail (home) fits the narrow screen: every node inside the stage, no sideways scroll
             c.ok(page.is_visible("#s-trail"), f"{name} portrait: trail is not the home screen")
-            out = page.evaluate("(() => { const b = document.getElementById('box').getBoundingClientRect();"
-                                " return [...document.querySelectorAll('.node')].filter(n => { const r = n.getBoundingClientRect();"
-                                " return r.left < b.left - 1 || r.right > b.right + 1; }).length; })()")
-            c.ok(out == 0, f"{name} portrait: {out} trail nodes stick out of the screen")
+            # the space map scrolls sideways inside its own frame: the frame fits the screen, the current
+            # step is fully in view, and no step is cut off at the top or bottom
+            fit = page.evaluate("""(() => { const b = document.getElementById('box').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect();
+              const cur = document.querySelector('.node.cur').getBoundingClientRect();
+              const cut = [...document.querySelectorAll('.node')].filter(n => { const r = n.getBoundingClientRect(); return r.top < m.top - 1 || r.bottom > m.bottom + 1; }).length;
+              return {frame: m.left >= b.left - 1 && m.right <= b.right + 1 && m.bottom <= b.bottom + 1,
+                      cur: cur.left >= m.left - 1 && cur.right <= m.right + 1, cut}; })()""")
+            c.ok(fit["frame"], f"{name} portrait: the map does not fit the screen")
+            c.ok(fit["cur"], f"{name} portrait: the current step is not in view")
+            c.ok(fit["cut"] == 0, f"{name} portrait: {fit['cut']} steps cut off at the top or bottom of the map")
             c.ok(page.evaluate("document.getElementById('s-trail').scrollWidth <= document.getElementById('s-trail').clientWidth + 1"),
                  f"{name} portrait: trail scrolls sideways")
             # tap the first step: its card opens; Voltar goes back

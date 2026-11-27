@@ -88,7 +88,7 @@ Plain `<script src>` files, no modules or bundler, so the game still opens from 
 | `GAME STATE` | run/session lifecycle; cargo bubble `STREAM` (`streamStart`/`streamTick`/`streamOrder`/`bounce`); `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` (each question records once: `q.recorded`); `objShot`, write screen `openWrite`/`gradeWrite`/`writeSubmit`/`closeWrite` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
-| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail screen + step card, menus, dashboard, settings, export / import |
+| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail space map (`trailLayout`, `renderTrail`, `moveShip`) + step card, menus, dashboard, settings, export / import |
 
 `window.__estelar` exposes internals for tests. Keep it working.
 

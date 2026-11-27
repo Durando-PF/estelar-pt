@@ -154,6 +154,22 @@ def main():
         page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u0-aprender-1'")
         page.keyboard.press("ArrowDown")
         c.ok(page.evaluate("document.activeElement.dataset.step") == "u0-aprender-2", "ArrowDown does not move along the trail")
+        # the ship follows the focused step and the map keeps it in view
+        page.wait_for_timeout(700)
+        sh = page.evaluate("""(() => { const s = document.getElementById('ship').getBoundingClientRect(), n = document.activeElement.getBoundingClientRect(),
+          m = document.getElementById('map').getBoundingClientRect();
+          return {near: Math.abs((s.left + s.right) / 2 - (n.left + n.right) / 2) < 6 && s.bottom <= n.top + 12, inView: n.left >= m.left && n.right <= m.right}; })()""")
+        c.ok(sh["near"] and sh["inView"], f"ship does not follow the focused step: {sh}")
+        x0 = page.evaluate("document.getElementById('map').scrollLeft")
+        page.mouse.move(640, 400)
+        page.mouse.wheel(0, 600)
+        page.wait_for_timeout(200)
+        c.ok(page.evaluate("document.getElementById('map').scrollLeft") > x0 + 100, "the mouse wheel does not scroll the map sideways")
+        page.wait_for_timeout(1600)  # the fog slides into place
+        fog = page.evaluate(f"""(() => {{ const E = {E}, f = document.getElementById('fog'), u = E.UNITS.find(u => !E.unitOpen(u));
+          return [parseFloat(f.style.left), u.id]; }})()""")
+        lock_x = page.evaluate("document.querySelector('[data-step=u2-aprender]').offsetLeft")
+        c.ok(fog[1] == "u2" and fog[0] < lock_x, f"hex fog should start before the first locked unit: {fog} {lock_x}")
         page.keyboard.press("ArrowUp")
         page.keyboard.press("Enter")
         c.ok(page.is_visible("#s-step"), "Enter does not open the step card")

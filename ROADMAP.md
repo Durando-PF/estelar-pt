@@ -70,6 +70,10 @@ Continuous bubble stream (up to 12), 68 words in three cargo units on the trail 
 unit 2, Carga 3 after unit 4), spaced repetition for every word and form (`js/memory.js`, save v4),
 Revisão de hoje, memory on the dashboard. (Brings the "Smart review" item forward.)
 
+## A4 — Space map trail ✅
+The trail drawn as a scrolling space map: sectors, planets and stations, beacons on a lane, your ship, boss
+motherships, hex fog over locked units (sector names and planet colours in `content/trail.js`).
+
 ## B — Shooter+ 🔜
 - **Combat breaks** between questions: a short enemy wave with no Portuguese, as reward and breather.
   Never combat while a sentence is on screen.

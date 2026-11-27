@@ -19,7 +19,10 @@
      pool  'step' (the step's forms), 'review' (weakest forms of this and earlier units),
            'boss' (unit forms + up to 3 weak forms from earlier units)
      write chance (0-1) that a bubble question starts by writing the pictured object's name (objects units)
-     boss  true: passing it (≥ 1 star) opens the next unit */
+     boss  true: passing it (≥ 1 star) opens the next unit
+   Map (home screen): SECTORS group units into regions of the space map, in path order; every unit is in
+   exactly one sector. A unit's look: {color, shade, light, ring} for a planet (grammar units); cargo units
+   (game 'objects') are drawn as space stations. look on a sector: 'orbit' | 'belt' | 'nebula' | 'frontier'. */
 (function(){
 'use strict';
 const STEP_TYPES={
@@ -80,6 +83,23 @@ const UNITS=[
    {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
  {id:'u8',level:8,name:'Tudo junto',steps:std('u8')}
 ];
+const SECTORS=[
+ {id:'s1',name:'Órbita inicial',look:'orbit',units:['u0','u1','u2']},
+ {id:'s2',name:'Cinturão de asteroides',look:'belt',units:['c2','u3','u4']},
+ {id:'s3',name:'Nebulosa',look:'nebula',units:['c3','u5','u6']},
+ {id:'s4',name:'Fronteira',look:'frontier',units:['u7','u8']}
+];
+const LOOKS={
+ u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0'},
+ u2:{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a'},
+ u3:{color:'#ef5b6b',shade:'#b83a49',light:'#ffc0c7'},
+ u4:{color:'#f2c14e',shade:'#c39223',light:'#fff0bf',ring:'#9fe8ff'},
+ u5:{color:'#4aa3f0',shade:'#2a73b8',light:'#c4e3ff'},
+ u6:{color:'#8fd14f',shade:'#5f9c2a',light:'#dcf5bf',ring:'#ffb3ef'},
+ u7:{color:'#e0603a',shade:'#a83f20',light:'#ffc3a8'},
+ u8:{color:'#9b6cff',shade:'#6a42c9',light:'#dccbff',ring:'#ffd23f'}
+};
+UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id]});
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
-window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS};
+window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS,SECTORS};
 })();
