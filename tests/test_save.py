@@ -36,6 +36,9 @@ def main():
         c.ok(st["v"] == 2, f"expected v2, got v{st['v']}")
         EMPTY = {"att": 0, "cor": 0, "box": 0, "hist": [], "rtSum": 0, "rtN": 0}
         for k in V1_FIELDS:
+            if k == "settings":  # every saved setting kept; new settings may be added with defaults
+                c.ok(all(st["settings"].get(sk) == sv for sk, sv in V1["settings"].items()), "a saved setting changed in migration")
+                continue
             if k == "forms":  # the menu lazily adds empty stats for forms never tried (as in v1)
                 c.ok(all(st["forms"].get(f) == r for f, r in V1["forms"].items()), "form stats changed in migration")
                 c.ok(all(r == EMPTY for f, r in st["forms"].items() if f not in V1["forms"]), "unexpected non-empty form stats")

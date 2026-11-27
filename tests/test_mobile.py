@@ -65,6 +65,7 @@ def main():
             page.tap("[data-go=campaign]")
             c.ok(page.evaluate(WAIT_ACTIVE) == "active", f"{name}: question never became active")
             c.ok(page.is_visible("#fire") and page.is_visible("#tb-pause"), f"{name}: touch buttons missing")
+            c.ok(page.is_visible("#hint"), f"{name}: no 'drag to move' hint on first play")
             # drag from the middle-left of the screen 120px to the right: the ship should move right
             x0 = page.evaluate("window.__estelar.G.player.x")
             sx, sy = r["x"] + r["w"] * 0.3, r["y"] + r["h"] * 0.6
@@ -74,8 +75,22 @@ def main():
             page.dispatch_event("#touch", "pointerup", {"pointerId": 7, "clientX": sx + 120, "clientY": sy, "isPrimary": True})
             x1 = page.evaluate("window.__estelar.G.player.x")
             c.ok(x1 > x0 + 100, f"{name}: dragging did not steer the ship ({x0:.0f} -> {x1:.0f})")
+            c.ok(page.is_hidden("#hint"), f"{name}: drag hint did not disappear after dragging")
+            # touch buttons sit on the right, clear of the LÁ/AÍ/AQUI labels on the left
+            bx = page.evaluate("document.getElementById('tb-pause').getBoundingClientRect().x")
+            c.ok(bx > r["x"] + r["w"] * 0.8, f"{name}: touch buttons overlap the zone labels")
+            # 'Seguir o dedo': touching a spot sends the ship there
+            page.evaluate("window.__estelar.save.settings.touch = 'follow'")
+            y0 = page.evaluate("window.__estelar.G.player.y")
+            fx, fy = r["x"] + r["w"] * 0.2, r["y"] + r["h"] * 0.5
+            page.dispatch_event("#touch", "pointerdown", {"pointerId": 8, "clientX": fx, "clientY": fy, "isPrimary": True})
+            page.wait_for_timeout(600)
+            page.dispatch_event("#touch", "pointerup", {"pointerId": 8, "clientX": fx, "clientY": fy, "isPrimary": True})
+            pos = page.evaluate("[window.__estelar.G.player.x, window.__estelar.G.player.y]")
+            c.ok(pos[0] < 400 and pos[1] < y0 - 100, f"{name}: 'seguir o dedo' did not fly to the finger {pos}")
+            page.evaluate("window.__estelar.save.settings.touch = 'drag'")
             # put the ship under the right pod and tap ATIRAR once: the answer resolves
-            page.evaluate("(() => { const E = window.__estelar, t = E.G.objs.find(o => o.isT); E.G.player.x = t.x; })()")
+            page.evaluate("(() => { const E = window.__estelar, t = E.G.objs.find(o => o.isT); E.G.player.x = t.x; E.G.player.y = 640; })()")
             page.tap("#fire")
             page.wait_for_timeout(900)
             c.ok(page.evaluate("window.__estelar.G.phase") == "resolved", f"{name}: a single tap on ATIRAR did not shoot")

@@ -103,12 +103,16 @@ button,select,input,label{touch-action:manipulation}
 #touch{position:absolute;inset:0;touch-action:none;display:none}
 .touch #touch{display:block}
 .tctl{display:none}
+.tset{display:none}
+.touch .tset{display:block}
+#hint{position:absolute;left:50%;top:77%;transform:translate(-50%,-50%);pointer-events:none;text-align:center;font:700 26px 'Exo 2',sans-serif;color:#fff;background:rgba(9,7,28,.8);border:2px solid var(--cy);border-radius:14px;padding:14px 26px;animation:blink 1.4s ease-in-out infinite}
 .touch .tctl{display:flex}
 .touch #keys{display:none}
+.touch #toasts{right:110px}
 #fire{position:absolute;right:30px;bottom:30px;width:156px;height:156px;border-radius:50%;pointer-events:auto;touch-action:none;align-items:center;justify-content:center;
   font:800 22px Orbitron,sans-serif;color:#fff;letter-spacing:.04em;background:radial-gradient(circle at 50% 40%,rgba(255,63,210,.45),rgba(255,63,210,.12) 70%);border:4px solid var(--mg);box-shadow:0 0 24px rgba(255,63,210,.35)}
 #fire.on{background:radial-gradient(circle at 50% 40%,rgba(255,63,210,.8),rgba(255,63,210,.3) 70%);transform:scale(.95)}
-#tbtns{position:absolute;left:16px;top:128px;gap:12px;flex-direction:column}
+#tbtns{position:absolute;right:18px;top:112px;gap:12px;flex-direction:column}
 .tb{pointer-events:auto;width:70px;height:70px;border-radius:50%;border:2px solid var(--line);background:rgba(20,16,70,.75);color:var(--ink);font-size:30px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
 .tb:active{border-color:var(--cy)}
 #skipb{pointer-events:auto;margin:8px 0 0 8px;font:600 15px 'Exo 2',sans-serif;color:var(--ink);background:#141046;border:1px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer}
@@ -149,6 +153,7 @@ button,select,input,label{touch-action:manipulation}
   <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê? Explain in English<span class="khint"> <span class="kbd">E</span> / <span class="kbd">X</span></span></button><button id="skipb" class="hidden">Pular ▸</button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
   <div id="tbtns" class="tctl"><button class="tb" id="tb-pause" aria-label="Pausa">⏸</button><button class="tb" id="tb-say" aria-label="Ouvir de novo">🔊</button><button class="tb" id="tb-fs" aria-label="Tela cheia">⛶</button></div>
   <button id="fire" class="tctl" aria-label="Atirar">ATIRAR</button>
+  <div id="hint" class="hidden"></div>
   <div id="keys">Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · B pula · X explica · Start pausa</div>
 </div>
 <div id="explain" class="hidden"><div class="exbox"><div id="exbody"></div><div class="row" style="margin-top:14px"><button class="btn" id="exclose">Got it<span class="khint"> <span class="kbd">E</span> / <span class="kbd">Espaço</span></span></button></div></div></div>
@@ -230,6 +235,8 @@ button,select,input,label{touch-action:manipulation}
     <select id="o-len"><option>10</option><option>20</option><option>30</option><option>50</option></select>
     <label for="o-sfx">Efeitos sonoros</label><div class="row"><input type="range" id="o-sfx" min="0" max="1" step="0.05"><output id="v-sfx"></output></div>
     <label for="o-music">Música</label><div class="row"><input type="range" id="o-music" min="0" max="1" step="0.05"><output id="v-music"></output></div>
+    <label for="o-touch" class="tset">Controle por toque</label>
+    <select id="o-touch" class="tset"><option value="drag">Arrastar — a nave acompanha o movimento do dedo</option><option value="follow">Seguir o dedo — a nave voa até onde você toca</option></select>
     <label for="o-q">Gráficos</label>
     <select id="o-q"><option value="high">Completos</option><option value="low">Leves (PCs fracos)</option></select>
   </div>
@@ -333,7 +340,7 @@ function explainLabel(w){
 /* ================= STORAGE ================= */
 // Versioning, migration and backups live in js/save.js (window.EstelarSave).
 const SV=window.EstelarSave,SKEY=SV.KEY;
-const DEF_SETTINGS={mode:'both',voice:'',rate:0.9,readFull:1,adv:'space',gs:1,timed:'off',mix:0.4,len:20,sfx:0.7,music:0.3,quality:'high'};
+const DEF_SETTINGS={mode:'both',voice:'',rate:0.9,readFull:1,adv:'space',gs:1,timed:'off',mix:0.4,len:20,sfx:0.7,music:0.3,quality:'high',touch:'drag'};
 const freshState=()=>SV.fresh(DEF_SETTINGS);
 const LOADED=(()=>{try{return SV.load(localStorage,DEF_SETTINGS)}catch(e){return SV.load({getItem(){throw e}},DEF_SETTINGS)}})();
 let S=LOADED.state;
@@ -658,10 +665,15 @@ touchEl.addEventListener('pointerdown',e=>{
   if(G.state!=='play')return;e.preventDefault();
   if(G.explainOpen){closeExplain();return}
   if(G.phase==='resolved'){advance();return}
-  const p=toStage(e);Object.assign(TP,{id:e.pointerId,fx:p.x,fy:p.y,px:G.player.x,py:G.player.y,tx:G.player.x,ty:G.player.y});
+  const p=toStage(e);Object.assign(TP,{id:e.pointerId,fx:p.x,fy:p.y,px:G.player.x,py:G.player.y,tx:G.player.x,ty:G.player.y,cx:p.x,cy:p.y});
+  if(ST.touch==='follow'){TP.tx=p.x;TP.ty=p.y-70} // fly to just above the finger, so the finger doesn't hide the ship
+  hideHint();
   try{touchEl.setPointerCapture(e.pointerId)}catch(_){}
 });
-touchEl.addEventListener('pointermove',e=>{if(e.pointerId!==TP.id)return;const p=toStage(e);TP.tx=TP.px+(p.x-TP.fx)*1.4;TP.ty=TP.py+(p.y-TP.fy)*1.4});
+touchEl.addEventListener('pointermove',e=>{if(e.pointerId!==TP.id)return;const p=toStage(e);TP.cx=p.x;TP.cy=p.y;
+  if(ST.touch==='follow'){TP.tx=p.x;TP.ty=p.y-70}else{TP.tx=TP.px+(p.x-TP.fx)*1.6;TP.ty=TP.py+(p.y-TP.fy)*1.6}});
+function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=ST.touch==='follow'?'👆 Toque onde a nave deve ir':'👆 Arraste em qualquer lugar para mover';$('#hint').classList.remove('hidden')}
+function hideHint(){if($('#hint').classList.contains('hidden'))return;$('#hint').classList.add('hidden');S.meta.touchHinted=true;save()}
 const endDrag=e=>{if(e.pointerId===TP.id){TP.id=null;TP.tx=null}};
 touchEl.addEventListener('pointerup',endDrag);touchEl.addEventListener('pointercancel',endDrag);
 const fireEl=$('#fire');
@@ -722,7 +734,7 @@ function startRun(mode,arg){
   sess={mode,arg,poolFn,label,qi:0,N:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null};
   G.state='play';G.objs=[];G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
   showScreen(null);$('#hud').classList.remove('hidden');updHud();
-  nextQuestion();updRotate();
+  nextQuestion();updRotate();showHint();
 }
 function weakest(){
   const tried=ALLFORMS.filter(f=>fs(f).att>0);
@@ -733,6 +745,7 @@ function weakest(){
 }
 function nextQuestion(){
   if(sess.qi>=sess.N){endRun();return}
+  if(sess.qi>0)hideHint();
   sess.qi++;
   const pool=sess.poolFn();
   const pk=pickForm(pool);
@@ -1186,12 +1199,21 @@ function render(dt,t){
   for(const b of G.bullets){ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x,b.y+22);glow('#ff3fd2',3)}
   for(const p of G.parts){const a=clamp(p.life/p.max,0,1);if(p.ring){ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.8-a),0,6.28);glow(p.col,3*a+0.5,a)}else{ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  if(G.state==='play'&&TP.id!=null&&TP.cx!=null){ctx.beginPath();ctx.arc(TP.cx,TP.cy,26,0,6.28);glow('#3ff0ff',2,0.55);ctx.beginPath();ctx.arc(TP.cx,TP.cy,6,0,6.28);fillA('#3ff0ff',0.5)}
   if(G.state==='play'||G.state==='paused')drawPlayer(t);
   for(const p of G.pops){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.col;ctx.font='800 24px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText(p.txt,p.x,p.y)}
   ctx.globalAlpha=1;
 }
+const PERF={n:0,sum:0,windows:0};
+function perfCheck(raw){ // during the first minutes of play, a device that stays slow switches to light graphics once
+  if(PERF.windows>=30||G.state!=='play'||ST.quality!=='high'||raw>0.25)return;
+  PERF.n++;PERF.sum+=raw;
+  if(PERF.n>=90){const avg=PERF.sum/PERF.n;PERF.n=0;PERF.sum=0;PERF.windows++;
+    if(avg>0.028){ST.quality='low';save();fit();toast('Gráficos leves ativados para o jogo ficar mais suave (Configurações → Gráficos).')}}
+}
 function loop(ts){
-  const dt=Math.min(0.05,(ts-lastT)/1000||0.016);lastT=ts;
+  const raw=(ts-lastT)/1000;perfCheck(raw);
+  const dt=Math.min(0.05,raw||0.016);lastT=ts;
   pollPad(dt);
   if(G.state==='play')update(dt);
   render(dt,ts/1000);
@@ -1203,7 +1225,12 @@ function loop(ts){
    Portrait: menus get a narrow stage (PW wide, as tall as the screen); play needs landscape. */
 const PW=560;let STG={s:1,x:0,y:0},PORTRAIT=false;
 const STANDALONE=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.fullscreenElement);
-function viewSize(){const v=window.visualViewport;return [v?v.width:innerWidth,v?v.height:innerHeight]}
+function viewSize(){ // the area the browser really shows: smallest of the layout and (unzoomed) visual viewport
+  const d=document.documentElement,v=window.visualViewport;
+  let w=Math.min(innerWidth,d.clientWidth||innerWidth),h=Math.min(innerHeight,d.clientHeight||innerHeight);
+  if(v&&Math.abs(v.scale-1)<0.01){w=Math.min(w,v.width);h=Math.min(h,v.height)}
+  return [w,h];
+}
 function fit(){
   const [vw,vh]=viewSize();
   PORTRAIT=vh>vw;
@@ -1216,6 +1243,7 @@ function fit(){
   box.style.transform=`translate(${STG.x}px,${STG.y}px) scale(${s})`;
   K=Math.min(Math.min(vw/W,vh/H)*(devicePixelRatio||1),HQ()?1.5:0.8);
   if(cv.width!==Math.round(W*K)){cv.width=Math.round(W*K);cv.height=Math.round(H*K)}
+  if(scrollX||scrollY)scrollTo(0,0);
   updRotate();
 }
 function updRotate(){
@@ -1224,7 +1252,11 @@ function updRotate(){
   if(need&&G.state==='play')pauseGame();
 }
 addEventListener('resize',fit);
-addEventListener('orientationchange',()=>setTimeout(fit,250));
+addEventListener('orientationchange',()=>{setTimeout(fit,250);setTimeout(fit,800)});
+// no pinch / double-tap zoom inside the game (iOS ignores user-scalable=no)
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 const CAN_FS=!!(document.documentElement.requestFullscreen);
 function toggleFS(){
@@ -1302,12 +1334,12 @@ $('#reset').onclick=()=>{if(!resetArm){resetArm=true;$('#reset').textContent='Te
   const st={...S.settings};S=freshState();S.settings=st;save();location.reload()};
 function renderSettings(){
   const set=(id,v)=>{const e=$('#o-'+id);e.value=v};
-  set('mode',ST.mode);set('rate',ST.rate);set('readfull',ST.readFull?'1':'0');set('gs',ST.gs);set('timed',ST.timed);set('mix',ST.mix);set('len',String(ST.len));set('adv',ST.adv);set('sfx',ST.sfx);set('music',ST.music);set('q',ST.quality);
+  set('mode',ST.mode);set('rate',ST.rate);set('readfull',ST.readFull?'1':'0');set('gs',ST.gs);set('timed',ST.timed);set('mix',ST.mix);set('len',String(ST.len));set('adv',ST.adv);set('sfx',ST.sfx);set('music',ST.music);set('q',ST.quality);set('touch',ST.touch);
   loadVoices();outs();
 }
 function outs(){$('#v-rate').textContent=(+ST.rate).toFixed(2)+'×';$('#v-gs').textContent=(+ST.gs).toFixed(2)+'×';$('#v-mix').textContent=Math.round(ST.mix*100)+'% instruções';$('#v-sfx').textContent=Math.round(ST.sfx*100)+'%';$('#v-music').textContent=Math.round(ST.music*100)+'%'}
 const bind=(id,key,conv)=>{const e=$('#o-'+id);const h=()=>{ST[key]=conv(e.value);outs();setVols();save();if(key==='quality')fit()};e.addEventListener('input',h);e.addEventListener('change',h)};
-bind('mode','mode',String);bind('rate','rate',Number);bind('readfull','readFull',v=>+v);bind('gs','gs',Number);bind('timed','timed',String);bind('mix','mix',Number);bind('len','len',Number);bind('adv','adv',String);bind('sfx','sfx',Number);bind('music','music',Number);bind('q','quality',String);
+bind('mode','mode',String);bind('rate','rate',Number);bind('readfull','readFull',v=>+v);bind('gs','gs',Number);bind('timed','timed',String);bind('mix','mix',Number);bind('len','len',Number);bind('adv','adv',String);bind('sfx','sfx',Number);bind('music','music',Number);bind('q','quality',String);bind('touch','touch',String);
 $('#o-voice').addEventListener('change',e=>{ST.voice=e.target.value;loadVoices();save()});
 $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak(['Atire naquela nave! O inimigo está nessa estação.']);ST.mode=m};
 $('#fsbtn').onclick=toggleFS;

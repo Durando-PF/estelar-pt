@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-11-27 — Mobile fixes from a real older phone
+
+Feedback: "hard to move around, and you can't see the instructions at the top when you turn
+your phone sideways". Not reproducible in emulation; hardened against the likely causes:
+- Size the stage from the smallest reliable visible area (layout viewport, unzoomed visual
+  viewport); block pinch/double-tap zoom in the game (iOS ignores user-scalable=no); undo stray
+  scrolling after rotation; re-fit twice after orientation changes.
+- ⏸ 🔊 ⛶ moved to the right edge (they covered the LÁ/AÍ/AQUI labels).
+- Slow devices: if 90 frames average > 28 ms during play, switch once to light graphics (toast).
+- Steering: finger marker; drag sensitivity 1.4 → 1.6; first-play hint "Arraste em qualquer lugar
+  para mover"; new setting Controle por toque → "Seguir o dedo" (ship flies to just above the finger).
+- New setting `touch` added with a default; no save-version change needed (settings merge defaults).
+
+**Open:** confirm on the friend's phone (model, browser, opened from a chat app's built-in browser?).
+
 ## 2026-11-27 — M1.5: mobile
 
 **Done**
