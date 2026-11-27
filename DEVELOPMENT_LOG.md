@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-11-27 — Calmer question panel
+
+Feedback: the panel after a miss felt overwhelming (5 lines + 2 buttons).
+- **Miss:** the sentence, then one line with what went wrong and what is right (`✘ nisso ✔ nessa · colocar em = to put in`;
+  wrong action: `✘ Não atire — voe até a energia.`; timeout: `⏱ Tempo esgotado ✔ …`), then the English, smaller.
+  "Acerte o alvo marcado para continuar" only for the first 3 misses (`S.meta.missTips`, no format change).
+- **Right answer:** `✔ Dessa = de + essa` and the English (the gloss moved to Por quê?).
+- **Buttons:** "Por quê?" and "Pular ▸" with one key hint for the device in use (E / Enter, or X / B after
+  controller input; none on touch).
+- Nothing removed: the full breakdown (gloss, rule, why not the others) is in Por quê?, whose summary line now
+  includes the gloss. Scoring and mastery unchanged. `test_errors.py` checks the miss panel stays ≤ 3 lines. ALL PASS.
+
 ## 2026-11-27 — Milestone A: the trail
 
 **Done**

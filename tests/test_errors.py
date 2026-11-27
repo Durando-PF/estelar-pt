@@ -77,6 +77,10 @@ def main():
             c.ok(r["phase"] == "retry", f"wrong pod should start retry, phase={r['phase']}")
             c.ok(r["last"] and r["last"]["r"] == "language" and r["last"]["f"] == r["f"], f"log entry wrong: {r['last']}")
             c.ok(r["after"]["att"] == r["before"].get("att", 0) + 1, "language error was not recorded for mastery")
+            # the miss panel stays short: one mistake/fix line, the English, at most one tip line
+            lines = page.evaluate("[...document.querySelectorAll('#fb > div')].map(d => d.textContent)")
+            c.ok(2 <= len(lines) <= 3 and "✘" in lines[0] and "✔" in lines[0], f"miss panel too busy: {lines}")
+            c.ok(page.inner_text("#whyb").startswith("Por quê?") and "English" not in page.inner_text("#whyb"), "Por quê button label too long")
         c.ok(not errors, f"JS errors: {errors}")
     with game_page() as (page, errors):
         r = page.evaluate(PLAY_BUMP)

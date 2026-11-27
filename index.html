@@ -38,6 +38,7 @@ canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
 #qtext b{color:var(--yl)}
 #qhint{font-size:20px;color:var(--yl);margin-top:2px;min-height:4px}
 #fb{font-size:18px;line-height:1.35;margin-top:4px}
+#fb .en{font-size:16px}#fb .rule{color:var(--yl);font-size:16px}#fb .tip{color:#6f70a3;font-size:14px}
 #fb .eq{font-family:Orbitron,sans-serif;font-size:19px}
 #fb .g{color:var(--ok)}#fb .r{color:var(--bad)}#fb .en{color:var(--dim);font-style:italic}#fb .note{color:var(--yl)}
 #cont{margin-top:6px;font-family:Orbitron,sans-serif;font-size:15px;color:var(--cy);animation:blink 1.2s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}
@@ -191,7 +192,7 @@ button,select,input,label{touch-action:manipulation}
 <div id="hud" class="hidden">
   <div id="hl">PONTOS<br><b id="score">0</b><br>COMBO <b id="combo">x1</b></div>
   <div id="hr">PERGUNTA <b id="qn">1/20</b><br><span id="mlab">Nível 1</span><br><span id="fps"></span></div>
-  <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê? Explain in English<span class="khint"> <span class="kbd">E</span> / <span class="kbd">X</span></span></button><button id="skipb" class="hidden">Pular ▸</button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
+  <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê?<span class="khint"> <span class="kbd" id="whyk">E</span></span></button><button id="skipb" class="hidden">Pular ▸<span class="khint"> <span class="kbd" id="skipk">Enter</span></span></button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
   <div id="tbtns" class="tctl"><button class="tb" id="tb-pause" aria-label="Pausa">⏸</button><button class="tb" id="tb-say" aria-label="Ouvir de novo">🔊</button><button class="tb" id="tb-fs" aria-label="Tela cheia">⛶</button></div>
   <button id="fire" class="tctl" aria-label="Atirar">ATIRAR</button>
   <div id="hint" class="hidden"></div>
@@ -777,8 +778,9 @@ function speakQ(q){
 /* ================= INPUT ================= */
 const keys=new Set();let shootHeld=false;
 const pad={btn:[],ax:[0,0],has:false,navT:0};
+let lastPad=false;
 addEventListener('keydown',e=>{
-  audioInit();
+  audioInit();lastPad=false;
   const k=e.key;
   if(G.state==='play'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
   if(e.repeat&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return;
@@ -837,7 +839,7 @@ function pollPad(dt){
   let ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)<0.22){ax=0;ay=0}
   if(cur[14])ax=-1;if(cur[15])ax=1;if(cur[12])ay=-1;if(cur[13])ay=1;
   pad.ax=[ax,ay];
-  if(cur.some((b,i)=>b&&!prev[i]))audioInit();
+  if(cur.some((b,i)=>b&&!prev[i])){audioInit();lastPad=true}
   if(G.state==='play'){
     if(G.explainOpen){if(pressed(2)||pressed(1)||pressed(0)){closeExplain();if(pressed(0))advance()}return}
     if(pressed(2)){openExplain();return}
@@ -1035,14 +1037,14 @@ function wrong(o,how,kind){
     sess.score=Math.max(0,sess.score-25);
     sess.missed[q.f]=(sess.missed[q.f]||0)+1;
     sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key});
-    G.phase='retry';G.wrongObj=o;G.wrongHow=how;
+    G.phase='retry';G.wrongObj=o;G.wrongHow=how;G.wrongKind=kind;
     pop(o?o.x:640,(o?o.y:400)-30,'-25','#ff5a6e');
     renderPanel('bad');updHud();showWhy();
   }
 }
 function skipRetry(){if(G.phase==='retry'){logAttempt(G.q,'skip',null);S.events.skip++;G.phase='resolved';G.pt=0;G.resDelay=0.3;$('#skipb').classList.add('hidden');$('#cont').classList.toggle('hidden',ST.adv!=='space')}}
 function canExplain(){return G.q&&(G.phase==='resolved'||G.phase==='retry')}
-function showWhy(){$('#whyb').classList.toggle('hidden',!canExplain());$('#skipb').classList.toggle('hidden',G.phase!=='retry')}
+function showWhy(){$('#whyk').textContent=lastPad?'X':'E';$('#skipk').textContent=lastPad?'B':'Enter';$('#whyb').classList.toggle('hidden',!canExplain());$('#skipb').classList.toggle('hidden',G.phase!=='retry')}
 function advance(){if(G.explainOpen)return;if(G.phase==='resolved'&&ST.adv==='space'&&G.pt>0.35){G.phase='leave';G.pt=0;G.warp=1.6;$('#cont').classList.add('hidden')}}
 function endRun(){
   G.state='summary';$('#hud').classList.add('hidden');speechSynthesis&&TTS.ok&&speechSynthesis.cancel();
@@ -1143,7 +1145,7 @@ function friendly(q){
     const others=q.scene.objs.map(o=>o.word).filter(w=>w!==a);
     if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>'<li>'+whyWrong(w,q)+'</li>').join('')}</ul>`);
   }
-  const x=explain(a);out.push(`<p class="sum">${esc(x.eq)}</p>`);
+  const x=explain(a);out.push(`<p class="sum">${esc(x.eq)}${x.txt?` <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span>`:''}</p>`);
   return out.join('');
 }
 function openExplain(){if(!canExplain())return;$('#exbody').innerHTML=friendly(G.q);$('#explain').classList.remove('hidden');G.explainOpen=true;sfx('ui');setTimeout(()=>$('#exclose').focus({preventScroll:true}),20)}
@@ -1163,16 +1165,18 @@ function renderPanel(kind){
     if(hideText&&q.type==='comp'){qt.innerHTML='<span style="color:var(--cy)">Ouça a frase</span> <span style="font-size:20px;color:var(--dim)">— complete a lacuna</span>'}
   } else if(kind==='ok'||kind==='retryok'){
     p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
-    const x=explain(q.ans);
-    fb.innerHTML=`<div class="eq g">✔ ${esc(x.eq)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span></div><div class="en">${esc(q.en)}</div>`;
+    fb.innerHTML=`<div class="eq g">✔ ${esc(explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`;
   } else if(kind==='bad'){
     p.className='bad';qt.innerHTML=hl(q);qh.textContent='';
-    const o=G.wrongObj,x=explain(q.ans);let first='';
-    if(!o)first='<div class="r">⏱ Tempo esgotado</div>';
-    else if(q.type==='comp'){const w=explainLabel(o.word);first=`<div class="r">✘ ${esc(w.eq)}${w.txt?' · '+esc(w.txt):''}</div>`}
-    else if(o.isT)first=`<div class="r">✘ Right target, wrong action: ${q.scene.act==='touch'?'fly into it — don\'t shoot.':'shoot it.'}</div>`;
-    else first=`<div class="r">✘ Você escolheu: ${esc(o.desc||'')}</div>`;
-    fb.innerHTML=`${first}<div class="eq g">✔ ${esc(x.eq)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span></div>${q.note?`<div class="note">${esc(q.note)}</div>`:''}<div class="en">${esc(q.en)} <span style="color:#6f70a3;font-style:normal">— ${IS_TOUCH?'hit the marked target, or tap Pular':'hit the marked target to continue (Enter / B skips)'}</span></div>`;
+    // one line: what went wrong and what is right (details live in "Por quê?")
+    const o=G.wrongObj,right=`<span class="g">✔ ${esc(q.ans)}</span>`,rule=q.note?` <span class="rule">· ${esc(q.note)}</span>`:'';let line;
+    if(!o)line=`<span class="r">⏱ Tempo esgotado</span> &nbsp;${right}`;
+    else if(G.wrongKind==='action')line=`<span class="r">✘ Não atire — ${q.scene.objs.some(c=>c.kind==='orb'&&c.isT)?'voe até a energia':'voe até o alvo'}.</span>`;
+    else line=`<span class="r">✘ ${esc(q.type==='comp'?o.word:(o.desc||o.word||''))}</span> &nbsp;${right}${rule}`;
+    // how to continue: shown only for the first few misses
+    const n=S.meta.missTips||0,tip=n<3?`<div class="tip">${IS_TOUCH?'Acerte o alvo marcado, ou toque em Pular.':'Acerte o alvo marcado para continuar.'}</div>`:'';
+    if(n<3)S.meta.missTips=n+1;
+    fb.innerHTML=`<div>${line}</div><div class="en">${esc(q.en)}</div>${tip}`;
     if(MODE()!=='text')speak([q.full]);
   }
   $('#tbar').classList.toggle('hidden',!(isFinite(q.limit)&&kind==='ask'));
