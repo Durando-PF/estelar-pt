@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estelar: Português</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Exo+2:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: retro arcade cockpit, playful but calm — attention stays on the Portuguese
+   IDEA: a starship flight console that speaks Portuguese
+   PICTURE: the live canvas — neon vector ships, asteroids, rings, stations in three depth zones
+   COLOUR and TYPE: deep space #05040f, cyan #3ff0ff player, magenta #ff3fd2 accent, yellow hints; Orbitron for HUD, Exo 2 for sentences
+   LAYOUT: fixed 16:9 stage scaled to the window; HUD panel top-centre, menus as console overlays */
+:root{--bg:#05040f;--cy:#3ff0ff;--mg:#ff3fd2;--yl:#ffe14d;--ok:#4dff9a;--bad:#ff5a6e;--ink:#e9ecff;--dim:#9a9cc8;--panel:rgba(9,7,28,.9);--line:#2f2c78;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:'Exo 2',system-ui,sans-serif;color:var(--ink)}
+#box{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
+canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
+.hidden{display:none!important}
+#hud{position:absolute;inset:0;pointer-events:none}
+#hl,#hr{position:absolute;top:14px;font-family:Orbitron,sans-serif;font-size:15px;line-height:1.5;color:var(--dim)}
+#hl{left:18px}#hr{right:18px;text-align:right}
+#hl b,#hr b{color:var(--ink);font-size:24px;font-weight:800}
+#combo{color:var(--mg)!important}
+#panel{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:800px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 22px 12px;text-align:center;box-shadow:0 0 0 1px rgba(63,240,255,.12),0 8px 30px rgba(0,0,0,.5)}
+#panel.ok{border-color:var(--ok)}#panel.bad{border-color:var(--bad)}
+#qtext{font-size:33px;font-weight:700;line-height:1.2;text-wrap:balance}
+#qtext .blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--yl);color:var(--yl)}
+#qtext b{color:var(--yl)}
+#qhint{font-size:20px;color:var(--yl);margin-top:2px;min-height:4px}
+#fb{font-size:18px;line-height:1.35;margin-top:4px}
+#fb .eq{font-family:Orbitron,sans-serif;font-size:19px}
+#fb .g{color:var(--ok)}#fb .r{color:var(--bad)}#fb .en{color:var(--dim);font-style:italic}#fb .note{color:var(--yl)}
+#cont{margin-top:6px;font-family:Orbitron,sans-serif;font-size:15px;color:var(--cy);animation:blink 1.2s ease-in-out infinite}@keyframes blink{50%{opacity:.45}}
+#tbar{height:5px;margin:8px auto 0;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+#tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--mg),var(--cy))}
+#whyb{pointer-events:auto;margin-top:8px;font:600 15px 'Exo 2',sans-serif;color:var(--ink);background:#141046;border:1px solid var(--yl);border-radius:8px;padding:4px 12px;cursor:pointer}
+#whyb:hover{background:#231c6e}
+#explain{position:absolute;inset:0;background:rgba(3,2,12,.72);display:flex;align-items:center;justify-content:center}
+.exbox{width:820px;max-height:640px;overflow-y:auto;background:var(--panel);border:2px solid var(--yl);border-radius:14px;padding:22px 30px;font-size:19px;line-height:1.5}
+.exbox h2{font-family:Orbitron,sans-serif;font-size:26px;color:var(--yl);margin:0 0 6px}
+.exbox .ex-s{color:var(--dim);margin:0 0 12px}.exbox .ex-s b{color:var(--ink)}
+.exbox p{margin:0 0 10px}.exbox ul{margin:0 0 8px;padding-left:22px}.exbox li{margin-bottom:4px}
+.exbox .k{color:var(--cy);font-weight:700}.exbox .sum{border-top:1px solid var(--line);padding-top:10px;color:var(--ok);font-family:Orbitron,sans-serif;font-size:18px}
+#keys{position:absolute;left:16px;bottom:10px;font-size:13px;color:#6f70a3}
+#toasts{position:absolute;right:16px;top:90px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.toast{background:var(--panel);border:1px solid var(--cy);color:var(--ink);padding:8px 14px;border-radius:8px;font-size:16px;animation:tin .3s ease}
+.toast.gold{border-color:var(--yl)}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1}}
+.screen{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,4,15,.86),rgba(12,6,34,.92));padding:34px 64px;overflow-y:auto;scrollbar-color:#3b3890 transparent}
+.screen h1{font-family:Orbitron,sans-serif;font-weight:800;font-size:52px;line-height:1.05;margin:0;color:var(--cy);letter-spacing:.02em}
+.screen h1 span{color:var(--mg)}
+.screen h2{font-family:Orbitron,sans-serif;font-size:30px;margin:0 0 14px;color:var(--cy)}
+.screen h3{font-size:19px;margin:18px 0 8px;color:var(--yl)}
+.sub{color:var(--dim);font-size:18px;margin:8px 0 20px}
+.btn{font:600 19px 'Exo 2',sans-serif;color:var(--ink);background:#141046;border:2px solid var(--line);border-radius:10px;padding:11px 22px;cursor:pointer;min-height:48px;text-align:left}
+.btn:hover,.btn:focus-visible{border-color:var(--cy);background:#1d1860;outline:none;box-shadow:0 0 0 3px rgba(63,240,255,.25)}
+.btn.main{background:linear-gradient(90deg,#3a0f6b,#123d70);border-color:var(--mg);font-size:22px}
+.btn small{display:block;font-weight:400;color:var(--dim);font-size:14px}
+.col{display:flex;flex-direction:column;gap:10px;width:430px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.menuwrap{display:flex;gap:46px;align-items:flex-start}
+.legend{flex:1;background:rgba(20,16,70,.5);border:1px solid var(--line);border-radius:12px;padding:16px 20px;font-size:16px;line-height:1.5}
+.legend .z{display:grid;grid-template-columns:80px 1fr;gap:4px 12px;margin:8px 0}
+.legend .z b{font-family:Orbitron,sans-serif;color:var(--cy)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.card{background:rgba(20,16,70,.55);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.card .big{font-family:Orbitron,sans-serif;font-size:26px;font-weight:800;color:var(--ink)}
+.card .lab{color:var(--dim);font-size:14px}
+.lvl{display:flex;flex-direction:column;gap:6px}
+.meter{height:8px;background:rgba(255,255,255,.08);border-radius:4px;overflow:hidden}
+.meter i{display:block;height:100%;background:linear-gradient(90deg,var(--mg),var(--cy))}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:5px 8px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+th{color:var(--dim);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.st-m{color:var(--ok)}.st-l{color:var(--yl)}.st-n{color:#6f70a3}
+.bars{display:flex;align-items:flex-end;gap:6px;height:120px;padding-top:10px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;font-size:11px;color:var(--dim);height:100%}
+.bars i{display:block;width:100%;background:linear-gradient(0deg,var(--mg),var(--cy));border-radius:3px 3px 0 0;min-height:2px}
+.chk{display:inline-flex;align-items:center;gap:6px;background:#141046;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:16px;cursor:pointer;min-height:38px}
+.chk:focus-within{border-color:var(--cy)}
+.chk input{width:18px;height:18px;accent-color:var(--mg)}
+.set{display:grid;grid-template-columns:260px 1fr;gap:12px 20px;align-items:center;font-size:17px;max-width:900px}
+.set select,.set input[type=range]{font:16px 'Exo 2',sans-serif;background:#141046;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;min-height:38px;width:100%}
+.set select:focus,.set input:focus{outline:2px solid var(--cy)}
+.set output{color:var(--yl);margin-left:8px}
+.warn{color:var(--yl);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.kbd{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-family:Orbitron,sans-serif;font-size:13px;background:#141046}
+.pausebox{max-width:460px;margin:120px auto 0}
+</style>
+</head>
+<body>
+<div id="box">
+<canvas id="cv"></canvas>
+<div id="hud" class="hidden">
+  <div id="hl">PONTOS<br><b id="score">0</b><br>COMBO <b id="combo">x1</b></div>
+  <div id="hr">PERGUNTA <b id="qn">1/20</b><br><span id="mlab">Nível 1</span><br><span id="fps"></span></div>
+  <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê? Explain in English <span class="kbd">E</span> / <span class="kbd">X</span></button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
+  <div id="keys">Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · B pula · X explica · Start pausa</div>
+</div>
+<div id="explain" class="hidden"><div class="exbox"><div id="exbody"></div><div class="row" style="margin-top:14px"><button class="btn" id="exclose">Got it <span class="kbd">E</span> / <span class="kbd">Espaço</span></button></div></div></div>
+<div id="toasts"></div>
+
+<section class="screen" id="s-menu">
+  <h1>ESTELAR<span>//</span>PT</h1>
+  <p class="sub">Demonstrativos, preposições e contrações — aprenda atirando no lugar certo.</p>
+  <div class="menuwrap">
+    <div class="col">
+      <button class="btn main" data-go="campaign">Jogar campanha<small id="campinfo">Nível 1</small></button>
+      <button class="btn" data-go="levels">Escolher nível</button>
+      <button class="btn" data-go="custom">Escolher estruturas</button>
+      <button class="btn" data-go="weak">Treinar pontos fracos<small>As estruturas que você mais erra</small></button>
+      <button class="btn" data-go="dash">Painel de progresso</button>
+      <button class="btn" data-go="settings">Configurações</button>
+      <button class="btn" data-go="help">Como jogar</button>
+    </div>
+    <div class="legend">
+      <b style="color:var(--yl)">As três zonas de distância</b>
+      <div class="z"><b>AQUI</b><span>perto de você → <b style="font-family:inherit;color:var(--ink)">este, esta, isto</b> (this, right here)</span>
+      <b>AÍ</b><span>um pouco à frente → <b style="font-family:inherit;color:var(--ink)">esse, essa, isso</b> (that, near you)</span>
+      <b>LÁ</b><span>longe → <b style="font-family:inherit;color:var(--ink)">aquele, aquela, aquilo</b> (that, over there)</span></div>
+      <span style="color:var(--dim)">Contrações: <b style="color:var(--ink)">em</b> + essa = <b style="color:var(--ink)">nessa</b> · <b style="color:var(--ink)">de</b> + essa = <b style="color:var(--ink)">dessa</b> · <b style="color:var(--ink)">por</b> + o = <b style="color:var(--ink)">pelo</b>. In everyday Brazilian speech <i>este</i> and <i>esse</i> often blur; the game keeps the classic aqui / aí / lá split so every target has one right answer.</span>
+      <div id="menustats" style="margin-top:12px;color:var(--dim)"></div>
+    </div>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-levels">
+  <h2>Escolher nível</h2>
+  <p class="sub">Levels unlock as you show steady accuracy. You can still practise any level — locked ones are just marked.</p>
+  <div class="grid" id="lvlgrid"></div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-back>Voltar</button></div>
+</section>
+
+<section class="screen hidden" id="s-custom">
+  <h2>Escolher estruturas</h2>
+  <p class="sub">Pick exactly what you want to drill. The adaptive system still favours the ones you miss.</p>
+  <div id="customlist"></div>
+  <div class="row" style="margin-top:18px">
+    <button class="btn main" id="customgo">Praticar seleção</button>
+    <button class="btn" id="customall">Marcar tudo</button>
+    <button class="btn" id="customnone">Limpar</button>
+    <button class="btn" data-back>Voltar</button>
+    <span id="customwarn" class="warn"></span>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-dash">
+  <h2>Painel de progresso</h2>
+  <div id="dash"></div>
+  <div class="row" style="margin-top:18px">
+    <button class="btn main" data-go="weak">Treinar pontos fracos</button>
+    <button class="btn" data-back>Voltar</button>
+    <button class="btn" id="reset">Apagar progresso</button>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-settings">
+  <h2>Configurações</h2>
+  <div class="set">
+    <label for="o-mode">Modo de prática</label>
+    <select id="o-mode"><option value="both">Texto + áudio</option><option value="text">Só texto</option><option value="audio">Só áudio (escuta)</option></select>
+    <label for="o-voice">Voz (pt-BR)</label>
+    <div><select id="o-voice"></select><div id="voicewarn" class="warn"></div></div>
+    <label for="o-rate">Velocidade da fala</label><div class="row"><input type="range" id="o-rate" min="0.5" max="1.3" step="0.05"><output id="v-rate"></output><button class="btn" id="testvoice" style="min-height:38px;padding:4px 12px">Testar</button></div>
+    <label for="o-readfull">Ler a frase completa depois</label>
+    <select id="o-readfull"><option value="1">Sim</option><option value="0">Não</option></select>
+    <label for="o-gs">Velocidade do jogo</label><div class="row"><input type="range" id="o-gs" min="0.6" max="1.4" step="0.05"><output id="v-gs"></output></div>
+    <label for="o-timed">Pressão de tempo</label>
+    <select id="o-timed"><option value="off">Sem limite (recomendado no início)</option><option value="adaptive">Adaptativa — aperta quando você melhora</option></select>
+    <label for="o-mix">Instruções vs. completar frases</label><div class="row"><input type="range" id="o-mix" min="0" max="1" step="0.05"><output id="v-mix"></output></div>
+    <label for="o-adv">Próxima pergunta</label>
+    <select id="o-adv"><option value="space">Só quando eu apertar Espaço / A</option><option value="auto">Automática</option></select>
+    <label for="o-len">Perguntas por rodada</label>
+    <select id="o-len"><option>10</option><option>20</option><option>30</option><option>50</option></select>
+    <label for="o-sfx">Efeitos sonoros</label><div class="row"><input type="range" id="o-sfx" min="0" max="1" step="0.05"><output id="v-sfx"></output></div>
+    <label for="o-music">Música</label><div class="row"><input type="range" id="o-music" min="0" max="1" step="0.05"><output id="v-music"></output></div>
+    <label for="o-q">Gráficos</label>
+    <select id="o-q"><option value="high">Completos</option><option value="low">Leves (PCs fracos)</option></select>
+  </div>
+  <div class="row" style="margin-top:18px"><button class="btn" data-back>Voltar</button><button class="btn" id="fsbtn">Tela cheia</button></div>
+</section>
+
+<section class="screen hidden" id="s-help">
+  <h2>Como jogar</h2>
+  <div class="two">
+    <div>
+      <h3>Two kinds of mission</h3>
+      <p><b>Completar a frase</b> — a sentence with a gap appears. Shoot the cargo pod with the word that fits. The hint in yellow gets thinner as you improve: first <i>(em + essa)</i>, then <i>(? + essa)</i> so you must work out the preposition from the verb, then just the word family.</p>
+      <p><b>Instrução</b> — the commander gives an order. Read or listen, then do it: <i>Atire</i> = shoot it, <i>Destrua</i> = destroy it, <i>Pegue</i> = fly into it to collect, <i>Passe pelo…</i> = fly through it, <i>Vá para…</i> = fly to it.</p>
+      <h3>Mistakes</h3>
+      <p>You lose a few points, the right target is marked, and a one-line explanation appears. Hit the marked target to continue (or press Enter / B). That structure will come back soon in a different sentence.</p>
+    </div>
+    <div>
+      <h3>Controls</h3>
+      <p><span class="kbd">← → ↑ ↓</span> / <span class="kbd">WASD</span> move · <span class="kbd">Espaço</span> shoot · <span class="kbd">R</span> hear again · <span class="kbd">Enter</span> skip after a miss · <span class="kbd">Esc</span> pause · <span class="kbd">F</span> fullscreen</p>
+      <p>Xbox controller: left stick / D-pad move · <span class="kbd">A</span> shoot · <span class="kbd">Y</span> hear again · <span class="kbd">B</span> skip · <span class="kbd">Start</span> pause. D-pad and A also work in menus.</p>
+      <h3>Adaptive learning</h3>
+      <p>Every word form is tracked separately: accuracy, response time, and which words you mix it up with. Weak forms come back more often; a form only counts as mastered after many answers with high recent accuracy, and mastered forms still return now and then for review.</p>
+      <p>Your progress is saved in this browser only.</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:12px"><button class="btn" data-back>Voltar</button></div>
+</section>
+
+<section class="screen hidden" id="s-pause">
+  <div class="pausebox col">
+    <h2>Pausa</h2>
+    <button class="btn main" id="resume">Continuar</button>
+    <button class="btn" id="preplay">Ouvir a instrução de novo</button>
+    <button class="btn" id="pquit">Sair para o menu</button>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-summary">
+  <h2>Fim da rodada</h2>
+  <div id="sumbody"></div>
+  <div class="row" style="margin-top:18px"><button class="btn main" id="again">Jogar de novo</button><button class="btn" id="tomenu">Menu</button><button class="btn" data-go="dash">Painel</button></div>
+</section>
+</div>
+
+<script>
+{
+'use strict';
+const W=1280,H=720;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const rnd=Math.random,pick=a=>a[Math.floor(rnd()*a.length)],clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):s;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const now=()=>performance.now();
+
+/* ================= GRAMMAR DATA ================= */
+const BASES={
+ essa:{fam:'ess',g:'f'},esse:{fam:'ess',g:'m'},isso:{fam:'ess',g:'n'},
+ esta:{fam:'est',g:'f'},este:{fam:'est',g:'m'},isto:{fam:'est',g:'n'},
+ aquela:{fam:'aq',g:'f'},aquele:{fam:'aq',g:'m'},aquilo:{fam:'aq',g:'n'},
+ o:{fam:'art',g:'m',pl:0},a:{fam:'art',g:'f',pl:0},os:{fam:'art',g:'m',pl:1},as:{fam:'art',g:'f',pl:1}
+};
+const FAMS={
+ ess:{zone:'ai',en:'that',suf:'',list:'esse · essa · isso',desc:'near you — aí'},
+ est:{zone:'aqui',en:'this',suf:'',list:'este · esta · isto',desc:'right here — aqui'},
+ aq:{zone:'la',en:'that',suf:' over there',list:'aquele · aquela · aquilo',desc:'far away — lá'},
+ art:{en:'the',suf:'',list:'o · a · os · as'}
+};
+const ZONEFAM={ai:'ess',aqui:'est',la:'aq'};
+const C=(p,b)=>!p?b:p==='em'?'n'+b:p==='de'?'d'+b:p==='por'?'pel'+b:null;
+const PREP_EN={em:'in / on / at',de:'of / from',por:'through / by / for'};
+const PREPGLOSS={em:'in / on / at (place, time)',de:'of / from (origin, material, belonging)',por:'through / by / for (reason, exchange, thanks)',para:'to / for (recipient, purpose, deadline)'};
+const baseFor=(fam,g)=>Object.keys(BASES).find(b=>BASES[b].fam===fam&&BASES[b].g===g);
+
+const LEVELS=[
+ {n:1,name:'Essa · nessa · dessa',batches:[['essa','nessa','dessa']]},
+ {n:2,name:'Esse · nesse · desse',batches:[['esse','nesse','desse']]},
+ {n:3,name:'Isso · nisso · disso',batches:[['isso','nisso','disso']]},
+ {n:4,name:'Este · esta · isto + contrações',batches:[['esta','nesta','desta'],['este','neste','deste'],['isto','nisto','disto']]},
+ {n:5,name:'Aquele · aquela · aquilo + contrações',batches:[['aquela','naquela','daquela'],['aquele','naquele','daquele'],['aquilo','naquilo','daquilo']]},
+ {n:6,name:'No · na · do · da (+ plurais)',batches:[['no','na','do','da'],['nos','nas','dos','das']]},
+ {n:7,name:'Pelo · pela · por · para (+ em, de)',batches:[['pelo','pela','pelos','pelas'],['por','para','em','de']]},
+ {n:8,name:'Misturado — tudo junto',batches:[]}
+];
+const FORMS={};
+LEVELS.forEach(L=>L.batches.flat().forEach(f=>{
+  if(['em','de','por','para'].includes(f)){FORMS[f]={kind:'prep',p:f,b:null,lvl:L.n};return}
+  for(const p of ['','em','de','por'])for(const b in BASES)if(C(p,b)===f&&!FORMS[f])FORMS[f]={kind:'word',p,b,lvl:L.n};
+}));
+const ALLFORMS=Object.keys(FORMS);
+const levelForms=n=>n===8?ALLFORMS.slice():LEVELS[n-1].batches.flat();
+
+const NOUNS={
+ nave:{g:'f',pl:'naves',en:'ship',enp:'ships',in:'on',k:'ship'},
+ 'estação':{g:'f',pl:'estações',en:'station',enp:'stations',in:'on',k:'station'},
+ base:{g:'f',pl:'bases',en:'base',enp:'bases',in:'at',k:'station'},
+ caixa:{g:'f',pl:'caixas',en:'box',enp:'boxes',in:'in',k:'box'},
+ 'cápsula':{g:'f',pl:'cápsulas',en:'capsule',enp:'capsules',in:'in',k:'box'},
+ sonda:{g:'f',pl:'sondas',en:'probe',enp:'probes',in:'on',k:'sat'},
+ lua:{g:'f',pl:'luas',en:'moon',enp:'moons',in:'on',k:'planet'},
+ nebulosa:{g:'f',pl:'nebulosas',en:'nebula',enp:'nebulae',in:'in',k:'nebula'},
+ ajuda:{g:'f',pl:null,en:'help'},
+ 'informação':{g:'f',pl:'informações',en:'information',enp:'information'},
+ asteroide:{g:'m',pl:'asteroides',en:'asteroid',enp:'asteroids',in:'on',k:'asteroid'},
+ planeta:{g:'m',pl:'planetas',en:'planet',enp:'planets',in:'on',k:'planet'},
+ 'satélite':{g:'m',pl:'satélites',en:'satellite',enp:'satellites',in:'on',k:'sat'},
+ foguete:{g:'m',pl:'foguetes',en:'rocket',enp:'rockets',in:'in',k:'ship'},
+ cometa:{g:'m',pl:'cometas',en:'comet',enp:'comets',in:'on',k:'asteroid'},
+ 'contêiner':{g:'m',pl:'contêineres',en:'container',enp:'containers',in:'in',k:'container'},
+ anel:{g:'m',pl:'anéis',en:'ring',enp:'rings',in:'in',k:'ring'},
+ portal:{g:'m',pl:'portais',en:'portal',enp:'portals',in:'in',k:'portal'},
+ 'túnel':{g:'m',pl:'túneis',en:'tunnel',enp:'tunnels',in:'in',k:'portal'},
+ mapa:{g:'m',pl:'mapas',en:'map',enp:'maps',in:'on'},
+ aviso:{g:'m',pl:'avisos',en:'warning',enp:'warnings'},
+ objeto:{g:'m',pl:'objetos',en:'object',enp:'objects'}
+};
+
+/* Sentence frames. {X} = answer slot, {N} = noun.
+   bad = which other prepositions ('' = none) are safely WRONG here and may be offered as distractors.
+   Add new frames here; nouns must exist in NOUNS. */
+const FRAMES=[
+ {id:'E1',p:'em',t:'O inimigo está {X} {N}.',en:'The enemy is {in} {D} {n}.',nouns:['nave','estação','base','cápsula','lua','planeta','asteroide','satélite','foguete','túnel','contêiner'],bad:['de',''],note:'estar em = to be in / on / at'},
+ {id:'E2',p:'em',t:'Atire {X} {N}!',en:'Shoot at {D} {n}!',nouns:['nave','sonda','caixa','cápsula','asteroide','satélite','cometa','foguete','contêiner'],bad:[],note:'atirar em = to shoot at'},
+ {id:'E3',p:'em',t:'O piloto entrou {X} {N}.',en:'The pilot went into {D} {n}.',nouns:['nave','estação','base','cápsula','nebulosa','foguete','túnel','portal'],bad:['de',''],note:'entrar em = to go into'},
+ {id:'E4',p:'em',t:'Vamos pousar {X} {N}.',en:"Let's land on {D} {n}.",nouns:['lua','base','estação','planeta','asteroide','cometa'],bad:['de',''],note:'pousar em = to land on'},
+ {id:'E5',p:'em',t:'Não toque {X} {N}!',en:"Don't touch {D} {n}!",nouns:['caixa','cápsula','sonda','satélite','contêiner','anel','portal'],bad:['de'],note:'tocar em = to touch'},
+ {id:'E6',p:'em',t:'Eu confio {X} {N}.',en:'I trust {D} {n}.',nouns:['nave','sonda','cápsula','foguete','satélite'],bad:['de',''],note:'confiar em = to trust'},
+ {id:'E7',p:'em',t:'Eu moro {X} {N}.',en:'I live {in} {D} {n}.',nouns:['estação','base','lua','nave','planeta'],bad:['de',''],note:'morar em = to live in / on',noPl:1},
+ {id:'E8',p:'em',t:'Ele está pensando {X} {N}.',en:'He is thinking about {D} {n}.',nouns:['nave','lua','estação','planeta','cometa','portal','foguete'],bad:['de',''],note:'pensar em = to think about',noPl:1},
+ {id:'E9',p:'em',t:'Coloque o cristal {X} {N}.',en:'Put the crystal in {D} {n}.',nouns:['caixa','cápsula','contêiner','foguete'],bad:[''],note:'colocar em = to put in'},
+ {id:'D1',p:'de',t:'Eu gosto {X} {N}.',en:'I like {D} {n}.',nouns:['nave','lua','estação','nebulosa','planeta','foguete','cometa','anel','portal'],bad:['em',''],note:'gostar de = to like'},
+ {id:'D2',p:'de',t:'Saia {X} {N}!',en:'Get out of {D} {n}!',nouns:['nave','estação','cápsula','nebulosa','base','foguete','túnel'],bad:[''],note:'sair de = to leave / get out of'},
+ {id:'D3',p:'de',t:'Precisamos {X} {N}.',en:'We need {D} {n}.',nouns:['nave','caixa','cápsula','sonda','foguete','satélite','mapa'],bad:['em'],note:'precisar de = to need'},
+ {id:'D4',p:'de',t:'Afaste-se {X} {N}!',en:'Stay away from {D} {n}!',nouns:['nave','nebulosa','sonda','asteroide','cometa','planeta','portal'],bad:['em',''],note:'afastar-se de = to move away from'},
+ {id:'D5',p:'de',t:'Tenho medo {X} {N}.',en:"I'm afraid of {D} {n}.",nouns:['nave','nebulosa','asteroide','cometa','portal','planeta'],bad:[''],note:'ter medo de = to be afraid of'},
+ {id:'D6',p:'de',t:'O motor {X} {N} quebrou.',en:'The engine of {D} {n} broke.',nouns:['nave','sonda','cápsula','foguete','satélite'],bad:[''],note:'de = of (belonging to)'},
+ {id:'D7',p:'de',t:'Cuide {X} {N}!',en:'Take care of {D} {n}!',nouns:['nave','estação','base','sonda','caixa','satélite'],bad:['em',''],note:'cuidar de = to take care of'},
+ {id:'D8',p:'de',t:'Eu me lembro {X} {N}.',en:'I remember {D} {n}.',nouns:['lua','estação','nave','planeta','cometa','portal'],bad:['em',''],note:'lembrar-se de = to remember'},
+ {id:'D9',p:'de',t:'A energia {X} {N} está baixa.',en:'The energy of {D} {n} is low.',nouns:['nave','estação','base','sonda','satélite','foguete'],bad:[''],note:'de = of (belonging to)'},
+ {id:'B1',p:'',t:'{X} {N} é enorme.',en:'{D} {n} is huge.',nouns:['nave','estação','lua','nebulosa','asteroide','planeta','cometa','portal'],bad:['em','de'],note:'subject of the sentence → no preposition'},
+ {id:'B2',p:'',t:'Destrua {X} {N}!',en:'Destroy {D} {n}!',nouns:['nave','sonda','caixa','asteroide','satélite','cometa','contêiner'],bad:['em','de'],note:'destruir takes a direct object → no preposition'},
+ {id:'B3',p:'',t:'Você vê {X} {N}?',en:'Do you see {D} {n}?',nouns:['nave','estação','lua','nebulosa','planeta','cometa','anel','portal'],bad:['em','de'],note:'ver takes a direct object → no preposition'},
+ {id:'B4',p:'',t:'Proteja {X} {N}!',en:'Protect {D} {n}!',nouns:['nave','estação','base','sonda','satélite','planeta'],bad:['em','de'],note:'proteger takes a direct object → no preposition'},
+ {id:'B5',p:'',t:'Eu quero {X} {N}.',en:'I want {D} {n}.',nouns:['nave','caixa','cápsula','foguete','mapa'],bad:['em'],note:'querer takes a direct object → no preposition'},
+ {id:'P1',p:'por',t:'Passe {X} {N}!',en:'Go through {D} {n}!',nouns:['nebulosa','anel','portal','túnel'],bad:[],note:'passar por = to go through / past'},
+ {id:'P2',p:'por',t:'A nave voou {X} {N}.',en:'The ship flew through {D} {n}.',nouns:['nebulosa','anel','portal','túnel'],bad:[],note:'por = through'},
+ {id:'P3',p:'por',t:'O cometa passou {X} {N}.',en:'The comet passed by {D} {n}.',nouns:['lua','estação','base','planeta','satélite'],bad:[],note:'passar por = to pass by'},
+ {id:'P4',p:'por',t:'Obrigado {X} {N}!',en:'Thanks for {D} {n}!',nouns:['ajuda','informação','aviso','mapa'],bad:[],note:'obrigado por = thanks for'}
+];
+/* Neutral demonstratives (no noun follows). ___ = answer slot. */
+const NEUTRAL=[
+ {a:'isso',t:'___ é perigoso!',en:'That is dangerous!',bad:['em','de']},
+ {a:'isso',t:'O que é ___?',en:'What is that?',bad:['em','de']},
+ {a:'isso',t:'Não faça ___!',en:"Don't do that!",bad:['em','de']},
+ {a:'isso',t:'Repita ___, por favor.',en:'Repeat that, please.',bad:['em','de']},
+ {a:'nisso',t:'Eu não acredito ___.',en:"I don't believe in that.",bad:['de',''],note:'acreditar em = to believe in'},
+ {a:'nisso',t:'Não confio ___.',en:"I don't trust that.",bad:['de',''],note:'confiar em = to trust'},
+ {a:'nisso',t:'Ele insistiu ___.',en:'He insisted on that.',bad:['de',''],note:'insistir em = to insist on'},
+ {a:'nisso',t:'Pense ___ com calma.',en:'Think about that calmly.',bad:['de'],note:'pensar em = to think about'},
+ {a:'disso',t:'Eu gosto ___.',en:'I like that.',bad:['em',''],note:'gostar de = to like'},
+ {a:'disso',t:'Eu preciso ___.',en:'I need that.',bad:['em'],note:'precisar de = to need'},
+ {a:'disso',t:'Tenho medo ___.',en:"I'm afraid of that.",bad:['em',''],note:'ter medo de = to be afraid of'},
+ {a:'disso',t:'Não sei nada ___.',en:"I don't know anything about that.",bad:['em',''],note:'nada de = nothing about'},
+ {a:'disso',t:'Cuide ___ para mim.',en:'Take care of that for me.',bad:['em',''],note:'cuidar de = to take care of'},
+ {a:'isto',t:'O que é ___ aqui?',en:'What is this here?',bad:['em','de']},
+ {a:'isto',t:'Leia ___.',en:'Read this.',bad:['em','de']},
+ {a:'isto',t:'___ é meu.',en:'This is mine.',bad:['em','de']},
+ {a:'nisto',t:'Eu acredito ___.',en:'I believe in this.',bad:['de',''],note:'acreditar em = to believe in'},
+ {a:'nisto',t:'Clique ___ aqui.',en:'Click on this here.',bad:['de',''],note:'clicar em = to click on'},
+ {a:'nisto',t:'Não toque ___!',en:"Don't touch this!",bad:['de'],note:'tocar em = to touch'},
+ {a:'disto',t:'Eu preciso ___ aqui.',en:'I need this here.',bad:['em'],note:'precisar de = to need'},
+ {a:'disto',t:'Gosto muito ___.',en:'I really like this.',bad:['em',''],note:'gostar de = to like'},
+ {a:'disto',t:'Cuide ___.',en:'Take care of this.',bad:['em',''],note:'cuidar de = to take care of'},
+ {a:'aquilo',t:'O que é ___ lá longe?',en:'What is that over there?',bad:['em','de']},
+ {a:'aquilo',t:'Você viu ___?',en:'Did you see that?',bad:['em','de']},
+ {a:'aquilo',t:'Destrua ___!',en:'Destroy that thing over there!',bad:['em','de']},
+ {a:'naquilo',t:'Eu não acredito ___ que ele disse.',en:"I don't believe in what he said.",bad:['de',''],note:'acreditar em = to believe in'},
+ {a:'naquilo',t:'Ninguém confia ___.',en:'Nobody trusts that.',bad:['de',''],note:'confiar em = to trust'},
+ {a:'naquilo',t:'Pense ___ que eu falei.',en:'Think about what I said.',bad:['de'],note:'pensar em = to think about'},
+ {a:'daquilo',t:'Você se lembra ___?',en:'Do you remember that?',bad:['em',''],note:'lembrar-se de = to remember'},
+ {a:'daquilo',t:'Tenho medo ___ lá.',en:"I'm afraid of that thing over there.",bad:['em',''],note:'ter medo de = to be afraid of'},
+ {a:'daquilo',t:'Afaste-se ___!',en:'Stay away from that!',bad:['em',''],note:'afastar-se de = to move away from'}
+];
+/* Bare prepositions. gl = gloss shown as the easy hint. */
+const PREPITEMS=[
+ {a:'em',t:'Eu moro ___ Curitiba.',en:'I live in Curitiba.',gl:'in (a city)'},
+ {a:'em',t:'Ela está ___ casa.',en:'She is at home.',gl:'at'},
+ {a:'em',t:'O filme começa ___ cinco minutos.',en:'The movie starts in five minutes.',gl:'in (time)'},
+ {a:'em',t:'Eu nasci ___ 1995.',en:'I was born in 1995.',gl:'in (a year)'},
+ {a:'de',t:'Eu sou ___ Salvador.',en:"I'm from Salvador.",gl:'from'},
+ {a:'de',t:'Um copo ___ água, por favor.',en:'A glass of water, please.',gl:'of'},
+ {a:'de',t:'A camisa é ___ algodão.',en:'The shirt is made of cotton.',gl:'made of'},
+ {a:'de',t:'Ela precisa ___ ajuda.',en:'She needs help.',gl:'precisar ___'},
+ {a:'de',t:'Tenho medo ___ altura.',en:"I'm afraid of heights.",gl:'of'},
+ {a:'por',t:'Obrigado ___ tudo!',en:'Thanks for everything!',gl:'for (thanks)'},
+ {a:'por',t:'Eu corro duas vezes ___ semana.',en:'I run twice a week.',gl:'per'},
+ {a:'por',t:'O livro foi escrito ___ Machado de Assis.',en:'The book was written by Machado de Assis.',gl:'by (author)'},
+ {a:'por',t:'Ela fez isso ___ amor.',en:'She did it out of love.',gl:'for / out of (reason)'},
+ {a:'por',t:'Paguei vinte reais ___ esse livro.',en:'I paid twenty reais for this book.',gl:'for (exchange)'},
+ {a:'para',t:'Este presente é ___ você.',en:'This gift is for you.',gl:'for (recipient)'},
+ {a:'para',t:'Eu economizo dinheiro ___ comprar uma casa.',en:'I save money to buy a house.',gl:'in order to'},
+ {a:'para',t:'Ligue ___ mim amanhã.',en:'Call me tomorrow.',gl:'to (call someone)'},
+ {a:'para',t:'Precisamos terminar isso ___ sexta-feira.',en:'We need to finish this by Friday.',gl:'by (deadline)'},
+ {a:'para',t:'Vamos ___ a praia!',en:"Let's go to the beach!",gl:'to (destination)'}
+];
+const COLORS={
+ vermelho:{m:'vermelho',f:'vermelha',mp:'vermelhos',fp:'vermelhas',en:'red',hex:'#ff4a4a'},
+ azul:{m:'azul',f:'azul',mp:'azuis',fp:'azuis',en:'blue',hex:'#3f8cff'},
+ verde:{m:'verde',f:'verde',mp:'verdes',fp:'verdes',en:'green',hex:'#3dff7a'},
+ amarelo:{m:'amarelo',f:'amarela',mp:'amarelos',fp:'amarelas',en:'yellow',hex:'#ffd93d'}
+};
+const NEUTRALCOL='#c9c4ee';
+const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];
+
+function explain(f){
+  const F=FORMS[f];
+  if(!F) return {eq:cap(f),txt:''};
+  if(F.kind==='prep') return {eq:cap(f),txt:PREPGLOSS[f]};
+  const B=BASES[F.b],fam=FAMS[B.fam];
+  let m;
+  if(B.fam==='art') m='the ('+(B.g==='m'?'masc.':'fem.')+(B.pl?' plural':'')+')';
+  else m=fam.en+' ('+(B.g==='n'?'thing / idea, no noun':(B.g==='m'?'masc.':'fem.'))+', '+fam.desc+')';
+  if(!F.p) return {eq:cap(f),txt:m+' — no preposition'};
+  return {eq:cap(f)+' = '+F.p+' + '+F.b,txt:PREP_EN[F.p]+' + '+m};
+}
+// any label (may be a bare article like "o")
+function explainLabel(w){
+  if(FORMS[w]) return explain(w);
+  if(BASES[w]){const B=BASES[w];return {eq:cap(w),txt:B.fam==='art'?'the — no preposition':FAMS[B.fam].en+' — no preposition'}}
+  for(const p of ['em','de','por'])for(const b in BASES)if(C(p,b)===w){return {eq:cap(w)+' = '+p+' + '+b,txt:PREP_EN[p]}}
+  return {eq:cap(w),txt:''};
+}
+
+/* ================= STORAGE ================= */
+const SKEY='estelar_pt_v1';
+const DEF_SETTINGS={mode:'both',voice:'',rate:0.9,readFull:1,adv:'space',gs:1,timed:'off',mix:0.4,len:20,sfx:0.7,music:0.3,quality:'high'};
+function freshState(){return {v:1,settings:{...DEF_SETTINGS},forms:{},conf:{},time:0,answered:0,correct:0,rtSum:0,rtN:0,daily:{},highs:[],unlocked:1,custom:['essa','nessa','dessa']}}
+let S;
+try{S=JSON.parse(localStorage.getItem(SKEY))}catch(e){S=null}
+if(!S||S.v!==1)S=freshState();
+S.settings={...DEF_SETTINGS,...S.settings};
+const ST=S.settings;
+let lastSave=0;
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}lastSave=now()}
+const fs=f=>S.forms[f]||(S.forms[f]={att:0,cor:0,box:0,hist:[],rtSum:0,rtN:0});
+const recentAcc=(r,n)=>{const h=r.hist.slice(-n);return h.length?h.reduce((a,b)=>a+b,0)/h.length:0};
+const isMastered=f=>{const r=fs(f);return r.box>=4&&r.att>=8&&recentAcc(r,8)>=0.85};
+const dayRec=()=>{const k=today();return S.daily[k]||(S.daily[k]={q:0,c:0,t:0})};
+
+/* ================= LEARNER ================= */
+const ready=f=>{const r=fs(f);return r.box>=3&&r.att>=5};
+function activeForms(level){ // forms of the level, introduced batch by batch
+  const L=LEVELS[level-1];if(level===8)return ALLFORMS.slice();
+  const out=[];
+  for(const b of L.batches){out.push(...b);if(!b.every(f=>fs(f).box>=2))break}
+  return out;
+}
+function campaignPool(){
+  const u=S.unlocked;if(u>=8)return ALLFORMS.slice();
+  let out=[];for(let n=1;n<u;n++)out.push(...levelForms(n));
+  out.push(...activeForms(u));return out;
+}
+function checkUnlock(){
+  // new batch inside current level
+  if(S.unlocked<8){
+    const before=sess&&sess.mode==='campaign'?sess.lastActive:null;
+    const L=S.unlocked;
+    if(levelForms(L).every(ready)){
+      S.unlocked++;
+      toast('Nível '+S.unlocked+' desbloqueado: '+LEVELS[S.unlocked-1].name,'gold');sfx('unlock');
+    } else if(sess&&sess.mode==='campaign'){
+      const a=activeForms(L).length;
+      if(before!=null&&a>before){toast('Novas estruturas: '+activeForms(L).slice(before).join(', '),'gold');sfx('unlock')}
+      sess.lastActive=a;
+    }
+  }
+}
+function confCount(f){let n=0;for(const k in S.conf)if(k.startsWith(f+'>'))n+=S.conf[k];return n}
+function weight(f){
+  const r=fs(f);
+  if(isMastered(f))return 0.35;
+  const wrongs=r.hist.slice(-5).filter(x=>!x).length;
+  let w=1+(5-r.box)*1.2+wrongs*1.5+Math.min(2,confCount(f)/4);
+  if(r.att===0)w+=2.5;
+  return w;
+}
+function pickForm(pool){
+  // re-introduce a missed structure (different sentence) after a few questions
+  for(let i=0;i<sess.retest.length;i++){const t=sess.retest[i];if(t.due<=sess.qi&&pool.includes(t.f)){sess.retest.splice(i,1);return {f:t.f,avoid:t.avoid}}}
+  let ws=pool.map(f=>{let w=weight(f);if(f===sess.lastF&&pool.length>1)w*=0.12;return w});
+  let tot=ws.reduce((a,b)=>a+b,0),x=rnd()*tot;
+  for(let i=0;i<pool.length;i++){x-=ws[i];if(x<=0)return {f:pool[i]}}
+  return {f:pool[pool.length-1]};
+}
+function record(f,ok,rt,chosen){
+  const r=fs(f),wasM=isMastered(f);
+  r.att++;r.hist.push(ok?1:0);if(r.hist.length>20)r.hist.shift();
+  r.rtSum+=rt;r.rtN++;
+  if(ok){r.cor++;r.box=Math.min(5,r.box+1)}
+  else{r.box=Math.max(0,r.box-2);if(chosen&&chosen!==f)S.conf[f+'>'+chosen]=(S.conf[f+'>'+chosen]||0)+1}
+  S.answered++;S.correct+=ok?1:0;S.rtSum+=rt;S.rtN++;
+  const d=dayRec();d.q++;d.c+=ok?1:0;
+  if(!wasM&&isMastered(f)){toast('Dominado: '+cap(f)+' ✓','gold')}
+  checkUnlock();save();
+}
+
+/* ================= QUESTION GENERATION ================= */
+const tierOf=f=>{const b=fs(f).box;return b<2?0:b<4?1:2};
+function distractors(f,bad,nounCtx,n){
+  const F=FORMS[f],fam=BASES[F.b].fam;
+  const others=Object.keys(BASES).filter(b=>BASES[b].fam===fam&&b!==F.b);
+  const A=bad.filter(q=>q!==F.p).map(q=>C(q,F.b));
+  const Bv=nounCtx?others.map(b=>C(F.p,b)):[];
+  const D=nounCtx?others.flatMap(b=>bad.filter(q=>q!==F.p).map(q=>C(q,b))):[];
+  const Cn=!nounCtx?['isso','isto','aquilo'].filter(b=>b!==F.b).map(b=>C(F.p,b)):[];
+  let order=[...shuffle(A),...shuffle(Bv),...shuffle(D),...shuffle(Cn)];
+  // words the learner confuses with this one go first
+  const conf=order.filter(w=>S.conf[f+'>'+w]).sort((a,b)=>S.conf[f+'>'+b]-S.conf[f+'>'+a]);
+  order=[...conf,...order];
+  const out=[];for(const w of order)if(w&&w!==f&&!out.includes(w))out.push(w);
+  // keep a mix: at most 2 from the same bucket when possible
+  return out.slice(0,n);
+}
+function hintFor(f,tier){
+  const F=FORMS[f];
+  if(F.kind==='prep')return null;
+  const B=BASES[F.b];
+  if(tier===0)return F.p?F.p+' + '+F.b:F.b;
+  if(tier===1)return '? + '+F.b;
+  return FAMS[B.fam].list;
+}
+function genComp(f){
+  const F=FORMS[f],tier=tierOf(f),nOpt=tier===2?3:2;
+  let parts,en,note,key,opts,hint,extra={};
+  if(F.kind==='prep'){
+    const it=pick(PREPITEMS.filter(i=>i.a===f));
+    parts=it.t.split('___');en=it.en;key='P:'+it.t;extra.gl=it.gl;note=f+' = '+PREPGLOSS[f];
+    opts=shuffle(['em','de','por','para'].filter(x=>x!==f)).slice(0,nOpt);
+    hint=tier===0?it.gl:'em · de · por · para';
+  } else if(BASES[F.b].g==='n'){
+    const it=pick(NEUTRAL.filter(i=>i.a===f));
+    parts=it.t.split('___');en=it.en;key='N:'+it.t;note=it.note||'isso / isto / aquilo stand alone — no noun after them';
+    opts=distractors(f,it.bad,false,nOpt);hint=hintFor(f,tier);
+  } else {
+    const B=BASES[F.b],pl=!!B.pl;
+    const frames=FRAMES.filter(fr=>fr.p===F.p&&!(pl&&fr.noPl)&&fr.nouns.some(n=>NOUNS[n].g===B.g&&(!pl||NOUNS[n].pl)));
+    const fr=pick(frames);
+    const noun=pick(fr.nouns.filter(n=>NOUNS[n].g===B.g&&(!pl||NOUNS[n].pl)));
+    const N=NOUNS[noun],word=pl?N.pl:noun,fam=FAMS[B.fam];extra={noun,pl};
+    parts=fr.t.replace('{N}',word).split('{X}');
+    en=cap(fr.en.replace('{in}',N.in||'in').replace('{D}',fam.en).replace('{n}',(pl?N.enp:N.en)+fam.suf));
+    key=fr.id+':'+noun+':'+f;note=fr.note;
+    opts=distractors(f,fr.bad,true,nOpt);hint=hintFor(f,tier);
+  }
+  const options=shuffle([f,...opts]);
+  const xs=options.length===3?[330,640,950]:[250,505,775,1030];
+  const objs=options.map((w,i)=>({kind:pick(['pod','pod','asteroid']),color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''?cap(w):w,word:w,isT:w===f,fit:w,desc:cap(w),y:340+(i%2)*26}));
+  return {...extra,type:'comp',f,parts,ans:f,en,note,key,hint,scene:{act:'shoot',zones:false,objs,need:1}};
+}
+function zonesAvail(pool){const z=new Set();pool.forEach(x=>{const F=FORMS[x];if(F.b&&BASES[F.b].fam!=='art')z.add(FAMS[BASES[F.b].fam].zone)});return z}
+function canInstr(f,pool){const F=FORMS[f];if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
+
+const INSTR_DEM={
+ '':[{t:'Destrua {X} {N}.',en:'Destroy {D} {n}.',act:'shoot',nouns:{f:['nave','caixa'],m:['asteroide','satélite']},note:'destruir + direct object (no preposition)'},
+     {t:'Vá para {X} {N}.',en:'Go to {D} {n}.',act:'touch',nouns:{f:['estação','base'],m:['planeta']},note:'ir para = to go to (fly into it)'}],
+ em:[{t:'Atire {X} {N}.',en:'Shoot {D} {n}.',act:'shoot',nouns:{f:['nave','caixa'],m:['asteroide','satélite']},note:'atirar em = to shoot at'},
+     {t:'Pegue o {C} {X} {N}.',en:'Take the {c} in {D} {n}.',act:'touch',cargo:1,nouns:{f:['caixa'],m:['contêiner']},note:'em = in → fly into the container to take what is inside'}],
+ de:[{t:'Pegue a energia {X} {N}.',en:'Take the energy from {D} {n}.',act:'touch',orb:1,nouns:{f:['nave','estação'],m:['satélite']},note:'de = from → collect the energy orb next to it'}]
+};
+const INSTR_NEU={
+ '':{t:'Destrua {X}!',en:'Destroy {D}!',act:'shoot',note:'isso / isto / aquilo = an unnamed thing'},
+ em:{t:'Atire {X}!',en:'Shoot at {D}!',act:'shoot',note:'atirar em = to shoot at'},
+ de:{t:'Pegue a energia {X}!',en:'Take the energy from {D}!',act:'touch',orb:1,note:'de = from → collect the orb next to it'}
+};
+const CARGO={'cristal':{en:'crystal',icon:'crystal'},'combustível':{en:'fuel',icon:'fuel'}};
+const SHOOTNOUNS=['nave','asteroide','satélite','caixa'];
+
+function genDem(f,pool){
+  const F=FORMS[f],B=BASES[F.b],fam=B.fam,zone=FAMS[fam].zone,avail=zonesAvail(pool);avail.add(zone);
+  const neutral=B.g==='n';
+  const objs=[];let parts,en,note,key,act,nounOut=null;
+  if(neutral){
+    const T=INSTR_NEU[F.p];if(!T)return null;act=T.act;
+    parts=T.t.split('{X}');en=T.en.replace('{D}',FAMS[fam].en+FAMS[fam].suf);note=T.note;key='IN:'+f;
+    for(const z of avail){
+      const fz=ZONEFAM[z],w=C(F.p,baseFor(fz,'n'));
+      const o={kind:'anomaly',color:NEUTRALCOL,zone:z,isT:z===zone,fit:w,desc:baseFor(fz,'n')+' ('+(z==='ai'?'aí':z==='la'?'lá':'aqui')+')',hit:T.act==='shoot'};
+      objs.push(o);if(T.orb)objs.push({kind:'orb',color:'#7dffb0',parent:o,zone:z,isT:z===zone,fit:w,desc:'a energia '+C('de',baseFor(fz,'n')),touch:true});
+    }
+  } else {
+    const T=pick(INSTR_DEM[F.p]);act=T.act;
+    const noun=pick(T.nouns[B.g]);const N=NOUNS[noun];nounOut=noun;
+    let t=T.t,e=T.en;
+    let cargo=null;if(T.cargo){cargo=pick(Object.keys(CARGO));t=t.replace('{C}',cargo);e=e.replace('{c}',CARGO[cargo].en)}
+    parts=t.replace('{N}',noun).split('{X}');
+    en=e.replace('{D}',FAMS[fam].en).replace('{n}',N.en+FAMS[fam].suf);note=T.note;key='ID:'+f+':'+T.t+':'+noun;
+    const zl=z=>' ('+(z==='ai'?'aí':z==='la'?'lá':'aqui')+')';
+    const mk=(nn,z,isT,fit,bz)=>{const NN=NOUNS[nn];const o={kind:NN.k,noun:nn,color:NEUTRALCOL,zone:z,isT,fit,desc:bz+' '+nn+zl(z),cargo:T.cargo?CARGO[cargo].icon:null,touch:T.act==='touch'&&!T.orb};objs.push(o);
+      if(T.orb)objs.push({kind:'orb',color:'#7dffb0',parent:o,zone:z,isT,fit,desc:'a energia '+C('de',bz)+' '+nn+zl(z),touch:true});};
+    for(const z of avail){
+      const bz=baseFor(ZONEFAM[z],B.g);
+      mk(noun,z,z===zone,C(F.p,bz),bz);
+    }
+    // extra objects with a different noun, so the noun matters too
+    const extraPool=(T.act==='shoot'?SHOOTNOUNS:T.orb?['nave','estação','satélite']:T.cargo?['nave','asteroide']:['estação','base','planeta']).filter(n=>n!==noun&&NOUNS[n].k!==N.k);
+    const nExtra=avail.size===1?2:1;
+    for(let i=0;i<nExtra&&extraPool.length;i++){
+      const nn=extraPool.splice(Math.floor(rnd()*extraPool.length),1)[0];
+      const z=pick([...avail]);const bz=baseFor(ZONEFAM[z],NOUNS[nn].g);
+      if(T.cargo){objs.push({kind:NOUNS[nn].k,noun:nn,color:NEUTRALCOL,zone:z,isT:false,fit:null,desc:bz+' '+nn+zl(z),touch:true})}
+      else mk(nn,z,false,null,bz);
+    }
+  }
+  return {type:'instr',noun:nounOut,zone,f,parts,ans:f,en,note,key,hint:null,scene:{act,zones:true,objs,need:1}};
+}
+const INSTR_ART={
+ em:[{t:'Atire {X} {N} {A}.',en:'Shoot the {c} {n}.',act:'shoot',nouns:{f:['nave','caixa'],m:['asteroide','satélite','objeto']},note:'atirar em = to shoot at'},
+     {t:'Pegue {K} {X} {N} {A}.',en:'Take the {k} in the {c} {n}.',act:'touch',cargo:1,nouns:{f:['caixa'],m:['contêiner']},note:'em = in → fly into the container'}],
+ de:[{t:'Pegue a energia {X} {N} {A}.',en:'Take the energy from the {c} {n}.',act:'touch',orb:1,nouns:{f:['nave','estação'],m:['satélite']},note:'de = from → collect the orb next to it'}],
+ por:[{t:'Passe {X} {N} {A}.',en:'Fly through the {c} {n}.',act:'touch',nouns:{f:['nebulosa'],m:['anel','portal']},note:'passar por = to go through'}]
+};
+function genColor(f){
+  const F=FORMS[f],B=BASES[F.b],pl=!!B.pl;
+  const T=pick(INSTR_ART[F.p]);
+  const noun=pick(T.nouns[B.g]);const N=NOUNS[noun];
+  const cols=shuffle(Object.keys(COLORS)),c=cols[0];
+  const word=pl?N.pl:noun;
+  let cargo=null,K='';if(T.cargo){cargo=pick(Object.keys(CARGO));K=cargo==='cristal'?(pl?'os cristais':'o cristal'):'o combustível'}
+  const t=T.t.replace('{N}',word).replace('{A}',adj(c,B.g,pl)).replace('{K}',K);
+  const parts=t.split('{X}');
+  const en=T.en.replace('{c}',COLORS[c].en).replace('{n}',pl?N.enp:N.en).replace('{k}',cargo?(cargo==='cristal'&&pl?'crystals':CARGO[cargo].en):'');
+  const objs=[];const need=pl?2:1;
+  const kindOf=nn=>nn==='objeto'?pick(['ship','asteroid','sat','box']):NOUNS[nn].k;
+  const add=(nn,col,isT,desc)=>{const o={kind:kindOf(nn),noun:nn,color:COLORS[col].hex,isT,fit:null,desc,cargo:cargo?CARGO[cargo].icon:null,touch:T.act==='touch'&&!T.orb,hit:true};objs.push(o);
+    if(T.orb)objs.push({kind:'orb',color:'#7dffb0',parent:o,isT,fit:null,desc:'a energia '+desc.replace(/^o /,'do ').replace(/^a /,'da '),touch:true})};
+  const art=B.g==='m'?'o':'a';
+  for(let i=0;i<need;i++)add(noun,c,true,art+' '+noun+' '+adj(c,B.g,0));
+  // same noun, other colours
+  cols.slice(1,pl?3:4).forEach(col=>add(noun,col,false,art+' '+noun+' '+adj(col,B.g,0)));
+  // other noun in the target colour (noun must matter)
+  const pool=Object.values(T.nouns).flat().filter(n=>n!==noun&&!(noun==='objeto'||n==='objeto'));
+  if(noun!=='objeto'&&pool.length){const nn=pick(pool);add(nn,c,false,(NOUNS[nn].g==='m'?'o ':'a ')+nn+' '+adj(c,NOUNS[nn].g,0))}
+  // por scenes get a station of the same colour (confuse "passar por" vs "ir para")
+  if(F.p==='por'){objs.push({kind:'station',noun:'estação',color:COLORS[c].hex,isT:false,fit:'para',desc:'a estação '+adj(c,'f',0)+' (that would be "vá para")',touch:true,hit:true})}
+  return {type:'instr',noun,pl,color:c,f,parts,ans:f,en,note:T.note,key:'IA:'+f+':'+T.t+':'+noun+':'+c,hint:null,scene:{act:T.act,zones:false,objs,need}};
+}
+function genPara(){
+  const noun=pick(['estação','base','planeta']);const N=NOUNS[noun];
+  const cols=shuffle(Object.keys(COLORS)),c=cols[0];
+  const art=N.g==='m'?'o':'a';
+  const parts=['Vá ',' '+art+' '+noun+' '+adj(c,N.g,0)+'.'];
+  const objs=[{kind:N.k,noun,color:COLORS[c].hex,isT:true,desc:art+' '+noun+' '+adj(c,N.g,0),touch:true,hit:true}];
+  cols.slice(1,3).forEach(col=>objs.push({kind:N.k,noun,color:COLORS[col].hex,isT:false,desc:art+' '+noun+' '+adj(col,N.g,0),touch:true,hit:true}));
+  objs.push({kind:'ring',noun:'anel',color:COLORS[c].hex,isT:false,fit:'pelo',desc:'o anel '+adj(c,'m',0)+' (that would be "passe pelo")',touch:true,hit:true});
+  return {type:'instr',noun,color:c,f:'para',parts,ans:'para',en:'Go to the '+COLORS[c].en+' '+N.en+'.',note:'ir para = to go to (destination)',key:'IP:'+noun+':'+c,hint:null,scene:{act:'touch',zones:false,objs,need:1}};
+}
+function genInstr(f,pool){
+  if(f==='para')return genPara();
+  const F=FORMS[f];
+  if(BASES[F.b].fam==='art')return genColor(f);
+  return genDem(f,pool);
+}
+function makeQuestion(f,pool,avoid){
+  const ratio=ST.mode==='audio'?Math.max(.75,ST.mix):ST.mix;
+  let q=null;
+  for(let tries=0;tries<8;tries++){
+    q=null;
+    if(canInstr(f,pool)&&rnd()<ratio)q=genInstr(f,pool);
+    if(!q)q=genComp(f);
+    if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break;
+  }
+  sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
+  q.full=cap(q.parts[0]+q.ans+q.parts[1]);
+  return q;
+}
+
+/* ================= AUDIO ================= */
+const AU={ctx:null};
+function audioInit(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
+  try{
+    const c=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=c;
+    AU.sfx=c.createGain();AU.mus=c.createGain();AU.sfx.connect(c.destination);AU.mus.connect(c.destination);
+    const len=c.sampleRate*0.5,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=rnd()*2-1;AU.noise=buf;
+    setVols();AU.next=c.currentTime+0.1;AU.step=0;setInterval(musicTick,50);
+  }catch(e){AU.ctx=null}
+}
+function setVols(){if(!AU.ctx)return;AU.sfx.gain.value=ST.sfx*0.9;AU.mus.gain.value=ST.music*0.5}
+function tone(f,d,type,vol,to,when,dest){
+  const c=AU.ctx;if(!c)return;const t=when||c.currentTime;
+  const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(dest||AU.sfx);o.start(t);o.stop(t+d+0.02);
+}
+function noise(d,vol,freq,when,dest){
+  const c=AU.ctx;if(!c)return;const t=when||c.currentTime;
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(60,freq/8),t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(dest||AU.sfx);s.start(t);s.stop(t+d);
+}
+function sfx(n){
+  if(!AU.ctx||ST.sfx<=0)return;const t=AU.ctx.currentTime;
+  if(n==='laser')tone(1100,0.08,'square',0.05,260);
+  else if(n==='boom')noise(0.45,0.5,1800);
+  else if(n==='ok')[523,659,784,1047].forEach((f,i)=>tone(f,0.14,'triangle',0.16,0,t+i*0.06));
+  else if(n==='bad'){tone(180,0.32,'sawtooth',0.12,80);noise(0.2,0.2,500)}
+  else if(n==='get')tone(620,0.14,'sine',0.2,1240);
+  else if(n==='ui')tone(520,0.05,'square',0.04);
+  else if(n==='unlock')[392,523,659,784,1047].forEach((f,i)=>tone(f,0.2,'triangle',0.13,0,t+i*0.08));
+  else if(n==='ping')tone(1500,0.06,'sine',0.06);
+}
+const mN=n=>440*Math.pow(2,(n-69)/12);
+const BASS=[45,0,45,0,52,0,45,0,41,0,41,0,48,0,43,0];
+const CHORDS=[[57,60,64],[57,60,64],[53,57,60],[55,59,62]];
+function musicTick(){
+  const c=AU.ctx;if(!c||ST.music<=0||c.state!=='running')return;
+  if(AU.next<c.currentTime)AU.next=c.currentTime+0.05;
+  while(AU.next<c.currentTime+0.2){
+    const s=AU.step%64,t=AU.next,bar=Math.floor(s/16),st=s%16;
+    const b=BASS[st];if(b)tone(mN(b-(bar===2?4:bar===3?2:0)),0.22,'triangle',0.32,0,t,AU.mus);
+    if(st%2===0){const ch=CHORDS[bar];tone(mN(ch[(st/2)%3]+12),0.12,'square',0.035,0,t,AU.mus)}
+    if(st%4===2)noise(0.04,0.08,7000,t,AU.mus);
+    AU.next+=0.135;AU.step++;
+  }
+}
+
+/* ================= SPEECH ================= */
+const TTS={ok:'speechSynthesis' in window,voices:[],voice:null,last:null};
+function loadVoices(){
+  if(!TTS.ok)return;
+  const all=speechSynthesis.getVoices();
+  TTS.voices=all.filter(v=>/^pt/i.test(v.lang));
+  const br=TTS.voices.filter(v=>/pt[-_]BR/i.test(v.lang));
+  TTS.voice=TTS.voices.find(v=>v.name===ST.voice)||br.find(v=>/francisca/i.test(v.name)&&/natural/i.test(v.name))||br.find(v=>/natural/i.test(v.name))||br.find(v=>/google/i.test(v.name))||br[0]||TTS.voices[0]||null;
+  const sel=$('#o-voice');if(sel){sel.innerHTML=TTS.voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">— nenhuma voz em português —</option>';if(TTS.voice)sel.value=TTS.voice.name}
+  const w=$('#voicewarn');if(w)w.textContent=!TTS.ok?'This browser has no text-to-speech.':!TTS.voices.length?'No Portuguese voice found. Chrome/Edge usually include one ("Google português do Brasil" / "Microsoft Francisca"); on Windows add it under Settings → Time & language → Speech.':!TTS.voices.some(v=>/BR/i.test(v.lang))?'Only European Portuguese voices found — pronunciation will not be Brazilian.':'';
+}
+if(TTS.ok){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(list){
+  if(!TTS.ok||ST.mode==='text')return;
+  TTS.last=list;speechSynthesis.cancel();
+  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;speechSynthesis.speak(u)});
+}
+function replay(){if(G.q){if(G.phase==='active'||G.phase==='arrive'||G.phase==='retry')speakQ(G.q);else speak([G.q.full])}}
+function speakQ(q){
+  if(q.type==='instr')speak([q.full]);
+  else speak(q.parts[0].trim()?[q.parts[0].trim()+' …',q.parts[1].trim()||'']:['…',q.parts[1].trim()]);
+}
+
+/* ================= INPUT ================= */
+const keys=new Set();let shootHeld=false;
+const pad={btn:[],ax:[0,0],has:false,navT:0};
+addEventListener('keydown',e=>{
+  audioInit();
+  const k=e.key;
+  if(G.state==='play'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
+  if(e.repeat&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return;
+  keys.add(k.toLowerCase());
+  if(k==='f'||k==='F'){toggleFS();return}
+  if(G.state==='play'&&G.explainOpen){
+    if(k===' '||k==='Escape'||k==='e'||k==='E'||k==='Enter'){closeExplain();if(k===' ')advance()}
+    return;
+  }
+  if(G.state==='play'){
+    if(k==='e'||k==='E')openExplain();
+    else if(k==='Escape'||k==='p'||k==='P')pauseGame();
+    else if(k==='r'||k==='R')replay();
+    else if(k==='Enter'){if(G.phase==='retry')skipRetry();else advance()}
+    else if(k===' ')advance();
+  } else if(G.state==='paused'&&(k==='Escape'||k==='p'||k==='P'))resumeGame();
+  else if(k==='Escape'){const b=visScreen()&&visScreen().querySelector('[data-back]');if(b)b.click()}
+});
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('blur',()=>keys.clear());
+addEventListener('pointerdown',audioInit);
+function visScreen(){return $$('.screen').find(s=>!s.classList.contains('hidden'))}
+function pollPad(dt){
+  const gps=navigator.getGamepads?navigator.getGamepads():[];let gp=null;for(const g of gps)if(g&&g.connected){gp=g;break}
+  pad.has=!!gp;if(!gp){pad.ax=[0,0];return}
+  const prev=pad.btn;const cur=gp.buttons.map(b=>b.pressed);pad.btn=cur;
+  const pressed=i=>cur[i]&&!prev[i];
+  let ax=gp.axes[0]||0,ay=gp.axes[1]||0;if(Math.hypot(ax,ay)<0.22){ax=0;ay=0}
+  if(cur[14])ax=-1;if(cur[15])ax=1;if(cur[12])ay=-1;if(cur[13])ay=1;
+  pad.ax=[ax,ay];
+  if(cur.some((b,i)=>b&&!prev[i]))audioInit();
+  if(G.state==='play'){
+    if(G.explainOpen){if(pressed(2)||pressed(1)||pressed(0)){closeExplain();if(pressed(0))advance()}return}
+    if(pressed(2)){openExplain();return}
+    if(pressed(9))pauseGame();if(pressed(3)||pressed(8))replay();if(pressed(1)){if(G.phase==='retry')skipRetry();else advance()}if(pressed(0))advance();
+  } else {
+    if(G.state==='paused'&&pressed(9)){resumeGame();return}
+    const scr=visScreen();if(!scr)return;
+    pad.navT-=dt;
+    let dir=0;if(ay<-0.5)dir=-1;else if(ay>0.5)dir=1;let hz=0;if(ax<-0.5)hz=-1;else if(ax>0.5)hz=1;
+    if((dir||hz)&&pad.navT<=0){pad.navT=0.2;menuNav(scr,dir,hz)}
+    if(!dir&&!hz)pad.navT=0;
+    if(pressed(0)){const a=document.activeElement;if(a&&scr.contains(a)){if(a.tagName==='SELECT'){a.selectedIndex=(a.selectedIndex+1)%a.options.length;a.dispatchEvent(new Event('change'))}else a.click()}else menuNav(scr,1,0)}
+    if(pressed(1)){const b=scr.querySelector('[data-back]');if(b)b.click();else if(G.state==='paused')resumeGame()}
+  }
+}
+function menuNav(scr,dir,hz){
+  const els=[...scr.querySelectorAll('button,input,select')].filter(e=>e.offsetParent!==null);
+  if(!els.length)return;const a=document.activeElement;let i=els.indexOf(a);
+  if(i>=0&&hz){
+    if(a.type==='range'){const st=+a.step||0.1;a.value=clamp(+a.value+hz*st,+a.min,+a.max);a.dispatchEvent(new Event('input'));return}
+    if(a.tagName==='SELECT'){a.selectedIndex=clamp(a.selectedIndex+hz,0,a.options.length-1);a.dispatchEvent(new Event('change'));return}
+  }
+  const d=dir||hz;i=i<0?0:clamp(i+d,0,els.length-1);els[i].focus();els[i].scrollIntoView({block:'nearest'});sfx('ui');
+}
+
+/* ================= GAME STATE ================= */
+const cv=$('#cv'),ctx=cv.getContext('2d');let K=1;
+const G={state:'menu',q:null,objs:[],bullets:[],parts:[],pops:[],player:{x:640,y:640},shake:0,cd:0,phase:'',pt:0,warp:0};
+let sess=null;
+const ZY={la:232,ai:362,aqui:492},ZSC={la:0.66,ai:0.92,aqui:1.18};
+const BASER={ship:34,asteroid:34,station:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
+const HQ=()=>ST.quality!=='low';
+
+function startRun(mode,arg){
+  let poolFn,label;
+  if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
+  else if(mode==='level'){const p=levelForms(arg);poolFn=()=>p;label=()=>'Nível '+arg+(arg===8?' · misturado':'')}
+  else if(mode==='custom'){const p=S.custom.slice();poolFn=()=>p;label=()=>'Seleção · '+p.length+' estruturas'}
+  else {const p=weakest();poolFn=()=>p;label=()=>'Pontos fracos · '+p.slice(0,4).join(', ')+(p.length>4?'…':'')}
+  sess={mode,arg,poolFn,label,qi:0,N:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null};
+  G.state='play';G.objs=[];G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
+  showScreen(null);$('#hud').classList.remove('hidden');updHud();
+  nextQuestion();
+}
+function weakest(){
+  const tried=ALLFORMS.filter(f=>fs(f).att>0);
+  const score=f=>{const r=fs(f);return recentAcc(r,10)*0.7+r.box/5*0.3-Math.min(0.3,confCount(f)/20)};
+  let out=tried.sort((a,b)=>score(a)-score(b)).filter(f=>!isMastered(f)).slice(0,6);
+  if(out.length<3)out=campaignPool().sort((a,b)=>fs(a).box-fs(b).box).slice(0,6);
+  return out;
+}
+function nextQuestion(){
+  if(sess.qi>=sess.N){endRun();return}
+  sess.qi++;
+  const pool=sess.poolFn();
+  const pk=pickForm(pool);
+  const q=makeQuestion(pk.f,pool,pk.avoid);sess.lastF=pk.f;
+  q.hits=0;q.firstRt=null;q.limit=computeLimit(q);
+  G.q=q;G.phase='arrive';G.pt=0;G.warp=1;$('#cont').classList.add('hidden');$('#whyb').classList.add('hidden');$('#tfill').style.width='100%';
+  buildObjs(q);
+  renderPanel('ask');updHud();
+  speakQ(q);
+}
+function computeLimit(q){
+  if(ST.timed!=='adaptive')return Infinity;
+  const r=fs(q.f),h=sess.hist.slice(-10),acc=h.length?h.reduce((a,b)=>a+b,0)/h.length:0.5;
+  const avgRt=sess.rts.length?sess.rts.slice(-10).reduce((a,b)=>a+b,0)/Math.min(10,sess.rts.length):10;
+  let L=34-r.box*3-acc*9-(avgRt<4?3:0);
+  if(q.type==='instr')L+=4;if(ST.mode==='audio')L+=4;
+  return clamp(L,8,34)/ST.gs;
+}
+function buildObjs(q){
+  const sc=q.scene;const slots={la:shuffle([220,480,740,1000]),ai:shuffle([220,480,740,1000]),aqui:shuffle([220,480,740,1000])};
+  const zlist=['la','ai','aqui'];
+  G.objs=[];
+  const main=sc.objs.filter(o=>o.kind!=='orb');
+  if(!sc.zones&&q.type==='instr'){ // colour scenes: spread over all rows
+    const all=shuffle(zlist.flatMap(z=>[220,480,740,1000].map(x=>({z,x}))));
+    main.forEach((o,i)=>{o.zone=all[i].z;o.x=all[i].x});
+  }
+  main.forEach(o=>{
+    if(q.type==='instr'){if(sc.zones){o.x=slots[o.zone].pop()}o.x+=(rnd()-0.5)*40}
+    o.ty=q.type==='comp'?o.y:ZY[o.zone]+(rnd()-0.5)*16;
+    o.sc=q.type==='comp'?1:sc.zones?ZSC[o.zone]:0.95;
+  });
+  sc.objs.forEach((o,i)=>{
+    if(o.kind==='orb'){o.sc=o.parent.sc;o.dx=(BASER[o.parent.kind]*o.parent.sc+22);o.x=o.parent.x+o.dx;o.ty=o.parent.ty}
+    o.r=BASER[o.kind]*o.sc;o.y=-90-i*30;o.vy=0;o.ang=rnd()*6.28;o.spin=(rnd()-0.5)*1.2;o.bob=rnd()*6.28;
+    o.dead=false;o.done=false;o.dim=false;o.flash=0;o.alpha=1;
+    if(o.kind==='asteroid'||(o.kind==='pod'&&false)){o.verts=[];const n=10;for(let k=0;k<n;k++)o.verts.push(0.75+rnd()*0.3)}
+    if(o.kind==='asteroid'&&!o.verts){}
+    G.objs.push(o);
+  });
+}
+function answer(o,how){
+  if(!(G.phase==='active'||G.phase==='retry'))return;
+  const q=G.q,rt=(now()-q.t0)/1000;
+  if(q.firstRt==null)q.firstRt=rt;
+  const actOk=how==='shot'?q.scene.act==='shoot':q.scene.act==='touch';
+  if(o.isT&&actOk){
+    o.done=true;
+    if(how==='shot'){boom(o.x,o.y,o.color,o.r);sfx('boom')}else{sparkle(o.x,o.y,o.color);sfx('get')}
+    if(o.parent){o.parent.done=true}
+    q.hits++;
+    if(q.hits<q.scene.need){pop(o.x,o.y-30,'1/'+q.scene.need,'#fff');return}
+    resolve();
+  } else wrong(o,how);
+}
+function resolve(){
+  const q=G.q,first=G.phase==='active';
+  if(first){
+    const rt=q.firstRt;
+    record(q.f,true,rt,null);
+    sess.correct++;sess.answered++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo);sess.rts.push(rt);sess.hist.push(1);
+    const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
+    const pts=Math.round((100+Math.max(0,Math.round(60*(1-rt/8))))*mult);
+    sess.score+=pts;pop(G.player.x,G.player.y-50,'+'+pts,'#4dff9a');
+  }
+  sfx('ok');
+  G.phase='resolved';G.pt=0;G.resDelay=(first?1.9:1.2)/Math.sqrt(ST.gs);
+  renderPanel(first?'ok':'retryok');updHud();showWhy();$('#cont').classList.toggle('hidden',ST.adv!=='space');
+  if(ST.readFull)speak([q.full]);
+}
+function wrong(o,how){
+  const q=G.q;
+  if(o){
+    if(o.isT){o.flash=0.6}
+    else if(how==='shot'){o.dead=true;boom(o.x,o.y,'#777',o.r*0.7);G.objs.forEach(c=>{if(c.parent===o){c.parent=null}})}
+    else{o.dim=true;o.touch=false}
+  }
+  G.shake=0.35;sfx('bad');
+  if(G.phase==='active'){
+    const rt=q.firstRt||((now()-q.t0)/1000);
+    record(q.f,false,rt,o?o.fit||o.word:null);
+    sess.answered++;sess.combo=0;sess.rts.push(rt);sess.hist.push(0);
+    sess.score=Math.max(0,sess.score-25);
+    sess.missed[q.f]=(sess.missed[q.f]||0)+1;
+    sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key});
+    G.phase='retry';G.wrongObj=o;G.wrongHow=how;
+    pop(o?o.x:640,(o?o.y:400)-30,'-25','#ff5a6e');
+    renderPanel('bad');updHud();showWhy();
+  }
+}
+function skipRetry(){if(G.phase==='retry'){G.phase='resolved';G.pt=0;G.resDelay=0.3;$('#cont').classList.toggle('hidden',ST.adv!=='space')}}
+function canExplain(){return G.q&&(G.phase==='resolved'||G.phase==='retry')}
+function showWhy(){$('#whyb').classList.toggle('hidden',!canExplain())}
+function advance(){if(G.explainOpen)return;if(G.phase==='resolved'&&ST.adv==='space'&&G.pt>0.35){G.phase='leave';G.pt=0;G.warp=1.6;$('#cont').classList.add('hidden')}}
+function endRun(){
+  G.state='summary';$('#hud').classList.add('hidden');speechSynthesis&&TTS.ok&&speechSynthesis.cancel();
+  const acc=sess.answered?Math.round(sess.correct/sess.answered*100):0;
+  const avg=sess.rts.length?(sess.rts.reduce((a,b)=>a+b,0)/sess.rts.length).toFixed(1):'—';
+  S.highs.push({score:sess.score,acc,date:today(),mode:sess.label()});S.highs.sort((a,b)=>b.score-a.score);S.highs=S.highs.slice(0,10);
+  const isHigh=S.highs[0]&&S.highs[0].score===sess.score&&sess.score>0;
+  save();
+  const missed=Object.keys(sess.missed);
+  $('#sumbody').innerHTML=`<div class="grid">
+   <div class="card"><div class="big">${sess.score}</div><div class="lab">pontos${isHigh?' · <b style="color:var(--yl)">novo recorde!</b>':''}</div></div>
+   <div class="card"><div class="big">${acc}%</div><div class="lab">acertos de primeira (${sess.correct}/${sess.answered})</div></div>
+   <div class="card"><div class="big">${avg}s</div><div class="lab">tempo médio de resposta</div></div>
+   <div class="card"><div class="big">x${sess.maxCombo}</div><div class="lab">maior combo</div></div></div>
+   ${missed.length?`<h3>Para revisar</h3><table><tr><th>Estrutura</th><th>O que é</th><th class="n">Erros</th></tr>${missed.map(f=>{const x=explain(f);return `<tr><td><b>${esc(x.eq)}</b></td><td>${esc(x.txt)}</td><td class="n">${sess.missed[f]}</td></tr>`}).join('')}</table>`:'<h3>Nenhum erro nesta rodada. Excelente!</h3>'}
+   <p class="sub">Nível de campanha: ${S.unlocked} — ${esc(LEVELS[S.unlocked-1].name)}</p>`;
+  showScreen('summary');
+}
+function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');TTS.ok&&speechSynthesis.cancel()}
+function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}
+function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;save();showScreen('menu')}
+
+/* ================= PANEL / HUD ================= */
+function hl(q,cls){return esc(q.parts[0])+`<b class="${cls||''}">${esc(q.parts[0]===''?cap(q.ans):q.ans)}</b>`+esc(q.parts[1])}
+/* ---------- friendly English explanation ---------- */
+const GNAME={m:'masculine',f:'feminine'};
+const FAMTIP={
+ est:'The <span class="k">est-</span> words (este, esta, isto) mean <i>this</i>: something right here, next to the speaker (<b>aqui</b>).',
+ ess:'The <span class="k">ess-</span> words (esse, essa, isso) mean <i>that</i>: something near the person you are talking to, or something just mentioned (<b>aí</b>). In casual Brazilian speech people also use them for <i>this</i>.',
+ aq:'The <span class="k">aquel-</span> words (aquele, aquela, aquilo) mean <i>that over there</i>: something far from both of you (<b>lá</b>).'
+};
+const PREPTIP={
+ em:'<b>Em</b> is about <i>where</i> or <i>when</i>: em casa, em Curitiba, em 1995, em cinco minutos.',
+ de:'<b>De</b> is about where something comes from, what it is made of, or what belongs to what: sou de Salvador, um copo de água. Some verbs also always need it: precisar de, gostar de, ter medo de.',
+ por:'<b>Por</b> covers reasons (por amor), exchanges (vinte reais por isso), "per" (por semana), who did something (escrito por) and thanks (obrigado por).',
+ para:'<b>Para</b> points <i>forward</i> to a goal: who gets something (para você), where you are going (para a praia), why you do something (para comprar) or a deadline (para sexta).'
+};
+const ACTION={Atire:'<i>Atire</i> means "shoot", so you fire at it.',Destrua:'<i>Destrua</i> means "destroy", so you shoot it.',Pegue:'<i>Pegue</i> means "take / grab", so you fly into it to collect it (shooting it would destroy it).',Passe:'<i>Passe</i> means "go / pass", and <i>passar por</i> is "go through", so you fly through it.','Vá':'<i>Vá</i> means "go", and <i>ir para</i> is "go to", so you fly to it.'};
+function splitWord(w){
+  if(FORMS[w]&&FORMS[w].kind==='prep')return {prep:w};
+  if(BASES[w])return {p:'',b:w};
+  for(const p of ['em','de','por'])for(const b in BASES)if(C(p,b)===w)return {p,b};
+  return null;
+}
+function whyWrong(w,q){
+  const A=FORMS[q.ans];
+  if(A.kind==='prep')return `<b>${esc(cap(w))}</b> means ${esc(PREPGLOSS[w]||'')}, which isn't the idea here.`;
+  const x=splitWord(w);if(!x)return `<b>${esc(cap(w))}</b> doesn't fit here.`;
+  const B=BASES[x.b],B0=BASES[A.b],why=[];
+  if(x.p!==A.p){
+    if(!A.p)why.push(`it adds the preposition <b>${x.p}</b>, but this sentence doesn't need one`);
+    else if(!x.p)why.push(`it's missing the <b>${A.p}</b> that the verb needs`);
+    else why.push(`it has <b>${x.p}</b> (${PREP_EN[x.p]}) inside, but here you need <b>${A.p}</b>`);
+  }
+  if(x.b!==A.b){
+    if(B.fam!==B0.fam&&B0.fam!=='art')why.push(`it's an ${B.fam==='est'?'est-':B.fam==='ess'?'ess-':'aquel-'} word, a different distance`);
+    else if(B.g==='n'&&B0.g!=='n')why.push(`it's the neutral form, and neutral words (isso, isto, aquilo) can never go in front of a noun`);
+    else if(B.g!==B0.g&&q.noun)why.push(`it's ${GNAME[B.g]}, but <i>${esc(q.noun)}</i> is ${GNAME[B0.g]}`);
+    else if(B.g!==B0.g)why.push(`it's ${GNAME[B.g]||'neutral'}, but you need the ${GNAME[B0.g]||'neutral'} form`);
+    if(B.fam==='art'&&!!B.pl!==!!B0.pl)why.push(`it's ${B.pl?'plural':'singular'}, but there is ${B0.pl?'more than one':'only one'}`);
+  }
+  const eq=x.p?` (${x.p} + ${x.b})`:'';
+  return `<b>${esc(cap(w))}</b>${eq}: ${why.join('; ')||'doesn\'t fit here'}.`;
+}
+function verbLine(q,p){
+  const n=q.note||'';const i=n.indexOf(' = ');
+  if(i<0)return esc(cap(n))+'.';
+  const lhs=n.slice(0,i),rhs=n.slice(i+3);
+  if(lhs===p)return `Here <b>${p}</b> means <i>${esc(rhs)}</i>.`;
+  if(lhs.endsWith(' '+p))return `The verb <i>${esc(lhs.slice(0,-p.length-1))}</i> goes with <b>${p}</b> here: <i>${esc(lhs)}</i> = ${esc(rhs)}. That pairing is just how Portuguese builds it, so it's worth learning the verb and its preposition together as one chunk.`;
+  return esc(n)+'.';
+}
+function friendly(q){
+  const a=q.ans,F=FORMS[a],out=[];
+  out.push(`<h2>Por que <span style="color:var(--ink)">${esc(cap(a))}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`);
+  if(q.type==='instr'){const v=q.full.split(' ')[0];if(ACTION[v])out.push(`<p><b>What to do:</b> ${ACTION[v]}</p>`)}
+  if(F.kind==='prep'){
+    out.push(`<p><b>Why ${a}?</b> In this sentence <b>${a}</b> means <i>${esc(q.gl||PREPGLOSS[a])}</i>.</p><p>${PREPTIP[a]}</p>`);
+    if(a==='por'||a==='para')out.push(`<p><b>Handy trick:</b> <i>por</i> looks back at a cause or a route; <i>para</i> looks forward to a goal or a destination.</p>`);
+  } else {
+    const B=BASES[F.b];
+    if(F.p)out.push(`<p><b>Why ${F.p}?</b> ${verbLine(q,F.p)}</p>`);
+    else if(q.type==='instr'&&a!=='para'&&q.full.startsWith('Vá'))out.push(`<p><b>Why no contraction?</b> The preposition here is <i>para</i>, and <i>para</i> never merges with the next word: <i>para aquela</i>, not one word.</p>`);
+    else out.push(`<p><b>Why no preposition?</b> ${q.note?esc(cap(q.note))+'. ':''}The word goes straight in, with nothing glued to the front.</p>`);
+    if(B.fam==='art'){
+      out.push(`<p><b>Why ${F.b}?</b> ${q.noun?`<i>${esc(q.noun)}</i> is ${GNAME[B.g]}`:`The noun is ${GNAME[B.g]}`}${B.pl?' and plural (there is more than one)':' and singular'}, so "the" is <b>${F.b}</b>.${q.color?` The colour word agrees with it too: <i>${esc(adj(q.color,B.g,B.pl))}</i>.`:''}</p>`);
+    } else if(B.g==='n'){
+      out.push(`<p><b>Why ${F.b}?</b> No noun comes after it. You're pointing at a thing or an idea without naming it, so you use the neutral form <b>${F.b}</b>. Neutral forms never go in front of a noun.</p><p>${FAMTIP[B.fam]}</p>`);
+    } else {
+      out.push(`<p><b>Why ${F.b}?</b> ${q.noun?`<i>${esc(q.noun)}</i> is ${GNAME[B.g]} (${B.g==='f'?'a':'o'} ${esc(q.noun)})`:`The noun is ${GNAME[B.g]}`}, so you need the ${GNAME[B.g]} form.</p><p>${FAMTIP[B.fam]}${q.zone?` In the game, that's the <b>${q.zone==='ai'?'AÍ':q.zone==='la'?'LÁ':'AQUI'}</b> zone.`:''}</p>`);
+    }
+    if(F.p)out.push(`<p><b>The glue:</b> <i>${F.p} + ${F.b}</i> always join into one word: <b>${a}</b>. You'd never write "${F.p} ${F.b}" as two words.</p>`);
+  }
+  if(q.type==='comp'){
+    const others=q.scene.objs.map(o=>o.word).filter(w=>w!==a);
+    if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>'<li>'+whyWrong(w,q)+'</li>').join('')}</ul>`);
+  }
+  const x=explain(a);out.push(`<p class="sum">${esc(x.eq)}</p>`);
+  return out.join('');
+}
+function openExplain(){if(!canExplain())return;$('#exbody').innerHTML=friendly(G.q);$('#explain').classList.remove('hidden');G.explainOpen=true;sfx('ui');setTimeout(()=>$('#exclose').focus({preventScroll:true}),20)}
+function closeExplain(){$('#explain').classList.add('hidden');G.explainOpen=false}
+$('#whyb').onclick=openExplain;$('#exclose').onclick=closeExplain;
+function renderPanel(kind){
+  const q=G.q,p=$('#panel'),qt=$('#qtext'),qh=$('#qhint'),fb=$('#fb');
+  p.className='';fb.innerHTML='';
+  const hideText=ST.mode==='audio'&&(kind==='ask');
+  if(kind==='ask'){
+    if(hideText){qt.innerHTML='<span style="color:var(--cy)">Ouça a instrução</span> <span style="font-size:20px;color:var(--dim)">— R / Y para repetir</span>';}
+    else if(q.type==='comp')qt.innerHTML=esc(q.parts[0])+'<span class="blank">&nbsp;</span>'+esc(q.parts[1]);
+    else qt.innerHTML=esc(cap(q.full));
+    qh.textContent=q.hint?'('+q.hint+')':'';
+    if(hideText&&q.type==='comp'){qt.innerHTML='<span style="color:var(--cy)">Ouça a frase</span> <span style="font-size:20px;color:var(--dim)">— complete a lacuna</span>'}
+  } else if(kind==='ok'||kind==='retryok'){
+    p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
+    const x=explain(q.ans);
+    fb.innerHTML=`<div class="eq g">✔ ${esc(x.eq)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span></div><div class="en">${esc(q.en)}</div>`;
+  } else if(kind==='bad'){
+    p.className='bad';qt.innerHTML=hl(q);qh.textContent='';
+    const o=G.wrongObj,x=explain(q.ans);let first='';
+    if(!o)first='<div class="r">⏱ Tempo esgotado</div>';
+    else if(q.type==='comp'){const w=explainLabel(o.word);first=`<div class="r">✘ ${esc(w.eq)}${w.txt?' · '+esc(w.txt):''}</div>`}
+    else if(o.isT)first=`<div class="r">✘ Right target, wrong action: ${q.scene.act==='touch'?'fly into it — don\'t shoot.':'shoot it.'}</div>`;
+    else first=`<div class="r">✘ Você escolheu: ${esc(o.desc||'')}</div>`;
+    fb.innerHTML=`${first}<div class="eq g">✔ ${esc(x.eq)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span></div>${q.note?`<div class="note">${esc(q.note)}</div>`:''}<div class="en">${esc(q.en)} <span style="color:#6f70a3;font-style:normal">— hit the marked target to continue (Enter / B skips)</span></div>`;
+    if(ST.mode!=='text')speak([q.full]);
+  }
+  $('#tbar').classList.toggle('hidden',!(isFinite(q.limit)&&kind==='ask'));
+}
+function updHud(){
+  if(!sess)return;
+  $('#score').textContent=sess.score;
+  const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
+  $('#combo').textContent='x'+mult.toFixed(1)+' · '+sess.combo;
+  $('#qn').textContent=Math.min(sess.qi,sess.N)+'/'+sess.N;
+  $('#mlab').textContent=sess.label();
+}
+function toast(msg,cls){const t=document.createElement('div');t.className='toast '+(cls||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3800)}
+
+/* ================= UPDATE ================= */
+let saveT=0;
+function update(dt){
+  const gs=ST.gs,q=G.q;
+  sess.time+=dt;S.time+=dt;dayRec().t+=dt;saveT+=dt;if(saveT>10){saveT=0;save()}
+  if(G.explainOpen)return;
+  // player
+  let mx=0,my=0;
+  if(keys.has('arrowleft')||keys.has('a'))mx-=1;if(keys.has('arrowright')||keys.has('d'))mx+=1;
+  if(keys.has('arrowup')||keys.has('w'))my-=1;if(keys.has('arrowdown')||keys.has('s'))my+=1;
+  if(pad.has&&(pad.ax[0]||pad.ax[1])){mx=pad.ax[0];my=pad.ax[1]}
+  const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
+  const P=G.player,sp=470*gs;P.x=clamp(P.x+mx*sp*dt,40,1240);P.y=clamp(P.y+my*sp*dt,190,690);P.tilt=mx;
+  // shooting
+  G.cd-=dt;
+  const shoot=keys.has(' ')||keys.has('j')||keys.has('z')||(pad.has&&(pad.btn[0]||pad.btn[7]));
+  if(shoot&&G.cd<=0&&G.phase!=='arrive'&&G.phase!=='resolved'&&G.phase!=='leave'){G.cd=0.2/gs;G.bullets.push({x:P.x,y:P.y-30,v:1150*gs});sfx('laser')}
+  for(const b of G.bullets){b.y-=b.v*dt;
+    if(G.phase==='active'||G.phase==='retry')for(const o of G.objs){if(o.dead||o.done||o.dim||o.y<20)continue;
+      if(Math.abs(b.x-o.x)<o.r&&Math.abs(b.y-o.y)<o.r){b.y=-99;answer(o,'shot');break}}}
+  G.bullets=G.bullets.filter(b=>b.y>-50);
+  // touch
+  if((G.phase==='active'||G.phase==='retry')&&q.scene.act==='touch'){
+    for(const o of G.objs){if(!o.touch||o.dead||o.done||o.dim)continue;
+      const d=Math.hypot(P.x-o.x,P.y-o.y),th=o.kind==='orb'?o.r+22:Math.max(o.r*0.7,24);
+      if(d<th){answer(o,'touch');break}}
+  }
+  // objects
+  G.pt+=dt;
+  for(const o of G.objs){
+    o.ang+=o.spin*dt;o.bob+=dt*1.6;o.flash=Math.max(0,o.flash-dt);
+    if(G.phase==='arrive'||G.phase==='active'||G.phase==='retry'||G.phase==='resolved'){o.y+=(o.ty-o.y)*Math.min(1,dt*4.5*gs)}
+    else {o.vy+=1400*dt;o.y+=o.vy*dt}
+    if(o.parent){o.x=o.parent.x+o.dx}
+  }
+  if(G.phase==='arrive'&&G.pt>1.0/gs){G.phase='active';q.t0=now();G.pt=0}
+  if(G.phase==='active'&&isFinite(q.limit)){const el=(now()-q.t0)/1000;$('#tfill').style.width=clamp(100-el/q.limit*100,0,100)+'%';if(el>q.limit)wrong(null,'time')}
+  if(G.phase==='resolved'&&ST.adv!=='space'&&G.pt>G.resDelay){G.phase='leave';G.pt=0;G.warp=1.6}
+  if(G.phase==='leave'&&G.pt>0.55){nextQuestion()}
+  // fx
+  for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.98;p.vy*=0.98;p.life-=dt}
+  G.parts=G.parts.filter(p=>p.life>0);
+  for(const p of G.pops){p.y-=40*dt;p.life-=dt}G.pops=G.pops.filter(p=>p.life>0);
+  G.shake=Math.max(0,G.shake-dt);
+}
+function boom(x,y,col,r){const n=HQ()?36:14;for(let i=0;i<n;i++){const a=rnd()*6.28,s=60+rnd()*280;G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:0.4+rnd()*0.5,max:0.9,col:i%3?col:'#fff',sz:2+rnd()*3})}G.parts.push({x,y,ring:1,life:0.35,max:0.35,col,r})}
+function sparkle(x,y,col){const n=HQ()?24:10;for(let i=0;i<n;i++){const a=rnd()*6.28,s=40+rnd()*160;G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,life:0.5+rnd()*0.4,max:0.9,col:i%2?col:'#fff',sz:2+rnd()*2})}}
+function pop(x,y,txt,col){G.pops.push({x,y,txt,col,life:1.1})}
+
+/* ================= RENDER ================= */
+const stars=[];for(let l=0;l<3;l++)for(let i=0;i<(l===0?90:l===1?50:22);i++)stars.push({x:rnd()*W,y:rnd()*H,l,s:l+1});
+let bgCanvas=null;
+function makeBg(){
+  bgCanvas=document.createElement('canvas');bgCanvas.width=640;bgCanvas.height=360;const b=bgCanvas.getContext('2d');
+  const g=b.createLinearGradient(0,0,0,360);g.addColorStop(0,'#0a0626');g.addColorStop(1,'#03020b');b.fillStyle=g;b.fillRect(0,0,640,360);
+  [[120,90,170,'rgba(255,63,210,.13)'],[520,60,200,'rgba(63,140,255,.12)'],[430,300,160,'rgba(63,240,255,.07)'],[60,300,120,'rgba(140,60,255,.10)']].forEach(([x,y,r,c])=>{const rg=b.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=rg;b.fillRect(0,0,640,360)});
+}
+makeBg();
+function glow(col,w,a){ // stroke current path with fake glow
+  ctx.strokeStyle=col;
+  if(HQ()){ctx.globalAlpha=0.22*(a??1);ctx.lineWidth=w*3.4;ctx.stroke()}
+  ctx.globalAlpha=a??1;ctx.lineWidth=w;ctx.stroke();ctx.globalAlpha=1;
+}
+function fillA(col,a){ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fill();ctx.globalAlpha=1}
+function poly(pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}
+function drawObj(o,t){
+  const a=o.dim?0.3:o.alpha;
+  ctx.save();ctx.translate(o.x,o.y+Math.sin(o.bob)*3);ctx.scale(o.sc,o.sc);
+  const c=o.flash>0&&Math.floor(o.flash*12)%2?'#fff':o.color;
+  switch(o.kind){
+    case 'ship':
+      poly([[0,30],[12,10],[34,-2],[28,-22],[10,-12],[0,-28],[-10,-12],[-28,-22],[-34,-2],[-12,10]]);fillA(c,0.18*a);glow(c,2.5,a);
+      ctx.beginPath();ctx.arc(0,2,6,0,6.28);fillA(c,0.8*a);
+      ctx.beginPath();ctx.moveTo(-6,-26);ctx.lineTo(0,-36-Math.random()*6);ctx.lineTo(6,-26);glow('#ff9a3d',2,a);break;
+    case 'asteroid':{
+      ctx.rotate(o.ang);const v=o.verts||[1,1,1,1,1,1,1,1];ctx.beginPath();v.forEach((r,i)=>{const an=i/v.length*6.283;const R=34*r;i?ctx.lineTo(Math.cos(an)*R,Math.sin(an)*R):ctx.moveTo(Math.cos(an)*R,Math.sin(an)*R)});ctx.closePath();fillA(c,0.14*a);glow(c,2.5,a);
+      ctx.beginPath();ctx.arc(-8,-6,6,0,6.28);ctx.moveTo(14,8);ctx.arc(10,8,4,0,6.28);glow(c,1.2,a*0.7);break;}
+    case 'station':
+      ctx.beginPath();ctx.arc(0,0,40,0,6.28);fillA(c,0.10*a);glow(c,3,a);
+      ctx.beginPath();ctx.arc(0,0,13,0,6.28);fillA(c,0.35*a);glow(c,2,a);
+      ctx.rotate(o.ang*0.6);ctx.beginPath();for(let i=0;i<4;i++){const an=i*1.5708;ctx.moveTo(Math.cos(an)*13,Math.sin(an)*13);ctx.lineTo(Math.cos(an)*40,Math.sin(an)*40)}glow(c,2,a*0.8);
+      ctx.beginPath();for(let i=0;i<4;i++){const an=i*1.5708+0.785;ctx.rect(Math.cos(an)*30-4,Math.sin(an)*30-4,8,8)}fillA(c,0.8*a);break;
+    case 'box':case 'container':{
+      const w=o.kind==='box'?28:42,h=o.kind==='box'?28:20;
+      ctx.beginPath();ctx.rect(-w,-h,w*2,h*2);fillA(c,0.14*a);glow(c,2.5,a);
+      ctx.beginPath();if(o.kind==='box'){ctx.moveTo(-w,-h);ctx.lineTo(-w+8,-h+8);ctx.moveTo(w,-h);ctx.lineTo(w-8,-h+8);ctx.moveTo(-w,h);ctx.lineTo(-w+8,h-8);ctx.moveTo(w,h);ctx.lineTo(w-8,h-8)}else{for(let x=-w+10;x<w;x+=10){ctx.moveTo(x,-h);ctx.lineTo(x,-h+6);ctx.moveTo(x,h);ctx.lineTo(x,h-6)}}
+      glow(c,1.2,a*0.7);
+      if(o.cargo==='crystal'){poly([[0,-14],[9,0],[0,14],[-9,0]]);fillA('#9ff7ff',0.85*a);glow('#e8ffff',1.5,a)}
+      else if(o.cargo==='fuel'){ctx.beginPath();ctx.moveTo(0,-14);ctx.quadraticCurveTo(11,2,0,12);ctx.quadraticCurveTo(-11,2,0,-14);fillA('#ffb13d',0.9*a);glow('#ffe0a0',1.5,a)}
+      break;}
+    case 'sat':
+      ctx.rotate(Math.sin(o.ang)*0.3);ctx.beginPath();ctx.rect(-10,-12,20,24);fillA(c,0.3*a);glow(c,2.2,a);
+      ctx.beginPath();ctx.rect(-40,-8,26,16);ctx.rect(14,-8,26,16);fillA(c,0.12*a);glow(c,1.8,a);
+      ctx.beginPath();ctx.moveTo(-27,-8);ctx.lineTo(-27,8);ctx.moveTo(27,-8);ctx.lineTo(27,8);ctx.moveTo(-14,0);ctx.lineTo(-10,0);ctx.moveTo(10,0);ctx.lineTo(14,0);ctx.moveTo(0,-12);ctx.lineTo(0,-24);glow(c,1.2,a);
+      ctx.beginPath();ctx.arc(0,-26,3,0,6.28);fillA(c,a);break;
+    case 'ring':
+      ctx.beginPath();ctx.arc(0,0,38,0,6.28);glow(c,7,a);ctx.beginPath();ctx.arc(0,0,28+Math.sin(t*4)*2,0,6.28);glow(c,1.2,a*0.6);
+      ctx.rotate(o.ang*2);ctx.beginPath();for(let i=0;i<6;i++){const an=i*1.047;ctx.moveTo(Math.cos(an)*44,Math.sin(an)*44);ctx.lineTo(Math.cos(an)*48,Math.sin(an)*48)}glow(c,2,a);break;
+    case 'portal':
+      ctx.beginPath();ctx.arc(0,0,40,0,6.28);fillA(c,0.10*a);
+      ctx.rotate(o.ang*2.5);ctx.setLineDash([14,10]);ctx.beginPath();ctx.arc(0,0,40,0,6.28);glow(c,3,a);ctx.rotate(-o.ang*5);ctx.beginPath();ctx.arc(0,0,27,0,6.28);glow(c,2,a*0.8);ctx.setLineDash([]);
+      ctx.beginPath();for(let i=0;i<3;i++){const an=i*2.09;ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.cos(an+0.8)*20,Math.sin(an+0.8)*20,Math.cos(an)*26,Math.sin(an)*26)}glow(c,1.5,a*0.7);break;
+    case 'nebula':
+      for(let i=0;i<5;i++){const an=i*1.256+o.ang*0.3;ctx.beginPath();ctx.arc(Math.cos(an)*18,Math.sin(an)*14,26+i*2,0,6.28);fillA(c,0.13*a)}
+      ctx.beginPath();ctx.ellipse(0,0,50,40,0,0,6.28);ctx.setLineDash([4,8]);glow(c,1.5,a*0.8);ctx.setLineDash([]);break;
+    case 'planet':
+      ctx.beginPath();ctx.arc(0,0,40,0,6.28);fillA(c,0.28*a);glow(c,2.5,a);
+      ctx.beginPath();ctx.arc(-10,-8,40,-0.2,1.9);glow(c,1,a*0.5);
+      ctx.beginPath();ctx.ellipse(0,0,62,14,-0.3,0,6.28);glow(c,2,a*0.9);break;
+    case 'anomaly':{
+      ctx.rotate(o.ang);const p=1+Math.sin(t*5)*0.08;ctx.scale(p,p);
+      poly([[0,-32],[28,0],[0,32],[-28,0]]);fillA('#b48cff',0.18*a);glow('#d7b8ff',2.5,a);
+      ctx.beginPath();ctx.moveTo(0,-32);ctx.lineTo(0,32);ctx.moveTo(-28,0);ctx.lineTo(28,0);glow('#d7b8ff',1,a*0.6);
+      ctx.rotate(-o.ang);ctx.fillStyle='#fff';ctx.globalAlpha=a;ctx.font='800 26px Orbitron,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('?',0,1);ctx.globalAlpha=1;break;}
+    case 'orb':{
+      const p=1+Math.sin(t*6+o.bob)*0.15;ctx.beginPath();ctx.arc(0,0,13*p,0,6.28);fillA(c,0.55*a);glow('#e6fff0',2,a);
+      ctx.beginPath();ctx.arc(0,0,20*p,0,6.28);glow(c,1,a*0.4);break;}
+    case 'pod':
+      poly([[-34,-20],[-20,-34],[20,-34],[34,-20],[34,20],[20,34],[-20,34],[-34,20]]);fillA(c,0.12*a);glow(c,2.5,a);
+      ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-24,0);ctx.moveTo(34,0);ctx.lineTo(24,0);ctx.moveTo(0,-34);ctx.lineTo(0,-24);ctx.moveTo(0,34);ctx.lineTo(0,24);glow(c,1.5,a*0.7);
+      ctx.beginPath();ctx.arc(0,0,10,0,6.28);fillA('#ff3fd2',0.6*a);break;
+  }
+  ctx.restore();
+}
+function drawLabel(o){
+  ctx.save();ctx.font='700 30px "Exo 2",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+  const w=ctx.measureText(o.label).width+28,y=o.y+Math.sin(o.bob)*3+o.r+30;
+  ctx.globalAlpha=o.dim?0.35:1;ctx.fillStyle='rgba(8,6,26,.9)';ctx.strokeStyle=o.dim?'#444':'#6a64ff';ctx.lineWidth=2;
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(o.x-w/2,y-22,w,44,8):ctx.rect(o.x-w/2,y-22,w,44);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#fff';ctx.fillText(o.label,o.x,y+1);ctx.restore();
+}
+function drawPlayer(t){
+  const P=G.player;ctx.save();ctx.translate(P.x,P.y);ctx.rotate((P.tilt||0)*0.12);
+  const fl=14+Math.random()*10;
+  ctx.beginPath();ctx.moveTo(-8,18);ctx.lineTo(0,18+fl);ctx.lineTo(8,18);glow('#ff3fd2',3);
+  poly([[0,-30],[9,-8],[26,10],[26,20],[8,14],[0,20],[-8,14],[-26,20],[-26,10],[-9,-8]]);fillA('#3ff0ff',0.18);glow('#3ff0ff',2.6);
+  ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(4,-4);ctx.lineTo(-4,-4);ctx.closePath();fillA('#fff',0.9);
+  ctx.restore();
+}
+let lastT=0,fpsAcc=0,fpsN=0;
+function render(dt,t){
+  ctx.setTransform(K,0,0,K,0,0);
+  const sh=G.shake>0?G.shake*14:0;
+  if(sh)ctx.translate((rnd()-0.5)*sh,(rnd()-0.5)*sh);
+  ctx.drawImage(bgCanvas,-20,-20,W+40,H+40);
+  // stars (forward motion)
+  G.warp=Math.max(1,G.warp-dt*1.5);
+  const base=(G.state==='play'?60:25)*ST.gs*G.warp;
+  for(const s of stars){s.y+=base*s.s*dt;if(s.y>H){s.y-=H;s.x=rnd()*W}
+    ctx.globalAlpha=0.35+s.l*0.25;ctx.fillStyle=s.l===2?'#bff':'#fff';
+    const len=G.warp>1.05&&s.l>0?s.s*G.warp*4:s.s;ctx.fillRect(s.x,s.y,s.l===2?2:1.4,len)}
+  ctx.globalAlpha=1;
+  if(G.state!=='menu'&&G.q){
+    const q=G.q;
+    if(q.scene.zones){
+      ctx.save();ctx.font='700 16px Orbitron,sans-serif';ctx.textBaseline='middle';
+      [['la','LÁ · aquele'],['ai','AÍ · esse'],['aqui','AQUI · este']].forEach(([z,lab])=>{
+        const y=ZY[z];ctx.strokeStyle='rgba(120,110,255,.18)';ctx.setLineDash([6,10]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(110,y+62*ZSC[z]);ctx.lineTo(1260,y+62*ZSC[z]);ctx.stroke();
+        ctx.setLineDash([]);ctx.fillStyle='rgba(160,150,255,.55)';ctx.fillText(lab,14,y)});
+      ctx.restore();
+    }
+    // tethers
+    for(const o of G.objs)if(o.kind==='orb'&&o.parent&&!o.dead&&!o.done){ctx.beginPath();ctx.moveTo(o.parent.x+o.parent.r*0.8,o.parent.y);ctx.lineTo(o.x,o.y);ctx.strokeStyle='rgba(125,255,176,.35)';ctx.lineWidth=1.5;ctx.stroke()}
+    for(const o of G.objs)if(!o.dead&&!o.done)drawObj(o,t);
+    if(q.type==='comp')for(const o of G.objs)if(!o.dead&&!o.done&&o.label)drawLabel(o);
+    // retry markers
+    if(G.phase==='retry'){for(const o of G.objs)if(o.isT&&!o.done&&!o.dead&&(q.scene.act==='shoot'?o.kind!=='orb':o.touch)){
+      const p=1+Math.sin(t*8)*0.1;ctx.beginPath();ctx.arc(o.x,o.y,(o.r+14)*p,0,6.28);glow('#4dff9a',2.5);
+      ctx.fillStyle='#4dff9a';ctx.font='800 22px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('▼',o.x,o.y-o.r-26+Math.sin(t*6)*4)}}
+  }
+  // bullets
+  ctx.globalCompositeOperation='lighter';
+  for(const b of G.bullets){ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x,b.y+22);glow('#ff3fd2',3)}
+  for(const p of G.parts){const a=clamp(p.life/p.max,0,1);if(p.ring){ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.8-a),0,6.28);glow(p.col,3*a+0.5,a)}else{ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}}
+  ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+  if(G.state==='play'||G.state==='paused')drawPlayer(t);
+  for(const p of G.pops){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.col;ctx.font='800 24px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText(p.txt,p.x,p.y)}
+  ctx.globalAlpha=1;
+}
+function loop(ts){
+  const dt=Math.min(0.05,(ts-lastT)/1000||0.016);lastT=ts;
+  pollPad(dt);
+  if(G.state==='play')update(dt);
+  render(dt,ts/1000);
+  requestAnimationFrame(loop);
+}
+
+/* ================= LAYOUT / SCREENS ================= */
+function fit(){
+  const s=Math.min(innerWidth/W,innerHeight/H);
+  $('#box').style.transform=`translate(${(innerWidth-W*s)/2}px,${(innerHeight-H*s)/2}px) scale(${s})`;
+  K=Math.min(s*(devicePixelRatio||1),HQ()?1.5:0.8);
+  cv.width=Math.round(W*K);cv.height=Math.round(H*K);
+}
+addEventListener('resize',fit);
+function toggleFS(){try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>toast('Fullscreen was blocked by the viewer — open the page in its own tab.'))}catch(e){}}
+function showScreen(id){
+  $$('.screen').forEach(s=>s.classList.add('hidden'));
+  if(!id)return;
+  const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
+  if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
+  const f=el.querySelector('button,select,input');if(f)setTimeout(()=>f.focus({preventScroll:true}),30);
+}
+let backTo='menu';
+document.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');const back=e.target.closest('[data-back]');
+  if(go){sfx('ui');const g=go.dataset.go;
+    if(g==='campaign')startRun('campaign');else if(g==='weak')startRun('weak');
+    else{backTo=visScreen()&&visScreen().id==='s-summary'?'menu':'menu';showScreen(g)}}
+  if(back){sfx('ui');showScreen(backTo)}
+});
+function fmtTime(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'min':m+'min '+(s%60)+'s'}
+function renderMenu(){
+  const u=S.unlocked,L=LEVELS[u-1];
+  const lf=levelForms(u),rd=lf.filter(ready).length;
+  $('#campinfo').textContent='Nível '+u+' — '+L.name+(u<8?' · '+rd+'/'+lf.length+' prontas para o próximo':'');
+  const acc=S.answered?Math.round(S.correct/S.answered*100):0;
+  $('#menustats').textContent=S.answered?`${S.answered} respostas · ${acc}% de acerto · ${fmtTime(S.time)} de prática · recorde ${S.highs[0]?S.highs[0].score:0}`:'Primeira vez? Comece pela campanha — ela começa devagar, sem limite de tempo.';
+}
+function boxDots(b){return '●'.repeat(b)+'○'.repeat(5-b)}
+function renderLevels(){
+  $('#lvlgrid').innerHTML=LEVELS.map(L=>{
+    const lf=levelForms(L.n),m=lf.filter(isMastered).length,prog=Math.round(lf.reduce((a,f)=>a+fs(f).box,0)/(lf.length*5)*100);
+    const locked=L.n>S.unlocked;
+    return `<button class="btn lvl" data-lvl="${L.n}"><span style="font-family:Orbitron;font-size:15px;color:var(--cy)">NÍVEL ${L.n}${locked?' · bloqueado':''}</span><span>${esc(L.name)}</span><div class="meter"><i style="width:${prog}%"></i></div><small>${m}/${lf.length} dominadas</small></button>`}).join('');
+  $$('#lvlgrid [data-lvl]').forEach(b=>b.onclick=()=>startRun('level',+b.dataset.lvl));
+}
+function renderCustom(){
+  $('#customlist').innerHTML=LEVELS.slice(0,7).map(L=>`<h3>Nível ${L.n} · ${esc(L.name)}</h3><div class="row">${levelForms(L.n).map(f=>{const r=fs(f);const cls=isMastered(f)?'st-m':r.att?'st-l':'st-n';return `<label class="chk"><input type="checkbox" value="${f}" ${S.custom.includes(f)?'checked':''}><span class="${cls}">${esc(f)}</span></label>`}).join('')}</div>`).join('');
+  $('#customwarn').textContent='';
+}
+$('#customgo').onclick=()=>{const sel=$$('#customlist input:checked').map(i=>i.value);if(!sel.length){$('#customwarn').textContent='Escolha pelo menos uma estrutura.';return}S.custom=sel;save();startRun('custom')};
+$('#customall').onclick=()=>$$('#customlist input').forEach(i=>i.checked=true);
+$('#customnone').onclick=()=>$$('#customlist input').forEach(i=>i.checked=false);
+function renderDash(){
+  const acc=S.answered?Math.round(S.correct/S.answered*100):0;
+  const avg=S.rtN?(S.rtSum/S.rtN).toFixed(1)+'s':'—';
+  const mastered=ALLFORMS.filter(isMastered);
+  const conf=Object.entries(S.conf).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([k,S.daily[k]||{q:0,c:0,t:0}])}
+  const maxQ=Math.max(1,...days.map(d=>d[1].q));
+  const rows=ALLFORMS.map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
+    const st=isMastered(f)?'<span class="st-m">dominada</span>':r.att?'<span class="st-l">aprendendo</span>':'<span class="st-n">nova</span>';
+    return `<tr><td><b>${esc(f)}</b> <span style="color:#6f70a3">N${FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
+  $('#dash').innerHTML=`<div class="grid">
+    <div class="card"><div class="big">${fmtTime(S.time)}</div><div class="lab">tempo total de prática</div></div>
+    <div class="card"><div class="big">${S.answered}</div><div class="lab">perguntas respondidas · ${acc}% de primeira</div></div>
+    <div class="card"><div class="big">${avg}</div><div class="lab">tempo médio de resposta</div></div>
+    <div class="card"><div class="big">${mastered.length}/${ALLFORMS.length}</div><div class="lab">estruturas dominadas</div></div></div>
+   <div class="two" style="margin-top:6px">
+    <div><h3>Últimos 14 dias</h3><div class="bars">${days.map(([k,d])=>`<div title="${k}: ${d.q} perguntas, ${Math.round(d.t/60)} min"><span>${d.q||''}</span><i style="height:${d.q/maxQ*90}%"></i>${k.slice(8)}</div>`).join('')}</div>
+     <h3>Palavras que você mais confunde</h3>${conf.length?`<table>${conf.map(([k,n])=>{const [a,b]=k.split('>');return `<tr><td>esperado <b>${esc(a)}</b></td><td>você escolheu <b style="color:var(--bad)">${esc(b)}</b></td><td class="n">×${n}</td></tr>`}).join('')}</table>`:'<p class="sub">Nada ainda.</p>'}</div>
+    <div><h3>Recordes</h3>${S.highs.length?`<table>${S.highs.map((h,i)=>`<tr><td class="n">${i+1}.</td><td class="n"><b>${h.score}</b></td><td class="n">${h.acc}%</td><td>${esc(h.mode)}</td><td class="n">${esc(h.date)}</td></tr>`).join('')}</table>`:'<p class="sub">Jogue uma rodada para registrar.</p>'}
+     <h3>Dominadas</h3><p>${mastered.length?mastered.map(esc).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura precisa de várias respostas certas seguidas.</span>'}</p></div>
+   </div>
+   <h3>Precisão por estrutura</h3>
+   <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Estado</th></tr>${rows}</table>`;
+}
+let resetArm=false;
+$('#reset').onclick=()=>{if(!resetArm){resetArm=true;$('#reset').textContent='Tem certeza? Clique de novo';setTimeout(()=>{resetArm=false;$('#reset').textContent='Apagar progresso'},4000);return}
+  const st={...S.settings};S=freshState();S.settings=st;save();location.reload()};
+function renderSettings(){
+  const set=(id,v)=>{const e=$('#o-'+id);e.value=v};
+  set('mode',ST.mode);set('rate',ST.rate);set('readfull',ST.readFull?'1':'0');set('gs',ST.gs);set('timed',ST.timed);set('mix',ST.mix);set('len',String(ST.len));set('adv',ST.adv);set('sfx',ST.sfx);set('music',ST.music);set('q',ST.quality);
+  loadVoices();outs();
+}
+function outs(){$('#v-rate').textContent=(+ST.rate).toFixed(2)+'×';$('#v-gs').textContent=(+ST.gs).toFixed(2)+'×';$('#v-mix').textContent=Math.round(ST.mix*100)+'% instruções';$('#v-sfx').textContent=Math.round(ST.sfx*100)+'%';$('#v-music').textContent=Math.round(ST.music*100)+'%'}
+const bind=(id,key,conv)=>{const e=$('#o-'+id);const h=()=>{ST[key]=conv(e.value);outs();setVols();save();if(key==='quality')fit()};e.addEventListener('input',h);e.addEventListener('change',h)};
+bind('mode','mode',String);bind('rate','rate',Number);bind('readfull','readFull',v=>+v);bind('gs','gs',Number);bind('timed','timed',String);bind('mix','mix',Number);bind('len','len',Number);bind('adv','adv',String);bind('sfx','sfx',Number);bind('music','music',Number);bind('q','quality',String);
+$('#o-voice').addEventListener('change',e=>{ST.voice=e.target.value;loadVoices();save()});
+$('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak(['Atire naquela nave! O inimigo está nessa estação.']);ST.mode=m};
+$('#fsbtn').onclick=toggleFS;
+$('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pquit').onclick=quitRun;
+$('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');
+
+fit();showScreen('menu');requestAnimationFrame(loop);
+window.__estelar={friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess}};
+}
+</script>
+</body>
+</html>
