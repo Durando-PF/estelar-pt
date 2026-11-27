@@ -1,0 +1,103 @@
+"""Phone tests: the stage fits iPhone/Android screens, portrait menus fit, and touch controls work."""
+import sys
+
+from playwright.sync_api import sync_playwright
+
+from helpers import PAGE, Checker
+
+PHONES = [("iPhone", 390, 844, 3), ("Android", 412, 915, 2.625)]
+
+WAIT_ACTIVE = """async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
+  for (let i = 0; i < 100 && E.G.phase !== 'active'; i++) await s(25); return E.G.phase; }"""
+
+
+def phone(p, w, h, dpr):
+    ctx = p.chromium.launch().new_context(viewport={"width": w, "height": h}, is_mobile=True,
+                                          has_touch=True, device_scale_factor=dpr)
+    page = ctx.new_page()
+    page.route("http*://**", lambda r: r.abort())
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.goto(PAGE)
+    page.evaluate("localStorage.clear()")
+    page.reload()
+    page.wait_for_function("window.__estelar !== undefined")
+    return ctx, page, errors
+
+
+def box_rect(page):
+    return page.evaluate("(() => { const r = document.getElementById('box').getBoundingClientRect();"
+                         " return {x: r.x, y: r.y, w: r.width, h: r.height, sw: document.documentElement.scrollWidth,"
+                         " iw: innerWidth, ih: innerHeight}; })()")
+
+
+def main():
+    c = Checker("mobile")
+    with sync_playwright() as p:
+        for name, w, h, dpr in PHONES:
+            # --- portrait: menu fits the screen width, play asks to rotate ---
+            ctx, page, errors = phone(p, w, h, dpr)
+            r = box_rect(page)
+            c.ok(r["sw"] <= r["iw"] + 1, f"{name} portrait: page wider than screen ({r['sw']} > {r['iw']})")
+            c.ok(abs(r["w"] - r["iw"]) < 2 and r["x"] >= -1, f"{name} portrait: menu not full width {r}")
+            c.ok(page.evaluate("document.body.classList.contains('touch')"), f"{name}: touch mode not detected")
+            c.ok(page.is_visible("#mobhint"), f"{name}: no full-screen hint on the menu")
+            page.tap("[data-go=campaign]")
+            page.wait_for_timeout(300)
+            c.ok(page.is_visible("#rotate"), f"{name} portrait: no 'turn your phone' prompt during play")
+            c.ok(page.evaluate("window.__estelar.G.state") == "paused", f"{name} portrait: game not paused")
+            # rotate to landscape: prompt disappears, pause menu remains, continue works
+            page.set_viewport_size({"width": h, "height": w})
+            page.wait_for_timeout(300)
+            c.ok(not page.is_visible("#rotate"), f"{name}: rotate prompt stays after turning sideways")
+            page.tap("#resume")
+            c.ok(page.evaluate("window.__estelar.G.state") == "play", f"{name}: could not resume after rotating")
+            c.ok(not errors, f"{name} portrait: JS errors {errors}")
+            ctx.browser.close()
+
+            # --- landscape: whole stage visible, drag steers, ATIRAR shoots ---
+            ctx, page, errors = phone(p, h, w, dpr)
+            r = box_rect(page)
+            c.ok(r["x"] >= -1 and r["y"] >= -1 and r["x"] + r["w"] <= r["iw"] + 1 and r["y"] + r["h"] <= r["ih"] + 1,
+                 f"{name} landscape: stage does not fit the screen {r}")
+            c.ok(r["sw"] <= r["iw"] + 1, f"{name} landscape: page scrolls sideways")
+            page.evaluate("window.__estelar.save.settings.mix = 0")  # fill-the-gap questions
+            page.tap("[data-go=campaign]")
+            c.ok(page.evaluate(WAIT_ACTIVE) == "active", f"{name}: question never became active")
+            c.ok(page.is_visible("#fire") and page.is_visible("#tb-pause"), f"{name}: touch buttons missing")
+            # drag from the middle-left of the screen 120px to the right: the ship should move right
+            x0 = page.evaluate("window.__estelar.G.player.x")
+            sx, sy = r["x"] + r["w"] * 0.3, r["y"] + r["h"] * 0.6
+            page.dispatch_event("#touch", "pointerdown", {"pointerId": 7, "clientX": sx, "clientY": sy, "isPrimary": True})
+            page.dispatch_event("#touch", "pointermove", {"pointerId": 7, "clientX": sx + 120, "clientY": sy, "isPrimary": True})
+            page.wait_for_timeout(400)
+            page.dispatch_event("#touch", "pointerup", {"pointerId": 7, "clientX": sx + 120, "clientY": sy, "isPrimary": True})
+            x1 = page.evaluate("window.__estelar.G.player.x")
+            c.ok(x1 > x0 + 100, f"{name}: dragging did not steer the ship ({x0:.0f} -> {x1:.0f})")
+            # put the ship under the right pod and tap ATIRAR once: the answer resolves
+            page.evaluate("(() => { const E = window.__estelar, t = E.G.objs.find(o => o.isT); E.G.player.x = t.x; })()")
+            page.tap("#fire")
+            page.wait_for_timeout(900)
+            c.ok(page.evaluate("window.__estelar.G.phase") == "resolved", f"{name}: a single tap on ATIRAR did not shoot")
+            # tap to continue moves on to question 2
+            page.wait_for_timeout(400)
+            page.tap("#cont")
+            page.wait_for_timeout(1000)
+            c.ok(page.evaluate("window.__estelar.sess.qi") == 2, f"{name}: tapping 'continuar' did not go to the next question")
+            c.ok(not errors, f"{name} landscape: JS errors {errors}")
+            ctx.browser.close()
+
+        # --- desktop is unchanged: no touch controls, keyboard hint shown ---
+        b = p.chromium.launch()
+        page = b.new_page(viewport={"width": 1280, "height": 720})
+        page.route("http*://**", lambda r: r.abort())
+        page.goto(PAGE)
+        page.wait_for_function("window.__estelar !== undefined")
+        page.evaluate("window.__estelar.startRun('level', 1)")
+        c.ok(not page.is_visible("#fire") and page.is_visible("#keys"), "desktop shows touch controls")
+        b.close()
+    return c.done()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -24,6 +24,12 @@ Goal: make the game safe to extend. The shooter must look and play the same.
 Acceptance: an existing v1 save loads with identical dashboard numbers; a stray shot no
 longer lowers a form's box; all tests pass; game opens from `index.html` by double-click.
 
+## M1.5 — Mobile ✅
+- Stage fits any phone; landscape play with drag-to-steer + ATIRAR button, ⏸ 🔊 ⛶ buttons,
+  tap to continue, Pular button after a miss. Portrait: menus re-flow; play shows "Gire o celular".
+- Add to Home Screen (manifest, icons, iOS meta) for full screen; Android full screen + landscape lock.
+- `tests/test_mobile.py` (iPhone + Android sizes). Keyboard and controller unchanged.
+
 ## M2 — Learning engine v2 🔜 (depends on M1)
 - Decision time separate from flying time (E5).
 - Shared `learner.js`: retention by day, distinct-context tracking, spaced intervals,

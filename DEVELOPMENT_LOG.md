@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-11-27 — M1.5: mobile
+
+**Done**
+- Fixed phone scaling: the stage was a 1280px absolute element, so phone browsers zoomed the
+  page out (black screen in portrait, cropped in landscape). `#box` is now `position:fixed`
+  and `fit()` uses the visual viewport.
+- Portrait: menus use a narrow 560px-wide stage and re-flow (one column, stacked settings,
+  scrollable tables). Starting or continuing play in portrait shows "Gire o celular" and pauses.
+- Touch controls (shown only on touch screens): drag anywhere to steer (relative, 1.4x, capped
+  speed so the bump/aim heuristic still sees a real path), ATIRAR button (a single tap always
+  fires once), ⏸ / 🔊 / ⛶ buttons, tap-to-continue, Pular after a miss. Bigger menu targets.
+- Add to Home Screen: `manifest.webmanifest` (fullscreen, landscape), icons, iOS meta tags.
+  Android: ⛶ requests full screen and locks landscape. iPhone: ⛶ hidden (unsupported); the menu
+  explains Share → Add to Home Screen.
+- Voice help text for iPhone and Android when no Portuguese voice is installed.
+- `tests/test_mobile.py`; ALL PASS. Desktop: no touch controls, keyboard hints as before.
+
+**Known limitations**
+- On iPhone, a game added to the Home Screen keeps its own progress, separate from Safari.
+- Tested in Chromium phone emulation; real-device checks (Safari speech, notch) still to do.
+
 ## 2026-11-27 — Published on GitHub Pages
 
 - Repo `Durando-PF/estelar-pt` (public), Pages from `main` / root.

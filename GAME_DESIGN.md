@@ -38,6 +38,10 @@ structure selection, "weak points" practice, progress dashboard, settings
 (text / audio / both, voice, speech rate, game speed, timer, instruction mix, sfx/music,
 graphics quality), pause, end-of-round summary.
 
+**Touch (phones, tablets, landscape):** drag anywhere to steer (the ship follows the finger),
+hold ATIRAR to shoot, tap the highlighted message to continue, Pular to skip after a miss,
+⏸ pause, 🔊 repeat, ⛶ full screen. In portrait, menus re-flow; play asks you to turn the phone.
+
 **Controls:** arrows/WASD, Space shoot, R replay, E explain, Enter skip, Esc pause,
 F fullscreen. Xbox: stick/D-pad, A shoot, Y replay, B skip, X explain, Start pause; menus
 navigable with D-pad + A/B.

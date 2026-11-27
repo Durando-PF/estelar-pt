@@ -22,7 +22,8 @@ decision, keep feedback immediate, avoid clutter and long waits.
 3. **No new runtime dependencies** beyond what exists (Google Fonts, with system
    fallbacks). Dev/test tools are fine if optional.
 4. **Low-end PCs:** keep the `Gráficos: Leves` path working; no heavy per-frame work.
-5. **Keyboard and Xbox controller** must both work in every screen and mode.
+5. **Keyboard, Xbox controller and touch** must all work in every screen and mode. Phones play
+   in landscape (drag to steer, ATIRAR button); menus must also fit a portrait phone.
 6. **Saved progress is sacred.** Any save-format change needs a version bump *and* a
    migration from every earlier version, with a test. Never reset a save because
    its version is unknown — keep a backup copy instead.
@@ -48,7 +49,7 @@ localStorage for this address; the save-compatibility rules above protect it.
 
 1. Inspect the relevant code first. 2. List dependencies and possible regressions.
 3. Propose a focused plan and get approval. 4. Implement only that scope.
-5. Run `python tests/smoke_test.py` (must print PASS) plus any milestone tests.
+5. Run `python tests/run_all.py` (must print ALL PASS) plus any new milestone tests.
 6. Play-test the existing shooter: menu, one campaign run, settings, dashboard,
    controller if available. 7. Update DEVELOPMENT_LOG.md (and ROADMAP.md status).
 8. Commit with a descriptive message. One milestone per commit series; no unrelated features.
@@ -62,6 +63,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `index.html` | the game: markup, styles, gameplay code |
 | `content/shooter-pt.js` | Mode 1 content (pure data) → `window.ESTELAR_CONTENT.shooter` |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
+| `manifest.webmanifest`, `icons/` | Add-to-Home-Screen app (full screen, landscape) |
 | `tests/` | Playwright tests; `python tests/run_all.py` |
 
 Plain `<script src>` files, no modules or bundler, so the game still opens from disk.
@@ -75,11 +77,11 @@ Plain `<script src>` files, no modules or bundler, so the game still opens from 
 | `LEARNER` | Leitner-style boxes, `weight`, `pickForm`, `record`, unlocking |
 | `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `makeQuestion` |
 | `AUDIO` / `SPEECH` | WebAudio SFX + music; Web Speech pt-BR TTS |
-| `INPUT` | keyboard, gamepad polling, menu navigation |
+| `INPUT` | keyboard, touch (drag steering `TP`, ATIRAR button), gamepad polling, menu navigation |
 | `GAME STATE` | run/session lifecycle; `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
-| `LAYOUT / SCREENS` | scaling, menus, dashboard, settings |
+| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, menus, dashboard, settings |
 
 `window.__estelar` exposes internals for tests. Keep it working.
 
@@ -92,6 +94,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_content.py` — every noun/form/template in the content file is valid and usable.
 - `test_save.py` — v1→v2 migration is lossless; unreadable/newer saves are backed up.
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.
+- `test_mobile.py` — iPhone/Android sizes: stage fits, portrait menus, rotate prompt, drag, ATIRAR, tap to continue.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
 and add a fixture of the previous version to `test_save.py`.
