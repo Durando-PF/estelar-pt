@@ -84,6 +84,9 @@ def main():
         for k, v in V2.items():
             if k in ("v", "player", "meta", "forms", "settings"):
                 continue
+            if k == "events":  # every counter kept; new counters may be added at 0
+                c.ok(all(st["events"].get(e) == n for e, n in v.items()), "v2 event counters changed")
+                continue
             c.ok(st[k] == v, f"v2 field {k} changed in migration")
         c.ok(all(st["forms"].get(f) == r for f, r in V2["forms"].items()), "v2 form stats changed")
         c.ok(all(st["settings"].get(k) == v for k, v in V2["settings"].items()), "v2 settings changed")
@@ -94,7 +97,8 @@ def main():
         bk = [k for k in keys if k.startswith(KEY + "_backup_v2_")]
         c.ok(len(bk) == 1 and page.evaluate(f"localStorage.getItem('{bk[0]}')") == raw2, "v2 original not backed up")
         # campaign level 3 -> trail units 1-3 open; units 1-2 (already passed) have every step open; unit 4 locked
-        opened = page.evaluate("(() => { const E = window.__estelar; return E.UNITS.map(u => [E.unitOpen(u), u.steps.filter(E.stepOpen).length, u.steps.length]); })()")
+        # (Unidade 0, everyday objects, is open for everyone and does not change the suggested step)
+        opened = page.evaluate("(() => { const E = window.__estelar; return E.UNITS.filter(u => u.game === 'shooter').map(u => [E.unitOpen(u), u.steps.filter(E.stepOpen).length, u.steps.length]); })()")
         c.ok([o[0] for o in opened[:4]] == [True, True, True, False], f"wrong units open for campaign level 3: {opened}")
         c.ok(opened[0][1] == opened[0][2] and opened[1][1] == opened[1][2], f"passed units should have all steps open: {opened}")
         c.ok(opened[2][1] == 1, f"current unit should open at its first step: {opened}")

@@ -5,7 +5,9 @@
      or reordering steps is safe.
    - forms: word forms from content/shooter-pt.js (LEVELS). A unit's forms default to
      its level's forms; a step's forms default to its unit's forms.
-   - type: one of STEP_TYPES below. A step may override any field of its type (n, hint, opts, mode, pool).
+   - type: one of STEP_TYPES below. A step may override any field of its type (n, hint, opts, mode, pool, write).
+   - game: 'objects' units use content/objects-pt.js words (forms = object words, e.g. 'carro') and the
+     bubble game; other units use the shooter grammar forms.
    Step type fields:
      n     questions in the run
      hint  'auto' (normal adaptive hints), 'easy' (hints never fade past "? + essa"),
@@ -14,6 +16,7 @@
      mode  'audio' forces listening only for this run (the player's saved setting is not changed); null = player's setting
      pool  'step' (the step's forms), 'review' (weakest forms of this and earlier units),
            'boss' (unit forms + up to 3 weak forms from earlier units)
+     write chance (0-1) that a bubble question starts by writing the pictured object's name (objects units)
      boss  true: passing it (≥ 1 star) opens the next unit */
 (function(){
 'use strict';
@@ -22,6 +25,7 @@ const STEP_TYPES={
  praticar:{name:'Praticar',icon:'🎯',n:10,hint:'auto',opts:null,mode:null,pool:'step',desc:'Prática normal; as dicas diminuem quando você acerta.'},
  ouvir:{name:'Ouvir',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Só áudio: ouça e responda. O texto aparece depois.'},
  revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.'},
+ escrever:{name:'Escrever',icon:'✍️',n:8,hint:'auto',opts:3,mode:null,pool:'step',write:1,desc:'Escreva o nome de cada objeto (com o ou a), depois pegue-o.'},
  chefe:{name:'Chefe',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'Sem dicas, quatro opções. Passe com ★ para abrir a próxima unidade.'}
 };
 const STARS=[70,85,95];            // first-try accuracy (%) for 1, 2, 3 stars
@@ -35,6 +39,12 @@ const std=u=>[
  {id:u+'-revisar',type:'revisar'},{id:u+'-chefe',type:'chefe'}
 ];
 const UNITS=[
+ {id:'u0',num:0,game:'objects',name:'Carga perdida · objetos',steps:[
+   {id:'u0-aprender-1',type:'aprender',forms:['carro','casa','dinheiro','roupa','celular']},
+   {id:'u0-aprender-2',type:'aprender',forms:['chave','livro','cadeira','sapato','relógio']},
+   {id:'u0-aprender-3',type:'aprender',forms:['mochila','bicicleta','computador','cama','bolsa','copo']},
+   {id:'u0-praticar',type:'praticar',opts:4},{id:'u0-ouvir',type:'ouvir',opts:4},
+   {id:'u0-escrever',type:'escrever'},{id:'u0-chefe',type:'chefe',write:0.3}]},
  {id:'u1',level:1,steps:[{id:'u1-aprender',type:'aprender'},...std('u1')]},
  {id:'u2',level:2,steps:[{id:'u2-aprender',type:'aprender'},...std('u2')]},
  {id:'u3',level:3,steps:[{id:'u3-aprender',type:'aprender'},...std('u3')]},

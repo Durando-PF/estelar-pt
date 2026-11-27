@@ -66,6 +66,7 @@ Like Duolingo's path, but every step is a minigame session.
 
 | # | Minigame | Core action | Language focus | Status |
 |---|---|---|---|---|
+| 0 | Carga perdida (shooter variant) | fly into the right bubble; shoot junk; destroy it → write its name | everyday nouns with o / a (gender), first writing | ✅ playable |
 | 1 | Shooter | shoot / fly into the right target | demonstratives, contractions, articles, por / para | ✅ playable |
 | 2 | Navigation | fly where you are told (top-down, visible speaker) | aqui / aí / ali / lá / cá, daqui / daí / dali, perto de, dentro de, atrás de, entre, esquerda / direita | planned (C) |
 | 3 | Comms | listen, build the sentence from tiles (later: type) | listening, sentence building, recall | planned (D) |

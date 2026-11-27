@@ -36,13 +36,13 @@ def main():
         E = "window.__estelar"
         c.ok(page.is_visible("#s-trail"), "trail is not the home screen")
         opened = page.evaluate(f"{E}.STEPS.filter({E}.stepOpen).map(s => s.id)")
-        c.ok(opened == ["u1-aprender"], f"new player should have only u1-aprender open, got {opened}")
-        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "u1-aprender",
-             "current step is not focused on the trail")
+        c.ok(opened == ["u0-aprender-1", "u1-aprender"], f"new player should have u0-aprender-1 and u1-aprender open, got {opened}")
+        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "u0-aprender-1",
+             "the suggested step (Unidade 0) is not focused on the trail")
         c.ok("Cadete" in page.inner_text("#rankname"), "rank not shown")
         settings_before = page.evaluate(f"JSON.stringify({E}.save.settings)")
-        page.click(".node.cur")
-        c.ok(page.is_visible("#s-step") and "Aprender" in page.inner_text("#sc-title"), "step card did not open")
+        page.click("[data-step=u1-aprender]")
+        c.ok(page.is_visible("#s-step") and "Unidade 1 · Aprender" in page.inner_text("#sc-title"), "step card did not open")
         page.evaluate(SPEEDUP)
         settings_before = page.evaluate(f"JSON.stringify({E}.save.settings)")
         page.click("#sc-go")
@@ -111,10 +111,10 @@ def main():
           for (const id of ['u1-aprender', 'u1-praticar', 'u1-ouvir', 'u1-revisar']) E.completeStep(E.STEP[id], 10, 10);
           out.bossOpen = E.stepOpen(E.STEP['u1-chefe']);
           out.fail = E.completeStep(E.STEP['u1-chefe'], 6, 10);
-          out.u2AfterFail = E.unitOpen(E.UNITS[1]);
+          out.u2AfterFail = E.unitOpen(E.STEP['u2-aprender'].unit);
           const xp0 = S.player.xp;
           out.pass = E.completeStep(E.STEP['u1-chefe'], 7, 10);
-          out.u2 = E.unitOpen(E.UNITS[1]); out.u2first = E.stepOpen(E.STEP['u2-aprender']); out.u2second = E.stepOpen(E.STEP['u2-praticar']);
+          out.u2 = E.unitOpen(E.STEP['u2-aprender'].unit); out.u2first = E.stepOpen(E.STEP['u2-aprender']); out.u2second = E.stepOpen(E.STEP['u2-praticar']);
           out.xpBoss = S.player.xp - xp0;
           const xp1 = S.player.xp;
           out.replay = E.completeStep(E.STEP['u1-aprender'], 5, 10);
@@ -132,15 +132,15 @@ def main():
         c.ok(r["ranks"] == ["Cadete", "Cadete", "Aspirante", "Piloto", "Comandante", "Comandante"], f"ranks wrong: {r['ranks']}")
         # trail re-renders with stars and unit 2 open
         page.evaluate(f"{E}.showScreen('trail')")
-        c.ok(page.locator(".unit-h.lock").count() == len(page.evaluate(f"{E}.UNITS")) - 2, "unit headers not updated")
+        c.ok(page.locator(".unit-h.lock").count() == page.evaluate(f"{E}.UNITS.length") - 3, "unit headers not updated")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 4. Keyboard and Xbox controller on the trail.
     with game_page() as (page, errors):
         E = "window.__estelar"
-        page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u1-aprender'")
+        page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u0-aprender-1'")
         page.keyboard.press("ArrowDown")
-        c.ok(page.evaluate("document.activeElement.dataset.step") == "u1-praticar", "ArrowDown does not move along the trail")
+        c.ok(page.evaluate("document.activeElement.dataset.step") == "u0-aprender-2", "ArrowDown does not move along the trail")
         page.keyboard.press("ArrowUp")
         page.keyboard.press("Enter")
         c.ok(page.is_visible("#s-step"), "Enter does not open the step card")
@@ -157,19 +157,19 @@ def main():
             page.evaluate(f"window.__pad.b[{i}] = false")
             page.wait_for_timeout(120)
 
-        page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u1-aprender'")
+        page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u0-aprender-1'")
         tap(0)
         c.ok(page.is_visible("#s-step"), "controller A does not open the step card")
         tap(1)
         c.ok(page.is_visible("#s-trail"), "controller B does not close the step card")
-        page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u1-aprender'")
+        page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u0-aprender-1'")
         tap(13)  # D-pad down
-        c.ok(page.evaluate("document.activeElement.dataset.step") == "u1-praticar", "D-pad does not move along the trail")
+        c.ok(page.evaluate("document.activeElement.dataset.step") == "u0-aprender-2", "D-pad does not move along the trail")
         tap(12)
         tap(0)
         page.wait_for_function("document.activeElement && document.activeElement.id === 'sc-go'")
         tap(0)
-        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u1-aprender", "controller cannot start a step")
+        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u0-aprender-1", "controller cannot start a step")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 5. Export -> import round trip; bad files are refused; old-format files are upgraded.

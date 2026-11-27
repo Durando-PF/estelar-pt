@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-11-27 — A2: Unidade 0 "Carga perdida" (everyday objects)
+
+Idea from Fran (objects: carro, casa, dinheiro, roupa) and the owner (bubbles in space, fly into the right one,
+shooting it means writing a response).
+**Done**
+- `content/objects-pt.js`: 16 objects (word, gender, English, emoji), 3 order templates (*Pegue / Busque /
+  Recupere {X}!*), the gender tip. Unit `u0` in trail.js: Aprender ×3 (5–6 words each), Praticar, Ouvir,
+  Escrever (new step type: write first), Chefe (no hints, writing now and then). Units can now set `game`
+  and `num`; unit numbers come from the id (`u3` → Unidade 3).
+- **Bubble questions** (`genObj`, `q.type 'obj'`): 3 bubbles (4 once a word is known, or in Praticar / Chefe)
+  drift down at 110 px/s and hover above the ship with a slow sway. Fly into the right one = correct.
+  Shooting other bubbles is free. Shooting the right one = −25 points, logged `destroy` (S.events.destroy),
+  **not** a language error; a shot that was aimed at something else when it left (the bubble drifted in)
+  is `aim`. Flying into a wrong bubble = language error with the confusion recorded; bumps are `aim` as before.
+- **Write screen** (`openWrite` / `writeSubmit` / `closeWrite`): picture + English, *com o ou a*. Keyboard types
+  (letters never reach the ship or full-screen key; "Usar blocos" switches); controller and touch get tiles
+  (o, a + 4 nouns; D-pad + A, B erases). Grading (`gradeWrite`): case, punctuation and spaces ignored; a
+  missing accent passes with a note; wrong or missing article and other objects are explained. The written
+  answer is the question's result (recorded once); then the bubble is rebuilt and you collect it. Writing
+  time doesn't count against the timer; the order stays hidden while you write a write-first question.
+- Objects share the learner (keys `v:<word>` in `S.forms`: boxes, weights, confusions) — **no save-format
+  change** (new `events.destroy` counter defaults to 0). Log: `m:'objects'`, `qt:'obj'|'write'`, `mod 'typed'|'tiles'`.
+- Trail: Unidade 0 first; new players are pointed at it; it locks nothing. The suggested step for existing
+  players is unchanged (`unitReached`). Dashboard: "Objetos" table. "Por quê?" explains the word and its gender.
+- **Tests:** new `tests/test_objects.py` (grading, free popping, drift = aim, destroy → write → rebuild →
+  collect without double recording, keyboard isolation, wrong bubble = language + confusion, Escrever with a
+  controller and tiles, whole step with stars/XP in light graphics, phone tiles fit). trail/save/content tests
+  updated for unit 0. ALL PASS. Screenshots: desktop scene / write / result, phone write screen.
+
+**Known limitations**
+- Emoji look different per device; drawn neon icons could replace the common ones later.
+- Plural objects (os óculos) and *um / uma* are not covered yet.
+
 ## 2026-11-27 — Calmer question panel
 
 Feedback: the panel after a miss felt overwhelming (5 lines + 2 buttons).

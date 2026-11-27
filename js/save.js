@@ -14,7 +14,9 @@
      player  {xp}  player progression; rank is derived from xp (content/trail.js RANKS)
    Log entry: {t: ms timestamp, m: mode, f: form, k: item key, qt: 'comp'|'instr',
                mod: 'text'|'audio'|'both', r: 'ok'|'language'|'action'|'aim'|'timeout'|'skip',
-               rt: seconds, ch: chosen word or null, s: trail step id (optional, v3)} */
+               rt: seconds, ch: chosen word or null, s: trail step id (optional, v3)}
+   Unidade 0 (objects, no format change): m:'objects', f:'v:<word>', qt:'obj' or 'write' (mod 'typed'|'tiles'),
+   r:'destroy' = the right bubble was shot (not a Portuguese error; S.events.destroy counts them). */
 (function(){
 'use strict';
 const KEY='estelar_pt_v1';      // key kept from v1 so old saves are found
@@ -24,7 +26,7 @@ const LOG_MAX=3000;
 function fresh(defSettings){
   return {v:CURRENT,settings:{...defSettings},forms:{},conf:{},time:0,answered:0,correct:0,rtSum:0,rtN:0,
     daily:{},highs:[],unlocked:1,custom:['essa','nessa','dessa'],
-    log:[],events:{aim:0,timeout:0,skip:0,action:0},modes:{shooter:{}},player:{xp:0},trail:{steps:{}},
+    log:[],events:{aim:0,timeout:0,skip:0,action:0,destroy:0},modes:{shooter:{}},player:{xp:0},trail:{steps:{}},
     meta:{created:Date.now(),migrations:[]}};
 }
 

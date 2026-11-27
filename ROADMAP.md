@@ -58,6 +58,13 @@ Acceptance: a new player starts on the trail, finishes unit 1's first step in un
 earns stars and XP, and sees the next step open; an existing save keeps all stats and opens the
 right units; export → import round-trips; all tests pass on desktop and phone emulation.
 
+## A2 — Unidade 0: Carga perdida ✅
+Everyday objects (idea from Fran: carro, casa, dinheiro, roupa…) kept in the space theme: lost cargo floating
+in bubbles. *Pegue o carro!* → fly into the right bubble; other bubbles can be shot freely; shooting the right
+one destroys it and you must **write its name with o / a** (typing, or tiles on controller / phone) to rebuild it.
+Steps: Aprender ×3 · Praticar · Ouvir · Escrever · Chefe. 16 words in `content/objects-pt.js`.
+New players start here; it locks nothing (unit 1 stays open). The writing screen is the seed of D (Comms).
+
 ## B — Shooter+ 🔜
 - **Combat breaks** between questions: a short enemy wave with no Portuguese, as reward and breather.
   Never combat while a sentence is on screen.
@@ -92,6 +99,11 @@ estava + gerúndio, tinha + particípio, quando / enquanto / antes / depois.
   backend — not planned.
 - Recorded Brazilian voice for all lines (see DEVELOPMENT_LOG.md, voice options).
 - Engineering and Tactical minigames; galaxy-map look for the trail.
+- **Side missions** (like Duolingo's side games): optional branches off the trail that mix earlier content.
+  Shelved 2026-11-27 by owner's choice.
+- **Fran's adjectives** — personalidade (ser: inteligente, tímido…) and estados / sentimentos (estar: feliz,
+  cansado…): a ser vs. estar unit, ideally as crew members with moods; plus her ship-repair idea (fix a
+  sentence / translate / say how you feel) → fits B (combat breaks) or D (Comms).
 
 ## Priorities
 1. Never lose progress. 2. Never mis-measure learning. 3. Keep it fun and short-session friendly.

@@ -63,6 +63,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 |---|---|
 | `index.html` | the game: markup, styles, gameplay code |
 | `content/shooter-pt.js` | Mode 1 content (pure data) → `window.ESTELAR_CONTENT.shooter` |
+| `content/objects-pt.js` | Unidade 0 everyday objects (word, gender, English, emoji) and order templates → `window.ESTELAR_CONTENT.objects` |
 | `content/trail.js` | trail units, steps, step types, stars, XP, ranks (pure data) → `window.ESTELAR_CONTENT.trail`. Never rename a step id (saved in progress). |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
 | `manifest.webmanifest`, `icons/` | Add-to-Home-Screen app (full screen, landscape) |
@@ -80,10 +81,10 @@ Plain `<script src>` files, no modules or bundler, so the game still opens from 
 | `STORAGE` | loads via `EstelarSave.load`, `save()`, per-form stats `fs()` |
 | `LEARNER` | Leitner-style boxes, `weight`, `pickForm`, `record`, unlocking |
 | `TRAIL` | units/steps from trail.js, `unitOpen`/`stepOpen`, `stepPool`, `completeStep` (stars, XP), `rankOf`, per-run config `CFG()` / `MODE()` |
-| `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `makeQuestion` |
+| `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `genObj` (Unidade 0 bubbles; object keys `v:<word>`), `makeQuestion` |
 | `AUDIO` / `SPEECH` | WebAudio SFX + music; Web Speech pt-BR TTS |
 | `INPUT` | keyboard, touch (drag steering `TP`, ATIRAR button), gamepad polling, menu navigation |
-| `GAME STATE` | run/session lifecycle; `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` |
+| `GAME STATE` | run/session lifecycle; `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` (each question records once: `q.recorded`); `objShot`, write screen `openWrite`/`gradeWrite`/`writeSubmit`/`closeWrite` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
 | `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail screen + step card, menus, dashboard, settings, export / import |
@@ -101,6 +102,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.
 - `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue.
 - `test_trail.py` — trail: step runs, stars, XP, gating, step settings, keyboard/gamepad, export/import.
+- `test_objects.py` — Unidade 0: bubbles, destroy → write, grading, keyboard/controller/touch writing.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
 and add a fixture of the previous version to `test_save.py`.

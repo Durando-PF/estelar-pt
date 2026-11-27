@@ -60,7 +60,19 @@ CHECK_JS = r"""
       if (m.opts != null && ![3, 4].includes(m.opts)) P.push(`step ${st.id}: opts must be 3 or 4`);
     }
   }
-  for (const st of E.STEPS) for (const f of st.forms) { if (!E.FORMS[f]) P.push(`step ${st.id}: unknown form ${f}`); taught.add(f); }
+  for (const st of E.STEPS) {
+    for (const f of st.forms) { if (!(st.unit.game === 'objects' ? E.OBJ[f] : E.FORMS[f])) P.push(`step ${st.id}: unknown ${st.unit.game} form ${f}`); taught.add(f); }
+    if (!(st.write >= 0 && st.write <= 1)) P.push(`step ${st.id}: write must be 0-1`);
+    if (st.unit.game === 'objects' && !['step', 'boss'].includes(st.pool)) P.push(`step ${st.id}: objects units support pool 'step' or 'boss'`);
+  }
+  // everyday objects (content/objects-pt.js)
+  const O = window.ESTELAR_CONTENT.objects;
+  for (const [w, o] of Object.entries(O.OBJECTS)) {
+    if (!['m', 'f'].includes(o.g)) P.push(`object ${w}: gender must be m or f`);
+    if (!o.en || !o.icon) P.push(`object ${w}: needs en and icon`);
+    if (!taught.has('v:' + w)) P.push(`object ${w} is not on the trail`);
+  }
+  for (const T of O.ORDERS) if (T.t.split('{X}').length !== 2 || !T.en.includes('{n}')) P.push(`object order "${T.t}": needs one {X} and {n} in English`);
   for (const f of forms) if (!taught.has(f)) P.push(`form ${f} is not on the trail`);
   for (let i = 1; i < T.RANKS.length; i++) if (T.RANKS[i].xp <= T.RANKS[i - 1].xp) P.push(`rank ${T.RANKS[i].name}: XP must increase`);
   return { problems: P, nForms: forms.length };

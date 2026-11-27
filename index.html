@@ -140,6 +140,23 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sumstars .off{color:#3b3890}
 .portrait .thead h1{font-size:30px;width:100%}
 .portrait .stepbox{margin-top:50px}
+/* ---- write screen (Unidade 0: write the object's name) ---- */
+#write{position:absolute;inset:0;background:rgba(3,2,12,.78);display:flex;align-items:center;justify-content:center;z-index:5}
+.wrbox{width:680px;background:var(--panel);border:2px solid var(--cy);border-radius:14px;padding:16px 28px 20px;text-align:center}
+#wr-title{font:800 26px Orbitron,sans-serif;color:var(--cy)}
+#write.boom .wrbox{border-color:var(--bad)}#write.boom #wr-title{color:var(--bad)}
+#wr-icon{font-size:84px;line-height:1.15;margin:4px 0}
+#wr-sub{color:var(--dim);font-size:18px;margin-bottom:12px}
+#wr-shown{min-height:50px;font:700 32px 'Exo 2',sans-serif;border-bottom:3px solid var(--yl);margin:0 auto 12px;max-width:420px;color:var(--yl)}
+#wr-in{font:700 32px 'Exo 2',sans-serif;width:420px;max-width:100%;text-align:center;background:#141046;color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px}
+#wr-in:focus{outline:none;border-color:var(--cy)}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+.tile{font:700 24px 'Exo 2',sans-serif;color:var(--ink);background:#141046;border:2px solid var(--line);border-radius:10px;padding:8px 18px;min-height:54px;cursor:pointer}
+.tile:hover,.tile:focus-visible{border-color:var(--cy);outline:none;box-shadow:0 0 0 3px rgba(63,240,255,.25)}
+.tile.art{color:var(--yl)}
+#wr-area .row,#wr-res .row{justify-content:center;margin-top:12px}
+#wr-res{font-size:22px;line-height:1.4}#wr-res .g{color:var(--ok)}#wr-res .r{color:var(--bad)}#wr-res .n{color:var(--dim);font-size:17px}
+.portrait .wrbox{width:auto;margin:0 14px}
 /* ---- touch devices (phones, tablets) ---- */
 button,select,input,label{touch-action:manipulation}
 #touch{position:absolute;inset:0;touch-action:none;display:none}
@@ -199,6 +216,10 @@ button,select,input,label{touch-action:manipulation}
   <div id="keys">Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · B pula · X explica · Start pausa</div>
 </div>
 <div id="explain" class="hidden"><div class="exbox"><div id="exbody"></div><div class="row" style="margin-top:14px"><button class="btn" id="exclose">Got it<span class="khint"> <span class="kbd">E</span> / <span class="kbd">Espaço</span></span></button></div></div></div>
+<div id="write" class="hidden"><div class="wrbox">
+  <div id="wr-title"></div><div id="wr-icon"></div><div id="wr-sub"></div>
+  <div id="wr-area"></div><div id="wr-res" class="hidden"></div>
+</div></div>
 <div id="toasts"></div>
 <input type="file" id="impfile" accept=".json,application/json" style="display:none">
 <div id="rotate" class="hidden"><div class="ico">📱</div><h2>Gire o celular</h2><p>Turn your phone sideways to play. The game is paused until then.</p></div>
@@ -362,6 +383,7 @@ button,select,input,label{touch-action:manipulation}
 </div>
 
 <script src="content/shooter-pt.js"></script>
+<script src="content/objects-pt.js"></script>
 <script src="content/trail.js"></script>
 <script src="js/save.js"></script>
 <script>
@@ -394,6 +416,12 @@ LEVELS.forEach(L=>L.batches.flat().forEach(f=>{
 const ALLFORMS=Object.keys(FORMS);
 const levelForms=n=>n===8?ALLFORMS.slice():LEVELS[n-1].batches.flat();
 
+/* Everyday objects (Unidade 0): keys 'v:<word>' share the learner (boxes, weights, confusions) with grammar forms. */
+const OBJC=(window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.objects)||{OBJECTS:{},ORDERS:[{t:'Pegue {X}!',en:'Grab the {n}!'}],GENDER_TIP:''};
+const OBJ={};for(const w in OBJC.OBJECTS)OBJ['v:'+w]={w,...OBJC.OBJECTS[w]};
+const isObj=k=>!!OBJ[k];
+const objName=k=>(OBJ[k].g==='f'?'a ':'o ')+OBJ[k].w;
+const formLabel=k=>isObj(k)?objName(k):k;
 const NEUTRALCOL='#c9c4ee';
 const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];
 
@@ -484,7 +512,7 @@ function record(f,ok,rt,chosen){
   else{r.box=Math.max(0,r.box-2);if(chosen&&chosen!==f)S.conf[f+'>'+chosen]=(S.conf[f+'>'+chosen]||0)+1}
   S.answered++;S.correct+=ok?1:0;S.rtSum+=rt;S.rtN++;
   const d=dayRec();d.q++;d.c+=ok?1:0;
-  if(!wasM&&isMastered(f)){toast('Dominado: '+cap(f)+' ✓','gold')}
+  if(!wasM&&isMastered(f)){toast('Dominado: '+cap(formLabel(f))+' ✓','gold')}
   checkUnlock();save();
 }
 
@@ -494,8 +522,10 @@ const TRAILC=window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.trail;
 if(!TRAILC){document.body.innerHTML='<p style="color:#fff;font:20px sans-serif;padding:40px">Could not load content/trail.js — keep the content folder next to index.html.</p>';throw new Error('trail content missing')}
 const {STEP_TYPES,STARS,XP,RANKS}=TRAILC;
 const UNITS=TRAILC.UNITS.map((u,i)=>{
-  const unit={id:u.id,i,n:i+1,title:'Unidade '+(i+1),level:u.level,name:u.name||(u.level?LEVELS[u.level-1].name:u.id),forms:(u.forms||levelForms(u.level)).slice()};
-  unit.steps=u.steps.map((st,j)=>{const T=STEP_TYPES[st.type];return {...T,...st,T,unit,j,forms:(st.forms||unit.forms).slice()}});
+  const game=u.game||'shooter',num=u.num!=null?u.num:/^u\d+$/.test(u.id)?+u.id.slice(1):i+1,key=w=>game==='objects'?'v:'+w:w;
+  const unit={id:u.id,i,n:i+1,num,game,title:'Unidade '+num,level:u.level,name:u.name||(u.level?LEVELS[u.level-1].name:u.id),
+    forms:u.forms?u.forms.map(key):game==='objects'?u.steps.flatMap(st=>(st.forms||[]).map(key)):levelForms(u.level)};
+  unit.steps=u.steps.map((st,j)=>{const T=STEP_TYPES[st.type];return {write:0,...T,...st,T,unit,j,forms:st.forms?st.forms.map(key):unit.forms.slice()}});
   return unit;
 });
 const STEPS=UNITS.flatMap(u=>u.steps);
@@ -510,7 +540,10 @@ const unitOpen=u=>u.i===0||bossPassed(UNITS[u.i-1])||(u.level!=null&&u.level<=S.
 const stepOpen=st=>{const u=st.unit;if(!unitOpen(u))return false;
   return st.j===0||stepDone(st)||stepDone(u.steps[st.j-1])||(u.level!=null&&u.level<S.unlocked)};
 // The step to suggest: the first unplayed step of the furthest open unit (else any unplayed open step, else the last open one).
-const curStep=()=>{const u=[...UNITS].reverse().find(unitOpen);
+// A unit counts as reached when it is the first, its previous boss was passed, it has a played step,
+// or the campaign (with some play) already got to its level. Brand-new players start at the first unit.
+const unitReached=u=>u.i===0||(u.i>0&&bossPassed(UNITS[u.i-1]))||u.steps.some(stepDone)||(u.level!=null&&u.level<=S.unlocked&&S.answered>0);
+const curStep=()=>{const u=[...UNITS].reverse().find(x=>unitOpen(x)&&unitReached(x));
   return u.steps.find(st=>stepOpen(st)&&!stepDone(st))||STEPS.find(st=>stepOpen(st)&&!stepDone(st))||[...STEPS].reverse().find(stepOpen)};
 const starsFor=acc=>STARS.filter(t=>acc>=t).length;
 function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1].xp)i++;return {i,r:RANKS[i],next:RANKS[i+1]||null}}
@@ -518,19 +551,19 @@ function gainXP(n){
   if(!n)return;const before=rankOf(S.player.xp).i;S.player.xp+=n;if(sess)sess.xp=(sess.xp||0)+n;
   const R=rankOf(S.player.xp);if(R.i>before){toast('Nova patente: '+R.r.name+'!','gold');sfx('unlock')}
 }
-const unitForms=n=>UNITS.slice(0,n).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
+const unitForms=(n,game)=>UNITS.slice(0,n).filter(u=>u.game===game).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
 const weakScore=f=>{const r=fs(f);return recentAcc(r,10)*0.7+r.box/5*0.3-Math.min(0.3,confCount(f)/20)};
 // The forms a step's run draws from (fixed for the run).
 function stepPool(st){
   if(st.pool==='review'){
     const mine=st.unit.forms.slice().sort((a,b)=>weakScore(a)-weakScore(b));
     const out=mine.slice(0,2);
-    unitForms(st.unit.n).filter(f=>!out.includes(f)&&(fs(f).att>0||mine.includes(f))).sort((a,b)=>weakScore(a)-weakScore(b)).forEach(f=>{if(out.length<6)out.push(f)});
+    unitForms(st.unit.n,st.unit.game).filter(f=>!out.includes(f)&&(fs(f).att>0||mine.includes(f))).sort((a,b)=>weakScore(a)-weakScore(b)).forEach(f=>{if(out.length<6)out.push(f)});
     return out;
   }
   if(st.pool==='boss'){
     const own=st.forms.slice();
-    const earlier=unitForms(st.unit.i).filter(f=>!own.includes(f)&&fs(f).att>0&&!isMastered(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
+    const earlier=unitForms(st.unit.i,st.unit.game).filter(f=>!own.includes(f)&&fs(f).att>0&&!isMastered(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
     return own.concat(earlier);
   }
   return st.forms.slice();
@@ -690,7 +723,23 @@ function genInstr(f,pool){
   if(BASES[F.b].fam==='art')return genColor(f);
   return genDem(f,pool);
 }
+/* Bubble question: "Pegue o carro!" — fly into the right bubble; other bubbles may be shot freely. */
+function genObj(f,pool){
+  const cf=CFG(),tier=tierOf(f),n=cf&&cf.opts?cf.opts:(tier<2?3:4);
+  let others=shuffle(pool.filter(k=>k!==f&&isObj(k)));
+  const conf=others.filter(k=>S.conf[f+'>'+k]).sort((a,b)=>S.conf[f+'>'+b]-S.conf[f+'>'+a]);
+  others=[...conf,...others.filter(k=>!conf.includes(k)),...shuffle(Object.keys(OBJ).filter(k=>k!==f&&!pool.includes(k)))];
+  const keys=shuffle([f,...others.filter((k,i,a)=>a.indexOf(k)===i).slice(0,n-1)]);
+  const ti=Math.floor(rnd()*OBJC.ORDERS.length),T=OBJC.ORDERS[ti],O=OBJ[f];
+  const xs=keys.length<=3?[330,640,950]:[250,505,775,1030];
+  const objs=keys.map((k,i)=>({kind:'bubble',icon:OBJ[k].icon,color:'#7fd8ff',x:xs[i],x0:xs[i],zone:'ai',isT:k===f,fit:k,word:objName(k),desc:objName(k),touch:true,ph:rnd()*6.28}));
+  const hint=MODE()==='audio'||(cf&&cf.hint==='none')||(!(cf&&cf.hint==='easy')&&tier>=2)?null:O.en;
+  return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,
+    scene:{act:'touch',zones:false,drift:true,objs,need:1}};
+}
 function makeQuestion(f,pool,avoid){
+  if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f,pool);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
+    sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();q.full=cap(q.parts[0]+q.ans+q.parts[1]);return q}
   const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;
   let q=null;
   for(let tries=0;tries<8;tries++){
@@ -771,7 +820,7 @@ function speak(list){
 }
 function replay(){if(G.q){if(G.phase==='active'||G.phase==='arrive'||G.phase==='retry')speakQ(G.q);else speak([G.q.full])}}
 function speakQ(q){
-  if(q.type==='instr')speak([q.full]);
+  if(q.type!=='comp')speak([q.full]);
   else speak(q.parts[0].trim()?[q.parts[0].trim()+' …',q.parts[1].trim()||'']:['…',q.parts[1].trim()]);
 }
 
@@ -782,6 +831,13 @@ let lastPad=false;
 addEventListener('keydown',e=>{
   audioInit();lastPad=false;
   const k=e.key;
+  if(G.writeOpen){ // the write screen owns the keyboard (letters must not move the ship or toggle full screen)
+    const inInput=document.activeElement&&document.activeElement.id==='wr-in';
+    if(k==='Enter'&&inInput){e.preventDefault();writeSubmit()}
+    else if(!inInput&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();menuNav($('#write'),k==='ArrowUp'||k==='ArrowLeft'?-1:1,0)}
+    else if(!inInput&&k==='Backspace'){e.preventDefault();writeBack()}
+    return;
+  }
   if(G.state==='play'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(k))e.preventDefault();
   if(e.repeat&&!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k))return;
   keys.add(k.toLowerCase());
@@ -840,6 +896,14 @@ function pollPad(dt){
   if(cur[14])ax=-1;if(cur[15])ax=1;if(cur[12])ay=-1;if(cur[13])ay=1;
   pad.ax=[ax,ay];
   if(cur.some((b,i)=>b&&!prev[i])){audioInit();lastPad=true}
+  if(G.state==='play'&&G.writeOpen){
+    if(!G.write.tiles&&!G.write.res){G.write.tiles=true;renderWrite()} // controller: switch to tiles
+    pad.navT-=dt;let dir=0;if(ay<-0.5||ax<-0.5)dir=-1;else if(ay>0.5||ax>0.5)dir=1;
+    if(dir&&pad.navT<=0){pad.navT=0.2;menuNav($('#write'),dir,0)}if(!dir)pad.navT=0;
+    if(pressed(0)){const a=document.activeElement;if(a&&$('#write').contains(a)&&a.tagName==='BUTTON')a.click();else menuNav($('#write'),1,0)}
+    if(pressed(1))writeBack();
+    return;
+  }
   if(G.state==='play'){
     if(G.explainOpen){if(pressed(2)||pressed(1)||pressed(0)){closeExplain();if(pressed(0))advance()}return}
     if(pressed(2)){openExplain();return}
@@ -870,7 +934,8 @@ const cv=$('#cv'),ctx=cv.getContext('2d');let K=1;
 const G={state:'menu',q:null,trail:[],objs:[],bullets:[],parts:[],pops:[],player:{x:640,y:640},shake:0,cd:0,phase:'',pt:0,warp:0};
 let sess=null;
 const ZY={la:232,ai:362,aqui:492},ZSC={la:0.66,ai:0.92,aqui:1.18};
-const BASER={ship:34,asteroid:34,station:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
+const DRIFT=110,BUBBLE_Y=390; // bubbles drift down (px/s) and hover at this height
+const BASER={bubble:42,ship:34,asteroid:34,station:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
 const HQ=()=>ST.quality!=='low';
 
 const hasVoice=()=>TTS.ok&&TTS.voices.length>0;
@@ -878,7 +943,7 @@ function startRun(mode,arg){
   let poolFn,label,cfg=null,step=null;
   if(mode==='step'){
     step=STEP[arg];const p=stepPool(step);poolFn=()=>p;label=()=>step.unit.title+' · '+step.name;
-    cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode};
+    cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0};
     if(cfg.mode==='audio'&&!hasVoice()){cfg.mode=null;setTimeout(()=>toast('Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.'),300)}
   }
   else if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
@@ -906,9 +971,10 @@ function nextQuestion(){
   const q=makeQuestion(pk.f,pool,pk.avoid);sess.lastF=pk.f;
   q.hits=0;q.firstRt=null;q.limit=computeLimit(q);
   G.q=q;G.trail=[];G.fireTap=false;G.phase='arrive';G.pt=0;G.warp=1;$('#cont').classList.add('hidden');$('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');$('#tfill').style.width='100%';
+  const cw=CFG()&&CFG().write;if(q.type==='obj'&&cw&&rnd()<cw)q.writeFirst=true;
   buildObjs(q);
-  renderPanel('ask');updHud();
-  speakQ(q);
+  renderPanel(q.writeFirst?'writing':'ask');updHud();
+  if(!q.writeFirst)speakQ(q);
 }
 function computeLimit(q){
   if(ST.timed!=='adaptive')return Infinity;
@@ -929,8 +995,8 @@ function buildObjs(q){
   }
   main.forEach(o=>{
     if(q.type==='instr'){if(sc.zones){o.x=slots[o.zone].pop()}o.x+=(rnd()-0.5)*40}
-    o.ty=q.type==='comp'?o.y:ZY[o.zone]+(rnd()-0.5)*16;
-    o.sc=q.type==='comp'?1:sc.zones?ZSC[o.zone]:0.95;
+    o.ty=q.type==='comp'?o.y:q.type==='obj'?BUBBLE_Y+(main.indexOf(o)%2)*44:ZY[o.zone]+(rnd()-0.5)*16;
+    o.sc=q.type==='comp'||q.type==='obj'?1:sc.zones?ZSC[o.zone]:0.95;
   });
   sc.objs.forEach((o,i)=>{
     if(o.kind==='orb'){o.sc=o.parent.sc;o.dx=(BASER[o.parent.kind]*o.parent.sc+22);o.x=o.parent.x+o.dx;o.ty=o.parent.ty}
@@ -973,7 +1039,7 @@ function missInfo(o,how,bx){
 }
 function logAttempt(q,r,o){
   const rt=q.t0?(now()-q.t0)/1000:0;
-  SV.pushLog(S,{t:Date.now(),m:'shooter',f:q.f,k:q.key,qt:q.type,mod:MODE(),r,rt:Math.round(rt*100)/100,ch:o?(o.fit||o.word||null):null,s:sess&&sess.step?sess.step.id:undefined});
+  SV.pushLog(S,{t:Date.now(),m:q.type==='obj'?'objects':'shooter',f:q.f,k:q.key,qt:q.type,mod:MODE(),r,rt:Math.round(rt*100)/100,ch:o?(o.fit||o.word||null):null,s:sess&&sess.step?sess.step.id:undefined});
 }
 function aimMiss(o,how){
   logAttempt(G.q,'aim',o);S.events.aim++;
@@ -984,10 +1050,11 @@ function aimMiss(o,how){
 function answer(o,how,bx){
   if(!(G.phase==='active'||G.phase==='retry'))return;
   const q=G.q,rt=(now()-q.t0)/1000;
+  if(q.type==='obj'&&how==='shot'){objShot(o);return}
   const actOk=how==='shot'?q.scene.act==='shoot':q.scene.act==='touch';
   if(!(o.isT&&actOk)){
     let kind='language';
-    if(G.phase==='active'&&q.type==='instr'){kind=classifyMiss(missInfo(o,how,bx));if(kind==='aim'){aimMiss(o,how);return}}
+    if(G.phase==='active'&&(q.type==='instr'||q.type==='obj')){kind=classifyMiss(missInfo(o,how,bx));if(kind==='aim'){aimMiss(o,how);return}}
     if(q.firstRt==null)q.firstRt=rt;
     wrong(o,how,kind);return;
   }
@@ -1002,9 +1069,9 @@ function answer(o,how,bx){
   }
 }
 function resolve(){
-  const q=G.q,first=G.phase==='active';
+  const q=G.q,first=G.phase==='active'&&!q.recorded;
   if(first){
-    const rt=q.firstRt;
+    q.recorded=true;const rt=q.firstRt;
     logAttempt(q,'ok',null);
     const wasM=isMastered(q.f);
     record(q.f,true,rt,null);
@@ -1028,6 +1095,8 @@ function wrong(o,how,kind){
   }
   G.shake=0.35;sfx('bad');
   if(G.phase==='active'){
+   if(!q.recorded){ // a question's Portuguese result is recorded once
+    q.recorded=true;
     const rt=q.firstRt||((now()-q.t0)/1000);
     logAttempt(q,kind,o);
     // only Portuguese errors (wrong form, or wrong action = misread verb) affect mastery
@@ -1037,10 +1106,106 @@ function wrong(o,how,kind){
     sess.score=Math.max(0,sess.score-25);
     sess.missed[q.f]=(sess.missed[q.f]||0)+1;
     sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key});
-    G.phase='retry';G.wrongObj=o;G.wrongHow=how;G.wrongKind=kind;
     pop(o?o.x:640,(o?o.y:400)-30,'-25','#ff5a6e');
+   }
+    G.phase='retry';G.wrongObj=o;G.wrongHow=how;G.wrongKind=kind;
     renderPanel('bad');updHud();showWhy();
   }
+}
+/* ---------- Unidade 0: shooting bubbles, writing the object's name ---------- */
+function objShot(o){
+  const q=G.q,b=G.lastBullet;
+  if(!o.isT){o.dead=true;boom(o.x,o.y,'#7fd8ff',o.r*0.8);sfx('boom');return} // other bubbles: free to clear
+  if(b&&b.aim!==o){aimMiss(o,'shot');return} // it drifted into a shot aimed elsewhere: not your fault
+  o.dead=true;boom(o.x,o.y,'#ff5a6e',o.r*1.2);sfx('bad');G.shake=0.4;
+  logAttempt(q,'destroy',o);S.events.destroy=(S.events.destroy||0)+1;
+  sess.score=Math.max(0,sess.score-25);sess.combo=0;pop(o.x,o.y-30,'-25','#ff5a6e');updHud();
+  if(q.firstRt==null)q.firstRt=(now()-q.t0)/1000;
+  openWrite('destroy');
+}
+const normW=s=>String(s).toLowerCase().replace(/[.!?,;:"]+/g,' ').replace(/\s+/g,' ').trim();
+const plainW=s=>normW(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+// Grade a written object name. Returns {ok, accent?, why?, chosen?}. Pure, so tests can call it.
+function gradeWrite(typed,k){
+  const want=objName(k),O=OBJ[k],t=normW(typed);
+  if(t===want)return {ok:true};
+  if(plainW(t)===plainW(want))return {ok:true,accent:true};
+  const sp=t.split(' '),art=sp.length>1?sp[0]:'',noun=sp.length>1?sp.slice(1).join(' '):t;
+  const gender=O.g==='f'?'feminine':'masculine';
+  if(plainW(noun)===plainW(O.w))return {ok:false,why:art?`${O.w} is ${gender}: ${want}`:`Don't forget the article: ${want}`};
+  const other=Object.keys(OBJ).find(x=>x!==k&&plainW(OBJ[x].w)===plainW(noun));
+  return {ok:false,chosen:other||null,why:other?`${objName(other)} = ${OBJ[other].en}`:''};
+}
+function openWrite(reason){
+  const q=G.q;
+  G.writeOpen=true;G.writeAt=now();G.write={reason,typed:[],tiles:IS_TOUCH||lastPad,res:null};
+  $('#write').classList.toggle('boom',reason==='destroy');
+  $('#wr-title').textContent=reason==='destroy'?'💥 Você destruiu a carga!':'✍️ Escreva o nome';
+  $('#wr-icon').textContent=OBJ[q.f].icon;
+  $('#wr-sub').textContent='('+OBJ[q.f].en+') — '+(reason==='destroy'?'escreva o nome para reconstruir, com o ou a':'com o ou a');
+  $('#qtext').innerHTML='<span style="color:var(--cy)">✍️</span>';$('#qhint').textContent='';$('#fb').innerHTML='';
+  $('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');
+  $('#write').classList.remove('hidden');renderWrite();
+}
+function writeTiles(k){
+  const pool=sess.poolFn().filter(x=>x!==k&&isObj(x));
+  const nouns=shuffle([k,...shuffle(pool).slice(0,3)]);
+  return {arts:['o','a'],nouns:nouns.map(x=>OBJ[x].w)};
+}
+function renderWrite(){
+  const W_=G.write,area=$('#wr-area');$('#wr-res').classList.add('hidden');area.classList.remove('hidden');
+  if(W_.tiles){
+    if(!W_.set)W_.set=writeTiles(G.q.f);
+    area.innerHTML=`<div id="wr-shown">${esc(W_.typed.join(' '))||'&nbsp;'}</div>
+      <div class="tiles">${W_.set.arts.map(t=>`<button class="tile art" data-tile="${t}">${t}</button>`).join('')}</div>
+      <div class="tiles">${W_.set.nouns.map(t=>`<button class="tile" data-tile="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <div class="row"><button class="btn" id="wr-back">⌫ Apagar</button><button class="btn main" id="wr-ok">✔ Confirmar</button>${IS_TOUCH?'':'<button class="btn" id="wr-mode">⌨ Digitar</button>'}</div>`;
+    $$('#wr-area [data-tile]').forEach(b=>b.onclick=()=>{sfx('ui');W_.typed.push(b.dataset.tile);$('#wr-shown').textContent=W_.typed.join(' ')});
+    $('#wr-back').onclick=writeBack;
+    if(!IS_TOUCH)setTimeout(()=>{const f=$('#wr-area .tile');f&&f.focus({preventScroll:true})},20);
+  } else {
+    area.innerHTML=`<input id="wr-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="o … / a …" value="${esc(W_.typed.join(' '))}">
+      <div class="row"><button class="btn main" id="wr-ok">✔ Confirmar <span class="khint"><span class="kbd">Enter</span></span></button><button class="btn" id="wr-mode">▦ Usar blocos</button></div>`;
+    setTimeout(()=>{const i=$('#wr-in');i&&i.focus({preventScroll:true})},20);
+  }
+  $('#wr-ok').onclick=writeSubmit;
+  const m=$('#wr-mode');if(m)m.onclick=()=>{W_.typed=W_.tiles?W_.typed:normW(($('#wr-in')||{}).value||'').split(' ').filter(Boolean);W_.tiles=!W_.tiles;renderWrite()};
+}
+function writeBack(){const W_=G.write;if(!W_||W_.res)return;if(W_.tiles){W_.typed.pop();const e=$('#wr-shown');if(e)e.textContent=W_.typed.join(' ')}}
+function writeSubmit(){
+  const W_=G.write,q=G.q;if(!W_||W_.res)return;
+  const typed=W_.tiles?W_.typed.join(' '):(($('#wr-in')||{}).value||'');
+  if(!normW(typed)){sfx('ping');return}
+  const g=gradeWrite(typed,q.f);W_.res=g;
+  // the written answer is this question's Portuguese result (recorded once)
+  if(!q.recorded){
+    q.recorded=true;const rt=Math.round((q.firstRt!=null?q.firstRt:(now()-q.t0)/1000)*100)/100;
+    SV.pushLog(S,{t:Date.now(),m:'objects',f:q.f,k:q.key,qt:'write',mod:W_.tiles?'tiles':'typed',r:g.ok?'ok':'language',rt,ch:normW(typed),s:sess.step?sess.step.id:undefined});
+    const wasM=isMastered(q.f);record(q.f,g.ok,rt,g.ok?null:(g.chosen||null));
+    sess.answered++;sess.rts.push(rt);sess.hist.push(g.ok?1:0);
+    if(g.ok){gainXP(wasM?XP.mastered:XP.correct);sess.correct++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo)}
+    else{sess.combo=0;sess.missed[q.f]=(sess.missed[q.f]||0)+1;sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key})}
+    updHud();
+  }
+  sfx(g.ok?'ok':'bad');
+  const want=objName(q.f);
+  $('#wr-area').classList.add('hidden');
+  $('#wr-res').innerHTML=(g.ok?`<div class="g">✔ ${esc(want)}</div>${g.accent?`<div class="n">Watch the accent: <b>${esc(want)}</b></div>`:''}`
+    :`<div class="r">✘ ${esc(normW(typed))}</div><div class="g">✔ ${esc(want)}</div>${g.why?`<div class="n">${esc(g.why)}</div>`:''}`)
+    +`<div class="row"><button class="btn main" id="wr-cont">${W_.reason==='destroy'?'Reconstruir e pegar ▸':'Pegar ▸'}</button></div>`;
+  $('#wr-res').classList.remove('hidden');
+  $('#wr-cont').onclick=closeWrite;
+  setTimeout(()=>$('#wr-cont').focus({preventScroll:true}),20);
+  speak([want]);
+}
+function closeWrite(){
+  const W_=G.write,q=G.q;if(!W_||!W_.res)return;
+  G.writeOpen=false;$('#write').classList.add('hidden');
+  if(q.t0)q.t0+=now()-G.writeAt; // writing time doesn't count against a timer
+  const t=G.objs.find(o=>o.isT);
+  if(W_.reason==='destroy'){t.dead=false;t.done=false;t.y=-70;t.flash=0;t.ghost=false;G.phase='retry'}
+  renderPanel('collect');showWhy();
+  G.write=null;
 }
 function skipRetry(){if(G.phase==='retry'){logAttempt(G.q,'skip',null);S.events.skip++;G.phase='resolved';G.pt=0;G.resDelay=0.3;$('#skipb').classList.add('hidden');$('#cont').classList.toggle('hidden',ST.adv!=='space')}}
 function canExplain(){return G.q&&(G.phase==='resolved'||G.phase==='retry')}
@@ -1074,7 +1239,7 @@ function endRun(){
    <div class="card"><div class="big">${acc}%</div><div class="lab">acertos de primeira (${sess.correct}/${sess.answered})</div></div>
    <div class="card"><div class="big">${avg}s</div><div class="lab">tempo médio de resposta</div></div>
    <div class="card"><div class="big">x${sess.maxCombo}</div><div class="lab">maior combo</div></div></div>
-   ${missed.length?`<h3>Para revisar</h3><table><tr><th>Estrutura</th><th>O que é</th><th class="n">Erros</th></tr>${missed.map(f=>{const x=explain(f);return `<tr><td><b>${esc(x.eq)}</b></td><td>${esc(x.txt)}</td><td class="n">${sess.missed[f]}</td></tr>`}).join('')}</table>`:'<h3>Nenhum erro nesta rodada. Excelente!</h3>'}
+   ${missed.length?`<h3>Para revisar</h3><table><tr><th>Estrutura</th><th>O que é</th><th class="n">Erros</th></tr>${missed.map(f=>{const x=isObj(f)?{eq:objName(f),txt:OBJ[f].en}:explain(f);return `<tr><td><b>${esc(x.eq)}</b></td><td>${esc(x.txt)}</td><td class="n">${sess.missed[f]}</td></tr>`}).join('')}</table>`:'<h3>Nenhum erro nesta rodada. Excelente!</h3>'}
    ${foot}`;
   showScreen('summary');
 }
@@ -1121,6 +1286,10 @@ function verbLine(q,p){
   return esc(n)+'.';
 }
 function friendly(q){
+  if(q.type==='obj'){const O=OBJ[q.f];
+    return `<h2>${O.icon} <span style="color:var(--ink)">${esc(cap(q.ans))}</span></h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>
+      <p><b>${esc(O.w)}</b> = ${esc(O.en)}. It's ${O.g==='f'?'feminine':'masculine'}, so “the ${esc(O.en)}” is <b>${esc(q.ans)}</b>.</p><p>${OBJC.GENDER_TIP}</p>
+      <p><b>What to do:</b> fly into it to collect it. You can shoot the other bubbles, but shooting this one destroys it.</p><p class="sum">${esc(q.ans)} · ${esc(O.en)}</p>`}
   const a=q.ans,F=FORMS[a],out=[];
   out.push(`<h2>Por que <span style="color:var(--ink)">${esc(cap(a))}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`);
   if(q.type==='instr'){const v=q.full.split(' ')[0];if(ACTION[v])out.push(`<p><b>What to do:</b> ${ACTION[v]}</p>`)}
@@ -1163,9 +1332,13 @@ function renderPanel(kind){
     else qt.innerHTML=esc(cap(q.full));
     qh.textContent=q.hint?'('+q.hint+')':'';
     if(hideText&&q.type==='comp'){qt.innerHTML='<span style="color:var(--cy)">Ouça a frase</span> <span style="font-size:20px;color:var(--dim)">— complete a lacuna</span>'}
+  } else if(kind==='writing'){
+    qt.innerHTML='<span style="color:var(--cy)">✍️ Escreva o nome do objeto</span>';qh.textContent='';
+  } else if(kind==='collect'){
+    qt.innerHTML=hl(q);qh.textContent='';fb.innerHTML=`<div class="en">${esc(q.en)}</div>`;
   } else if(kind==='ok'||kind==='retryok'){
     p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
-    fb.innerHTML=`<div class="eq g">✔ ${esc(explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`;
+    fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div>`:`<div class="eq g">✔ ${esc(explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`;
   } else if(kind==='bad'){
     p.className='bad';qt.innerHTML=hl(q);qh.textContent='';
     // one line: what went wrong and what is right (details live in "Por quê?")
@@ -1196,7 +1369,7 @@ let saveT=0;
 function update(dt){
   const gs=ST.gs,q=G.q;
   sess.time+=dt;S.time+=dt;dayRec().t+=dt;saveT+=dt;if(saveT>10){saveT=0;save()}
-  if(G.explainOpen)return;
+  if(G.explainOpen||G.writeOpen)return;
   // player
   let mx=0,my=0;
   if(keys.has('arrowleft')||keys.has('a'))mx-=1;if(keys.has('arrowright')||keys.has('d'))mx+=1;
@@ -1212,10 +1385,12 @@ function update(dt){
   // shooting
   G.cd-=dt;
   const shoot=keys.has(' ')||keys.has('j')||keys.has('z')||G.fireTap||(pad.has&&(pad.btn[0]||pad.btn[7]));
-  if(shoot&&G.cd<=0&&G.phase!=='arrive'&&G.phase!=='resolved'&&G.phase!=='leave'){G.cd=0.2/gs;G.fireTap=false;G.bullets.push({x:P.x,y:P.y-30,v:1150*gs});sfx('laser')}
+  if(shoot&&G.cd<=0&&G.phase!=='arrive'&&G.phase!=='resolved'&&G.phase!=='leave'){G.cd=0.2/gs;G.fireTap=false;
+    const aim=G.objs.filter(o=>!o.dead&&!o.done&&!o.dim&&Math.abs(o.x-P.x)<o.r&&o.y<P.y).sort((a,b)=>b.y-a.y)[0]||null; // first thing in the line of fire
+    G.bullets.push({x:P.x,y:P.y-30,v:1150*gs,aim});sfx('laser')}
   for(const b of G.bullets){b.y-=b.v*dt;
     if(G.phase==='active'||G.phase==='retry')for(const o of G.objs){if(o.dead||o.done||o.dim||o.y<20)continue;
-      if(Math.abs(b.x-o.x)<o.r&&Math.abs(b.y-o.y)<o.r){b.y=-99;answer(o,'shot',b.x);break}}}
+      if(Math.abs(b.x-o.x)<o.r&&Math.abs(b.y-o.y)<o.r){b.y=-99;G.lastBullet=b;answer(o,'shot',b.x);break}}}
   G.bullets=G.bullets.filter(b=>b.y>-50);
   // touch
   if((G.phase==='active'||G.phase==='retry')&&q.scene.act==='touch'){
@@ -1228,11 +1403,12 @@ function update(dt){
   G.pt+=dt;
   for(const o of G.objs){
     o.ang+=o.spin*dt;o.bob+=dt*1.6;o.flash=Math.max(0,o.flash-dt);
-    if(G.phase==='arrive'||G.phase==='active'||G.phase==='retry'||G.phase==='resolved'){o.y+=(o.ty-o.y)*Math.min(1,dt*4.5*gs)}
+    if(q.scene.drift&&G.phase!=='leave'){if(o.y<o.ty)o.y=Math.min(o.ty,o.y+DRIFT*gs*dt);o.x=o.x0+Math.sin(o.bob*0.4+o.ph)*26}
+    else if(G.phase==='arrive'||G.phase==='active'||G.phase==='retry'||G.phase==='resolved'){o.y+=(o.ty-o.y)*Math.min(1,dt*4.5*gs)}
     else {o.vy+=1400*dt;o.y+=o.vy*dt}
     if(o.parent){o.x=o.parent.x+o.dx}
   }
-  if(G.phase==='arrive'&&G.pt>1.0/gs){G.phase='active';q.t0=now();G.pt=0}
+  if(G.phase==='arrive'&&G.pt>1.0/gs){G.phase='active';q.t0=now();G.pt=0;if(q.writeFirst&&!q.recorded)openWrite('ask')}
   if(G.phase==='active'&&isFinite(q.limit)){const el=(now()-q.t0)/1000;$('#tfill').style.width=clamp(100-el/q.limit*100,0,100)+'%';if(el>q.limit)wrong(null,'time')}
   if(G.phase==='resolved'&&ST.adv!=='space'&&G.pt>G.resDelay){G.phase='leave';G.pt=0;G.warp=1.6}
   if(G.phase==='leave'&&G.pt>0.55){nextQuestion()}
@@ -1314,6 +1490,11 @@ function drawObj(o,t){
     case 'orb':{
       const p=1+Math.sin(t*6+o.bob)*0.15;ctx.beginPath();ctx.arc(0,0,13*p,0,6.28);fillA(c,0.55*a);glow('#e6fff0',2,a);
       ctx.beginPath();ctx.arc(0,0,20*p,0,6.28);glow(c,1,a*0.4);break;}
+    case 'bubble':{
+      const p=1+Math.sin(t*2+o.ph)*0.03;ctx.scale(p,p);
+      ctx.beginPath();ctx.arc(0,0,42,0,6.28);fillA(c,0.10*a);glow(c,2.2,a);
+      ctx.beginPath();ctx.arc(0,0,30,3.7,4.9);glow('#ffffff',2,a*0.5);
+      ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.font='44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.icon,0,3);ctx.globalAlpha=1;break;}
     case 'pod':
       poly([[-34,-20],[-20,-34],[20,-34],[34,-20],[34,20],[20,34],[-20,34],[-34,20]]);fillA(c,0.12*a);glow(c,2.5,a);
       ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-24,0);ctx.moveTo(34,0);ctx.lineTo(24,0);ctx.moveTo(0,-34);ctx.lineTo(0,-24);ctx.moveTo(0,34);ctx.lineTo(0,24);glow(c,1.5,a*0.7);
@@ -1491,7 +1672,7 @@ function openStep(st){
   $('#sc-title').textContent=st.unit.title+' · '+st.name;
   $('#sc-desc').textContent=st.desc;
   const forms=stepPool(st);
-  $('#sc-info').innerHTML=`${st.n} perguntas · ${esc(forms.slice(0,6).join(', '))}${forms.length>6?'…':''}<br>`+(r&&r.plays?`<span class="st">${'★'.repeat(r.stars)}<span style="color:#3b3890">${'★'.repeat(3-r.stars)}</span></span> &nbsp;melhor: ${r.best}% · jogado ${r.plays}×`:`<span style="color:var(--dim)">★ ${STARS[0]} % · ★★ ${STARS[1]} % · ★★★ ${STARS[2]} % de acertos de primeira</span>`);
+  $('#sc-info').innerHTML=`${st.n} perguntas · ${esc(forms.slice(0,6).map(formLabel).join(', '))}${forms.length>6?'…':''}<br>`+(r&&r.plays?`<span class="st">${'★'.repeat(r.stars)}<span style="color:#3b3890">${'★'.repeat(3-r.stars)}</span></span> &nbsp;melhor: ${r.best}% · jogado ${r.plays}×`:`<span style="color:var(--dim)">★ ${STARS[0]} % · ★★ ${STARS[1]} % · ★★★ ${STARS[2]} % de acertos de primeira</span>`);
   showScreen('step');
 }
 $('#sc-go').onclick=()=>{if(cardStep)startRun('step',cardStep.id)};
@@ -1537,12 +1718,16 @@ function renderDash(){
    <p class="sub" style="margin:8px 0 0">Não contam como erro de português: ${S.events.aim} desvios de mira · ${S.events.timeout} tempos esgotados</p>
    <div class="two" style="margin-top:6px">
     <div><h3>Últimos 14 dias</h3><div class="bars">${days.map(([k,d])=>`<div title="${k}: ${d.q} perguntas, ${Math.round(d.t/60)} min"><span>${d.q||''}</span><i style="height:${d.q/maxQ*90}%"></i>${k.slice(8)}</div>`).join('')}</div>
-     <h3>Palavras que você mais confunde</h3>${conf.length?`<table>${conf.map(([k,n])=>{const [a,b]=k.split('>');return `<tr><td>esperado <b>${esc(a)}</b></td><td>você escolheu <b style="color:var(--bad)">${esc(b)}</b></td><td class="n">×${n}</td></tr>`}).join('')}</table>`:'<p class="sub">Nada ainda.</p>'}</div>
+     <h3>Palavras que você mais confunde</h3>${conf.length?`<table>${conf.map(([k,n])=>{const [a,b]=k.split('>');return `<tr><td>esperado <b>${esc(formLabel(a))}</b></td><td>você escolheu <b style="color:var(--bad)">${esc(formLabel(b))}</b></td><td class="n">×${n}</td></tr>`}).join('')}</table>`:'<p class="sub">Nada ainda.</p>'}</div>
     <div><h3>Recordes</h3>${S.highs.length?`<table>${S.highs.map((h,i)=>`<tr><td class="n">${i+1}.</td><td class="n"><b>${h.score}</b></td><td class="n">${h.acc}%</td><td>${esc(h.mode)}</td><td class="n">${esc(h.date)}</td></tr>`).join('')}</table>`:'<p class="sub">Jogue uma rodada para registrar.</p>'}
      <h3>Dominadas</h3><p>${mastered.length?mastered.map(esc).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura precisa de várias respostas certas seguidas.</span>'}</p></div>
    </div>
    <h3>Precisão por estrutura</h3>
-   <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Estado</th></tr>${rows}</table>`;
+   <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Estado</th></tr>${rows}</table>
+   <h3>Objetos (Unidade 0)</h3>
+   <table><tr><th>Objeto</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th>Nível de memória</th><th>Estado</th></tr>${Object.keys(OBJ).map(k=>{const r=S.forms[k]||{att:0,cor:0,box:0,hist:[]},a=r.att?Math.round(r.cor/r.att*100):0;
+     const st=r.att&&isMastered(k)?'<span class="st-m">dominado</span>':r.att?'<span class="st-l">aprendendo</span>':'<span class="st-n">novo</span>';
+     return `<tr><td>${OBJ[k].icon} <b>${esc(objName(k))}</b> <span style="color:#6f70a3">${esc(OBJ[k].en)}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('')}</table>`;
 }
 let resetArm=false;
 $('#reset').onclick=()=>{if(!resetArm){resetArm=true;$('#reset').textContent='Tem certeza? Clique de novo';setTimeout(()=>{resetArm=false;$('#reset').textContent='Apagar progresso'},4000);return}
@@ -1595,6 +1780,7 @@ fit();showScreen('trail');requestAnimationFrame(loop);
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
+  OBJ,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,unitReached,
   UNITS,STEPS,STEP,stepOpen,unitOpen,stepPool,completeStep,rankOf,curStep,answer,showScreen,quitRun,importText,get ST(){return ST},TTS};
 }
 </script>
