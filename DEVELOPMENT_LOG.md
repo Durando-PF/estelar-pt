@@ -2,6 +2,54 @@
 
 Newest first.
 
+## 2026-11-27 — Milestone A: the trail
+
+**Done**
+- **Trail home screen** (`s-trail`): units as a winding path of step nodes (HTML buttons over an SVG line,
+  no per-frame cost), locked / open / done with 0–3 stars, the suggested step pulses and is scrolled to.
+  Header: rank + XP bar, total stars, *Prática livre*, ⚙. Picking a node opens a step card (Começar / Voltar).
+  Mouse, touch, keyboard (arrows + Enter, Esc back) and Xbox (D-pad/stick + A, B back) all work.
+- **`content/trail.js`** (pure data): 8 units from the 8 levels, 45 steps. Units 1–3: Aprender · Praticar ·
+  Ouvir · Revisar · Chefe; units 4–7 have one Aprender per batch; unit 8 (tudo junto) has no Aprender.
+  Step types, star thresholds (70/85/95 %), XP values and ranks (Cadete → Comandante) are data too.
+- **Step runs** are ordinary shooter runs with a per-run config (`sess.cfg`), never written to settings:
+  question count (8 / 10 / 12), hints (`easy` = never past "? + essa"; `none` for the boss), pods (3 for
+  Aprender, 4 for the boss where the sentence allows), listening-only for Ouvir (falls back to text, with a
+  notice, when no Portuguese voice exists), pool (step forms / weakest of this and earlier units / unit +
+  up to 3 weak earlier forms for the boss). Mastery, error separation and the attempt log are unchanged;
+  log entries get an optional `s` (step id).
+- **Stars / opening:** finishing a step opens the next; the next unit opens when its boss gets ≥ 1 star.
+  Best stars and best % are kept. Step summary: stars, XP gained, *Próximo passo ▸*, Repetir, Trilha.
+- **XP and rank:** 10 XP per first-try correct answer (3 if the form was already mastered), in every mode;
+  +15 XP per newly earned star (replaying for the same stars gives nothing). Rank-up toast.
+- **Free practice** (old menu) is one tap away as *Prática livre*, unchanged apart from its title and a
+  ◂ Trilha button. Voltar now returns to the screen you came from.
+- **Export / import progress** (Prática livre and Painel): downloads `estelar-progresso-AAAA-MM-DD.json`;
+  import checks the file, upgrades older formats, refuses newer ones, shows both profiles, backs up the
+  current save (`…_backup_beforeimport_…`) and asks to confirm on a screen (no browser dialogs).
+- **Save v3:** adds `trail.steps` and `player.xp`. v2 → v3 keeps every field; past work becomes XP
+  (5 × earlier first-try correct answers). Units up to the campaign level open on the trail; units the
+  campaign has passed have all steps open (0 stars, to be earned); the suggested step is in the furthest open unit.
+- **Tests:** new `tests/test_trail.py` (fresh player, real step run, stars/XP/next step, step settings don't
+  leak, boss/Ouvir config, gating, keyboard, gamepad, export → import round trip, bad/newer files, v2 file
+  import). `test_save.py` has a v2 fixture and checks v1 → v3. `test_content.py` validates trail.js.
+  `test_mobile.py` checks the trail fits portrait phones and goes through Prática livre. ALL PASS.
+  Checked by screenshot: desktop trail / card / summary / Ouvir, iPhone portrait and landscape.
+
+**Decisions**
+- Trail and campaign level are separate: passing a boss does not raise the campaign level (which still
+  rises by readiness); a boss at ≥ 70 % on 12 questions is a weaker test. The campaign level only *opens*
+  trail units, so existing players aren't sent back.
+- The docs said "2 options early, 3 later"; the game actually shows 3 pods, then 4. `opts` in trail.js is
+  the total number of pods. Frames with no wrong-preposition distractors (e.g. *Atire ___*) stay at 3.
+- Timeouts (only with the timer on) still count against stars, not against mastery.
+
+**Known limitations**
+- On an iPhone Home Screen app the export may open the share sheet; import needs touch or a mouse
+  (the file picker is an OS dialog, not controller-navigable).
+- Revisar picks from tried forms; on a brand-new unit it is mostly that unit's forms.
+- Stars measure one run; mastery/retention across days is still the *Later: smart review* item.
+
 ## 2026-11-27 — Direction: trail of minigames
 
 **Decision:** restructure around a Duolingo-style trail (units → steps, stars, XP, rank, ship unlocks),

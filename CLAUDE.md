@@ -63,9 +63,12 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 |---|---|
 | `index.html` | the game: markup, styles, gameplay code |
 | `content/shooter-pt.js` | Mode 1 content (pure data) → `window.ESTELAR_CONTENT.shooter` |
+| `content/trail.js` | trail units, steps, step types, stars, XP, ranks (pure data) → `window.ESTELAR_CONTENT.trail`. Never rename a step id (saved in progress). |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
 | `manifest.webmanifest`, `icons/` | Add-to-Home-Screen app (full screen, landscape) |
 | `tests/` | Playwright tests; `python tests/run_all.py` |
+
+Never read `ST.mode` directly in play code: use `MODE()` (a step may override it for one run).
 
 Plain `<script src>` files, no modules or bundler, so the game still opens from disk.
 
@@ -76,13 +79,14 @@ Plain `<script src>` files, no modules or bundler, so the game still opens from 
 | `GRAMMAR DATA` | reads the content tables; contraction function `C`, derived `FORMS` |
 | `STORAGE` | loads via `EstelarSave.load`, `save()`, per-form stats `fs()` |
 | `LEARNER` | Leitner-style boxes, `weight`, `pickForm`, `record`, unlocking |
+| `TRAIL` | units/steps from trail.js, `unitOpen`/`stepOpen`, `stepPool`, `completeStep` (stars, XP), `rankOf`, per-run config `CFG()` / `MODE()` |
 | `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `makeQuestion` |
 | `AUDIO` / `SPEECH` | WebAudio SFX + music; Web Speech pt-BR TTS |
 | `INPUT` | keyboard, touch (drag steering `TP`, ATIRAR button), gamepad polling, menu navigation |
 | `GAME STATE` | run/session lifecycle; `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
-| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, menus, dashboard, settings |
+| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail screen + step card, menus, dashboard, settings, export / import |
 
 `window.__estelar` exposes internals for tests. Keep it working.
 
@@ -92,10 +96,11 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 `pip install playwright && python -m playwright install chromium`.
 
 - `smoke_test.py` — page loads, all levels start, ~3,400 generated questions well formed.
-- `test_content.py` — every noun/form/template in the content file is valid and usable.
-- `test_save.py` — v1→v2 migration is lossless; unreadable/newer saves are backed up.
+- `test_content.py` — every noun/form/template in the content files (shooter + trail) is valid and usable.
+- `test_save.py` — v1→v3 and v2→v3 migrations are lossless; unreadable/newer saves are backed up.
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.
-- `test_mobile.py` — iPhone/Android sizes: stage fits, portrait menus, rotate prompt, drag, ATIRAR, tap to continue.
+- `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue.
+- `test_trail.py` — trail: step runs, stars, XP, gating, step settings, keyboard/gamepad, export/import.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
 and add a fixture of the previous version to `test_save.py`.

@@ -1,4 +1,4 @@
-"""Content validation: catches typos when adding sentences to content/shooter-pt.js."""
+"""Content validation: catches typos when adding sentences to content/shooter-pt.js or steps to content/trail.js."""
 import sys
 
 from helpers import Checker, game_page
@@ -44,6 +44,25 @@ CHECK_JS = r"""
     const ok = C.FRAMES.some(fr => fr.p === F.p && !(pl && fr.noPl) && fr.nouns.some(n => C.NOUNS[n] && C.NOUNS[n].g === g && (!pl || C.NOUNS[n].pl)));
     if (!ok) P.push(`no frame can produce ${f}`);
   }
+  // trail: unique step ids, known step types, known forms, every unit ends in a boss, every form is taught
+  const T = window.ESTELAR_CONTENT.trail, sids = new Set(), taught = new Set();
+  const FIELDS = { hint: ['auto', 'easy', 'none'], pool: ['step', 'review', 'boss'], mode: [null, 'audio'] };
+  for (const u of T.UNITS) {
+    if (u.level != null && !C.LEVELS[u.level - 1]) P.push(`unit ${u.id}: unknown level ${u.level}`);
+    if (!u.steps.length || !T.STEP_TYPES[u.steps[u.steps.length - 1].type].boss) P.push(`unit ${u.id}: must end with a boss step`);
+    for (const st of u.steps) {
+      if (sids.has(st.id)) P.push(`duplicate step id ${st.id}`); sids.add(st.id);
+      const ty = T.STEP_TYPES[st.type];
+      if (!ty) { P.push(`step ${st.id}: unknown type ${st.type}`); continue; }
+      const m = { ...ty, ...st };
+      for (const k in FIELDS) if (!FIELDS[k].includes(m[k])) P.push(`step ${st.id}: bad ${k} ${m[k]}`);
+      if (!(m.n >= 4 && m.n <= 20)) P.push(`step ${st.id}: question count ${m.n} out of range`);
+      if (m.opts != null && ![3, 4].includes(m.opts)) P.push(`step ${st.id}: opts must be 3 or 4`);
+    }
+  }
+  for (const st of E.STEPS) for (const f of st.forms) { if (!E.FORMS[f]) P.push(`step ${st.id}: unknown form ${f}`); taught.add(f); }
+  for (const f of forms) if (!taught.has(f)) P.push(`form ${f} is not on the trail`);
+  for (let i = 1; i < T.RANKS.length; i++) if (T.RANKS[i].xp <= T.RANKS[i - 1].xp) P.push(`rank ${T.RANKS[i].name}: XP must increase`);
   return { problems: P, nForms: forms.length };
 }
 """

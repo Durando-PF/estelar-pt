@@ -4,7 +4,7 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-TESTS = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py", "test_mobile.py"]
+TESTS = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py", "test_mobile.py", "test_trail.py"]
 
 failed = []
 for t in TESTS:

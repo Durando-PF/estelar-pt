@@ -9,19 +9,22 @@
      modes   {} per-mode data (shooter:{} for now)
      player  {} player progression (filled in a later milestone)
      meta    {created, migrations:[...]}
+   Save format v3 (adds to v2):
+     trail   {steps:{[stepId]:{stars 0-3, best % first-try, plays, last ms}}}  (stepId from content/trail.js)
+     player  {xp}  player progression; rank is derived from xp (content/trail.js RANKS)
    Log entry: {t: ms timestamp, m: mode, f: form, k: item key, qt: 'comp'|'instr',
                mod: 'text'|'audio'|'both', r: 'ok'|'language'|'action'|'aim'|'timeout'|'skip',
-               rt: seconds, ch: chosen word or null} */
+               rt: seconds, ch: chosen word or null, s: trail step id (optional, v3)} */
 (function(){
 'use strict';
 const KEY='estelar_pt_v1';      // key kept from v1 so old saves are found
-const CURRENT=2;
+const CURRENT=3;
 const LOG_MAX=3000;
 
 function fresh(defSettings){
   return {v:CURRENT,settings:{...defSettings},forms:{},conf:{},time:0,answered:0,correct:0,rtSum:0,rtN:0,
     daily:{},highs:[],unlocked:1,custom:['essa','nessa','dessa'],
-    log:[],events:{aim:0,timeout:0,skip:0,action:0},modes:{shooter:{}},player:{},
+    log:[],events:{aim:0,timeout:0,skip:0,action:0},modes:{shooter:{}},player:{xp:0},trail:{steps:{}},
     meta:{created:Date.now(),migrations:[]}};
 }
 
@@ -31,6 +34,15 @@ const MIGRATIONS={
     s.log=[];s.events={aim:0,timeout:0,skip:0,action:0};s.modes={shooter:{}};s.player={};
     s.meta={created:null,migrations:[]};
     s.v=2;return s;
+  },
+  // v2 -> v3: keep everything, add trail progress and XP. Past work counts:
+  // 5 XP per first-try correct answer already given.
+  2:s=>{
+    s.trail={steps:{}};
+    const p=(s.player&&typeof s.player==='object')?s.player:{};
+    if(typeof p.xp!=='number')p.xp=Math.max(0,Math.round((+s.correct||0)*5));
+    s.player=p;
+    s.v=3;return s;
   }
 };
 
@@ -50,12 +62,35 @@ function complete(s,defSettings){
   for(const k in f)if(s[k]===undefined)s[k]=f[k];
   s.settings={...defSettings,...s.settings};
   s.events={...f.events,...s.events};
+  if(!s.player||typeof s.player!=='object')s.player={xp:0};
+  if(typeof s.player.xp!=='number')s.player.xp=0;
+  if(!s.trail||typeof s.trail!=='object')s.trail={steps:{}};
+  if(!s.trail.steps||typeof s.trail.steps!=='object')s.trail.steps={};
   return s;
 }
 
 function backup(storage,label,raw){
   const k=KEY+'_backup_'+label+'_'+Date.now();
   try{storage.setItem(k,raw);return k}catch(e){return null}
+}
+
+// Turn a parsed save object into a current-version state. Returns {state} or {error:'unreadable'|'newer'|'upgrade'}.
+function upgrade(s,defSettings){
+  if(!s||typeof s!=='object'||typeof s.v!=='number')return {error:'unreadable'};
+  if(s.v>CURRENT)return {error:'newer'};
+  let migrated=false;
+  if(s.v<CURRENT){try{s=migrate(s);migrated=true}catch(e){return {error:'upgrade'}}}
+  return {state:complete(s,defSettings),migrated};
+}
+
+// Export file: {app, format, exported, save}. Import accepts that, or a bare save object.
+const APP='estelar-pt';
+function exportText(s){return JSON.stringify({app:APP,format:1,exported:new Date().toISOString(),save:s})}
+function parseImport(text,defSettings){
+  let o;try{o=JSON.parse(text)}catch(e){return {error:'unreadable'}}
+  if(o&&typeof o==='object'&&o.app===APP&&o.save)o=o.save;
+  else if(!(o&&typeof o==='object'&&typeof o.v==='number'&&o.forms))return {error:'unreadable'};
+  return upgrade(o,defSettings);
 }
 
 // Returns {state, notice}. notice is null or a short English message for the player.
@@ -88,5 +123,5 @@ function pushLog(s,entry){
   if(s.log.length>LOG_MAX)s.log.splice(0,s.log.length-LOG_MAX);
 }
 
-window.EstelarSave={KEY,CURRENT,LOG_MAX,fresh,migrate,load,pushLog};
+window.EstelarSave={KEY,CURRENT,LOG_MAX,fresh,migrate,load,pushLog,backup:(st,label,raw)=>backup(st,label,raw),exportText,parseImport};
 })();

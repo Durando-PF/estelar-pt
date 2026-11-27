@@ -23,7 +23,7 @@ in the lower area and shoots upward.
 
 **Question types**
 - *Completar a frase:* a sentence with a gap; shoot the pod labelled with the right word.
-  2 options early, 3 later. The hint fades: `(em + essa)` → `(? + essa)` → word family.
+  3 pods early, 4 when the form is well known. The hint fades: `(em + essa)` → `(? + essa)` → word family.
 - *Instrução:* a spoken/written order. Targets sit in three depth rows labelled
   LÁ / AÍ / AQUI (demonstratives), or are coloured objects (articles, `pelo`, `para`).
   Actions: *Atire / Destrua* = shoot; *Pegue* = fly into it; *Pegue a energia de…* =
@@ -33,8 +33,8 @@ in the lower area and shoots upward.
 Wrong → −25, target marked, short explanation, must hit the marked target (or skip);
 the structure returns 2–4 questions later in a different sentence.
 
-**Structure:** Campaign (levels 1–8 unlock by readiness), level select, custom
-structure selection, "weak points" practice, progress dashboard, settings
+**Structure:** the trail is the home screen (see below, implemented in A). *Prática livre*: campaign
+(levels 1–8 unlock by readiness), level select, custom structure selection, "weak points" practice, progress dashboard, settings
 (text / audio / both, voice, speech rate, game speed, timer, instruction mix, sfx/music,
 graphics quality), pause, end-of-round summary.
 

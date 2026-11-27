@@ -1,4 +1,4 @@
-"""Save format tests: v1 saves migrate losslessly; bad or newer saves are backed up, never wiped."""
+"""Save format tests: v1 and v2 saves migrate losslessly to v3; bad or newer saves are backed up, never wiped."""
 import json
 import sys
 
@@ -23,17 +23,28 @@ V1 = {
     "highs": [{"score": 2410, "acc": 70, "date": "2026-11-21", "mode": "Campanha · Nível 2"}],
     "unlocked": 2, "custom": ["essa", "nessa"],
 }
+# A realistic v2 save (format after M1 / M1.5, before the trail).
+V2 = {**V1, "v": 2,
+      "settings": {**V1["settings"], "touch": "follow"},
+      "unlocked": 3,
+      "log": [{"t": 1764230000000, "m": "shooter", "f": "essa", "k": "E1:nave:essa", "qt": "comp", "mod": "both", "r": "ok", "rt": 2.4, "ch": None},
+              {"t": 1764230005000, "m": "shooter", "f": "nessa", "k": "E2:caixa:nessa", "qt": "instr", "mod": "both", "r": "aim", "rt": 3.1, "ch": "dessa"},
+              {"t": 1764230009000, "m": "shooter", "f": "dessa", "k": "D1:lua:dessa", "qt": "comp", "mod": "audio", "r": "language", "rt": 5.0, "ch": "nessa"}],
+      "events": {"aim": 4, "timeout": 2, "skip": 1, "action": 3},
+      "modes": {"shooter": {}}, "player": {},
+      "meta": {"created": 1764200000000, "migrations": ["1->2@2026-11-27T10:00:00.000Z"], "touchHinted": True}}
+
 V1_FIELDS = ["settings", "forms", "conf", "time", "answered", "correct", "rtSum", "rtN", "daily", "highs", "unlocked", "custom"]
 
 
 def main():
     c = Checker("save")
 
-    # 1. v1 save loads, migrates to v2 and keeps every field; original kept as a backup.
+    # 1. v1 save loads, migrates (v1 -> v2 -> v3) and keeps every field; original kept as a backup.
     raw = json.dumps(V1)
     with game_page({KEY: raw}) as (page, errors):
         st = page.evaluate("window.__estelar.save")
-        c.ok(st["v"] == 2, f"expected v2, got v{st['v']}")
+        c.ok(st["v"] == 3, f"expected v3, got v{st['v']}")
         EMPTY = {"att": 0, "cor": 0, "box": 0, "hist": [], "rtSum": 0, "rtN": 0}
         for k in V1_FIELDS:
             if k == "settings":  # every saved setting kept; new settings may be added with defaults
@@ -45,29 +56,59 @@ def main():
                 continue
             c.ok(st[k] == V1[k], f"field {k} changed in migration: {st[k]!r} vs {V1[k]!r}")
         c.ok(st["log"] == [] and st["events"]["aim"] == 0, "v2 fields missing")
+        c.ok(st["trail"] == {"steps": {}} and st["player"]["xp"] == V1["correct"] * 5, f"v3 fields wrong: {st['trail']} {st['player']}")
         keys = page.evaluate("Object.keys(localStorage)")
         backups = [k for k in keys if k.startswith(KEY + "_backup_v1_")]
         c.ok(len(backups) == 1, f"expected one v1 backup, got {backups}")
         if backups:
             c.ok(page.evaluate(f"localStorage.getItem('{backups[0]}')") == raw, "backup is not the original save")
         stored = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
-        c.ok(stored["v"] == 2, "upgraded save was not written back")
+        c.ok(stored["v"] == 3, "upgraded save was not written back")
         # dashboard still shows the same totals
         page.evaluate("document.querySelector('[data-go=dash]').click()")
         dash = page.inner_text("#dash")
         c.ok("31" in dash and "68%" in dash, "dashboard totals differ after migration")
         c.ok("30min 34s" in dash, "practice time differs after migration")
-        # reloading a v2 save makes no further backups
+        # reloading a v3 save makes no further backups
         page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         keys = page.evaluate("Object.keys(localStorage)")
-        c.ok(len([k for k in keys if "_backup_" in k]) == 1, "reloading a v2 save created another backup")
+        c.ok(len([k for k in keys if "_backup_" in k]) == 1, "reloading a v3 save created another backup")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 1b. v2 save (with log, events, meta) migrates to v3 keeping every field; trail opens campaign units.
+    raw2 = json.dumps(V2)
+    with game_page({KEY: raw2}) as (page, errors):
+        st = page.evaluate("window.__estelar.save")
+        c.ok(st["v"] == 3, f"v2: expected v3, got v{st['v']}")
+        for k, v in V2.items():
+            if k in ("v", "player", "meta", "forms", "settings"):
+                continue
+            c.ok(st[k] == v, f"v2 field {k} changed in migration")
+        c.ok(all(st["forms"].get(f) == r for f, r in V2["forms"].items()), "v2 form stats changed")
+        c.ok(all(st["settings"].get(k) == v for k, v in V2["settings"].items()), "v2 settings changed")
+        c.ok(st["meta"]["created"] == V2["meta"]["created"] and st["meta"]["touchHinted"] is True, "v2 meta lost")
+        c.ok(st["meta"]["migrations"][0] == V2["meta"]["migrations"][0] and st["meta"]["migrations"][-1].startswith("2->3@"), "migration history wrong")
+        c.ok(st["player"]["xp"] == V2["correct"] * 5 and st["trail"] == {"steps": {}}, "v3 fields wrong after v2 migration")
+        keys = page.evaluate("Object.keys(localStorage)")
+        bk = [k for k in keys if k.startswith(KEY + "_backup_v2_")]
+        c.ok(len(bk) == 1 and page.evaluate(f"localStorage.getItem('{bk[0]}')") == raw2, "v2 original not backed up")
+        # campaign level 3 -> trail units 1-3 open; units 1-2 (already passed) have every step open; unit 4 locked
+        opened = page.evaluate("(() => { const E = window.__estelar; return E.UNITS.map(u => [E.unitOpen(u), u.steps.filter(E.stepOpen).length, u.steps.length]); })()")
+        c.ok([o[0] for o in opened[:4]] == [True, True, True, False], f"wrong units open for campaign level 3: {opened}")
+        c.ok(opened[0][1] == opened[0][2] and opened[1][1] == opened[1][2], f"passed units should have all steps open: {opened}")
+        c.ok(opened[2][1] == 1, f"current unit should open at its first step: {opened}")
+        c.ok(page.evaluate("window.__estelar.curStep().id") == "u3-aprender", "the suggested step should be in the furthest open unit")
+        # dashboard numbers unchanged
+        page.evaluate("window.__estelar.showScreen('dash')")
+        dash = page.inner_text("#dash")
+        c.ok("31" in dash and "68%" in dash and "4 desvios" in dash, "dashboard differs after v2 migration")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 2. Unreadable save is backed up, game starts fresh and says so.
     with game_page({KEY: "{not json"}) as (page, errors):
         st = page.evaluate("window.__estelar.save")
-        c.ok(st["v"] == 2 and st["answered"] == 0, "corrupt save did not start fresh")
+        c.ok(st["v"] == 3 and st["answered"] == 0, "corrupt save did not start fresh")
         keys = page.evaluate("Object.keys(localStorage)")
         bk = [k for k in keys if k.startswith(KEY + "_backup_unreadable_")]
         c.ok(len(bk) == 1 and page.evaluate(f"localStorage.getItem('{bk[0]}')") == "{not json", "corrupt save was not backed up")
@@ -82,10 +123,10 @@ def main():
         c.ok(len(bk) == 1 and page.evaluate(f"localStorage.getItem('{bk[0]}')") == newer, "newer save was not backed up")
         c.ok(not errors, f"JS errors: {errors}")
 
-    # 4. No save at all: fresh v2 profile, no backups.
+    # 4. No save at all: fresh v3 profile, no backups.
     with game_page() as (page, errors):
         st = page.evaluate("window.__estelar.save")
-        c.ok(st["v"] == 2 and st["unlocked"] == 1, "fresh profile wrong")
+        c.ok(st["v"] == 3 and st["unlocked"] == 1 and st["player"] == {"xp": 0} and st["trail"] == {"steps": {}}, "fresh profile wrong")
         c.ok(not [k for k in page.evaluate("Object.keys(localStorage)") if "_backup_" in k], "fresh start made a backup")
         c.ok(not errors, f"JS errors: {errors}")
 

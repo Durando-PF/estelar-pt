@@ -67,8 +67,8 @@ def main() -> int:
         page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" and "ERR_FAILED" not in m.text else None)
         page.goto(PAGE)
         page.wait_for_function("window.__estelar !== undefined")
-        if not page.is_visible("#s-menu"):
-            errors.append("main menu is not visible after load")
+        if not page.is_visible("#s-trail"):
+            errors.append("trail (home screen) is not visible after load")
         result = page.evaluate(CHECK_JS, PER_FORM)
         browser.close()
 

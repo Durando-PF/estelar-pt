@@ -41,6 +41,20 @@ def main():
             c.ok(r["sw"] <= r["iw"] + 1, f"{name} portrait: page wider than screen ({r['sw']} > {r['iw']})")
             c.ok(abs(r["w"] - r["iw"]) < 2 and r["x"] >= -1, f"{name} portrait: menu not full width {r}")
             c.ok(page.evaluate("document.body.classList.contains('touch')"), f"{name}: touch mode not detected")
+            # trail (home) fits the narrow screen: every node inside the stage, no sideways scroll
+            c.ok(page.is_visible("#s-trail"), f"{name} portrait: trail is not the home screen")
+            out = page.evaluate("(() => { const b = document.getElementById('box').getBoundingClientRect();"
+                                " return [...document.querySelectorAll('.node')].filter(n => { const r = n.getBoundingClientRect();"
+                                " return r.left < b.left - 1 || r.right > b.right + 1; }).length; })()")
+            c.ok(out == 0, f"{name} portrait: {out} trail nodes stick out of the screen")
+            c.ok(page.evaluate("document.getElementById('s-trail').scrollWidth <= document.getElementById('s-trail').clientWidth + 1"),
+                 f"{name} portrait: trail scrolls sideways")
+            # tap the first step: its card opens; Voltar goes back
+            page.tap(".node.cur")
+            c.ok(page.is_visible("#s-step"), f"{name}: tapping a step did not open its card")
+            page.tap("#s-step [data-back]")
+            c.ok(page.is_visible("#s-trail"), f"{name}: Voltar on the step card did not return to the trail")
+            page.tap("#freebtn")
             c.ok(page.is_visible("#mobhint"), f"{name}: no full-screen hint on the menu")
             page.tap("[data-go=campaign]")
             page.wait_for_timeout(300)
@@ -62,6 +76,7 @@ def main():
                  f"{name} landscape: stage does not fit the screen {r}")
             c.ok(r["sw"] <= r["iw"] + 1, f"{name} landscape: page scrolls sideways")
             page.evaluate("window.__estelar.save.settings.mix = 0")  # fill-the-gap questions
+            page.tap("#freebtn")
             page.tap("[data-go=campaign]")
             c.ok(page.evaluate(WAIT_ACTIVE) == "active", f"{name}: question never became active")
             c.ok(page.is_visible("#fire") and page.is_visible("#tb-pause"), f"{name}: touch buttons missing")

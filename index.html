@@ -98,6 +98,47 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .kbd{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-family:Orbitron,sans-serif;font-size:13px;background:#141046}
 .pausebox{max-width:460px;margin:120px auto 0}
+/* ---- trail (home screen) ---- */
+.thead{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-bottom:6px}
+.thead h1{font-size:40px;margin-right:auto}
+.rank{display:flex;flex-direction:column;gap:4px;min-width:230px;font-size:15px;color:var(--dim)}
+.rank b{font-family:Orbitron,sans-serif;color:var(--yl);font-size:18px}
+.rank .meter{height:10px}
+.starsum{font-family:Orbitron,sans-serif;font-size:22px;color:var(--yl)}
+.thead .btn{min-height:48px}
+#path{max-width:760px;margin:0 auto 30px}
+.unit-h{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(20,16,70,.65);border:1px solid var(--line);border-radius:12px;padding:10px 18px;margin:22px 0 6px}
+.unit-h b{font-family:Orbitron,sans-serif;font-size:16px;color:var(--cy);display:block}
+.unit-h span{font-size:18px}
+.unit-h .us{font-family:Orbitron,sans-serif;color:var(--yl);font-size:16px;white-space:nowrap}
+.unit-h.lock b,.unit-h.lock span,.unit-h.lock .us{color:#6f70a3}
+.unit-b{position:relative}
+.unit-b svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.unit-b polyline{fill:none;stroke:#3b3890;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.unit-b.lock polyline{stroke:#25235a;stroke-dasharray:4 10}
+.node{position:absolute;display:flex;align-items:center;gap:12px;background:none;border:none;padding:0;margin:0;cursor:pointer;color:var(--ink);font:600 18px 'Exo 2',sans-serif;outline:none}
+.node.l{flex-direction:row-reverse}
+.node .dot{width:76px;height:76px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;background:#141046;border:3px solid var(--line);transition:transform .15s}
+.node .lab{display:flex;flex-direction:column;text-align:left;line-height:1.2;max-width:200px}
+.node.l .lab{text-align:right}
+.node .lab small{font-size:14px;font-weight:400;color:var(--dim)}
+.node .st{color:var(--yl);font-size:19px;letter-spacing:2px}
+.node.open .dot{border-color:var(--cy);background:radial-gradient(circle at 50% 35%,#24407a,#141046 70%)}
+.node.done .dot{border-color:var(--yl);background:radial-gradient(circle at 50% 35%,#4a3a12,#141046 72%)}
+.node.boss .dot{width:86px;height:86px;border-color:var(--mg)}
+.node.lock{color:#6f70a3}.node.lock .dot{background:#0b0a24;border-color:#2a2860;filter:grayscale(1)}
+.node.cur .dot{animation:npulse 1.5s ease-in-out infinite}
+@keyframes npulse{50%{box-shadow:0 0 0 9px rgba(63,240,255,.18),0 0 26px rgba(63,240,255,.55);transform:scale(1.06)}}
+.node:hover .dot,.node:focus-visible .dot{box-shadow:0 0 0 4px rgba(63,240,255,.45);transform:scale(1.06)}
+.node:focus-visible .lab b{color:var(--cy)}
+.stepbox{max-width:560px;margin:110px auto 0;background:var(--panel);border:2px solid var(--cy);border-radius:14px;padding:22px 28px}
+.stepbox h2{margin-bottom:4px}
+.stepbox .ico{font-size:44px}
+.stepbox .st{color:var(--yl);font-size:24px;letter-spacing:3px}
+.sumstars{font-size:64px;letter-spacing:8px;color:var(--yl);text-align:center;line-height:1.1}
+.sumstars .off{color:#3b3890}
+.portrait .thead h1{font-size:30px;width:100%}
+.portrait .stepbox{margin-top:50px}
 /* ---- touch devices (phones, tablets) ---- */
 button,select,input,label{touch-action:manipulation}
 #touch{position:absolute;inset:0;touch-action:none;display:none}
@@ -158,13 +199,44 @@ button,select,input,label{touch-action:manipulation}
 </div>
 <div id="explain" class="hidden"><div class="exbox"><div id="exbody"></div><div class="row" style="margin-top:14px"><button class="btn" id="exclose">Got it<span class="khint"> <span class="kbd">E</span> / <span class="kbd">Espaço</span></span></button></div></div></div>
 <div id="toasts"></div>
+<input type="file" id="impfile" accept=".json,application/json" style="display:none">
 <div id="rotate" class="hidden"><div class="ico">📱</div><h2>Gire o celular</h2><p>Turn your phone sideways to play. The game is paused until then.</p></div>
 
-<section class="screen" id="s-menu">
-  <h1>ESTELAR<span>//</span>PT</h1>
-  <p class="sub">Demonstrativos, preposições e contrações — aprenda atirando no lugar certo.</p>
+<section class="screen" id="s-trail">
+  <div class="thead">
+    <h1>ESTELAR<span>//</span>PT</h1>
+    <div class="rank"><b id="rankname">Cadete</b><div class="meter"><i id="rankbar" style="width:0"></i></div><span id="rankxp"></span></div>
+    <div class="starsum" title="estrelas">★ <span id="starsum">0</span></div>
+    <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Níveis, estruturas, painel</small></button>
+    <button class="btn" data-go="settings" aria-label="Configurações">⚙</button>
+  </div>
+  <div id="path"></div>
+</section>
+
+<section class="screen hidden" id="s-step">
+  <div class="stepbox">
+    <div class="ico" id="sc-ico"></div>
+    <h2 id="sc-title"></h2>
+    <p class="sub" id="sc-desc" style="margin:4px 0 10px"></p>
+    <div id="sc-info" style="font-size:17px;margin-bottom:16px"></div>
+    <div class="row"><button class="btn main" id="sc-go">Começar ▸</button><button class="btn" data-back="trail">Voltar</button></div>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-import">
+  <div class="stepbox" style="border-color:var(--yl)">
+    <h2>Importar progresso?</h2>
+    <div id="im-body" style="font-size:17px;line-height:1.5"></div>
+    <div class="row" style="margin-top:16px"><button class="btn main" id="im-go">Importar</button><button class="btn" data-back>Cancelar</button></div>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-menu">
+  <h2>Prática livre</h2>
+  <p class="sub">Demonstrativos, preposições e contrações — aprenda atirando no lugar certo. Tudo aqui também conta para o seu progresso.</p>
   <div class="menuwrap">
     <div class="col">
+      <button class="btn" data-back="trail">◂ Voltar para a trilha</button>
       <button class="btn main" data-go="campaign">Jogar campanha<small id="campinfo">Nível 1</small></button>
       <button class="btn" data-go="levels">Escolher nível</button>
       <button class="btn" data-go="custom">Escolher estruturas</button>
@@ -172,6 +244,7 @@ button,select,input,label{touch-action:manipulation}
       <button class="btn" data-go="dash">Painel de progresso</button>
       <button class="btn" data-go="settings">Configurações</button>
       <button class="btn" data-go="help">Como jogar</button>
+      <div class="row"><button class="btn" data-act="export">Exportar progresso</button><button class="btn" data-act="import">Importar progresso</button></div>
     </div>
     <div class="legend">
       <b style="color:var(--yl)">As três zonas de distância</b>
@@ -211,6 +284,8 @@ button,select,input,label{touch-action:manipulation}
   <div class="row" style="margin-top:18px">
     <button class="btn main" data-go="weak">Treinar pontos fracos</button>
     <button class="btn" data-back>Voltar</button>
+    <button class="btn" data-act="export">Exportar progresso</button>
+    <button class="btn" data-act="import">Importar progresso</button>
     <button class="btn" id="reset">Apagar progresso</button>
   </div>
 </section>
@@ -261,7 +336,9 @@ button,select,input,label{touch-action:manipulation}
       <p>Xbox controller: left stick / D-pad move · <span class="kbd">A</span> shoot · <span class="kbd">Y</span> hear again · <span class="kbd">B</span> skip · <span class="kbd">Start</span> pause. D-pad and A also work in menus.</p>
       <h3>Adaptive learning</h3>
       <p>Every word form is tracked separately: accuracy, response time, and which words you mix it up with. Weak forms come back more often; a form only counts as mastered after many answers with high recent accuracy, and mastered forms still return now and then for review.</p>
-      <p>Your progress is saved in this browser only.</p>
+      <h3>The trail</h3>
+      <p>The home screen is a trail of units. Each unit has short steps: <b>Aprender</b> (with hints), <b>Praticar</b>, <b>Ouvir</b> (listening only), <b>Revisar</b> (your weakest words) and the <b>Chefe</b> (no hints). Finish a step to open the next; 70 / 85 / 95 % right on the first try gives ★ / ★★ / ★★★. Pass the boss with at least ★ to open the next unit. Right answers give XP and raise your rank.</p>
+      <p>Your progress is saved in this browser only. Use <b>Exportar / Importar progresso</b> (Prática livre or Painel) to back it up or move it to another device.</p>
     </div>
   </div>
   <div class="row" style="margin-top:12px"><button class="btn" data-back>Voltar</button></div>
@@ -272,18 +349,19 @@ button,select,input,label{touch-action:manipulation}
     <h2>Pausa</h2>
     <button class="btn main" id="resume">Continuar</button>
     <button class="btn" id="preplay">Ouvir a instrução de novo</button>
-    <button class="btn" id="pquit">Sair para o menu</button>
+    <button class="btn" id="pquit">Sair</button>
   </div>
 </section>
 
 <section class="screen hidden" id="s-summary">
   <h2>Fim da rodada</h2>
   <div id="sumbody"></div>
-  <div class="row" style="margin-top:18px"><button class="btn main" id="again">Jogar de novo</button><button class="btn" id="tomenu">Menu</button><button class="btn" data-go="dash">Painel</button></div>
+  <div class="row" style="margin-top:18px"><button class="btn main" id="next">Próximo passo ▸</button><button class="btn" id="again">Jogar de novo</button><button class="btn" id="totrail">Trilha</button><button class="btn" id="tomenu">Prática livre</button><button class="btn" data-go="dash">Painel</button></div>
 </section>
 </div>
 
 <script src="content/shooter-pt.js"></script>
+<script src="content/trail.js"></script>
 <script src="js/save.js"></script>
 <script>
 {
@@ -409,6 +487,69 @@ function record(f,ok,rt,chosen){
   checkUnlock();save();
 }
 
+/* ================= TRAIL ================= */
+// Units and steps come from content/trail.js. Progress per step: S.trail.steps[id] = {stars,best,plays,last}.
+const TRAILC=window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.trail;
+if(!TRAILC){document.body.innerHTML='<p style="color:#fff;font:20px sans-serif;padding:40px">Could not load content/trail.js — keep the content folder next to index.html.</p>';throw new Error('trail content missing')}
+const {STEP_TYPES,STARS,XP,RANKS}=TRAILC;
+const UNITS=TRAILC.UNITS.map((u,i)=>{
+  const unit={id:u.id,i,n:i+1,title:'Unidade '+(i+1),level:u.level,name:u.name||(u.level?LEVELS[u.level-1].name:u.id),forms:(u.forms||levelForms(u.level)).slice()};
+  unit.steps=u.steps.map((st,j)=>{const T=STEP_TYPES[st.type];return {...T,...st,T,unit,j,forms:(st.forms||unit.forms).slice()}});
+  return unit;
+});
+const STEPS=UNITS.flatMap(u=>u.steps);
+const STEP={};STEPS.forEach(st=>STEP[st.id]=st);
+const srec=st=>S.trail.steps[st.id]||null;
+const starsOf=st=>{const r=srec(st);return r?r.stars:0};
+const stepDone=st=>{const r=srec(st);return !!(r&&r.plays>0)};
+const bossPassed=u=>u.steps.filter(st=>st.boss).every(st=>starsOf(st)>=1);
+// A unit is open if it is the first, its previous unit's boss was passed, or the campaign already reached its level.
+const unitOpen=u=>u.i===0||bossPassed(UNITS[u.i-1])||(u.level!=null&&u.level<=S.unlocked);
+// Steps open in order; units the campaign has already passed have all steps open.
+const stepOpen=st=>{const u=st.unit;if(!unitOpen(u))return false;
+  return st.j===0||stepDone(st)||stepDone(u.steps[st.j-1])||(u.level!=null&&u.level<S.unlocked)};
+// The step to suggest: the first unplayed step of the furthest open unit (else any unplayed open step, else the last open one).
+const curStep=()=>{const u=[...UNITS].reverse().find(unitOpen);
+  return u.steps.find(st=>stepOpen(st)&&!stepDone(st))||STEPS.find(st=>stepOpen(st)&&!stepDone(st))||[...STEPS].reverse().find(stepOpen)};
+const starsFor=acc=>STARS.filter(t=>acc>=t).length;
+function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1].xp)i++;return {i,r:RANKS[i],next:RANKS[i+1]||null}}
+function gainXP(n){
+  if(!n)return;const before=rankOf(S.player.xp).i;S.player.xp+=n;if(sess)sess.xp=(sess.xp||0)+n;
+  const R=rankOf(S.player.xp);if(R.i>before){toast('Nova patente: '+R.r.name+'!','gold');sfx('unlock')}
+}
+const unitForms=n=>UNITS.slice(0,n).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
+const weakScore=f=>{const r=fs(f);return recentAcc(r,10)*0.7+r.box/5*0.3-Math.min(0.3,confCount(f)/20)};
+// The forms a step's run draws from (fixed for the run).
+function stepPool(st){
+  if(st.pool==='review'){
+    const mine=st.unit.forms.slice().sort((a,b)=>weakScore(a)-weakScore(b));
+    const out=mine.slice(0,2);
+    unitForms(st.unit.n).filter(f=>!out.includes(f)&&(fs(f).att>0||mine.includes(f))).sort((a,b)=>weakScore(a)-weakScore(b)).forEach(f=>{if(out.length<6)out.push(f)});
+    return out;
+  }
+  if(st.pool==='boss'){
+    const own=st.forms.slice();
+    const earlier=unitForms(st.unit.i).filter(f=>!own.includes(f)&&fs(f).att>0&&!isMastered(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
+    return own.concat(earlier);
+  }
+  return st.forms.slice();
+}
+// Record a finished step. Returns what changed (for the summary). Pure on S, so tests can call it.
+function completeStep(st,correct,answered){
+  const acc=answered?Math.round(correct/answered*100):0,stars=starsFor(acc);
+  const nextUnit=UNITS[st.unit.i+1],wasOpen=nextUnit?unitOpen(nextUnit):true;
+  const r=S.trail.steps[st.id]||(S.trail.steps[st.id]={stars:0,best:0,plays:0,last:0});
+  const newStars=Math.max(0,stars-r.stars);
+  r.stars=Math.max(r.stars,stars);r.best=Math.max(r.best,acc);r.plays++;r.last=Date.now();
+  gainXP(newStars*XP.star);
+  const opened=nextUnit&&!wasOpen&&unitOpen(nextUnit)?nextUnit:null;
+  save();
+  return {acc,stars,newStars,best:r.stars,opened,passed:!st.boss||stars>=1};
+}
+// Settings for this run only: never written to ST.
+const CFG=()=>sess&&sess.cfg||null;
+const MODE=()=>{const c=CFG();return c&&c.mode&&(G.state==='play'||G.state==='paused')?c.mode:ST.mode};
+
 /* ================= QUESTION GENERATION ================= */
 const tierOf=f=>{const b=fs(f).box;return b<2?0:b<4?1:2};
 function distractors(f,bad,nounCtx,n){
@@ -435,7 +576,9 @@ function hintFor(f,tier){
   return FAMS[B.fam].list;
 }
 function genComp(f){
-  const F=FORMS[f],tier=tierOf(f),nOpt=tier===2?3:2;
+  const F=FORMS[f],cf=CFG();let tier=tierOf(f);
+  if(cf&&cf.hint==='easy')tier=Math.min(tier,1);else if(cf&&cf.hint==='none')tier=2;
+  const nOpt=cf&&cf.opts?cf.opts-1:(tier===2?3:2);
   let parts,en,note,key,opts,hint,extra={};
   if(F.kind==='prep'){
     const it=pick(PREPITEMS.filter(i=>i.a===f));
@@ -457,6 +600,7 @@ function genComp(f){
     key=fr.id+':'+noun+':'+f;note=fr.note;
     opts=distractors(f,fr.bad,true,nOpt);hint=hintFor(f,tier);
   }
+  if(cf&&cf.hint==='none')hint=null;
   const options=shuffle([f,...opts]);
   const xs=options.length===3?[330,640,950]:[250,505,775,1030];
   const objs=options.map((w,i)=>({kind:pick(['pod','pod','asteroid']),color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''?cap(w):w,word:w,isT:w===f,fit:w,desc:cap(w),y:340+(i%2)*26}));
@@ -546,7 +690,7 @@ function genInstr(f,pool){
   return genDem(f,pool);
 }
 function makeQuestion(f,pool,avoid){
-  const ratio=ST.mode==='audio'?Math.max(.75,ST.mix):ST.mix;
+  const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;
   let q=null;
   for(let tries=0;tries<8;tries++){
     q=null;
@@ -620,7 +764,7 @@ function loadVoices(){
 }
 if(TTS.ok){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function speak(list){
-  if(!TTS.ok||ST.mode==='text')return;
+  if(!TTS.ok||MODE()==='text')return;
   TTS.last=list;speechSynthesis.cancel();
   list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;speechSynthesis.speak(u)});
 }
@@ -651,6 +795,8 @@ addEventListener('keydown',e=>{
     else if(k==='Enter'){if(G.phase==='retry')skipRetry();else advance()}
     else if(k===' ')advance();
   } else if(G.state==='paused'&&(k==='Escape'||k==='p'||k==='P'))resumeGame();
+  else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&visScreen()&&['s-trail','s-step','s-import','s-menu','s-summary'].includes(visScreen().id)){
+    e.preventDefault();menuNav(visScreen(),k==='ArrowUp'||k==='ArrowLeft'?-1:1,0)}
   else if(k==='Escape'){const b=visScreen()&&visScreen().querySelector('[data-back]');if(b)b.click()}
 });
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
@@ -725,13 +871,19 @@ const ZY={la:232,ai:362,aqui:492},ZSC={la:0.66,ai:0.92,aqui:1.18};
 const BASER={ship:34,asteroid:34,station:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
 const HQ=()=>ST.quality!=='low';
 
+const hasVoice=()=>TTS.ok&&TTS.voices.length>0;
 function startRun(mode,arg){
-  let poolFn,label;
-  if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
+  let poolFn,label,cfg=null,step=null;
+  if(mode==='step'){
+    step=STEP[arg];const p=stepPool(step);poolFn=()=>p;label=()=>step.unit.title+' · '+step.name;
+    cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode};
+    if(cfg.mode==='audio'&&!hasVoice()){cfg.mode=null;setTimeout(()=>toast('Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.'),300)}
+  }
+  else if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
   else if(mode==='level'){const p=levelForms(arg);poolFn=()=>p;label=()=>'Nível '+arg+(arg===8?' · misturado':'')}
   else if(mode==='custom'){const p=S.custom.slice();poolFn=()=>p;label=()=>'Seleção · '+p.length+' estruturas'}
   else {const p=weakest();poolFn=()=>p;label=()=>'Pontos fracos · '+p.slice(0,4).join(', ')+(p.length>4?'…':'')}
-  sess={mode,arg,poolFn,label,qi:0,N:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null};
+  sess={mode,arg,poolFn,label,cfg,step,xp:0,qi:0,N:cfg?cfg.n:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null};
   G.state='play';G.objs=[];G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
   showScreen(null);$('#hud').classList.remove('hidden');updHud();
   nextQuestion();updRotate();showHint();
@@ -761,7 +913,7 @@ function computeLimit(q){
   const r=fs(q.f),h=sess.hist.slice(-10),acc=h.length?h.reduce((a,b)=>a+b,0)/h.length:0.5;
   const avgRt=sess.rts.length?sess.rts.slice(-10).reduce((a,b)=>a+b,0)/Math.min(10,sess.rts.length):10;
   let L=34-r.box*3-acc*9-(avgRt<4?3:0);
-  if(q.type==='instr')L+=4;if(ST.mode==='audio')L+=4;
+  if(q.type==='instr')L+=4;if(MODE()==='audio')L+=4;
   return clamp(L,8,34)/ST.gs;
 }
 function buildObjs(q){
@@ -819,7 +971,7 @@ function missInfo(o,how,bx){
 }
 function logAttempt(q,r,o){
   const rt=q.t0?(now()-q.t0)/1000:0;
-  SV.pushLog(S,{t:Date.now(),m:'shooter',f:q.f,k:q.key,qt:q.type,mod:ST.mode,r,rt:Math.round(rt*100)/100,ch:o?(o.fit||o.word||null):null});
+  SV.pushLog(S,{t:Date.now(),m:'shooter',f:q.f,k:q.key,qt:q.type,mod:MODE(),r,rt:Math.round(rt*100)/100,ch:o?(o.fit||o.word||null):null,s:sess&&sess.step?sess.step.id:undefined});
 }
 function aimMiss(o,how){
   logAttempt(G.q,'aim',o);S.events.aim++;
@@ -852,7 +1004,9 @@ function resolve(){
   if(first){
     const rt=q.firstRt;
     logAttempt(q,'ok',null);
+    const wasM=isMastered(q.f);
     record(q.f,true,rt,null);
+    gainXP(wasM?XP.mastered:XP.correct);
     sess.correct++;sess.answered++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo);sess.rts.push(rt);sess.hist.push(1);
     const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
     const pts=Math.round((100+Math.max(0,Math.round(60*(1-rt/8))))*mult);
@@ -898,18 +1052,33 @@ function endRun(){
   const isHigh=S.highs[0]&&S.highs[0].score===sess.score&&sess.score>0;
   save();
   const missed=Object.keys(sess.missed);
-  $('#sumbody').innerHTML=`<div class="grid">
+  const st=sess.step;let top='',foot=`<p class="sub">Nível de campanha: ${S.unlocked} — ${esc(LEVELS[S.unlocked-1].name)} · ${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP${sess.xp?' (+'+sess.xp+')':''}</p>`;
+  let nxt=null;
+  if(st){
+    const res=completeStep(st,sess.correct,sess.answered);
+    nxt=STEPS[STEPS.indexOf(st)+1];if(nxt&&!stepOpen(nxt))nxt=null;
+    const sts=[0,1,2].map(i=>i<res.stars?'★':'<span class="off">★</span>').join('');
+    let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para passar pelo chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
+    if(res.opened)msg='<b style="color:var(--yl)">'+esc(res.opened.title)+' aberta: '+esc(res.opened.name)+'!</b>';
+    top=`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — ${msg}${res.best>res.stars?' Melhor: '+'★'.repeat(res.best):''}</p>`;
+    foot=`<p class="sub">${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP <b style="color:var(--ok)">+${sess.xp}</b></p>`;
+    if(res.opened){toast(res.opened.title+' aberta!','gold');sfx('unlock')}
+  }
+  $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent='Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
+  $('#again').textContent=st?'Repetir':'Jogar de novo';
+  $('#again').classList.toggle('main',!nxt);
+  $('#sumbody').innerHTML=top+`<div class="grid">
    <div class="card"><div class="big">${sess.score}</div><div class="lab">pontos${isHigh?' · <b style="color:var(--yl)">novo recorde!</b>':''}</div></div>
    <div class="card"><div class="big">${acc}%</div><div class="lab">acertos de primeira (${sess.correct}/${sess.answered})</div></div>
    <div class="card"><div class="big">${avg}s</div><div class="lab">tempo médio de resposta</div></div>
    <div class="card"><div class="big">x${sess.maxCombo}</div><div class="lab">maior combo</div></div></div>
    ${missed.length?`<h3>Para revisar</h3><table><tr><th>Estrutura</th><th>O que é</th><th class="n">Erros</th></tr>${missed.map(f=>{const x=explain(f);return `<tr><td><b>${esc(x.eq)}</b></td><td>${esc(x.txt)}</td><td class="n">${sess.missed[f]}</td></tr>`}).join('')}</table>`:'<h3>Nenhum erro nesta rodada. Excelente!</h3>'}
-   <p class="sub">Nível de campanha: ${S.unlocked} — ${esc(LEVELS[S.unlocked-1].name)}</p>`;
+   ${foot}`;
   showScreen('summary');
 }
 function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');TTS.ok&&speechSynthesis.cancel()}
 function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}
-function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;save();showScreen('menu')}
+function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;TTS.ok&&speechSynthesis.cancel();save();showScreen(sess&&sess.step?'trail':'menu')}
 
 /* ================= PANEL / HUD ================= */
 function hl(q,cls){return esc(q.parts[0])+`<b class="${cls||''}">${esc(q.parts[0]===''?cap(q.ans):q.ans)}</b>`+esc(q.parts[1])}
@@ -985,7 +1154,7 @@ $('#tb-pause').onclick=()=>pauseGame();$('#tb-say').onclick=()=>replay();$('#tb-
 function renderPanel(kind){
   const q=G.q,p=$('#panel'),qt=$('#qtext'),qh=$('#qhint'),fb=$('#fb');
   p.className='';fb.innerHTML='';
-  const hideText=ST.mode==='audio'&&(kind==='ask');
+  const hideText=MODE()==='audio'&&(kind==='ask');
   if(kind==='ask'){
     if(hideText){qt.innerHTML='<span style="color:var(--cy)">Ouça a instrução</span> <span style="font-size:20px;color:var(--dim)">— R / Y para repetir</span>';}
     else if(q.type==='comp')qt.innerHTML=esc(q.parts[0])+'<span class="blank">&nbsp;</span>'+esc(q.parts[1]);
@@ -1004,7 +1173,7 @@ function renderPanel(kind){
     else if(o.isT)first=`<div class="r">✘ Right target, wrong action: ${q.scene.act==='touch'?'fly into it — don\'t shoot.':'shoot it.'}</div>`;
     else first=`<div class="r">✘ Você escolheu: ${esc(o.desc||'')}</div>`;
     fb.innerHTML=`${first}<div class="eq g">✔ ${esc(x.eq)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span></div>${q.note?`<div class="note">${esc(q.note)}</div>`:''}<div class="en">${esc(q.en)} <span style="color:#6f70a3;font-style:normal">— ${IS_TOUCH?'hit the marked target, or tap Pular':'hit the marked target to continue (Enter / B skips)'}</span></div>`;
-    if(ST.mode!=='text')speak([q.full]);
+    if(MODE()!=='text')speak([q.full]);
   }
   $('#tbar').classList.toggle('hidden',!(isFinite(q.limit)&&kind==='ask'));
 }
@@ -1268,18 +1437,60 @@ function showScreen(id){
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   if(!id)return;
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
+  if(id==='trail')renderTrail();
   if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
-  if(!IS_TOUCH){const f=el.querySelector('button,select,input');if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
+  if(!IS_TOUCH){const f=el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
+  if(id==='trail'){const c=el.querySelector('.node.cur');if(c)setTimeout(()=>{el.scrollTop=Math.max(0,c.offsetTop+c.offsetParent.offsetTop-el.clientHeight/2)},0)}
   updRotate();
 }
-let backTo='menu';
+// Voltar: a button's data-back names its target; empty = the screen you came from.
+let backTo='trail';
 document.addEventListener('click',e=>{
-  const go=e.target.closest('[data-go]');const back=e.target.closest('[data-back]');
+  const go=e.target.closest('[data-go]');const back=e.target.closest('[data-back]');const act=e.target.closest('[data-act]');
   if(go){sfx('ui');const g=go.dataset.go;
     if(g==='campaign')startRun('campaign');else if(g==='weak')startRun('weak');
-    else{backTo=visScreen()&&visScreen().id==='s-summary'?'menu':'menu';showScreen(g)}}
-  if(back){sfx('ui');showScreen(backTo)}
+    else{const cur=visScreen()&&visScreen().id.slice(2);if(cur&&cur!==g&&cur!=='step'&&cur!=='import')backTo=cur;showScreen(g)}}
+  if(back){sfx('ui');showScreen(back.dataset.back||backTo)}
+  if(act){sfx('ui');if(act.dataset.act==='export')exportProgress();else if(act.dataset.act==='import')$('#impfile').click()}
 });
+/* ---------- trail screen ---------- */
+const ROWH=96;
+function renderTrail(){
+  const R=rankOf(S.player.xp);
+  $('#rankname').textContent=R.r.name;
+  $('#rankbar').style.width=(R.next?Math.round((S.player.xp-R.r.xp)/(R.next.xp-R.r.xp)*100):100)+'%';
+  $('#rankxp').textContent=R.next?S.player.xp+' / '+R.next.xp+' XP → '+R.next.name:S.player.xp+' XP · patente máxima';
+  $('#starsum').textContent=STEPS.reduce((a,st)=>a+starsOf(st),0)+' / '+STEPS.length*3;
+  const cur=curStep();let k=0;
+  $('#path').innerHTML=UNITS.map(u=>{
+    const open=unitOpen(u),got=u.steps.reduce((a,st)=>a+starsOf(st),0);
+    const pts=[];
+    const nodes=u.steps.map((st,j)=>{
+      const x=50+Math.sin((k++)*1.05)*24,y=j*ROWH+10;pts.push(x.toFixed(1)+','+(y+38));
+      const op=stepOpen(st),dn=stepDone(st),r=srec(st);
+      const cls=['node',op?'open':'lock',dn?'done':'',st===cur?'cur':'',st.boss?'boss':'',x>52?'l':''].join(' ');
+      const pos=x>52?`right:${(100-x).toFixed(1)}%;transform:translateX(${st.boss?43:38}px)`:`left:${x.toFixed(1)}%;transform:translateX(-${st.boss?43:38}px)`;
+      const stars=dn?'★'.repeat(r.stars)+'<span style="color:#3b3890">'+'★'.repeat(3-r.stars)+'</span>':'';
+      return `<button class="${cls}" style="top:${y}px;${pos}" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(op?'':' (bloqueado)'))}"><span class="dot">${op?st.icon:'🔒'}</span><span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${op?(st===cur?'próximo':'aberto'):'bloqueado'}</small>`}</span></button>`;
+    }).join('');
+    return `<div class="unit-h${open?'':' lock'}"><div><b>${esc(u.title.toUpperCase())}${open?'':' · 🔒'}</b><span>${esc(u.name)}</span></div><div class="us">★ ${got}/${u.steps.length*3}</div></div>
+      <div class="unit-b${open?'':' lock'}" style="height:${u.steps.length*ROWH}px"><svg viewBox="0 0 100 ${u.steps.length*ROWH}" preserveAspectRatio="none"><polyline points="${pts.join(' ')}"/></svg>${nodes}</div>`;
+  }).join('');
+  $$('#path [data-step]').forEach(b=>b.onclick=()=>openStep(STEP[b.dataset.step]));
+}
+let cardStep=null;
+function openStep(st){
+  sfx('ui');
+  if(!stepOpen(st)){toast(unitOpen(st.unit)?'Termine o passo anterior para abrir este.':'Passe pelo chefe da unidade anterior para abrir esta.');return}
+  cardStep=st;const r=srec(st);
+  $('#sc-ico').textContent=st.icon;
+  $('#sc-title').textContent=st.unit.title+' · '+st.name;
+  $('#sc-desc').textContent=st.desc;
+  const forms=stepPool(st);
+  $('#sc-info').innerHTML=`${st.n} perguntas · ${esc(forms.slice(0,6).join(', '))}${forms.length>6?'…':''}<br>`+(r&&r.plays?`<span class="st">${'★'.repeat(r.stars)}<span style="color:#3b3890">${'★'.repeat(3-r.stars)}</span></span> &nbsp;melhor: ${r.best}% · jogado ${r.plays}×`:`<span style="color:var(--dim)">★ ${STARS[0]} % · ★★ ${STARS[1]} % · ★★★ ${STARS[2]} % de acertos de primeira</span>`);
+  showScreen('step');
+}
+$('#sc-go').onclick=()=>{if(cardStep)startRun('step',cardStep.id)};
 function fmtTime(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'min':m+'min '+(s%60)+'s'}
 function renderMenu(){
   const u=S.unlocked,L=LEVELS[u-1];
@@ -1287,7 +1498,7 @@ function renderMenu(){
   $('#campinfo').textContent='Nível '+u+' — '+L.name+(u<8?' · '+rd+'/'+lf.length+' prontas para o próximo':'');
   const acc=S.answered?Math.round(S.correct/S.answered*100):0;
   $('#mobhint').textContent=IS_TOUCH&&!STANDALONE()?(IS_IOS?'📱 Tela cheia no iPhone: Compartilhar → Adicionar à Tela de Início.':'📱 Toque em ⛶ durante o jogo para tela cheia, ou instale: menu ⋮ → Adicionar à tela inicial.'):'';
-  $('#menustats').textContent=S.answered?`${S.answered} respostas · ${acc}% de acerto · ${fmtTime(S.time)} de prática · recorde ${S.highs[0]?S.highs[0].score:0}`:'Primeira vez? Comece pela campanha — ela começa devagar, sem limite de tempo.';
+  $('#menustats').textContent=S.answered?`${S.answered} respostas · ${acc}% de acerto · ${fmtTime(S.time)} de prática · recorde ${S.highs[0]?S.highs[0].score:0}`:'Primeira vez? Comece pela trilha — ela começa devagar, com dicas e sem limite de tempo.';
 }
 function boxDots(b){return '●'.repeat(b)+'○'.repeat(5-b)}
 function renderLevels(){
@@ -1332,6 +1543,33 @@ function renderDash(){
 let resetArm=false;
 $('#reset').onclick=()=>{if(!resetArm){resetArm=true;$('#reset').textContent='Tem certeza? Clique de novo';setTimeout(()=>{resetArm=false;$('#reset').textContent='Apagar progresso'},4000);return}
   const st={...S.settings};S=freshState();S.settings=st;save();location.reload()};
+/* ---------- export / import progress (backup, moving between devices) ---------- */
+function exportProgress(){
+  save();
+  try{
+    const blob=new Blob([SV.exportText(S)],{type:'application/json'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='estelar-progresso-'+today()+'.json';
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
+    toast('Progresso exportado: '+a.download);
+  }catch(e){toast('Não foi possível exportar neste navegador.')}
+}
+let pendingImport=null;
+const profLine=x=>`${x.answered} respostas · ${x.answered?Math.round(x.correct/x.answered*100):0}% de acerto · ${fmtTime(x.time)} · ${esc(rankOf(x.player.xp).r.name)} (${x.player.xp} XP) · ${Object.values(x.trail.steps).reduce((a,r)=>a+r.stars,0)} ★`;
+function importText(text){
+  const res=SV.parseImport(text,DEF_SETTINGS);
+  if(res.error){pendingImport=null;toast(res.error==='newer'?'Este arquivo é de uma versão mais nova do jogo. Atualize a página e tente de novo.':'Este arquivo não é um progresso do Estelar.');return false}
+  pendingImport=res.state;
+  $('#im-body').innerHTML=`<p><b>Do arquivo:</b> ${profLine(res.state)}</p><p><b>Neste navegador agora:</b> ${profLine(S)}</p><p style="color:var(--dim)">O progresso deste navegador será substituído pelo do arquivo. Uma cópia do atual fica guardada no navegador.</p>`;
+  showScreen('import');return true;
+}
+$('#impfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const rd=new FileReader();rd.onload=()=>importText(String(rd.result));rd.onerror=()=>toast('Não foi possível ler o arquivo.');rd.readAsText(f)});
+$('#im-go').onclick=()=>{
+  if(!pendingImport)return;save();
+  SV.backup(localStorage,'beforeimport',JSON.stringify(S));
+  try{localStorage.setItem(SKEY,JSON.stringify(pendingImport))}catch(e){toast('Não foi possível salvar o progresso importado.');return}
+  location.reload();
+};
 function renderSettings(){
   const set=(id,v)=>{const e=$('#o-'+id);e.value=v};
   set('mode',ST.mode);set('rate',ST.rate);set('readfull',ST.readFull?'1':'0');set('gs',ST.gs);set('timed',ST.timed);set('mix',ST.mix);set('len',String(ST.len));set('adv',ST.adv);set('sfx',ST.sfx);set('music',ST.music);set('q',ST.quality);set('touch',ST.touch);
@@ -1344,14 +1582,16 @@ $('#o-voice').addEventListener('change',e=>{ST.voice=e.target.value;loadVoices()
 $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak(['Atire naquela nave! O inimigo está nessa estação.']);ST.mode=m};
 $('#fsbtn').onclick=toggleFS;
 $('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pquit').onclick=quitRun;
-$('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');
+$('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>showScreen('trail');
+$('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',id)};
 
 if(IS_TOUCH)$('#cont').textContent='Toque para continuar ▸';
 if(!CAN_FS)$('#tb-fs').style.display='none';
-fit();showScreen('menu');requestAnimationFrame(loop);
+fit();showScreen('trail');requestAnimationFrame(loop);
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
-window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess}};
+window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
+  UNITS,STEPS,STEP,stepOpen,unitOpen,stepPool,completeStep,rankOf,curStep,answer,showScreen,quitRun,importText,get ST(){return ST},TTS};
 }
 </script>
 </body>

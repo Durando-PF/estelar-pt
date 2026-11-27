@@ -37,7 +37,7 @@ Visible progress, stars, XP and ship unlocks carry motivation; minigames give va
 different grammar. One new minigame per milestone, each a thin vertical slice. Details: GAME_DESIGN.md.
 The old M2–M4 plan is folded in below (learning data → A and D; navigation → C; smart scheduling → Later).
 
-## A — Trail 🔜
+## A — Trail ✅
 - **Trail screen** (new home screen): units as a winding path of step nodes; locked / open / done
   with 0–3 stars; tap or controller to start a step. Works on desktop, controller and phone.
 - **Units from the existing 8 levels**, defined as data (`content/trail.js`), ~5 steps each:
@@ -58,7 +58,7 @@ Acceptance: a new player starts on the trail, finishes unit 1's first step in un
 earns stars and XP, and sees the next step open; an existing save keeps all stats and opens the
 right units; export → import round-trips; all tests pass on desktop and phone emulation.
 
-## B — Shooter+ ⏳ (after A)
+## B — Shooter+ 🔜
 - **Combat breaks** between questions: a short enemy wave with no Portuguese, as reward and breather.
   Never combat while a sentence is on screen.
 - **Boss steps**: the boss's shield only drops on a correct answer; hits land in between.

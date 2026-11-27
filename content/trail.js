@@ -1,0 +1,59 @@
+/* Estelar: Português — the trail (home screen): units of short steps.
+   Pure data, read by index.html as window.ESTELAR_CONTENT.trail.
+   Rules:
+   - Step ids are saved in players' progress: never rename or reuse an id. Adding, removing
+     or reordering steps is safe.
+   - forms: word forms from content/shooter-pt.js (LEVELS). A unit's forms default to
+     its level's forms; a step's forms default to its unit's forms.
+   - type: one of STEP_TYPES below. A step may override any field of its type (n, hint, opts, mode, pool).
+   Step type fields:
+     n     questions in the run
+     hint  'auto' (normal adaptive hints), 'easy' (hints never fade past "? + essa"),
+           'none' (no hint shown)
+     opts  number of answer pods in fill-the-gap questions (null = adaptive: 3, then 4 when the form is well known)
+     mode  'audio' forces listening only for this run (the player's saved setting is not changed); null = player's setting
+     pool  'step' (the step's forms), 'review' (weakest forms of this and earlier units),
+           'boss' (unit forms + up to 3 weak forms from earlier units)
+     boss  true: passing it (≥ 1 star) opens the next unit */
+(function(){
+'use strict';
+const STEP_TYPES={
+ aprender:{name:'Aprender',icon:'📖',n:8,hint:'easy',opts:3,mode:null,pool:'step',desc:'Primeiro contato, com dicas.'},
+ praticar:{name:'Praticar',icon:'🎯',n:10,hint:'auto',opts:null,mode:null,pool:'step',desc:'Prática normal; as dicas diminuem quando você acerta.'},
+ ouvir:{name:'Ouvir',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Só áudio: ouça e responda. O texto aparece depois.'},
+ revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.'},
+ chefe:{name:'Chefe',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'Sem dicas, quatro opções. Passe com ★ para abrir a próxima unidade.'}
+};
+const STARS=[70,85,95];            // first-try accuracy (%) for 1, 2, 3 stars
+const XP={correct:10,mastered:3,star:15}; // per first-try correct answer; if the form was already mastered; per newly earned star
+const RANKS=[
+ {name:'Cadete',xp:0},{name:'Aspirante',xp:250},{name:'Piloto',xp:600},
+ {name:'Tenente',xp:1200},{name:'Capitão',xp:2000},{name:'Comandante',xp:3200}
+];
+const std=u=>[
+ {id:u+'-praticar',type:'praticar'},{id:u+'-ouvir',type:'ouvir'},
+ {id:u+'-revisar',type:'revisar'},{id:u+'-chefe',type:'chefe'}
+];
+const UNITS=[
+ {id:'u1',level:1,steps:[{id:'u1-aprender',type:'aprender'},...std('u1')]},
+ {id:'u2',level:2,steps:[{id:'u2-aprender',type:'aprender'},...std('u2')]},
+ {id:'u3',level:3,steps:[{id:'u3-aprender',type:'aprender'},...std('u3')]},
+ {id:'u4',level:4,steps:[
+   {id:'u4-aprender-1',type:'aprender',forms:['esta','nesta','desta']},
+   {id:'u4-aprender-2',type:'aprender',forms:['este','neste','deste']},
+   {id:'u4-aprender-3',type:'aprender',forms:['isto','nisto','disto']},...std('u4')]},
+ {id:'u5',level:5,steps:[
+   {id:'u5-aprender-1',type:'aprender',forms:['aquela','naquela','daquela']},
+   {id:'u5-aprender-2',type:'aprender',forms:['aquele','naquele','daquele']},
+   {id:'u5-aprender-3',type:'aprender',forms:['aquilo','naquilo','daquilo']},...std('u5')]},
+ {id:'u6',level:6,steps:[
+   {id:'u6-aprender-1',type:'aprender',forms:['no','na','do','da']},
+   {id:'u6-aprender-2',type:'aprender',forms:['nos','nas','dos','das']},...std('u6')]},
+ {id:'u7',level:7,steps:[
+   {id:'u7-aprender-1',type:'aprender',forms:['pelo','pela','pelos','pelas']},
+   {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
+ {id:'u8',level:8,name:'Tudo junto',steps:std('u8')}
+];
+window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
+window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS};
+})();
