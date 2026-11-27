@@ -63,6 +63,7 @@ CHECK_JS = r"""
   for (const st of E.STEPS) {
     for (const f of st.forms) { if (!(st.unit.game === 'objects' ? E.OBJ[f] : E.FORMS[f])) P.push(`step ${st.id}: unknown ${st.unit.game} form ${f}`); taught.add(f); }
     if (!(st.write >= 0 && st.write <= 1)) P.push(`step ${st.id}: write must be 0-1`);
+    if (st.bubbles != null && !(st.bubbles >= 4 && st.bubbles <= 16)) P.push(`step ${st.id}: bubbles must be 4-16`);
     if (st.unit.game === 'objects' && !['step', 'boss'].includes(st.pool)) P.push(`step ${st.id}: objects units support pool 'step' or 'boss'`);
   }
   // everyday objects (content/objects-pt.js)

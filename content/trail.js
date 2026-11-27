@@ -6,13 +6,15 @@
    - forms: word forms from content/shooter-pt.js (LEVELS). A unit's forms default to
      its level's forms; a step's forms default to its unit's forms.
    - type: one of STEP_TYPES below. A step may override any field of its type (n, hint, opts, mode, pool, write).
-   - game: 'objects' units use content/objects-pt.js words (forms = object words, e.g. 'carro') and the
-     bubble game; other units use the shooter grammar forms.
+   - game: 'objects' units (cargo units) use content/objects-pt.js words (forms = object words, e.g. 'carro')
+     and the bubble stream; other units use the shooter grammar forms. Cargo units never lock grammar units:
+     a cargo unit is open when the grammar unit before it is open. title: optional heading (default "Unidade N").
    Step type fields:
      n     questions in the run
      hint  'auto' (normal adaptive hints), 'easy' (hints never fade past "? + essa"),
            'none' (no hint shown)
      opts  number of answer pods in fill-the-gap questions (null = adaptive: 3, then 4 when the form is well known)
+     bubbles  cargo units: most bubbles on screen at once in the stream (default 12)
      mode  'audio' forces listening only for this run (the player's saved setting is not changed); null = player's setting
      pool  'step' (the step's forms), 'review' (weakest forms of this and earlier units),
            'boss' (unit forms + up to 3 weak forms from earlier units)
@@ -21,7 +23,7 @@
 (function(){
 'use strict';
 const STEP_TYPES={
- aprender:{name:'Aprender',icon:'📖',n:8,hint:'easy',opts:3,mode:null,pool:'step',desc:'Primeiro contato, com dicas.'},
+ aprender:{name:'Aprender',icon:'📖',n:8,hint:'easy',opts:3,bubbles:8,mode:null,pool:'step',desc:'Primeiro contato, com dicas.'},
  praticar:{name:'Praticar',icon:'🎯',n:10,hint:'auto',opts:null,mode:null,pool:'step',desc:'Prática normal; as dicas diminuem quando você acerta.'},
  ouvir:{name:'Ouvir',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Só áudio: ouça e responda. O texto aparece depois.'},
  revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.'},
@@ -39,19 +41,33 @@ const std=u=>[
  {id:u+'-revisar',type:'revisar'},{id:u+'-chefe',type:'chefe'}
 ];
 const UNITS=[
- {id:'u0',num:0,game:'objects',name:'Carga perdida · objetos',steps:[
+ {id:'u0',num:0,game:'objects',name:'Carga perdida · primeiras coisas',steps:[
    {id:'u0-aprender-1',type:'aprender',forms:['carro','casa','dinheiro','roupa','celular']},
    {id:'u0-aprender-2',type:'aprender',forms:['chave','livro','cadeira','sapato','relógio']},
    {id:'u0-aprender-3',type:'aprender',forms:['mochila','bicicleta','computador','cama','bolsa','copo']},
-   {id:'u0-praticar',type:'praticar',opts:4},{id:'u0-ouvir',type:'ouvir',opts:4},
+   {id:'u0-praticar',type:'praticar',n:12},{id:'u0-ouvir',type:'ouvir'},
    {id:'u0-escrever',type:'escrever'},{id:'u0-chefe',type:'chefe',write:0.3}]},
  {id:'u1',level:1,steps:[{id:'u1-aprender',type:'aprender'},...std('u1')]},
  {id:'u2',level:2,steps:[{id:'u2-aprender',type:'aprender'},...std('u2')]},
+ {id:'c2',game:'objects',title:'Carga 2',name:'Em casa e comida',steps:[
+   {id:'c2-aprender-1',type:'aprender',forms:['porta','sofá','televisão','lâmpada','chuveiro','banheira']},
+   {id:'c2-aprender-2',type:'aprender',forms:['vela','vassoura','presente','tesoura','guarda-chuva']},
+   {id:'c2-aprender-3',type:'aprender',forms:['maçã','pão','café','queijo','ovo','banana','bolo']},
+   {id:'c2-aprender-4',type:'aprender',forms:['pizza','sorvete','cenoura','tomate','uva','leite','laranja','morango']},
+   {id:'c2-praticar',type:'praticar',n:12},{id:'c2-ouvir',type:'ouvir'},
+   {id:'c2-escrever',type:'escrever'},{id:'c2-chefe',type:'chefe',write:0.3}]},
  {id:'u3',level:3,steps:[{id:'u3-aprender',type:'aprender'},...std('u3')]},
  {id:'u4',level:4,steps:[
    {id:'u4-aprender-1',type:'aprender',forms:['esta','nesta','desta']},
    {id:'u4-aprender-2',type:'aprender',forms:['este','neste','deste']},
    {id:'u4-aprender-3',type:'aprender',forms:['isto','nisto','disto']},...std('u4')]},
+ {id:'c3',game:'objects',title:'Carga 3',name:'Roupa, transporte e natureza',steps:[
+   {id:'c3-aprender-1',type:'aprender',forms:['vestido','calça','chapéu','meia','casaco']},
+   {id:'c3-aprender-2',type:'aprender',forms:['boné','luva','gravata','bota']},
+   {id:'c3-aprender-3',type:'aprender',forms:['ônibus','avião','barco','trem','moto','caminhão','táxi','helicóptero']},
+   {id:'c3-aprender-4',type:'aprender',forms:['árvore','flor','sol','lua','estrela','montanha','praia','mar','nuvem']},
+   {id:'c3-praticar',type:'praticar',n:12},{id:'c3-ouvir',type:'ouvir'},
+   {id:'c3-escrever',type:'escrever'},{id:'c3-chefe',type:'chefe',write:0.3}]},
  {id:'u5',level:5,steps:[
    {id:'u5-aprender-1',type:'aprender',forms:['aquela','naquela','daquela']},
    {id:'u5-aprender-2',type:'aprender',forms:['aquele','naquele','daquele']},

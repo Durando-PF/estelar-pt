@@ -2,6 +2,43 @@
 
 Newest first.
 
+## 2026-11-27 — A3: bubble stream, 68 words in 3 cargo units, spaced-repetition memory (save v4)
+
+Owner feedback: a steady flow of more bubbles, many more words, and words that are known well should come
+back less often, "based on memory research".
+**Done**
+- **Bubble stream** (`STREAM` in GAME STATE): bubbles flow down continuously (70 px/s × game speed, slight
+  sway) and leave at the bottom; up to 12 on screen (8 in Aprender, `bubbles` in trail.js), at most 2 of the
+  same word, the target sent again within ~1.6 s if none is near. Orders follow each other without pauses
+  (0.9 s after collecting; the stream is not rebuilt). Bubbles that touch a still ship, or one heading
+  elsewhere, bounce off silently (no log, no penalty); flying at a wrong bubble is still a language error.
+  Writing pauses the stream; after a destroy a fresh target enters the stream. Emoji are drawn once into
+  small sprites (`emojiSprite`) and reused each frame.
+- **Words:** 16 → 68 (`content/objects-pt.js`). Cargo units on the main path, never locking grammar:
+  Unidade 0 (Primeiras coisas, unchanged steps), **Carga 2 · Em casa e comida** (26) after unit 2,
+  **Carga 3 · Roupa, transporte e natureza** (26) after unit 4. A cargo unit opens with the grammar unit
+  before it; it is suggested once that grammar unit's boss is passed (before the next grammar unit).
+  Practice steps in later cargo units carry due words from earlier ones. Unit `title` from data.
+- **Memory** (`js/memory.js`, applied to every word and grammar form): learning → 2 right in a row →
+  1 day → ×2.5 on each on-time review (more if overdue and still known); a right answer before it is due
+  doesn't grow the interval; a miss returns it to learning and it comes back at ~30 % of its old interval.
+  Item weights: due → preferred (more if long overdue), safely in memory → ~12 % of normal, learning →
+  as before. Only Portuguese answers reach the scheduler (aim, bumps, destroys, timeouts never do).
+  Campaign unlocking and hint levels are unchanged.
+- **Revisão de hoje** (trail header): due items from opened units, per game (Palavras / Gramática); falls
+  back to items still being learned when little is due. **Dashboard:** "para revisar hoje · N em memória"
+  and a Memória column (aprendendo / em memória · próxima em N dias / revisar hoje / memória longa).
+- **Save v4:** `forms[k].m`; v3 → v4 seeds memory from the old box (well known: 4-day interval, due in
+  1–4 days; box 3: due today; others: learning). v1/v2/v3 fixtures tested.
+- **Tests:** new `tests/test_memory.py` (fake-clock scheduler rules, due vs safe frequency, only answers
+  count, Revisão de hoje, dashboard); `test_objects.py` rewritten for the stream; v3 fixture in
+  `test_save.py`; cargo-unit gating and suggestions in `test_trail.py`; trail header stays one row.
+  ALL PASS. Screenshots: stream (Carga 2), trail with Carga 2, review screen, dashboard, phone trail.
+
+**Known limitations**
+- Intervals are a simple, transparent SM-2-style rule, not a fitted model (FSRS could replace it later).
+- Due counts only include units you have opened; the grammar campaign still unlocks by readiness.
+
 ## 2026-11-27 — A2: Unidade 0 "Carga perdida" (everyday objects)
 
 Idea from Fran (objects: carro, casa, dinheiro, roupa) and the owner (bubbles in space, fly into the right one,

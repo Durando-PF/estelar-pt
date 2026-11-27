@@ -1,4 +1,4 @@
-"""Unidade 0 "Carga perdida": bubble questions, free popping, destroy -> write, grading,
+"""Cargo units (Unidade 0, Carga 2, Carga 3): the bubble stream, free popping, destroy -> write, grading,
 keyboard / controller / touch writing, a full step, existing players unaffected."""
 import sys
 
@@ -35,12 +35,20 @@ def main():
         c.ok(not g["junk"]["ok"], "nonsense accepted")
         c.ok(not errors, f"JS errors: {errors}")
 
-    # 2. Bubbles: junk pops for free; a bubble that drifted into a shot is aim; destroying the target -> write -> rebuild -> collect.
+    # 2. The stream: bubbles keep flowing, junk pops for free, a bubble drifting into a shot is aim,
+    #    destroying the target -> write -> a new target enters -> collect -> the next order follows at once.
     with game_page() as (page, errors):
         page.evaluate(SPEEDUP)
         c.ok(page.evaluate(START, "u0-aprender-1") == "obj", "Unidade 0 does not use bubble questions")
-        q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{f: q.f, ans: q.ans, n: q.scene.objs.length, hint: q.hint, full: q.full}}; }})()")
-        c.ok(q["n"] == 3 and q["hint"], f"Aprender should show 3 bubbles and the English: {q}")
+        page.wait_for_timeout(1500)
+        snap = page.evaluate(f"(() => {{ const o = {E}.G.objs.filter(o => !o.dead && !o.done); return {{n: o.length, t: o.filter(x => x.isT).length, ys: o.map(x => x.y)}}; }})()")
+        c.ok(4 <= snap["n"] <= 8, f"Aprender stream should keep up to 8 bubbles on screen, got {snap['n']}")
+        c.ok(snap["t"] >= 1, "no target bubble in the stream")
+        page.wait_for_timeout(800)
+        ys2 = page.evaluate(f"{E}.G.objs.filter(o => !o.dead && !o.done).map(o => o.y)")
+        c.ok(max(ys2) > max(snap["ys"]) or len(ys2) != len(snap["ys"]), "bubbles are not flowing")
+        q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{f: q.f, ans: q.ans, hint: q.hint}}; }})()")
+        c.ok(q["hint"], "Aprender should show the English")
         log0 = page.evaluate(f"{E}.save.log.length")
         page.evaluate(SHOOT, ["junk", "same"])
         c.ok(page.evaluate(f"{E}.G.phase") == "active" and page.evaluate(f"{E}.save.log.length") == log0 and page.evaluate(f"{E}.sess.score") == 0,
@@ -52,34 +60,47 @@ def main():
         c.ok(page.evaluate(f"{E}.save.log.slice(-1)[0].r") == "destroy" and page.evaluate(f"{E}.save.events.destroy") == 1, "destroy not logged")
         c.ok(page.evaluate(REC, q["f"]) == [0, 0], "destroying should not touch the learning record")
         c.ok(q["ans"].split(" ")[1] not in page.inner_text("#qtext"), "the panel shows the answer while writing")
-        # keyboard: letters go to the text box, not to the ship / full screen
+        ys_frozen = page.evaluate(f"{E}.G.objs.map(o => o.y)")
         x0 = page.evaluate(f"{E}.G.player.x")
         page.focus("#wr-in")
-        page.keyboard.type(q["ans"].replace("ó", "o").replace("é", "e").upper() + "dd")
+        page.keyboard.type(q["ans"].replace("ó", "o").replace("é", "e").replace("ã", "a").upper() + "dd")
         for _ in range(2):
             page.keyboard.press("Backspace")
         page.wait_for_timeout(200)
         c.ok(page.evaluate(f"{E}.G.player.x") == x0 and not page.evaluate("!!document.fullscreenElement"), "typing moved the ship or toggled full screen")
+        c.ok(page.evaluate(f"{E}.G.objs.map(o => o.y)") == ys_frozen, "the stream should pause while writing")
         page.keyboard.press("Enter")
         c.ok(page.is_visible("#wr-res") and "✔" in page.inner_text("#wr-res"), f"typed answer not accepted: {page.inner_text('#wr-res')}")
         c.ok(page.evaluate(REC, q["f"]) == [1, 1], "correct written answer not recorded")
         log = page.evaluate(f"{E}.save.log.slice(-1)[0]")
         c.ok(log["qt"] == "write" and log["mod"] == "typed" and log["r"] == "ok", f"write log wrong: {log}")
+        c.ok(page.evaluate(f"{E}.save.forms['{q['f']}'].m.streak") == 1, "the written answer did not reach memory")
         page.keyboard.press("Enter")  # Reconstruir e pegar
-        c.ok(not page.evaluate(f"{E}.G.writeOpen") and page.evaluate(f"{E}.G.phase") == "retry", "target not rebuilt for collecting")
-        page.evaluate(f"(() => {{ const E = {E}, t = E.G.objs.find(o => o.isT); E.answer(t, 'touch'); }})()")
+        c.ok(not page.evaluate(f"{E}.G.writeOpen") and page.evaluate(f"{E}.G.phase") == "retry", "not back to collecting")
+        c.ok(page.evaluate(f"{E}.G.objs.some(o => o.isT && !o.dead && o.y < 0)"), "no rebuilt target entering the stream")
+        ids = page.evaluate(f"{E}.G.objs.length")
+        page.evaluate(f"(() => {{ const E = {E}, t = E.G.objs.find(o => o.isT && !o.dead); E.answer(t, 'touch'); }})()")
         c.ok(page.evaluate(f"{E}.G.phase") == "resolved" and page.evaluate(REC, q["f"]) == [1, 1], "collecting after writing recorded twice")
+        page.wait_for_function(f"{E}.sess.qi === 2", timeout=3000)
+        c.ok(page.evaluate(f"{E}.G.objs.length") >= ids - 3, "the stream was rebuilt instead of continuing")
+        c.ok(page.evaluate(f"{E}.G.objs.filter(o => o.isT).every(o => o.fit === {E}.G.q.f)"), "targets not updated for the new order")
         c.ok(not errors, f"JS errors: {errors}")
 
-    # 3. Flying into a wrong bubble is a Portuguese mistake (with the confusion recorded).
+    # 3. Flying at a wrong bubble is a Portuguese mistake; a bubble that drifts into a still ship just bounces.
     with game_page() as (page, errors):
         page.evaluate(START, "u0-praticar")
-        r = page.evaluate(f"""(() => {{ const E = {E}, q = E.G.q, w = E.G.objs.find(o => !o.isT);
-          E.G.trail = [{{x: E.G.player.x, y: E.G.player.y + 0, t: performance.now() - 200}}];
-          E.G.player.x = w.x; E.G.player.y = w.y + 120; E.G.trail.unshift({{x: w.x, y: w.y + 300, t: performance.now() - 200}});
-          E.answer(w, 'touch'); return {{f: q.f, w: w.fit, phase: E.G.phase, n: q.scene.objs.length}}; }})()""")
-        c.ok(r["n"] == 4, f"Praticar should show 4 bubbles, got {r['n']}")
-        c.ok(r["phase"] == "retry" and page.evaluate(REC, r["f"]) == [1, 0], f"wrong bubble not a language error: {r}")
+        page.wait_for_timeout(2500)
+        c.ok(page.evaluate(f"{E}.G.objs.filter(o => !o.dead && !o.done).length") >= 8, "Praticar stream should be busy (up to 12)")
+        n_log = page.evaluate(f"{E}.save.log.length")
+        r = page.evaluate(f"""(() => {{ const E = {E}, w = E.G.objs.find(o => !o.isT && !o.dead && o.y > 100);
+          E.G.trail = []; E.G.player.x = w.x; E.G.player.y = w.y + 10; E.answer(w, 'touch');
+          return {{ghost: !!w.ghost, phase: E.G.phase}}; }})()""")
+        c.ok(r["ghost"] and r["phase"] == "active" and page.evaluate(f"{E}.save.log.length") == n_log, f"a bump should bounce silently: {r}")
+        r = page.evaluate(f"""(() => {{ const E = {E}, q = E.G.q, w = E.G.objs.find(o => !o.isT && !o.dead && !o.ghost && o.y > 100);
+          const t = performance.now(); E.G.player.x = w.x; E.G.player.y = w.y + 120;
+          E.G.trail = [{{x: w.x, y: w.y + 320, t: t - 200}}, {{x: w.x, y: w.y + 120, t}}];
+          E.answer(w, 'touch'); return {{f: q.f, w: w.fit, phase: E.G.phase}}; }})()""")
+        c.ok(r["phase"] == "retry" and page.evaluate(REC, r["f"]) == [1, 0], f"flying at a wrong bubble is not a language error: {r}")
         c.ok(page.evaluate(f"{E}.save.conf['{r['f']}>{r['w']}']") == 1, "confusion not recorded")
         c.ok("✘" in page.inner_text("#fb") and "✔" in page.inner_text("#fb"), "miss panel missing")
         page.keyboard.press("e")
@@ -128,7 +149,8 @@ def main():
         tap(0)
         c.ok(not page.evaluate(f"{E}.G.writeOpen") and page.evaluate(f"{E}.G.phase") == "active", "did not return to collecting")
         c.ok(q["ans"] in page.inner_text("#qtext").lower(), "order not shown after writing")
-        page.evaluate(f"(() => {{ const E = {E}, t = E.G.objs.find(o => o.isT); E.answer(t, 'touch'); }})()")
+        page.wait_for_function(f"{E}.G.objs.some(o => o.isT && !o.dead && o.y > 0)", timeout=8000)
+        page.evaluate(f"(() => {{ const E = {E}, t = E.G.objs.find(o => o.isT && !o.dead && o.y > 0); E.answer(t, 'touch'); }})()")
         c.ok(page.evaluate(f"{E}.G.phase") == "resolved" and page.evaluate(REC, q["f"]) == [1, 0], "collecting after writing changed the record")
         c.ok(not errors, f"JS errors: {errors}")
 
@@ -143,7 +165,7 @@ def main():
         page.click("#sc-go")
         res = page.evaluate("""async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
           for (let i = 0; i < 4000 && E.G.state === 'play'; i++) {
-            if (E.G.q && E.G.phase === 'active' && !E.G.writeOpen) { const t = E.G.objs.find(o => o.isT); E.answer(t, 'touch'); }
+            if (E.G.q && E.G.phase === 'active' && !E.G.writeOpen) { const t = E.G.objs.find(o => o.isT && !o.dead && o.y > -20); if (t) E.answer(t, 'touch'); }
             await s(20); } return E.G.state; }""")
         c.ok(res == "summary", f"Unidade 0 step did not finish: {res}")
         st = page.evaluate(f"{E}.save")
@@ -152,7 +174,7 @@ def main():
         c.ok("Próximo: Aprender" in page.inner_text("#next"), "next step button missing")
         page.evaluate(f"{E}.showScreen('dash')")
         dash = page.inner_text("#dash")
-        c.ok("Objetos" in dash and "o carro" in dash, "dashboard has no objects table")
+        c.ok("Palavras das cargas" in dash and "o carro" in dash, "dashboard has no cargo words table")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 6. Phone (landscape): the write screen uses tiles and fits the screen.

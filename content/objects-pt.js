@@ -21,7 +21,64 @@ const OBJECTS={
  computador:{g:'m',en:'computer',icon:'💻'},
  cama:{g:'f',en:'bed',icon:'🛏️'},
  bolsa:{g:'f',en:'bag',icon:'👜'},
- copo:{g:'m',en:'glass / cup',icon:'🥤'}
+ copo:{g:'m',en:'glass / cup',icon:'🥤'},
+ // --- Carga 2: em casa ---
+ porta:{g:'f',en:'door',icon:'🚪'},
+ 'sofá':{g:'m',en:'sofa',icon:'🛋️'},
+ 'televisão':{g:'f',en:'TV',icon:'📺'},
+ 'lâmpada':{g:'f',en:'light bulb',icon:'💡'},
+ chuveiro:{g:'m',en:'shower',icon:'🚿'},
+ banheira:{g:'f',en:'bathtub',icon:'🛁'},
+ vela:{g:'f',en:'candle',icon:'🕯️'},
+ vassoura:{g:'f',en:'broom',icon:'🧹'},
+ presente:{g:'m',en:'present',icon:'🎁'},
+ tesoura:{g:'f',en:'scissors',icon:'✂️'},      // a tesoura = scissors (singular in Portuguese)
+ 'guarda-chuva':{g:'m',en:'umbrella',icon:'☂️'},
+ // --- Carga 2: comida e bebida ---
+ 'maçã':{g:'f',en:'apple',icon:'🍎'},
+ 'pão':{g:'m',en:'bread',icon:'🍞'},
+ 'café':{g:'m',en:'coffee',icon:'☕'},
+ queijo:{g:'m',en:'cheese',icon:'🧀'},
+ ovo:{g:'m',en:'egg',icon:'🥚'},
+ banana:{g:'f',en:'banana',icon:'🍌'},
+ bolo:{g:'m',en:'cake',icon:'🎂'},
+ pizza:{g:'f',en:'pizza',icon:'🍕'},
+ sorvete:{g:'m',en:'ice cream',icon:'🍦'},
+ cenoura:{g:'f',en:'carrot',icon:'🥕'},
+ tomate:{g:'m',en:'tomato',icon:'🍅'},
+ uva:{g:'f',en:'grape',icon:'🍇'},
+ leite:{g:'m',en:'milk',icon:'🥛'},
+ laranja:{g:'f',en:'orange',icon:'🍊'},
+ morango:{g:'m',en:'strawberry',icon:'🍓'},
+ // --- Carga 3: roupa ---
+ vestido:{g:'m',en:'dress',icon:'👗'},
+ 'calça':{g:'f',en:'trousers',icon:'👖'},      // a calça = trousers (singular in Brazil)
+ 'chapéu':{g:'m',en:'hat',icon:'🎩'},
+ meia:{g:'f',en:'sock',icon:'🧦'},
+ casaco:{g:'m',en:'coat',icon:'🧥'},
+ 'boné':{g:'m',en:'cap',icon:'🧢'},
+ luva:{g:'f',en:'glove',icon:'🧤'},
+ gravata:{g:'f',en:'tie',icon:'👔'},
+ bota:{g:'f',en:'boot',icon:'👢'},
+ // --- Carga 3: transporte ---
+ 'ônibus':{g:'m',en:'bus',icon:'🚌'},
+ 'avião':{g:'m',en:'plane',icon:'✈️'},
+ barco:{g:'m',en:'boat',icon:'⛵'},
+ trem:{g:'m',en:'train',icon:'🚆'},
+ moto:{g:'f',en:'motorbike',icon:'🏍️'},
+ 'caminhão':{g:'m',en:'truck',icon:'🚚'},
+ 'táxi':{g:'m',en:'taxi',icon:'🚕'},
+ 'helicóptero':{g:'m',en:'helicopter',icon:'🚁'},
+ // --- Carga 3: lugares e natureza ---
+ 'árvore':{g:'f',en:'tree',icon:'🌳'},
+ flor:{g:'f',en:'flower',icon:'🌸'},
+ sol:{g:'m',en:'sun',icon:'☀️'},
+ lua:{g:'f',en:'moon',icon:'🌙'},
+ estrela:{g:'f',en:'star',icon:'⭐'},
+ montanha:{g:'f',en:'mountain',icon:'⛰️'},
+ praia:{g:'f',en:'beach',icon:'🏖️'},
+ mar:{g:'m',en:'sea',icon:'🌊'},
+ nuvem:{g:'f',en:'cloud',icon:'☁️'}
 };
 /* The order shown / spoken. {X} = the object with its article (o carro). */
 const ORDERS=[

@@ -12,6 +12,10 @@
    Save format v3 (adds to v2):
      trail   {steps:{[stepId]:{stars 0-3, best % first-try, plays, last ms}}}  (stepId from content/trail.js)
      player  {xp}  player progression; rank is derived from xp (content/trail.js RANKS)
+   Save format v4 (adds to v3):
+     forms[k].m  spaced-repetition memory for each word / form {ivl, due, streak, lapses, last, relearn}
+                 (js/memory.js). v3 -> v4 seeds it from the old box / accuracy, so known items start a
+                 few days out and shaky ones are due now.
    Log entry: {t: ms timestamp, m: mode, f: form, k: item key, qt: 'comp'|'instr',
                mod: 'text'|'audio'|'both', r: 'ok'|'language'|'action'|'aim'|'timeout'|'skip',
                rt: seconds, ch: chosen word or null, s: trail step id (optional, v3)}
@@ -20,7 +24,7 @@
 (function(){
 'use strict';
 const KEY='estelar_pt_v1';      // key kept from v1 so old saves are found
-const CURRENT=3;
+const CURRENT=4;
 const LOG_MAX=3000;
 
 function fresh(defSettings){
@@ -45,6 +49,13 @@ const MIGRATIONS={
     if(typeof p.xp!=='number')p.xp=Math.max(0,Math.round((+s.correct||0)*5));
     s.player=p;
     s.v=3;return s;
+  },
+  // v3 -> v4: keep everything, give every practised word / form a starting memory.
+  3:s=>{
+    const M=window.EstelarMemory,t=Date.now();
+    if(!M)throw new Error('js/memory.js missing');
+    for(const k in (s.forms||{})){const r=s.forms[k];if(r&&typeof r==='object'&&!r.m){const m=M.seed(r,t);if(m)r.m=m}}
+    s.v=4;return s;
   }
 };
 

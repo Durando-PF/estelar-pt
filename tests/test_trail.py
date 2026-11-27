@@ -40,6 +40,8 @@ def main():
         c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "u0-aprender-1",
              "the suggested step (Unidade 0) is not focused on the trail")
         c.ok("Cadete" in page.inner_text("#rankname"), "rank not shown")
+        tops = page.evaluate("[...document.querySelectorAll('.thead > *')].map(e => e.getBoundingClientRect().bottom)")
+        c.ok(max(tops) < 110, f"trail header wraps onto a second row on desktop: {tops}")
         settings_before = page.evaluate(f"JSON.stringify({E}.save.settings)")
         page.click("[data-step=u1-aprender]")
         c.ok(page.is_visible("#s-step") and "Unidade 1 · Aprender" in page.inner_text("#sc-title"), "step card did not open")
@@ -132,7 +134,18 @@ def main():
         c.ok(r["ranks"] == ["Cadete", "Cadete", "Aspirante", "Piloto", "Comandante", "Comandante"], f"ranks wrong: {r['ranks']}")
         # trail re-renders with stars and unit 2 open
         page.evaluate(f"{E}.showScreen('trail')")
-        c.ok(page.locator(".unit-h.lock").count() == page.evaluate(f"{E}.UNITS.length") - 3, "unit headers not updated")
+        # open now: Unidade 0, 1, 2 and Carga 2 (cargo units hang off the grammar unit before them)
+        c.ok(page.locator(".unit-h.lock").count() == page.evaluate(f"{E}.UNITS.length") - 4, "unit headers not updated")
+        cargo = page.evaluate(f"""(() => {{ const E = {E}, U = id => E.UNITS.find(u => u.id === id);
+          const o = {{c2: E.unitOpen(U('c2')), c3: E.unitOpen(U('c3')), cur: E.curStep().id}};
+          for (const id of ['u2-aprender', 'u2-praticar', 'u2-ouvir', 'u2-revisar', 'u2-chefe']) E.completeStep(E.STEP[id], 10, 10);
+          o.afterU2 = E.curStep().id; o.u3 = E.unitOpen(U('u3'));
+          E.completeStep(E.STEP['c2-aprender-1'], 10, 10); o.inC2 = E.curStep().id;
+          return o; }})()""")
+        c.ok(cargo["c2"] and not cargo["c3"], f"cargo units should open with the grammar unit before them: {cargo}")
+        c.ok(cargo["cur"] == "u2-aprender", f"after unit 1 the suggestion should be unit 2: {cargo}")
+        c.ok(cargo["afterU2"] == "c2-aprender-1" and cargo["u3"], f"after unit 2 Carga 2 should be suggested, and unit 3 open: {cargo}")
+        c.ok(cargo["inC2"] == "c2-aprender-2", f"suggestion should stay in Carga 2 while it has steps left: {cargo}")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 4. Keyboard and Xbox controller on the trail.
@@ -186,7 +199,7 @@ def main():
         dl.value.save_as(path)
         c.ok(path.name.startswith("estelar-progresso-") and path.suffix == ".json", f"export file name: {path.name}")
         data = json.loads(path.read_text(encoding="utf-8"))
-        c.ok(data.get("app") == "estelar-pt" and data["save"]["v"] == 3, "export file format wrong")
+        c.ok(data.get("app") == "estelar-pt" and data["save"]["v"] == 4, "export file format wrong")
         # wipe, then import the file
         page.evaluate("localStorage.clear()")
         page.reload()

@@ -65,6 +65,11 @@ one destroys it and you must **write its name with o / a** (typing, or tiles on 
 Steps: Aprender ×3 · Praticar · Ouvir · Escrever · Chefe. 16 words in `content/objects-pt.js`.
 New players start here; it locks nothing (unit 1 stays open). The writing screen is the seed of D (Comms).
 
+## A3 — Stream, more words, memory ✅
+Continuous bubble stream (up to 12), 68 words in three cargo units on the trail (Unidade 0, Carga 2 after
+unit 2, Carga 3 after unit 4), spaced repetition for every word and form (`js/memory.js`, save v4),
+Revisão de hoje, memory on the dashboard. (Brings the "Smart review" item forward.)
+
 ## B — Shooter+ 🔜
 - **Combat breaks** between questions: a short enemy wave with no Portuguese, as reward and breather.
   Never combat while a sentence is on screen.
@@ -93,8 +98,8 @@ Watch a short event, put it in order or pick the sentence that describes it: per
 estava + gerúndio, tinha + particípio, quando / enquanto / antes / depois.
 
 ## Later ⏳
-- **Smart review**: retention across days, distinct-sentence tracking, spaced intervals, mastery
-  formula (LEARNING_DESIGN.md), decision time separate from flying time.
+- **Smart review, next steps** (spaced intervals done in A3): distinct-sentence tracking, a fitted model
+  (e.g. FSRS), mastery formula (LEARNING_DESIGN.md), decision time separate from flying time.
 - **Couch co-op**: two controllers on one screen (no server needed). Online co-op would need a
   backend — not planned.
 - Recorded Brazilian voice for all lines (see DEVELOPMENT_LOG.md, voice options).

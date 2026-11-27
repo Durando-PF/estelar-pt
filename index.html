@@ -100,9 +100,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbd{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-family:Orbitron,sans-serif;font-size:13px;background:#141046}
 .pausebox{max-width:460px;margin:120px auto 0}
 /* ---- trail (home screen) ---- */
-.thead{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-bottom:6px}
-.thead h1{font-size:40px;margin-right:auto}
-.rank{display:flex;flex-direction:column;gap:4px;min-width:230px;font-size:15px;color:var(--dim)}
+.thead{display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap;margin-bottom:6px}
+.thead h1{font-size:36px;margin-right:auto}
+.rank{display:flex;flex-direction:column;gap:4px;min-width:190px;font-size:15px;color:var(--dim)}
 .rank b{font-family:Orbitron,sans-serif;color:var(--yl);font-size:18px}
 .rank .meter{height:10px}
 .starsum{font-family:Orbitron,sans-serif;font-size:22px;color:var(--yl)}
@@ -229,6 +229,7 @@ button,select,input,label{touch-action:manipulation}
     <h1>ESTELAR<span>//</span>PT</h1>
     <div class="rank"><b id="rankname">Cadete</b><div class="meter"><i id="rankbar" style="width:0"></i></div><span id="rankxp"></span></div>
     <div class="starsum" title="estrelas">★ <span id="starsum">0</span></div>
+    <button class="btn" id="revbtn">🔁 Revisão de hoje<small id="revinfo"></small></button>
     <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Níveis, estruturas, painel</small></button>
     <button class="btn" data-go="settings" aria-label="Configurações">⚙</button>
   </div>
@@ -242,6 +243,16 @@ button,select,input,label{touch-action:manipulation}
     <p class="sub" id="sc-desc" style="margin:4px 0 10px"></p>
     <div id="sc-info" style="font-size:17px;margin-bottom:16px"></div>
     <div class="row"><button class="btn main" id="sc-go">Começar ▸</button><button class="btn" data-back="trail">Voltar</button></div>
+  </div>
+</section>
+
+<section class="screen hidden" id="s-review">
+  <div class="stepbox">
+    <div class="ico">🔁</div>
+    <h2>Revisão de hoje</h2>
+    <p class="sub" style="margin:4px 0 14px">Words and forms whose memory interval has come round: reviewing them now, just as they start to fade, makes them last longer.</p>
+    <div class="col" style="width:100%" id="rv-btns"></div>
+    <div class="row" style="margin-top:14px"><button class="btn" data-back="trail">Voltar</button></div>
   </div>
 </section>
 
@@ -385,6 +396,7 @@ button,select,input,label{touch-action:manipulation}
 <script src="content/shooter-pt.js"></script>
 <script src="content/objects-pt.js"></script>
 <script src="content/trail.js"></script>
+<script src="js/memory.js"></script>
 <script src="js/save.js"></script>
 <script>
 {
@@ -490,6 +502,7 @@ function checkUnlock(){
 function confCount(f){let n=0;for(const k in S.conf)if(k.startsWith(f+'>'))n+=S.conf[k];return n}
 function weight(f){
   const r=fs(f);
+  if(r.m&&r.m.ivl>0)return Math.max(0.05,(isMastered(f)?0.35:1+(5-r.box)*0.6)*MEM.factor(r.m,Date.now())); // in memory: due -> often, not due -> rarely
   if(isMastered(f))return 0.35;
   const wrongs=r.hist.slice(-5).filter(x=>!x).length;
   let w=1+(5-r.box)*1.2+wrongs*1.5+Math.min(2,confCount(f)/4);
@@ -504,8 +517,11 @@ function pickForm(pool){
   for(let i=0;i<pool.length;i++){x-=ws[i];if(x<=0)return {f:pool[i]}}
   return {f:pool[pool.length-1]};
 }
+const MEM=window.EstelarMemory;
+const memDue=f=>MEM.isDue(fs(f).m,Date.now());
 function record(f,ok,rt,chosen){
   const r=fs(f),wasM=isMastered(f);
+  r.m=MEM.review(r.m,ok,Date.now()); // spaced repetition: only Portuguese answers get here
   r.att++;r.hist.push(ok?1:0);if(r.hist.length>20)r.hist.shift();
   r.rtSum+=rt;r.rtN++;
   if(ok){r.cor++;r.box=Math.min(5,r.box+1)}
@@ -523,28 +539,39 @@ if(!TRAILC){document.body.innerHTML='<p style="color:#fff;font:20px sans-serif;p
 const {STEP_TYPES,STARS,XP,RANKS}=TRAILC;
 const UNITS=TRAILC.UNITS.map((u,i)=>{
   const game=u.game||'shooter',num=u.num!=null?u.num:/^u\d+$/.test(u.id)?+u.id.slice(1):i+1,key=w=>game==='objects'?'v:'+w:w;
-  const unit={id:u.id,i,n:i+1,num,game,title:'Unidade '+num,level:u.level,name:u.name||(u.level?LEVELS[u.level-1].name:u.id),
+  const unit={id:u.id,i,n:i+1,num,game,title:u.title||'Unidade '+num,level:u.level,name:u.name||(u.level?LEVELS[u.level-1].name:u.id),
     forms:u.forms?u.forms.map(key):game==='objects'?u.steps.flatMap(st=>(st.forms||[]).map(key)):levelForms(u.level)};
   unit.steps=u.steps.map((st,j)=>{const T=STEP_TYPES[st.type];return {write:0,...T,...st,T,unit,j,forms:st.forms?st.forms.map(key):unit.forms.slice()}});
   return unit;
 });
+// the grammar unit before u on the path (cargo units hang off it), or null
+const prevGrammar=u=>{for(let i=u.i-1;i>=0;i--)if(UNITS[i].game==='shooter')return UNITS[i];return null};
 const STEPS=UNITS.flatMap(u=>u.steps);
 const STEP={};STEPS.forEach(st=>STEP[st.id]=st);
 const srec=st=>S.trail.steps[st.id]||null;
 const starsOf=st=>{const r=srec(st);return r?r.stars:0};
 const stepDone=st=>{const r=srec(st);return !!(r&&r.plays>0)};
 const bossPassed=u=>u.steps.filter(st=>st.boss).every(st=>starsOf(st)>=1);
-// A unit is open if it is the first, its previous unit's boss was passed, or the campaign already reached its level.
-const unitOpen=u=>u.i===0||bossPassed(UNITS[u.i-1])||(u.level!=null&&u.level<=S.unlocked);
+// Grammar units: open if first, if the previous grammar unit's boss was passed, or the campaign already reached the level.
+// Cargo units (objects) never lock anything: open when the grammar unit before them is open (or none comes before).
+const unitOpen=u=>{const p=prevGrammar(u);
+  if(u.game==='objects')return !p||unitOpen(p);
+  return !p||bossPassed(p)||(u.level!=null&&u.level<=S.unlocked)};
 // Steps open in order; units the campaign has already passed have all steps open.
 const stepOpen=st=>{const u=st.unit;if(!unitOpen(u))return false;
   return st.j===0||stepDone(st)||stepDone(u.steps[st.j-1])||(u.level!=null&&u.level<S.unlocked)};
 // The step to suggest: the first unplayed step of the furthest open unit (else any unplayed open step, else the last open one).
 // A unit counts as reached when it is the first, its previous boss was passed, it has a played step,
 // or the campaign (with some play) already got to its level. Brand-new players start at the first unit.
-const unitReached=u=>u.i===0||(u.i>0&&bossPassed(UNITS[u.i-1]))||u.steps.some(stepDone)||(u.level!=null&&u.level<=S.unlocked&&S.answered>0);
-const curStep=()=>{const u=[...UNITS].reverse().find(x=>unitOpen(x)&&unitReached(x));
-  return u.steps.find(st=>stepOpen(st)&&!stepDone(st))||STEPS.find(st=>stepOpen(st)&&!stepDone(st))||[...STEPS].reverse().find(stepOpen)};
+// A cargo unit is reached when nothing comes before it, or the grammar unit before it was passed, or it was played.
+const unitReached=u=>{const p=prevGrammar(u);if(u.steps.some(stepDone)||u.i===0)return true;
+  if(u.game==='objects')return !p||bossPassed(p);
+  return !p||bossPassed(p)||(u.level!=null&&u.level<=S.unlocked&&S.answered>0)};
+const unplayed=u=>u.steps.find(st=>stepOpen(st)&&!stepDone(st));
+// Suggest the furthest reached unit — but a reached cargo unit just before it, with steps left, comes first (path order).
+const curStep=()=>{const F=[...UNITS].reverse().find(x=>unitOpen(x)&&unitReached(x)),P=UNITS[F.i-1];
+  if(P&&P.game==='objects'&&unitOpen(P)&&unitReached(P)&&unplayed(P))return unplayed(P);
+  return unplayed(F)||STEPS.find(st=>stepOpen(st)&&!stepDone(st))||[...STEPS].reverse().find(stepOpen)};
 const starsFor=acc=>STARS.filter(t=>acc>=t).length;
 function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1].xp)i++;return {i,r:RANKS[i],next:RANKS[i+1]||null}}
 function gainXP(n){
@@ -566,17 +593,21 @@ function stepPool(st){
     const earlier=unitForms(st.unit.i,st.unit.game).filter(f=>!own.includes(f)&&fs(f).att>0&&!isMastered(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
     return own.concat(earlier);
   }
+  if(st.unit.game==='objects'&&st.type!=='aprender'){ // due words from earlier cargo units ride along
+    const due=unitForms(st.unit.i,'objects').filter(f=>!st.forms.includes(f)&&memDue(f)).slice(0,4);
+    return st.forms.concat(due);
+  }
   return st.forms.slice();
 }
 // Record a finished step. Returns what changed (for the summary). Pure on S, so tests can call it.
 function completeStep(st,correct,answered){
   const acc=answered?Math.round(correct/answered*100):0,stars=starsFor(acc);
-  const nextUnit=UNITS[st.unit.i+1],wasOpen=nextUnit?unitOpen(nextUnit):true;
+  const before=UNITS.map(unitOpen);
   const r=S.trail.steps[st.id]||(S.trail.steps[st.id]={stars:0,best:0,plays:0,last:0});
   const newStars=Math.max(0,stars-r.stars);
   r.stars=Math.max(r.stars,stars);r.best=Math.max(r.best,acc);r.plays++;r.last=Date.now();
   gainXP(newStars*XP.star);
-  const opened=nextUnit&&!wasOpen&&unitOpen(nextUnit)?nextUnit:null;
+  const opened=UNITS.find((u,i)=>!before[i]&&unitOpen(u)&&u.game==='shooter')||UNITS.find((u,i)=>!before[i]&&unitOpen(u))||null;
   save();
   return {acc,stars,newStars,best:r.stars,opened,passed:!st.boss||stars>=1};
 }
@@ -723,22 +754,17 @@ function genInstr(f,pool){
   if(BASES[F.b].fam==='art')return genColor(f);
   return genDem(f,pool);
 }
-/* Bubble question: "Pegue o carro!" — fly into the right bubble; other bubbles may be shot freely. */
-function genObj(f,pool){
-  const cf=CFG(),tier=tierOf(f),n=cf&&cf.opts?cf.opts:(tier<2?3:4);
-  let others=shuffle(pool.filter(k=>k!==f&&isObj(k)));
-  const conf=others.filter(k=>S.conf[f+'>'+k]).sort((a,b)=>S.conf[f+'>'+b]-S.conf[f+'>'+a]);
-  others=[...conf,...others.filter(k=>!conf.includes(k)),...shuffle(Object.keys(OBJ).filter(k=>k!==f&&!pool.includes(k)))];
-  const keys=shuffle([f,...others.filter((k,i,a)=>a.indexOf(k)===i).slice(0,n-1)]);
+/* Cargo question: "Pegue o carro!" — fly into a car bubble in the stream; other bubbles may be shot freely.
+   The bubbles themselves come from the continuous stream (see STREAM in GAME STATE). */
+function genObj(f){
+  const cf=CFG(),tier=tierOf(f);
   const ti=Math.floor(rnd()*OBJC.ORDERS.length),T=OBJC.ORDERS[ti],O=OBJ[f];
-  const xs=keys.length<=3?[330,640,950]:[250,505,775,1030];
-  const objs=keys.map((k,i)=>({kind:'bubble',icon:OBJ[k].icon,color:'#7fd8ff',x:xs[i],x0:xs[i],zone:'ai',isT:k===f,fit:k,word:objName(k),desc:objName(k),touch:true,ph:rnd()*6.28}));
   const hint=MODE()==='audio'||(cf&&cf.hint==='none')||(!(cf&&cf.hint==='easy')&&tier>=2)?null:O.en;
   return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,
-    scene:{act:'touch',zones:false,drift:true,objs,need:1}};
+    scene:{act:'touch',zones:false,stream:true,objs:[],need:1}};
 }
 function makeQuestion(f,pool,avoid){
-  if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f,pool);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
+  if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();q.full=cap(q.parts[0]+q.ans+q.parts[1]);return q}
   const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;
   let q=null;
@@ -934,7 +960,48 @@ const cv=$('#cv'),ctx=cv.getContext('2d');let K=1;
 const G={state:'menu',q:null,trail:[],objs:[],bullets:[],parts:[],pops:[],player:{x:640,y:640},shake:0,cd:0,phase:'',pt:0,warp:0};
 let sess=null;
 const ZY={la:232,ai:362,aqui:492},ZSC={la:0.66,ai:0.92,aqui:1.18};
-const DRIFT=110,BUBBLE_Y=390; // bubbles drift down (px/s) and hover at this height
+/* ---------- STREAM: cargo bubbles flow down continuously; orders follow each other without pauses ---------- */
+const STREAM_SPEED=70,STREAM_TARGET_GAP=1.6; // px/s (x game speed); seconds before another target may be sent
+function streamWords(pool){ // what floats by: the run's words plus other objects for variety
+  const extra=shuffle(Object.keys(OBJ).filter(k=>!pool.includes(k)));
+  return pool.concat(extra.slice(0,Math.max(0,16-pool.length)));
+}
+function spawnBubble(k,y){
+  const near=G.objs.filter(o=>o.kind==='bubble'&&!o.dead&&o.y<y+110&&o.y>y-110);
+  let x=0;for(let i=0;i<12;i++){x=110+rnd()*1060;if(near.every(o=>Math.abs(o.x0-x)>105))break}
+  const o={kind:'bubble',icon:OBJ[k].icon,color:'#7fd8ff',x,x0:x,y,ty:y,vy:STREAM_SPEED*(0.85+rnd()*0.3),fit:k,word:objName(k),desc:objName(k),
+    isT:!!(G.q&&k===G.q.f),touch:true,ph:rnd()*6.28,sc:1,r:BASER.bubble,ang:0,spin:0,bob:rnd()*6.28,dead:false,done:false,dim:false,flash:0,alpha:1,zone:'ai'};
+  G.objs.push(o);if(o.isT)G.stream.lastTarget=G.stream.t;return o;
+}
+function streamStart(){
+  const cf=CFG();
+  G.stream={t:0,next:0,lastTarget:-99,max:(cf&&cf.bubbles)||12,words:streamWords(sess.poolFn())};
+  G.objs=[];
+  const n=Math.round(G.stream.max*0.6);
+  for(let i=0;i<n;i++)spawnBubble(i===0?G.q.f:pick(G.stream.words.filter(k=>k!==G.q.f)),-40+i*(420/n));
+}
+function streamTick(dt){
+  const S_=G.stream,q=G.q;S_.t+=dt;
+  const alive=G.objs.filter(o=>!o.dead&&!o.done);
+  const transit=(H+120)/(STREAM_SPEED*ST.gs);
+  if(alive.length<S_.max&&S_.t>=S_.next){
+    const hasT=alive.some(o=>o.isT&&o.y<520);
+    let k;
+    if(!hasT&&S_.t-S_.lastTarget>STREAM_TARGET_GAP)k=q.f;
+    else{const n=w=>alive.filter(o=>o.fit===w).length,ws=S_.words.filter(w=>w!==q.f&&n(w)<2); // at most 2 of a word on screen
+      k=ws.length?pick(ws.concat(ws.filter(memDue))):q.f} // due words float by more often
+    spawnBubble(k,-50);
+    S_.next=S_.t+transit/S_.max*(0.6+rnd()*0.8);
+  }
+  G.objs=G.objs.filter(o=>o.y<H+70&&!(o.dead&&o.flash<=0));
+}
+function streamOrder(q){ // a new order: bubbles already on screen may now be targets
+  for(const o of G.objs)if(o.kind==='bubble'){o.isT=o.fit===q.f;o.dim=false;o.touch=true}
+  if(!G.objs.some(o=>o.isT&&!o.dead&&o.y<520))G.stream.lastTarget=-99; // send one soon
+}
+function bounce(o){ // a bubble touched the ship by accident: it bounces off the shield, nothing is counted
+  o.ghost=true;o.flash=0.2;o.x0+=o.x<G.player.x?-60:60;sfx('ping');
+}
 const BASER={bubble:42,ship:34,asteroid:34,station:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
 const HQ=()=>ST.quality!=='low';
 
@@ -943,15 +1010,19 @@ function startRun(mode,arg){
   let poolFn,label,cfg=null,step=null;
   if(mode==='step'){
     step=STEP[arg];const p=stepPool(step);poolFn=()=>p;label=()=>step.unit.title+' · '+step.name;
-    cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0};
+    cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0,bubbles:step.bubbles||null};
     if(cfg.mode==='audio'&&!hasVoice()){cfg.mode=null;setTimeout(()=>toast('Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.'),300)}
+  }
+  else if(mode==='review'){
+    const p=reviewPool(arg);poolFn=()=>p;label=()=>'Revisão de hoje · '+GAME_NAME[arg];
+    cfg={n:Math.min(15,Math.max(6,p.length+2)),hint:'auto',opts:null,mode:null,write:arg==='objects'?0.2:0};
   }
   else if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
   else if(mode==='level'){const p=levelForms(arg);poolFn=()=>p;label=()=>'Nível '+arg+(arg===8?' · misturado':'')}
   else if(mode==='custom'){const p=S.custom.slice();poolFn=()=>p;label=()=>'Seleção · '+p.length+' estruturas'}
   else {const p=weakest();poolFn=()=>p;label=()=>'Pontos fracos · '+p.slice(0,4).join(', ')+(p.length>4?'…':'')}
   sess={mode,arg,poolFn,label,cfg,step,xp:0,qi:0,N:cfg?cfg.n:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null};
-  G.state='play';G.objs=[];G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
+  G.state='play';G.objs=[];G.stream=null;G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
   showScreen(null);$('#hud').classList.remove('hidden');updHud();
   nextQuestion();updRotate();showHint();
 }
@@ -972,7 +1043,8 @@ function nextQuestion(){
   q.hits=0;q.firstRt=null;q.limit=computeLimit(q);
   G.q=q;G.trail=[];G.fireTap=false;G.phase='arrive';G.pt=0;G.warp=1;$('#cont').classList.add('hidden');$('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');$('#tfill').style.width='100%';
   const cw=CFG()&&CFG().write;if(q.type==='obj'&&cw&&rnd()<cw)q.writeFirst=true;
-  buildObjs(q);
+  if(q.scene.stream){if(G.stream)streamOrder(q);else streamStart()}
+  else{G.stream=null;buildObjs(q)}
   renderPanel(q.writeFirst?'writing':'ask');updHud();
   if(!q.writeFirst)speakQ(q);
 }
@@ -995,8 +1067,8 @@ function buildObjs(q){
   }
   main.forEach(o=>{
     if(q.type==='instr'){if(sc.zones){o.x=slots[o.zone].pop()}o.x+=(rnd()-0.5)*40}
-    o.ty=q.type==='comp'?o.y:q.type==='obj'?BUBBLE_Y+(main.indexOf(o)%2)*44:ZY[o.zone]+(rnd()-0.5)*16;
-    o.sc=q.type==='comp'||q.type==='obj'?1:sc.zones?ZSC[o.zone]:0.95;
+    o.ty=q.type==='comp'?o.y:ZY[o.zone]+(rnd()-0.5)*16;
+    o.sc=q.type==='comp'?1:sc.zones?ZSC[o.zone]:0.95;
   });
   sc.objs.forEach((o,i)=>{
     if(o.kind==='orb'){o.sc=o.parent.sc;o.dx=(BASER[o.parent.kind]*o.parent.sc+22);o.x=o.parent.x+o.dx;o.ty=o.parent.ty}
@@ -1051,6 +1123,10 @@ function answer(o,how,bx){
   if(!(G.phase==='active'||G.phase==='retry'))return;
   const q=G.q,rt=(now()-q.t0)/1000;
   if(q.type==='obj'&&how==='shot'){objShot(o);return}
+  if(q.scene.stream&&how==='touch'&&!o.isT){ // many bubbles pass the ship: only flying at a wrong one is a choice
+    if(G.phase==='retry'){bounce(o);return}
+    if(classifyMiss(missInfo(o,'touch'))==='aim'){bounce(o);return}
+  }
   const actOk=how==='shot'?q.scene.act==='shoot':q.scene.act==='touch';
   if(!(o.isT&&actOk)){
     let kind='language';
@@ -1084,7 +1160,8 @@ function resolve(){
   sfx('ok');
   G.phase='resolved';G.pt=0;G.resDelay=(first?1.9:1.2)/Math.sqrt(ST.gs);
   renderPanel(first?'ok':'retryok');updHud();showWhy();$('#cont').classList.toggle('hidden',ST.adv!=='space');
-  if(ST.readFull)speak([q.full]);
+  if(ST.readFull&&!q.scene.stream)speak([q.full]);
+  if(q.scene.stream)$('#cont').classList.add('hidden');
 }
 function wrong(o,how,kind){
   const q=G.q;kind=o?(kind||'language'):'timeout';
@@ -1117,7 +1194,7 @@ function objShot(o){
   const q=G.q,b=G.lastBullet;
   if(!o.isT){o.dead=true;boom(o.x,o.y,'#7fd8ff',o.r*0.8);sfx('boom');return} // other bubbles: free to clear
   if(b&&b.aim!==o){aimMiss(o,'shot');return} // it drifted into a shot aimed elsewhere: not your fault
-  o.dead=true;boom(o.x,o.y,'#ff5a6e',o.r*1.2);sfx('bad');G.shake=0.4;
+  o.dead=true;o.flash=0;boom(o.x,o.y,'#ff5a6e',o.r*1.2);sfx('bad');G.shake=0.4;
   logAttempt(q,'destroy',o);S.events.destroy=(S.events.destroy||0)+1;
   sess.score=Math.max(0,sess.score-25);sess.combo=0;pop(o.x,o.y-30,'-25','#ff5a6e');updHud();
   if(q.firstRt==null)q.firstRt=(now()-q.t0)/1000;
@@ -1202,8 +1279,7 @@ function closeWrite(){
   const W_=G.write,q=G.q;if(!W_||!W_.res)return;
   G.writeOpen=false;$('#write').classList.add('hidden');
   if(q.t0)q.t0+=now()-G.writeAt; // writing time doesn't count against a timer
-  const t=G.objs.find(o=>o.isT);
-  if(W_.reason==='destroy'){t.dead=false;t.done=false;t.y=-70;t.flash=0;t.ghost=false;G.phase='retry'}
+  if(W_.reason==='destroy'){spawnBubble(q.f,-50).x0=640;G.phase='retry'}
   renderPanel('collect');showWhy();
   G.write=null;
 }
@@ -1212,6 +1288,7 @@ function canExplain(){return G.q&&(G.phase==='resolved'||G.phase==='retry')}
 function showWhy(){$('#whyk').textContent=lastPad?'X':'E';$('#skipk').textContent=lastPad?'B':'Enter';$('#whyb').classList.toggle('hidden',!canExplain());$('#skipb').classList.toggle('hidden',G.phase!=='retry')}
 function advance(){if(G.explainOpen)return;if(G.phase==='resolved'&&ST.adv==='space'&&G.pt>0.35){G.phase='leave';G.pt=0;G.warp=1.6;$('#cont').classList.add('hidden')}}
 function endRun(){
+  G.stream=null;
   G.state='summary';$('#hud').classList.add('hidden');speechSynthesis&&TTS.ok&&speechSynthesis.cancel();
   const acc=sess.answered?Math.round(sess.correct/sess.answered*100):0;
   const avg=sess.rts.length?(sess.rts.reduce((a,b)=>a+b,0)/sess.rts.length).toFixed(1):'—';
@@ -1245,7 +1322,7 @@ function endRun(){
 }
 function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');TTS.ok&&speechSynthesis.cancel()}
 function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}
-function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;TTS.ok&&speechSynthesis.cancel();save();showScreen(sess&&sess.step?'trail':'menu')}
+function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;TTS.ok&&speechSynthesis.cancel();save();showScreen(sess&&(sess.step||sess.mode==='review')?'trail':'menu')}
 
 /* ================= PANEL / HUD ================= */
 function hl(q,cls){return esc(q.parts[0])+`<b class="${cls||''}">${esc(q.parts[0]===''?cap(q.ans):q.ans)}</b>`+esc(q.parts[1])}
@@ -1403,13 +1480,15 @@ function update(dt){
   G.pt+=dt;
   for(const o of G.objs){
     o.ang+=o.spin*dt;o.bob+=dt*1.6;o.flash=Math.max(0,o.flash-dt);
-    if(q.scene.drift&&G.phase!=='leave'){if(o.y<o.ty)o.y=Math.min(o.ty,o.y+DRIFT*gs*dt);o.x=o.x0+Math.sin(o.bob*0.4+o.ph)*26}
+    if(q.scene.stream){o.y+=o.vy*gs*dt;o.x=o.x0+Math.sin(o.bob*0.4+o.ph)*26}
     else if(G.phase==='arrive'||G.phase==='active'||G.phase==='retry'||G.phase==='resolved'){o.y+=(o.ty-o.y)*Math.min(1,dt*4.5*gs)}
     else {o.vy+=1400*dt;o.y+=o.vy*dt}
     if(o.parent){o.x=o.parent.x+o.dx}
   }
-  if(G.phase==='arrive'&&G.pt>1.0/gs){G.phase='active';q.t0=now();G.pt=0;if(q.writeFirst&&!q.recorded)openWrite('ask')}
+  if(G.stream)streamTick(dt);
+  if(G.phase==='arrive'&&G.pt>(q.scene.stream?0.25:1.0)/gs){G.phase='active';q.t0=now();G.pt=0;if(q.writeFirst&&!q.recorded)openWrite('ask')}
   if(G.phase==='active'&&isFinite(q.limit)){const el=(now()-q.t0)/1000;$('#tfill').style.width=clamp(100-el/q.limit*100,0,100)+'%';if(el>q.limit)wrong(null,'time')}
+  if(G.phase==='resolved'&&q.scene.stream&&G.pt>0.9/Math.sqrt(gs)){nextQuestion();return} // orders follow each other
   if(G.phase==='resolved'&&ST.adv!=='space'&&G.pt>G.resDelay){G.phase='leave';G.pt=0;G.warp=1.6}
   if(G.phase==='leave'&&G.pt>0.55){nextQuestion()}
   // fx
@@ -1494,13 +1573,20 @@ function drawObj(o,t){
       const p=1+Math.sin(t*2+o.ph)*0.03;ctx.scale(p,p);
       ctx.beginPath();ctx.arc(0,0,42,0,6.28);fillA(c,0.10*a);glow(c,2.2,a);
       ctx.beginPath();ctx.arc(0,0,30,3.7,4.9);glow('#ffffff',2,a*0.5);
-      ctx.globalAlpha=a;ctx.fillStyle='#fff';ctx.font='44px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.icon,0,3);ctx.globalAlpha=1;break;}
+      ctx.globalAlpha=a;ctx.drawImage(emojiSprite(o.icon),-30,-27,60,60);ctx.globalAlpha=1;break;}
     case 'pod':
       poly([[-34,-20],[-20,-34],[20,-34],[34,-20],[34,20],[20,34],[-20,34],[-34,20]]);fillA(c,0.12*a);glow(c,2.5,a);
       ctx.beginPath();ctx.moveTo(-34,0);ctx.lineTo(-24,0);ctx.moveTo(34,0);ctx.lineTo(24,0);ctx.moveTo(0,-34);ctx.lineTo(0,-24);ctx.moveTo(0,34);ctx.lineTo(0,24);glow(c,1.5,a*0.7);
       ctx.beginPath();ctx.arc(0,0,10,0,6.28);fillA('#ff3fd2',0.6*a);break;
   }
   ctx.restore();
+}
+const EMOJI={};
+function emojiSprite(ic){ // each emoji is drawn once into a small canvas, then reused (cheap on slow PCs)
+  if(EMOJI[ic])return EMOJI[ic];
+  const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');
+  x.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ic,48,54);
+  return EMOJI[ic]=c;
 }
 function drawLabel(o){
   ctx.save();ctx.font='700 30px "Exo 2",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
@@ -1622,7 +1708,7 @@ function showScreen(id){
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   if(!id)return;
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
-  if(id==='trail')renderTrail();
+  if(id==='trail')renderTrail();if(id==='review')renderReview();
   if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
   if(!IS_TOUCH){const f=el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
   if(id==='trail'){const c=el.querySelector('.node.cur');if(c)setTimeout(()=>{el.scrollTop=Math.max(0,c.offsetTop+c.offsetParent.offsetTop-el.clientHeight/2)},0)}
@@ -1638,6 +1724,23 @@ document.addEventListener('click',e=>{
   if(back){sfx('ui');showScreen(back.dataset.back||backTo)}
   if(act){sfx('ui');if(act.dataset.act==='export')exportProgress();else if(act.dataset.act==='import')$('#impfile').click()}
 });
+/* ---------- Revisão de hoje: everything due, from units you have opened ---------- */
+const openForms=game=>UNITS.filter(u=>u.game===game&&unitOpen(u)).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
+const dueForms=game=>openForms(game).filter(memDue).sort((a,b)=>fs(a).m.due-fs(b).m.due);
+function reviewPool(game){
+  const due=dueForms(game).slice(0,12);
+  if(due.length>=4)return due;
+  const learning=openForms(game).filter(f=>fs(f).att>0&&!(fs(f).m&&fs(f).m.ivl>0)&&!due.includes(f)).sort((a,b)=>weakScore(a)-weakScore(b));
+  return due.concat(learning).slice(0,8);
+}
+const GAME_NAME={objects:'Palavras (cargas)',shooter:'Gramática'};
+function renderReview(){
+  $('#rv-btns').innerHTML=['objects','shooter'].map(g=>{const n=dueForms(g).length,p=reviewPool(g).length;
+    return p?`<button class="btn main" data-rev="${g}">${GAME_NAME[g]} ▸<small>${n?n+' para revisar hoje':'nada vencido — praticar as que você está aprendendo'}</small></button>`
+            :`<button class="btn" disabled style="opacity:.55">${GAME_NAME[g]}<small>nada para revisar ✓</small></button>`}).join('');
+  $$('#rv-btns [data-rev]').forEach(b=>b.onclick=()=>startRun('review',b.dataset.rev));
+}
+$('#revbtn').onclick=()=>{sfx('ui');showScreen('review')};
 /* ---------- trail screen ---------- */
 const ROWH=96;
 function renderTrail(){
@@ -1645,6 +1748,8 @@ function renderTrail(){
   $('#rankname').textContent=R.r.name;
   $('#rankbar').style.width=(R.next?Math.round((S.player.xp-R.r.xp)/(R.next.xp-R.r.xp)*100):100)+'%';
   $('#rankxp').textContent=R.next?S.player.xp+' / '+R.next.xp+' XP → '+R.next.name:S.player.xp+' XP · patente máxima';
+  const due=dueForms('objects').length+dueForms('shooter').length;
+  $('#revinfo').textContent=due?due+' para revisar':'em dia ✓';$('#revbtn').classList.toggle('main',due>0);
   $('#starsum').textContent=STEPS.reduce((a,st)=>a+starsOf(st),0)+' / '+STEPS.length*3;
   const cur=curStep();let k=0;
   $('#path').innerHTML=UNITS.map(u=>{
@@ -1700,6 +1805,14 @@ function renderCustom(){
 $('#customgo').onclick=()=>{const sel=$$('#customlist input:checked').map(i=>i.value);if(!sel.length){$('#customwarn').textContent='Escolha pelo menos uma estrutura.';return}S.custom=sel;save();startRun('custom')};
 $('#customall').onclick=()=>$$('#customlist input').forEach(i=>i.checked=true);
 $('#customnone').onclick=()=>$$('#customlist input').forEach(i=>i.checked=false);
+function memLabel(f){
+  const r=S.forms[f],st=MEM.state(r&&r.m,r?r.att:0);
+  if(st==='new')return '<span class="st-n">nova</span>';
+  if(st==='learning')return '<span class="st-l">aprendendo</span>';
+  const d=Math.ceil((r.m.due-Date.now())/MEM.DAY);
+  const when=d<=0?'<b style="color:var(--yl)">revisar hoje</b>':'próxima em '+d+(d===1?' dia':' dias');
+  return `<span class="st-m">${st==='long'?'memória longa':'em memória'}</span> · ${when}`;
+}
 function renderDash(){
   const acc=S.answered?Math.round(S.correct/S.answered*100):0;
   const avg=S.rtN?(S.rtSum/S.rtN).toFixed(1)+'s':'—';
@@ -1708,13 +1821,13 @@ function renderDash(){
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([k,S.daily[k]||{q:0,c:0,t:0}])}
   const maxQ=Math.max(1,...days.map(d=>d[1].q));
   const rows=ALLFORMS.map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
-    const st=isMastered(f)?'<span class="st-m">dominada</span>':r.att?'<span class="st-l">aprendendo</span>':'<span class="st-n">nova</span>';
+    const st=memLabel(f);
     return `<tr><td><b>${esc(f)}</b> <span style="color:#6f70a3">N${FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
   $('#dash').innerHTML=`<div class="grid">
     <div class="card"><div class="big">${fmtTime(S.time)}</div><div class="lab">tempo total de prática</div></div>
     <div class="card"><div class="big">${S.answered}</div><div class="lab">perguntas respondidas · ${acc}% de primeira</div></div>
     <div class="card"><div class="big">${avg}</div><div class="lab">tempo médio de resposta</div></div>
-    <div class="card"><div class="big">${mastered.length}/${ALLFORMS.length}</div><div class="lab">estruturas dominadas</div></div></div>
+    <div class="card"><div class="big">${dueForms('objects').length+dueForms('shooter').length}</div><div class="lab">para revisar hoje · ${Object.keys(S.forms).filter(f=>S.forms[f].m&&S.forms[f].m.ivl>0).length} em memória</div></div></div>
    <p class="sub" style="margin:8px 0 0">Não contam como erro de português: ${S.events.aim} desvios de mira · ${S.events.timeout} tempos esgotados</p>
    <div class="two" style="margin-top:6px">
     <div><h3>Últimos 14 dias</h3><div class="bars">${days.map(([k,d])=>`<div title="${k}: ${d.q} perguntas, ${Math.round(d.t/60)} min"><span>${d.q||''}</span><i style="height:${d.q/maxQ*90}%"></i>${k.slice(8)}</div>`).join('')}</div>
@@ -1723,10 +1836,10 @@ function renderDash(){
      <h3>Dominadas</h3><p>${mastered.length?mastered.map(esc).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura precisa de várias respostas certas seguidas.</span>'}</p></div>
    </div>
    <h3>Precisão por estrutura</h3>
-   <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Estado</th></tr>${rows}</table>
-   <h3>Objetos (Unidade 0)</h3>
-   <table><tr><th>Objeto</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th>Nível de memória</th><th>Estado</th></tr>${Object.keys(OBJ).map(k=>{const r=S.forms[k]||{att:0,cor:0,box:0,hist:[]},a=r.att?Math.round(r.cor/r.att*100):0;
-     const st=r.att&&isMastered(k)?'<span class="st-m">dominado</span>':r.att?'<span class="st-l">aprendendo</span>':'<span class="st-n">novo</span>';
+   <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Memória</th></tr>${rows}</table>
+   <h3>Palavras das cargas</h3>
+   <table><tr><th>Objeto</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th>Nível de memória</th><th>Memória</th></tr>${Object.keys(OBJ).map(k=>{const r=S.forms[k]||{att:0,cor:0,box:0,hist:[]},a=r.att?Math.round(r.cor/r.att*100):0;
+     const st=memLabel(k);
      return `<tr><td>${OBJ[k].icon} <b>${esc(objName(k))}</b> <span style="color:#6f70a3">${esc(OBJ[k].en)}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('')}</table>`;
 }
 let resetArm=false;
@@ -1780,7 +1893,7 @@ fit();showScreen('trail');requestAnimationFrame(loop);
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
-  OBJ,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,unitReached,
+  OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,unitReached,
   UNITS,STEPS,STEP,stepOpen,unitOpen,stepPool,completeStep,rankOf,curStep,answer,showScreen,quitRun,importText,get ST(){return ST},TTS};
 }
 </script>
