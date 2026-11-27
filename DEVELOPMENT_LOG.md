@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-27 — Direction: trail of minigames
+
+**Decision:** restructure around a Duolingo-style trail (units → steps, stars, XP, rank, ship unlocks),
+each step a minigame session. Build the trail first with the shooter as the only step type (A), then
+make the shooter more engaging (B: combat breaks, boss fights, hangar), then add one minigame per
+milestone (C Navigation, D Comms, E Cargo, F Battle replay). Smart review scheduling and couch co-op later.
+**Why:** fastest route to a feeling of progress; variety and grammar coverage come from minigames,
+added one polished slice at a time rather than several shallow ones at once.
+**Replaced:** the old M2 (learning engine) / M3 (shell) / M4 (navigation) plan; its parts are folded into A–D and Later.
+**Combat rule:** never while a sentence is on screen (ADHD: one thing at a time).
+**Voice:** recorded voice options discussed (Microsoft neural via a free Azure account; Piper offline;
+a real speaker); on hold by owner's choice. ~1,180 distinct lines, ~26,000 characters.
+
 ## 2026-11-27 — Mobile fixes from a real older phone
 
 Feedback: "hard to move around, and you can't see the instructions at the top when you turn

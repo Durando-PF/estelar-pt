@@ -30,34 +30,69 @@ longer lowers a form's box; all tests pass; game opens from `index.html` by doub
 - Add to Home Screen (manifest, icons, iOS meta) for full screen; Android full screen + landscape lock.
 - `tests/test_mobile.py` (iPhone + Android sizes). Keyboard and controller unchanged.
 
-## M2 — Learning engine v2 🔜 (depends on M1)
-- Decision time separate from flying time (E5).
-- Shared `learner.js`: retention by day, distinct-context tracking, spaced intervals,
-  mastery formula from LEARNING_DESIGN.md.
-- Unlocks need success on ≥ 2 different days (no cramming bypass).
-- Dashboard: reading vs listening accuracy, "needs review" list, error-type breakdown.
-- Content fixes E8, E9.
-Acceptance: simulated learner tests show cramming can't unlock a level in one day;
-dashboard shows listening vs reading.
+## Direction (decided 2026-11-27)
 
-## M3 — Shell: profile, mode select, player progression ⏳ (depends on M1)
-- Main menu → mode select (Shooter is the only mode). XP, credits, rank shown.
-- Credits earned only from first-attempt language success (no farming easy content:
-  diminishing rewards on mastered items).
-Acceptance: shooter reachable as before in ≤ 2 clicks/buttons; rank persists.
+The game becomes a **trail** like Duolingo's: units of short steps, each step a minigame session.
+Visible progress, stars, XP and ship unlocks carry motivation; minigames give variety and cover
+different grammar. One new minigame per milestone, each a thin vertical slice. Details: GAME_DESIGN.md.
+The old M2–M4 plan is folded in below (learning data → A and D; navigation → C; smart scheduling → Later).
 
-## M4 — Navigation Academy (Mode 2) vertical slice ⏳ (depends on M1, M3)
-- Top-down free flight sharing input/audio/speech/rendering.
-- Visible speaker; 10–15 instructions: Venha aqui, Fique aí, Vá até ali, Vá para lá,
-  Volte para cá, Saia daí; perto de / longe de; dentro de / fora de.
-- Extract shared modules only as this mode needs them.
-Acceptance: playable 2-minute mission with keyboard and controller; attempts feed the shared learner.
+## A — Trail 🔜
+- **Trail screen** (new home screen): units as a winding path of step nodes; locked / open / done
+  with 0–3 stars; tap or controller to start a step. Works on desktop, controller and phone.
+- **Units from the existing 8 levels**, defined as data (`content/trail.js`), ~5 steps each:
+  Aprender (easy, hints) · Praticar · Ouvir (spoken only, no text) · Revisar (weakest words incl.
+  earlier units) · Chefe (harder, no hints). Each step is a short run (8–12 questions) of the shooter.
+- **Stars**: finish a step with ≥ 70 % first-try accuracy → 1 star, ≥ 85 % → 2, ≥ 95 % → 3. Next step
+  opens on completion; any step can be replayed. Next unit opens when the boss step is passed
+  (no skipping ahead by repeating easy steps).
+- **Player progression**: XP from first-try correct answers (less from already-mastered words),
+  rank Cadete → Comandante shown on the trail.
+- **Free practice** (today's level select, custom structures, weak points, dashboard) stays,
+  one tap away under "Prática livre".
+- **Export / import progress** (download a file, restore from a file) — backup and moving
+  between devices.
+- **Save v3** with trail progress; v2 migrates losslessly; units already unlocked in the
+  campaign open on the trail. Test with a v2 fixture.
+Acceptance: a new player starts on the trail, finishes unit 1's first step in under 3 minutes,
+earns stars and XP, and sees the next step open; an existing save keeps all stats and opens the
+right units; export → import round-trips; all tests pass on desktop and phone emulation.
+
+## B — Shooter+ ⏳ (after A)
+- **Combat breaks** between questions: a short enemy wave with no Portuguese, as reward and breather.
+  Never combat while a sentence is on screen.
+- **Boss steps**: the boss's shield only drops on a correct answer; hits land in between.
+- **Hangar**: first 3–4 unlockable ships / trails / colours from stars and XP (cosmetic, or changing
+  *how* you play — never making the Portuguese easier).
+Acceptance: combat can be turned down or off in settings; language vs aim errors still separated.
+
+## C — Minigame 2: Navigation ⏳
+Free top-down flight; follow spoken / written directions. Visible speaker, so aqui / aí / ali / lá
+depend on who is speaking, not fixed distances. Venha aqui, Fique aí, Vá até ali, Volte para cá,
+Saia daí; perto de / longe de, dentro de / fora de, atrás de / na frente de, ao lado de, entre.
+New trail units use it. Share code with the shooter only where this mode needs it.
+
+## D — Minigame 3: Comms ⏳
+Decode a transmission: listen, then build the sentence from word tiles (later: type it).
+First step where the player *produces* Portuguese. Records listening vs reading separately;
+the dashboard shows both.
+
+## E — Minigame 4: Cargo run ⏳
+Pick up and deliver: de (from) / para (to) / em (at) / por (through), com / sem, action verbs,
+gender and plural agreement.
+
+## F — Minigame 5: Battle replay ⏳
+Watch a short event, put it in order or pick the sentence that describes it: perfeito vs imperfeito,
+estava + gerúndio, tinha + particípio, quando / enquanto / antes / depois.
 
 ## Later ⏳
-- M5 Rescue & Cargo · M6 Hangar & economy · M7 Communications (listening-only, typed answers) ·
-  M8 Engineering · M9 Battle Reconstruction · M10 Tactical Operations · M11 Galaxy map.
-- Order after M4 to be re-prioritised from play-testing.
+- **Smart review**: retention across days, distinct-sentence tracking, spaced intervals, mastery
+  formula (LEARNING_DESIGN.md), decision time separate from flying time.
+- **Couch co-op**: two controllers on one screen (no server needed). Online co-op would need a
+  backend — not planned.
+- Recorded Brazilian voice for all lines (see DEVELOPMENT_LOG.md, voice options).
+- Engineering and Tactical minigames; galaxy-map look for the trail.
 
 ## Priorities
-1. Never lose progress. 2. Never mis-measure learning. 3. Keep the shooter fun.
-4. New modes as thin vertical slices, one at a time.
+1. Never lose progress. 2. Never mis-measure learning. 3. Keep it fun and short-session friendly.
+4. New minigames as thin vertical slices, one per milestone.

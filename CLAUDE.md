@@ -7,7 +7,8 @@ latest entries of DEVELOPMENT_LOG.md (what just happened).
 
 **Estelar: Português** — a browser space game for learning Brazilian Portuguese
 (A1–A2). Today it is one working arcade shooter (`index.html`). It will grow into a
-persistent adventure with several game modes sharing one player profile.
+persistent adventure: a Duolingo-style **trail** of short steps, each step a minigame
+(shooter first, more to come), sharing one player profile, ship unlocks and learning data.
 Full vision: GAME_DESIGN.md. Educational design: LEARNING_DESIGN.md.
 
 The player is a native English speaker with ADHD: keep each moment focused on one

@@ -46,33 +46,54 @@ hold ATIRAR to shoot, tap the highlighted message to continue, Pular to skip aft
 F fullscreen. Xbox: stick/D-pad, A shoot, Y replay, B skip, X explain, Start pause; menus
 navigable with D-pad + A/B.
 
-## Planned modes (summary — details in the expansion brief)
+## Structure: the trail
 
-| # | Mode | Core verb | Language focus |
-|---|---|---|---|
-| 1 | Arcade Shooter | shoot the right target | demonstratives, contractions, prepositions |
-| 2 | Navigation Academy | fly where you are told (top-down, free movement) | aqui/aí/ali/lá/cá, daqui/daí/dali, spatial prepositions, esquerda/direita |
-| 3 | Rescue & Cargo | carry people/cargo between places | em/de/para/por, com/sem, action verbs, agreement |
-| 4 | Engineering | manage 3–4 ship systems in emergencies | precisar de, ter que, poder, conseguir, querer, negation, object pronouns |
-| 5 | Battle Reconstruction | order/interpret short animated events | perfeito vs imperfeito, estava + gerúndio, tinha + particípio, quando/enquanto/antes/depois |
-| 6 | Tactical Operations | execute multi-step orders in order | primeiro, depois, antes de, então, enquanto, quando, porque, por isso, mas, se |
-| 7 | Communications | listen, rebuild, type | listening-only, sentence construction, typed recall |
+Like Duolingo's path, but every step is a minigame session.
 
-Mode 2 must show **where the speaker is** (a commander's station/ship on the map), because
-aqui/aí/ali/lá depend on the speaker and listener, not on fixed distances.
+- **Units** follow the grammar order (today: the 8 shooter levels). Each unit is a short winding
+  path of ~5 **steps**: Aprender (easy, hints) → Praticar → Ouvir (spoken only) → Revisar (weakest
+  words, including earlier units) → Chefe (boss: harder, no hints).
+- **A step** is one short session (8–12 questions, 2–4 minutes) of one minigame. Finishing gives
+  0–3 stars by first-try accuracy (≥ 70 / 85 / 95 %), XP and sometimes an unlock.
+- **Opening the way:** the next step opens when a step is finished; the next unit opens when its
+  boss is passed. Every finished step stays replayable. Free practice (level select, custom
+  structures, weak points, dashboard) is always one tap away.
+- **Mixing:** once several minigames exist, a unit mixes them, so variety comes inside a unit,
+  not just between units.
+- Data-driven: the trail lives in a content file, so units and steps are added without code changes.
 
-## Persistent universe (later)
+## Minigames
 
-Galaxy map → sectors → missions. Completed sectors stay replayable for practice.
-Sector unlocks require *language* progression, not just mission completion.
+| # | Minigame | Core action | Language focus | Status |
+|---|---|---|---|---|
+| 1 | Shooter | shoot / fly into the right target | demonstratives, contractions, articles, por / para | ✅ playable |
+| 2 | Navigation | fly where you are told (top-down, visible speaker) | aqui / aí / ali / lá / cá, daqui / daí / dali, perto de, dentro de, atrás de, entre, esquerda / direita | planned (C) |
+| 3 | Comms | listen, build the sentence from tiles (later: type) | listening, sentence building, recall | planned (D) |
+| 4 | Cargo run | pick up and deliver | de / para / em / por, com / sem, action verbs, agreement | planned (E) |
+| 5 | Battle replay | order events / pick the matching sentence | perfeito vs imperfeito, estava + gerúndio, tinha + particípio, quando / enquanto / antes / depois | planned (F) |
+| – | Engineering, Tactical | manage systems / multi-step orders | precisar de, ter que, poder; primeiro, depois, se, porque… | later |
 
-## Progression and economy (later)
+Navigation must show **where the speaker is**: aqui / aí / ali / lá depend on the speaker and
+listener, not on fixed distances.
 
-- **Player progression:** XP, credits, ranks (Cadete → Comandante).
-- **Language progression:** separate; unlocked by demonstrated, retained comprehension.
-- **Hangar:** ships, engines, weapons, shields, cargo, scanners, cosmetics. Upgrades add
-  variety (e.g. a tractor beam enables new cargo missions) and never answer for you.
-- No real money, no pay-to-win, no grinding walls, no timers to wait out.
+## Combat (Shooter+)
+
+Combat adds excitement but must never compete with reading:
+- **Combat breaks** come *between* questions: a short wave with no Portuguese, as reward and breather.
+- **Boss fights** alternate: the boss's shield drops only on a correct answer, then you get to hit it.
+- Never dodge bullets while a sentence is on screen. Combat intensity is adjustable (down to off).
+
+## Progression and unlocks
+
+- **Player:** XP and rank (Cadete → Comandante), from first-try correct answers; mastered words give less.
+- **Language:** units open by passing bosses; mastery and review come from the learning data.
+- **Hangar:** ships, trails, colours (cosmetic) and a few that change *how* you play (e.g. tractor
+  beam for cargo runs). Never pay-to-win, no real money, no waiting timers, nothing that answers for you.
+
+## Co-op (later)
+
+Couch co-op on one screen with two controllers (shared boss fights or taking turns) needs no server.
+Online co-op would need a backend, which the project avoids; not planned.
 
 ## Shared technical assets already present
 

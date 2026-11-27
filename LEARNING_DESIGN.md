@@ -57,10 +57,10 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 |---|---|---|---|
 | E1 | Hitting a wrong object by stray fire or flying over it counts as a language error | inflates errors, punishes aim | ✅ M1: blocked shots and bumps are `aim` (see heuristic below) |
 | E2 | Timeouts count as language errors | same | ✅ M1: logged as `timeout`, no mastery change |
-| E3 | No timestamps → no retention across sessions; a level can unlock in one sitting | allows bypass by cramming | add last-seen dates, require success on ≥ 2 different days to unlock/master (M2) |
-| E4 | Reading vs listening not recorded | dashboard can't show it; can't target listening | ✅ M1: logged per attempt; dashboard view in M2 |
-| E5 | Response time includes flying time on "touch" orders | RT not a clean comprehension signal | record decision time (first move toward a target) separately (M2) |
-| E6 | Sentence context not tracked | can't tell if a form is known only in one frame | log frame id per attempt; reward variety (M2) |
+| E3 | No timestamps → no retention across sessions; a level can unlock in one sitting | allows bypass by cramming | add last-seen dates, require success on ≥ 2 different days to master (Later: smart review); units open via boss steps (A) |
+| E4 | Reading vs listening not recorded | dashboard can't show it; can't target listening | ✅ M1: logged per attempt; Ouvir steps (A) and Comms (D) measure listening; dashboard view in D |
+| E5 | Response time includes flying time on "touch" orders | RT not a clean comprehension signal | record decision time (first move toward a target) separately (Later) |
+| E6 | Sentence context not tracked | can't tell if a form is known only in one frame | log frame id per attempt; reward variety (Later) |
 | E7 | Depth rows teach aqui/aí/lá as fixed distances; speaker position not shown | brief forbids implying fixed distances | keep in Mode 1 as a labelled simplification; Mode 2 teaches it properly with a visible speaker and listener |
 | E8 | Note "nada de = nothing about" (Não sei nada disso) | misleading | change to "saber de = to know about" (content fix) |
 | E9 | *Afaste-se* is formal written order | less everyday | prefer *Se afaste* / *Fique longe de*, keep formal as note (content fix) |
