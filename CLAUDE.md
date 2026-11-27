@@ -1,0 +1,71 @@
+# CLAUDE.md — permanent development instructions
+
+Read this before changing anything. Then read ROADMAP.md (what is next) and the
+latest entries of DEVELOPMENT_LOG.md (what just happened).
+
+## What this project is
+
+**Estelar: Português** — a browser space game for learning Brazilian Portuguese
+(A1–A2). Today it is one working arcade shooter (`index.html`). It will grow into a
+persistent adventure with several game modes sharing one player profile.
+Full vision: GAME_DESIGN.md. Educational design: LEARNING_DESIGN.md.
+
+The player is a native English speaker with ADHD: keep each moment focused on one
+decision, keep feedback immediate, avoid clutter and long waits.
+
+## Hard constraints
+
+1. **Preserve the working game.** Never rebuild from scratch. Do not change working
+   gameplay unless the current milestone says so.
+2. **No backend, paid API, account, framework migration or build step** unless the
+   owner explicitly approves. The game must open by double-clicking `index.html`.
+3. **No new runtime dependencies** beyond what exists (Google Fonts, with system
+   fallbacks). Dev/test tools are fine if optional.
+4. **Low-end PCs:** keep the `Gráficos: Leves` path working; no heavy per-frame work.
+5. **Keyboard and Xbox controller** must both work in every screen and mode.
+6. **Saved progress is sacred.** Any save-format change needs a version bump *and* a
+   migration from every earlier version, with a test. Never reset a save because
+   its version is unknown — keep a backup copy instead.
+7. **Content is data.** Sentences, nouns, frames, missions, ships and equipment live in
+   data tables / content files. Adding a sentence must not require touching gameplay code.
+8. **Language errors ≠ gameplay errors.** Only misunderstanding Portuguese may lower
+   mastery. Bad aim, collisions while flying and (by default) timeouts are logged
+   separately.
+9. **Practical Brazilian Portuguese.** Everyday spoken forms first; flag formal or
+   European variants. Every sentence needs a natural English translation.
+10. **No real money, no pay-to-win, no artificial waiting, no upgrade that removes the
+    need to understand Portuguese.**
+
+## How to work (every milestone)
+
+1. Inspect the relevant code first. 2. List dependencies and possible regressions.
+3. Propose a focused plan and get approval. 4. Implement only that scope.
+5. Run `python tests/smoke_test.py` (must print PASS) plus any milestone tests.
+6. Play-test the existing shooter: menu, one campaign run, settings, dashboard,
+   controller if available. 7. Update DEVELOPMENT_LOG.md (and ROADMAP.md status).
+8. Commit with a descriptive message. One milestone per commit series; no unrelated features.
+
+Avoid premature abstraction: extract a shared system only when a second mode needs it.
+
+## Code map (index.html, single file)
+
+| Section (search for the banner comment) | What it holds |
+|---|---|
+| `GRAMMAR DATA` | `BASES`, `FAMS`, contraction function `C`, `LEVELS`, `FORMS`, `NOUNS`, `FRAMES`, `NEUTRAL`, `PREPITEMS`, `COLORS` |
+| `STORAGE` | localStorage key `estelar_pt_v1`, `freshState`, `save`, per-form stats `fs()` |
+| `LEARNER` | Leitner-style boxes, `weight`, `pickForm`, `record`, unlocking |
+| `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `makeQuestion` |
+| `AUDIO` / `SPEECH` | WebAudio SFX + music; Web Speech pt-BR TTS |
+| `INPUT` | keyboard, gamepad polling, menu navigation |
+| `GAME STATE` | run/session lifecycle, `answer`/`resolve`/`wrong` |
+| `PANEL / HUD` | question panel, English "Por quê?" explainer |
+| `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
+| `LAYOUT / SCREENS` | scaling, menus, dashboard, settings |
+
+`window.__estelar` exposes internals for tests. Keep it working.
+
+## Testing
+
+- `tests/smoke_test.py` — headless Chromium (Playwright). Loads the page offline,
+  starts every level, generates ~3,400 questions and checks they are well formed.
+- Setup once: `pip install playwright && python -m playwright install chromium`.
