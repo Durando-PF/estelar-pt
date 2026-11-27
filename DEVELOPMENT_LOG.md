@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-11-27 — Published on GitHub Pages
+
+- Repo `Durando-PF/estelar-pt` (public), Pages from `main` / root.
+- Live at https://patrickcharlesflynn.com/estelar-pt/ (inherits the custom domain of the
+  user site `Durando-PF.github.io`). Website Game tab: https://patrickcharlesflynn.com/game.html
+- Progress saved while playing from the local file stays with the local copy; the hosted
+  game starts fresh. (Export/import of progress is a candidate small feature.)
+
 ## 2026-11-27 — M1: foundation (save v2, attempt log, error separation, content file)
 
 **Done**

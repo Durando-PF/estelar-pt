@@ -36,6 +36,14 @@ decision, keep feedback immediate, avoid clutter and long waits.
 10. **No real money, no pay-to-win, no artificial waiting, no upgrade that removes the
     need to understand Portuguese.**
 
+## Hosting
+
+The game is published with GitHub Pages from `Durando-PF/estelar-pt` (branch `main`, root) at
+**https://patrickcharlesflynn.com/estelar-pt/**. Anything pushed to `main` goes live within
+a minute, so run the tests before pushing. The personal website (`Durando-PF/Durando-PF.github.io`)
+links to it from its Game tab (`game.html`). Players' progress lives in their browser's
+localStorage for this address; the save-compatibility rules above protect it.
+
 ## How to work (every milestone)
 
 1. Inspect the relevant code first. 2. List dependencies and possible regressions.
