@@ -38,7 +38,7 @@ forms (*Se afaste*, *pra* in listening once introduced) and note formal alternat
 | 7 | pelo, pela, pelos, pelas · por, para, em, de |
 | 8 | everything mixed |
 
-Content tables in `index.html`: `FRAMES` (verb + preposition frames with nouns and
+Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames with nouns and
 "safe wrong" prepositions for distractors), `NEUTRAL` (isso/isto/aquilo sentences),
 `PREPITEMS` (bare prepositions), `NOUNS` (gender, plural, English, picture kind),
 `INSTR_DEM` / `INSTR_NEU` / `INSTR_ART` (instruction templates), `COLORS`.
