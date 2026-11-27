@@ -8,4 +8,6 @@ Docs: [CLAUDE.md](CLAUDE.md) (rules for development) · [GAME_DESIGN.md](GAME_DE
 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)
 
 Test (optional): `pip install playwright && python -m playwright install chromium`, then
-`python tests/smoke_test.py`.
+`python tests/run_all.py`.
+
+Keep the `content/` and `js/` folders next to `index.html`.

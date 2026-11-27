@@ -8,7 +8,7 @@ the shooter play-tested, DEVELOPMENT_LOG.md updated and a Git commit.
 - CLAUDE.md, GAME_DESIGN.md, LEARNING_DESIGN.md, ROADMAP.md, DEVELOPMENT_LOG.md.
 - `tests/smoke_test.py` passing.
 
-## M1 — Foundation, no gameplay changes 🔜
+## M1 — Foundation, no gameplay changes ✅
 Goal: make the game safe to extend. The shooter must look and play the same.
 - **Save v2 + migration.** v1 saves migrate losslessly; unknown/newer versions are
   backed up (not wiped). Profile gets room for modes, player progression, settings.
@@ -24,7 +24,8 @@ Goal: make the game safe to extend. The shooter must look and play the same.
 Acceptance: an existing v1 save loads with identical dashboard numbers; a stray shot no
 longer lowers a form's box; all tests pass; game opens from `index.html` by double-click.
 
-## M2 — Learning engine v2 ⏳ (depends on M1)
+## M2 — Learning engine v2 🔜 (depends on M1)
+- Decision time separate from flying time (E5).
 - Shared `learner.js`: retention by day, distinct-context tracking, spaced intervals,
   mastery formula from LEARNING_DESIGN.md.
 - Unlocks need success on ≥ 2 different days (no cramming bypass).

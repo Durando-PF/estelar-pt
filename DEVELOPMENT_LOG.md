@@ -2,6 +2,34 @@
 
 Newest first.
 
+## 2026-11-27 — M1: foundation (save v2, attempt log, error separation, content file)
+
+**Done**
+- **Content out of code.** 19 content tables (nouns, frames, sentences, instruction templates,
+  English explanation texts) moved verbatim to `content/shooter-pt.js`. Verified identical to
+  the v1.0 tables with a deep-equality check.
+- **Save v2** in `js/save.js`. v1 saves migrate losslessly; the original is kept as
+  `estelar_pt_v1_backup_v1_<time>`. Unreadable or newer-version saves are backed up and the
+  player is told, instead of being silently wiped. Same storage key as before.
+- **Attempt log** (`S.log`, last 3,000 events): time, mode, form, item key, question type,
+  modality (text/audio/both), result (ok/language/action/aim/timeout/skip), response time, chosen word.
+  Counters in `S.events`.
+- **Error separation.** Blocked shots and accidental bumps are `aim` ("desvio"): no points lost,
+  question stays open, mastery untouched. Timeouts no longer lower mastery. Wrong action
+  (shooting instead of collecting) still counts. Help screen and dashboard mention this.
+- **Tests:** `run_all.py` + content, save-migration and error tests. ALL PASS.
+  Dashboard numbers verified identical to v1.0 for the same old save.
+
+**Behaviour changes (intended)**
+- Bumps/blocked shots no longer cost points or count as mistakes.
+- Timeouts still show the answer and reset the combo, but don't lower the form's memory box.
+
+**Known limitations**
+- The aim heuristic forgives a deliberate wrong shot when the target is directly behind it,
+  and counts the first object hit when flying straight through a row.
+- Response time still includes flying time (E5 → M2).
+- Log is in localStorage; at 3,000 entries the save is roughly 300–400 KB (limit ≈ 5 MB).
+
 ## 2026-11-27 — M0: baseline and documentation
 
 **Done**

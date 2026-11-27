@@ -1,0 +1,15 @@
+"""Run every test. Usage: python tests/run_all.py  (exit code 0 = all pass)."""
+import pathlib
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+TESTS = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py"]
+
+failed = []
+for t in TESTS:
+    print(f"--- {t}")
+    if subprocess.run([sys.executable, str(HERE / t)], cwd=HERE).returncode:
+        failed.append(t)
+print("ALL PASS" if not failed else f"FAILED: {', '.join(failed)}")
+sys.exit(1 if failed else 0)

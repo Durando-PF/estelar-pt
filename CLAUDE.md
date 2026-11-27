@@ -47,17 +47,28 @@ decision, keep feedback immediate, avoid clutter and long waits.
 
 Avoid premature abstraction: extract a shared system only when a second mode needs it.
 
-## Code map (index.html, single file)
+## Files
+
+| File | Role |
+|---|---|
+| `index.html` | the game: markup, styles, gameplay code |
+| `content/shooter-pt.js` | Mode 1 content (pure data) → `window.ESTELAR_CONTENT.shooter` |
+| `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
+| `tests/` | Playwright tests; `python tests/run_all.py` |
+
+Plain `<script src>` files, no modules or bundler, so the game still opens from disk.
+
+## Code map (index.html)
 
 | Section (search for the banner comment) | What it holds |
 |---|---|
-| `GRAMMAR DATA` | `BASES`, `FAMS`, contraction function `C`, `LEVELS`, `FORMS`, `NOUNS`, `FRAMES`, `NEUTRAL`, `PREPITEMS`, `COLORS` |
-| `STORAGE` | localStorage key `estelar_pt_v1`, `freshState`, `save`, per-form stats `fs()` |
+| `GRAMMAR DATA` | reads the content tables; contraction function `C`, derived `FORMS` |
+| `STORAGE` | loads via `EstelarSave.load`, `save()`, per-form stats `fs()` |
 | `LEARNER` | Leitner-style boxes, `weight`, `pickForm`, `record`, unlocking |
 | `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `makeQuestion` |
 | `AUDIO` / `SPEECH` | WebAudio SFX + music; Web Speech pt-BR TTS |
 | `INPUT` | keyboard, gamepad polling, menu navigation |
-| `GAME STATE` | run/session lifecycle, `answer`/`resolve`/`wrong` |
+| `GAME STATE` | run/session lifecycle; `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
 | `LAYOUT / SCREENS` | scaling, menus, dashboard, settings |
@@ -66,6 +77,13 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 
 ## Testing
 
-- `tests/smoke_test.py` — headless Chromium (Playwright). Loads the page offline,
-  starts every level, generates ~3,400 questions and checks they are well formed.
-- Setup once: `pip install playwright && python -m playwright install chromium`.
+Run `python tests/run_all.py` (must print ALL PASS). Setup once:
+`pip install playwright && python -m playwright install chromium`.
+
+- `smoke_test.py` — page loads, all levels start, ~3,400 generated questions well formed.
+- `test_content.py` — every noun/form/template in the content file is valid and usable.
+- `test_save.py` — v1→v2 migration is lossless; unreadable/newer saves are backed up.
+- `test_errors.py` — miss classification rules + in-game wrong answer and bump.
+
+When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
+and add a fixture of the previous version to `test_save.py`.

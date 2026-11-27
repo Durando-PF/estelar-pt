@@ -55,10 +55,10 @@ Content tables in `index.html`: `FRAMES` (verb + preposition frames with nouns a
 
 | # | Issue | Impact | Fix (milestone) |
 |---|---|---|---|
-| E1 | Hitting a wrong object by stray fire or flying over it counts as a language error | inflates errors, punishes aim | log error type; only deliberate choices count (M1/M2) |
-| E2 | Timeouts count as language errors | same | separate type; optional small penalty (M1) |
+| E1 | Hitting a wrong object by stray fire or flying over it counts as a language error | inflates errors, punishes aim | ✅ M1: blocked shots and bumps are `aim` (see heuristic below) |
+| E2 | Timeouts count as language errors | same | ✅ M1: logged as `timeout`, no mastery change |
 | E3 | No timestamps → no retention across sessions; a level can unlock in one sitting | allows bypass by cramming | add last-seen dates, require success on ≥ 2 different days to unlock/master (M2) |
-| E4 | Reading vs listening not recorded | dashboard can't show it; can't target listening | tag each attempt with modality (M1) |
+| E4 | Reading vs listening not recorded | dashboard can't show it; can't target listening | ✅ M1: logged per attempt; dashboard view in M2 |
 | E5 | Response time includes flying time on "touch" orders | RT not a clean comprehension signal | record decision time (first move toward a target) separately (M2) |
 | E6 | Sentence context not tracked | can't tell if a form is known only in one frame | log frame id per attempt; reward variety (M2) |
 | E7 | Depth rows teach aqui/aí/lá as fixed distances; speaker position not shown | brief forbids implying fixed distances | keep in Mode 1 as a labelled simplification; Mode 2 teaches it properly with a visible speaker and listener |
@@ -83,7 +83,7 @@ Every item, in any mode, should be describable as:
 Today's tables already hold most of these fields implicitly; M1 makes them explicit
 without changing what the shooter shows.
 
-## Error types (target)
+## Error types (implemented in M1)
 
 | Type | Counts against mastery? |
 |---|---|
@@ -92,6 +92,17 @@ without changing what the shooter shows.
 | `aim` — stray shot or collision not aimed at a candidate | no |
 | `timeout` | no by default (logged) |
 | `skip` | no (logged) |
+
+**How a miss is classified** (`classifyMiss`, instruction questions only; a wrong pod in a
+fill-the-gap question is always `language`):
+- Shot in a "fly in / collect" order → `action`.
+- Shot hit an object while the real target was directly behind it → `aim` (blocked).
+- Touched an object while barely moving (it landed on the ship) → `aim`.
+- Touched an object that wasn't the one the ship was heading toward over the last 0.35 s → `aim`.
+- Otherwise → `language`.
+An `aim` event shows "desvio", keeps the question open and costs nothing. Known limits:
+a deliberate wrong shot with the target right behind it is forgiven; flying in a straight
+line through a row counts the first object as the choice.
 
 ## Mastery (target)
 
