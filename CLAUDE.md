@@ -76,7 +76,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `content/trail.js` | trail units, steps, step types, stars, XP, ranks (pure data) → `window.ESTELAR_CONTENT.trail`. Never rename a step id (saved in progress). |
 | `js/memory.js` | spaced repetition: `review` (interval rules; hinted right answers don't count), `known` (the one "known" rule), `factor` (how often an item appears), `seed` → `window.EstelarMemory` |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
-| `js/perf.js` | stutter probe (dev tool): does nothing unless the address has `?perf`; then times frames and shows the worst ones (Copiar = text report) → `window.__perf` |
+| `js/perf.js` | stutter probe (dev tool): does nothing unless the address has `?perf` or the hidden switch is on (5 taps on the Configurações title; for the Home Screen app); then times frames and shows the worst ones (Copiar = text report) → `window.__perf` |
 | `manifest.webmanifest`, `icons/` | Add-to-Home-Screen app (full screen, landscape) |
 | `tests/` | Playwright tests; `python tests/run_all.py` |
 
@@ -94,11 +94,11 @@ Plain `<script src>` files, no modules or bundler, so the game still opens from 
 | `TRAIL` | units/steps from trail.js (nothing locked), `recommend()` / `nextStep()` (what Jogar starts), `stepPool`, `completeStep` (stars, XP), `rankOf`, per-run config `CFG()` / `MODE()` |
 | `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `genObj` (Unidade 0 bubbles; object keys `v:<word>`), `makeQuestion` |
 | `AUDIO` / `SPEECH` | WebAudio SFX + music; Web Speech pt-BR TTS |
-| `INPUT` | keyboard, touch (drag steering `TP`, ATIRAR button), gamepad polling, menu navigation |
+| `INPUT` | keyboard, touch (drag steering `TP`: `startDrag`/`moveDrag`/`endDrag`, also from the black bars; ATIRAR button), gamepad polling, menu navigation |
 | `GAME STATE` | run/session lifecycle; cargo bubble `STREAM` (`streamStart`/`streamTick`/`streamOrder`/`bounce`); `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` (each question records once: `q.recorded`); `objShot`, write screen `openWrite`/`gradeWrite`/`writeSubmit`/`closeWrite` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
-| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail space map (`trailLayout`, `renderTrail`, `moveShip`, Jogar `playRecommended`) + step card, menus, dashboard, settings, export / import |
+| `LAYOUT / SCREENS` | `setPlaying()` (play mode: no browser gestures, no page-wide touchmove listener; set by `showScreen`), `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail space map (`trailLayout`, `renderTrail`, `moveShip`, Jogar `playRecommended`) + step card, menus, dashboard, settings, export / import |
 
 `window.__estelar` exposes internals for tests. Keep it working.
 
@@ -111,11 +111,11 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_content.py` — every noun/form/template in the content files (shooter + trail) is valid and usable.
 - `test_save.py` — v1/v2/v3 → v4 migrations are lossless; unreadable/newer saves are backed up; a failed write shows one toast and never crashes.
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.
-- `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue, iPhone Safari hint (play from the icon, backups).
+- `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue, iPhone Safari hint (play from the icon, backups), play mode (no browser gestures during play, drag from the black bars, Por quê? still scrolls).
 - `test_trail.py` — trail: step runs, stars, XP, everything open, recommendation / Jogar (total due, units after the last one first, known = memory), step settings, keyboard/gamepad, export/import, backup reminder, v4 saves untouched.
 - `test_objects.py` — cargo units: bubble stream, destroy → write, grading, keyboard/controller/touch writing.
 - `test_memory.py` — spaced repetition rules (fake clock), hinted answers don't count, "known" = one real review, Dominado toast follows memory, item frequency, Revisão de hoje, dashboard.
-- `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames and saves are attributed and the game still plays.
+- `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames and saves are attributed and the game still plays; the hidden switch turns it on and off.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
 and add a fixture of the previous version to `test_save.py`.

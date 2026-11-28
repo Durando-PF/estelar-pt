@@ -118,7 +118,9 @@ From `AUDIT_2026-11-28.md` (project file) plus the owner's iPhone test. No save-
 - **iPhone stutter:** about 0.25 s pauses when collecting bubbles or moving fast (owner, real iPhone).
   Measure first (one save per answer is a suspect); fix the cause.
   ◐ Measured in Chromium (not reproduced; saving grows with the log); a `?perf` probe is live for the iPhone
-  measurement. The fix follows the owner's numbers (DEVELOPMENT_LOG, M3).
+  measurement. Owner's report (Firefox, iPhone): ~0.32 s stalls during drags with no script, save or speech work.
+  Fix shipped: play mode (no browser gestures anywhere during play, no page-wide touchmove listener, drag from the
+  black bars). Waiting for the owner's check from the Home Screen icon (hidden probe switch).
 Acceptance: two hinted right answers never make a unit "known" (test); the toast and the Memória column
 agree; the backup line shows; the stutter is gone on the owner's iPhone; all tests pass.
 (Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space

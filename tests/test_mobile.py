@@ -144,6 +144,55 @@ def main():
         hint = page.inner_text("#mobhint")
         c.ok("ícone" in hint and "7 dias" in hint and "Exportar" in hint, f"iPhone Safari hint should explain the Home Screen icon and backups: {hint}")
         b.close()
+
+        # M3 stutter fix: during play the browser gets no gestures anywhere (black bars included), the page-wide
+        # touchmove listener is off, the Por quê? box still scrolls, and a real finger drag from a black bar steers.
+        # Screen size from the owner's ?perf report (Firefox on iPhone, landscape): 750x322 -> bars of ~89 px.
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 750, "height": 322}, is_mobile=True, has_touch=True, device_scale_factor=3)
+        page = ctx.new_page()
+        page.route("http*://**", lambda r: r.abort())
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(PAGE)
+        page.wait_for_function("window.__estelar !== undefined")
+        cdp = ctx.new_cdp_session(page)
+        def doc_listeners():
+            obj = cdp.send("Runtime.evaluate", {"expression": "document"})["result"]["objectId"]
+            return [(l["type"], l["passive"]) for l in cdp.send("DOMDebugger.getEventListeners", {"objectId": obj})["listeners"]]
+        ta = "getComputedStyle(document.documentElement).touchAction"
+        c.ok(page.evaluate(ta) != "none" and ("touchmove", False) in doc_listeners(), "menus: normal touch handling and the pinch guard")
+        page.evaluate("(() => { const E = window.__estelar; E.ST.adv = 'auto'; E.startRun('level', 1); })()")
+        page.wait_for_function("window.__estelar.G.phase === 'active'")
+        L = doc_listeners()
+        c.ok(page.evaluate("document.documentElement.classList.contains('playing')") and page.evaluate(ta) == "none",
+             f"during play the whole page should have touch-action none: {page.evaluate(ta)}")
+        c.ok(("touchmove", False) not in L and ("gesturestart", False) in L, f"during play: no blocking touchmove listener, pinch still blocked: {L}")
+        c.ok(page.evaluate("getComputedStyle(document.querySelector('.exbox')).touchAction") == "pan-y", "the Por quê? box should still scroll during play")
+        # a real touch drag that starts in the left black bar steers the ship
+        bar = page.evaluate("(() => { const r = document.getElementById('box').getBoundingClientRect(); return {left: r.left, cy: r.top + r.height * 0.7}; })()")
+        c.ok(bar["left"] > 40, f"expected black bars at this size: {bar}")
+        x0 = page.evaluate("window.__estelar.G.player.x")
+        x, y = bar["left"] / 2, bar["cy"]
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+        for i in range(1, 9):
+            cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x + i * 12, "y": y}]})
+            page.wait_for_timeout(30)
+        page.wait_for_timeout(500)
+        x1 = page.evaluate("window.__estelar.G.player.x")
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        c.ok(x1 > x0 + 60, f"a drag starting in the black bar should steer the ship ({x0:.0f} -> {x1:.0f})")
+        # pause / resume / quit switch play mode off and on again
+        page.keyboard.press("Escape")
+        page.wait_for_function("window.__estelar.G.state === 'paused'")
+        c.ok(page.evaluate(ta) != "none", "the pause screen should get normal touch handling back")
+        page.click("#resume")
+        page.wait_for_function("window.__estelar.G.state === 'play'")
+        c.ok(page.evaluate(ta) == "none", "resuming should switch play mode on again")
+        page.evaluate("window.__estelar.quitRun()")
+        c.ok(page.evaluate(ta) != "none" and ("touchmove", False) in doc_listeners(), "after quitting, menus should get normal touch handling and the pinch guard back")
+        c.ok(not errors, f"JS errors: {errors}")
+        b.close()
     return c.done()
 
 

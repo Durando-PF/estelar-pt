@@ -1,5 +1,6 @@
 """Stutter probe (js/perf.js): inert without ?perf (nothing wrapped, no overlay); with ?perf it shows an overlay,
-times frames, attributes a slow frame to game script time and a save to the save column, and builds a report."""
+times frames, attributes a slow frame to game script time and a save to the save column, and builds a report;
+the hidden switch (5 taps on the Configurações title) turns it on and off for the Home Screen app."""
 import sys
 
 from helpers import Checker, PAGE, game_page
@@ -44,7 +45,8 @@ def main():
         w = page.evaluate("window.__perf.worst")
         c.ok(any(h["saves"] >= 1 and h["saveKB"] > 100 for h in w), f"a large save inside a slow frame should be attributed: {w[:3]}")
         r = page.evaluate("window.__perf.report()")
-        c.ok("frames" in r and "save" in r and "app (ícone)" in r and "ms @" in r, f"report text incomplete: {r[:300]}")
+        c.ok("frames" in r and "save" in r and "app (ícone)" in r and "ms @" in r and "scroll" in r and "toque" in r and "?perf" in r,
+             f"report text incomplete: {r[:400]}")
         page.click("text=Zerar")
         c.ok(page.evaluate("window.__perf.worst.length") == 0, "Zerar should clear the list")
         # the game still plays normally with the probe on
@@ -53,6 +55,35 @@ def main():
         page.evaluate("(() => { const E = window.__estelar, t = E.G.objs.find(o => o.isT); E.answer(t, 'shot', t.x); })()")
         c.ok(page.evaluate("window.__estelar.save.answered") == 1, "the game did not record an answer with the probe on")
         c.ok(not errors, f"JS errors with ?perf: {errors}")
+        b.close()
+
+    # 3. the hidden switch (Home Screen app: no ?perf): 5 taps on the Configurações title turn the probe on for the
+    #    next launch, 5 more turn it off; 4 taps do nothing
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_context(viewport={"width": 1280, "height": 720}).new_page()
+        page.route("http*://**", lambda r: r.abort())
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(PAGE); page.evaluate("localStorage.clear()"); page.reload()
+        page.wait_for_function("window.__estelar !== undefined")
+        page.evaluate("window.__estelar.save.answered = 7; window.__estelar.showScreen('settings')")
+        snap = "JSON.stringify(Object.keys(localStorage).filter(k => k !== 'estelar_perf').sort().map(k => [k, localStorage.getItem(k)]))"
+        before = page.evaluate(snap)
+        for _ in range(4): page.click("#settitle")
+        c.ok(page.evaluate("localStorage.getItem('estelar_perf')") is None, "4 taps should not switch the probe")
+        page.click("#settitle")
+        c.ok(page.evaluate("localStorage.getItem('estelar_perf')") == "1" and page.is_visible("text=LIGADA"), "5 taps should switch the probe on, with a toast")
+        c.ok(page.evaluate(snap) == before, "the switch must touch nothing but its own flag")
+        page.reload(); page.wait_for_function("window.__estelar !== undefined && window.__perf && window.__perf.frames > 5")
+        c.ok(page.is_visible("text=Copiar") and "botão escondido" in page.evaluate("window.__perf.report()"), "after reopening, the probe should run without ?perf")
+        page.evaluate("window.__estelar.showScreen('settings')")
+        for _ in range(5): page.click("#settitle")
+        c.ok(page.evaluate("localStorage.getItem('estelar_perf')") is None, "5 more taps should switch it off")
+        page.reload(); page.wait_for_function("window.__estelar !== undefined")
+        n = page.evaluate(NATIVE)
+        c.ok(all(n.values()), f"switched off: nothing wrapped or shown after reopening: {n}")
+        c.ok(not errors, f"JS errors: {errors}")
         b.close()
     return c.done()
 

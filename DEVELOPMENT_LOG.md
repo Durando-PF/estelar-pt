@@ -2,6 +2,50 @@
 
 Newest first.
 
+## 2026-11-28 — M3: stutter fix (play mode) + probe for the Home Screen app
+
+Owner's `?perf` report (Firefox on iPhone, Safari tab, 750×322 at 3×, 52 s): median frame 17 ms; six stalls of
+314–329 ms, five during a drag (`dedo 1`), each with **script 0–1 ms, save 0 (save 10 KB, log 11), speech 0,
+viewport 0, canvas 0, DOM 0, particles 0**. So not the save (the M3 suspect), not speech, not resizing: the browser
+stops drawing for a fixed ~0.32 s while the finger moves, which looks like a system timer, typically gesture
+recognition (is this drag a scroll, zoom, double-tap or edge swipe?). Owner: the stutter happens in every way he
+plays (Firefox, Safari, Home Screen icon). Plan approved (items 1–4 + hidden switch).
+
+**Fix** (`index.html`; touch and CSS only, no gameplay change)
+- **Play mode** `setPlaying()`, set by `showScreen` (no screen shown while a run is on): `html.playing` gives the whole
+  page `touch-action:none`, no overscroll, no text selection / callout. Before, only the steering layer had
+  `touch-action:none`; touches on the black bars beside the stage (≈ 89 px each side at 750×322), the page or the
+  panel still went to the browser's gesture recognizers. Menus, the map, the pause screen and portrait menus keep
+  normal touch handling. The Por quê? box keeps `touch-action:pan-y` so it still scrolls during play.
+- The page-wide non-passive `touchmove` listener (pinch guard) is **removed during play** and added back in menus: a
+  non-passive listener makes iOS hold every finger move until the page answers. Pinch stays blocked during play by
+  the existing `gesturestart` handler and `touch-action:none`.
+- **Drag from the black bars**: a finger that comes down beside the stage now steers too (before: nothing, or the
+  browser). Drag move / end also run at page level (they are idempotent), so a drag keeps steering when the finger
+  slides over the panel.
+
+**Probe** (`js/perf.js`)
+- Per slow frame also: page scroll events, new touches, and `toque` = ms from the last finger-down to the start of
+  the stall and where it came down (stage / bar / ui); a note when the frame was not in play mode; the report says
+  whether `?perf` or the hidden switch turned the probe on.
+- **Hidden switch** for the Home Screen app (it always opens without `?perf`): 5 taps within 3 s on the
+  *Configurações* title turn the probe on (toast "Medição de travadas LIGADA — feche e abra o jogo"); 5 more turn it
+  off. A `localStorage` flag (`estelar_perf`); it touches nothing else.
+
+**Tests** — ALL PASS.
+- `test_mobile.py` (owner's size 750×322): menus have normal touch handling and the pinch guard; during play the page
+  has `touch-action:none`, no blocking `touchmove` listener (CDP listener list) but `gesturestart` still blocked;
+  the Por quê? box is `pan-y`; a **real CDP touch drag starting in the left black bar steers the ship**; Esc pause →
+  normal handling, Continuar → play mode again; quitting restores the menus. Checked that these fail on the old code
+  (bar drag: ship did not move).
+- `test_perf.py`: report has the new fields; 4 taps do nothing, 5 switch on (toast, flag only, no other storage
+  change), reopening without `?perf` runs the probe, 5 more switch off, reopening is fully inert again.
+
+**Next (owner):** from the Home Screen icon, open Configurações, tap its title 5 times, close and reopen the game,
+play Carga ~2 minutes, tap Copiar, send the text. If 0.3 s stalls remain with `toque … stage` and nothing else, the
+next suspects are WebKit's own touch handling of the canvas page (e.g. a passive-only listener setup or pointer
+events vs touch events), measured the same way.
+
 ## 2026-11-28 — M3: audit fixes (N1, N2, N3 a/b, N6) + stutter probe
 
 Plan approved by the owner (hinted Carga orders, the once-per-session backup toast, the live `?perf` probe).

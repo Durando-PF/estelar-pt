@@ -48,7 +48,8 @@ the structure returns 2–4 questions later in a different sentence.
 (text / audio / both, voice, speech rate, game speed, timer, instruction mix, sfx/music,
 graphics quality), pause, end-of-round summary.
 
-**Touch (phones, tablets, landscape):** drag anywhere to steer (the ship follows the finger),
+**Touch (phones, tablets, landscape):** drag anywhere to steer, also on the black bars beside the stage (relative
+drag by default; Controle por toque → "Seguir o dedo" makes the ship fly to just above the finger),
 hold ATIRAR to shoot, tap the highlighted message to continue, Pular to skip after a miss,
 ⏸ pause, 🔊 repeat, ⛶ full screen. In portrait, menus re-flow; play asks you to turn the phone.
 

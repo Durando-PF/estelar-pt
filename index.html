@@ -187,8 +187,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #wr-res{font-size:22px;line-height:1.4}#wr-res .g{color:var(--ok)}#wr-res .r{color:var(--bad)}#wr-res .n{color:var(--dim);font-size:17px}
 .portrait .wrbox{width:auto;margin:0 14px}
 /* ---- touch devices (phones, tablets) ---- */
-button,select,input,label{touch-action:manipulation}
+button,select,input,label,#settitle{touch-action:manipulation}
 #touch{position:absolute;inset:0;touch-action:none;display:none}
+html.playing,html.playing body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls during play */
 .touch #touch{display:block}
 .tctl{display:none}
 .tset{display:none}
@@ -355,7 +357,7 @@ button,select,input,label{touch-action:manipulation}
 </section>
 
 <section class="screen hidden" id="s-settings">
-  <h2>Configurações</h2>
+  <h2 id="settitle">Configurações</h2>
   <div class="set">
     <label for="o-mode">Modo de prática</label>
     <select id="o-mode"><option value="both">Texto + áudio</option><option value="text">Só texto</option><option value="audio">Só áudio (escuta)</option></select>
@@ -936,7 +938,8 @@ addEventListener('touchend',audioInit,{passive:true});
 const TP={id:null,fx:0,fy:0,px:0,py:0,tx:null,ty:null};
 const toStage=e=>({x:(e.clientX-STG.x)/STG.s,y:(e.clientY-STG.y)/STG.s});
 const touchEl=$('#touch');
-touchEl.addEventListener('pointerdown',e=>{
+// Drag start: on the steering layer, or (during play) on the page itself, i.e. the black bars beside the stage.
+function startDrag(e){
   if(G.state!=='play')return;e.preventDefault();
   if(G.explainOpen){closeExplain();return}
   if(G.phase==='resolved'){advance();return}
@@ -944,13 +947,20 @@ touchEl.addEventListener('pointerdown',e=>{
   if(ST.touch==='follow'){TP.tx=p.x;TP.ty=p.y-70} // fly to just above the finger, so the finger doesn't hide the ship
   hideHint();
   try{touchEl.setPointerCapture(e.pointerId)}catch(_){}
-});
-touchEl.addEventListener('pointermove',e=>{if(e.pointerId!==TP.id)return;const p=toStage(e);TP.cx=p.x;TP.cy=p.y;
-  if(ST.touch==='follow'){TP.tx=p.x;TP.ty=p.y-70}else{TP.tx=TP.px+(p.x-TP.fx)*1.6;TP.ty=TP.py+(p.y-TP.fy)*1.6}});
+}
+// Drag move / end are idempotent (they set targets from the finger's position), so they also run at page level:
+// a drag keeps steering when the finger started in a black bar or slides over the panel.
+function moveDrag(e){if(e.pointerId!==TP.id)return;const p=toStage(e);TP.cx=p.x;TP.cy=p.y;
+  if(ST.touch==='follow'){TP.tx=p.x;TP.ty=p.y-70}else{TP.tx=TP.px+(p.x-TP.fx)*1.6;TP.ty=TP.py+(p.y-TP.fy)*1.6}}
+touchEl.addEventListener('pointerdown',startDrag);
+touchEl.addEventListener('pointermove',moveDrag);
+document.addEventListener('pointerdown',e=>{if(IS_TOUCH&&(e.target===document.body||e.target===document.documentElement))startDrag(e)});
+document.addEventListener('pointermove',moveDrag);
 function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=ST.touch==='follow'?'👆 Toque onde a nave deve ir':'👆 Arraste em qualquer lugar para mover';$('#hint').classList.remove('hidden')}
 function hideHint(){if($('#hint').classList.contains('hidden'))return;$('#hint').classList.add('hidden');S.meta.touchHinted=true;save()}
 const endDrag=e=>{if(e.pointerId===TP.id){TP.id=null;TP.tx=null}};
 touchEl.addEventListener('pointerup',endDrag);touchEl.addEventListener('pointercancel',endDrag);
+document.addEventListener('pointerup',endDrag);document.addEventListener('pointercancel',endDrag);
 const fireEl=$('#fire');
 const fireOn=e=>{e.preventDefault();if(G.state!=='play')return;fireEl.classList.add('on');
   if(G.explainOpen){closeExplain();advance();return}keys.add(' ');G.fireTap=true;advance()};
@@ -1737,7 +1747,23 @@ addEventListener('resize',fit);
 addEventListener('orientationchange',()=>{setTimeout(fit,250);setTimeout(fit,800)});
 // no pinch / double-tap zoom inside the game (iOS ignores user-scalable=no)
 ['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
-document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
+// Hidden dev switch: 5 taps on the Configurações title within 3 s turn the stutter probe (js/perf.js) on or off,
+// for the Home Screen app, which always opens without ?perf. Takes effect the next time the game opens.
+{let taps=[];$('#settitle').addEventListener('click',()=>{const t=now();taps=taps.filter(x=>t-x<3000);taps.push(t);
+  if(taps.length<5||!window.EstelarPerfSwitch)return;taps=[];
+  toast(window.EstelarPerfSwitch()?'Medição de travadas LIGADA — feche e abra o jogo.':'Medição de travadas desligada — feche e abra o jogo.')})}
+const noPinch=e=>{if(e.touches.length>1)e.preventDefault()};
+document.addEventListener('touchmove',noPinch,{passive:false});
+// During play: no browser gestures anywhere (touch-action:none on the whole page, black bars included) and no
+// page-wide non-passive touchmove listener, so iOS never waits to decide whether a drag is its own scroll / zoom /
+// double-tap (owner's ?perf report: ~0.32 s stalls during drags with no script work). Pinch stays blocked by the
+// gesturestart handler above. Menus keep normal scrolling.
+function setPlaying(on){
+  if(document.documentElement.classList.contains('playing')===on)return;
+  document.documentElement.classList.toggle('playing',on);
+  if(on)document.removeEventListener('touchmove',noPinch,{passive:false});
+  else document.addEventListener('touchmove',noPinch,{passive:false});
+}
 addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
 if(window.visualViewport)visualViewport.addEventListener('resize',fit);
 const CAN_FS=!!(document.documentElement.requestFullscreen);
@@ -1748,6 +1774,7 @@ function toggleFS(){
 }
 function showScreen(id){
   $$('.screen').forEach(s=>s.classList.add('hidden'));
+  setPlaying(!id&&G.state==='play');
   if(!id)return;
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
   if(id==='trail'){renderTrail();backupNudge()}if(id==='review')renderReview();
