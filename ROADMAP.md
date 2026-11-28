@@ -30,12 +30,31 @@ longer lowers a form's box; all tests pass; game opens from `index.html` by doub
 - Add to Home Screen (manifest, icons, iOS meta) for full screen; Android full screen + landscape lock.
 - `tests/test_mobile.py` (iPhone + Android sizes). Keyboard and controller unchanged.
 
-## Direction (decided 2026-11-27)
+## Direction (updated 2026-11-27, design discussion with the owner)
 
-The game becomes a **trail** like Duolingo's: units of short steps, each step a minigame session.
-Visible progress, stars, XP and ship unlocks carry motivation; minigames give variety and cover
-different grammar. One new minigame per milestone, each a thin vertical slice. Details: GAME_DESIGN.md.
-The old M2–M4 plan is folded in below (learning data → A and D; navigation → C; smart scheduling → Later).
+**What it is:** fun, repeatable grammar practice for anyone learning Brazilian Portuguese, A1–B1 first
+(B2 later). A supplement to Duolingo and in-person classes, not a course: no lessons, no full curriculum.
+**Target:** iPhone, as a web / Home Screen app at no cost (a native wrapper later; needs a Mac and Apple's
+yearly fee). Desktop, keyboard and controller keep working.
+**Shape:** a StarCraft-style **hub** (each game is a place in space) with one big **Jogar** button; a
+**free-planet map** (one planet per grammar topic, distance = level, no locks); a small lineup of games,
+each built around one way of using language. Details: GAME_DESIGN.md. Coverage: LEARNING_DESIGN.md.
+This replaces the trail-of-locked-units direction (A) and the old minigame list (C Navigation, D Comms,
+E Cargo run, F Battle replay).
+
+## Order (decided 2026-11-27)
+
+**M2 (maintenance) → H1 → H2 → H3 → H4 (hub + free-planet map) → C1 (Estação prototype) → S (shooter
+content) → C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
+
+- C1 comes before S (owner, 2026-11-27): "is following shouted orders fun?" is the biggest open question,
+  and S is cheap content that can wait. If C1 disappoints, R (Reflexo) moves up and C2–C7 wait.
+- Approved: M2, H1–H4, S, C. R, T and AL are promising, confirmed one at a time after the previous game is
+  play-tested. R moves up if the Estação prototype (C1) disappoints; T and AL may swap.
+- B (Shooter+) comes after C: new learning games before polish. B's hangar unlocks may come earlier only if
+  motivation needs it.
+- Every milestone: thin slice, tests pass, play-tested (on an iPhone where it touches touch or layout),
+  DEVELOPMENT_LOG updated, committed. All work happens on the GitHub repo (`main`); no other working copies.
 
 ## A — Trail ✅
 - **Trail screen** (new home screen): units as a winding path of step nodes; locked / open / done
@@ -73,47 +92,138 @@ Revisão de hoje, memory on the dashboard. (Brings the "Smart review" item forwa
 ## A4 — Space map trail ✅
 The trail drawn as a scrolling space map: sectors, planets and stations, beacons on a lane, your ship, boss
 motherships, hex fog over locked units (sector names and planet colours in `content/trail.js`).
+Reworked by H2 (free planets, no lane, no fog); the art stays.
 
-## B — Shooter+ 🔜
+## M2 — Maintenance 🔜
+Briefed separately. Re-applies audit fixes that were made on an outdated copy and never reached `main`:
+the *Não sei nada disso* note (saber de = to know about), *Se afaste* instead of *Afaste-se* (formal form kept
+as a note), "believe" glosses (*Não acredito nisso / naquilo que ele disse*), the este / esse "Por quê?"
+note (textbook rule; speech often uses *esse* for both), a visible one-time toast when a save fails, dead
+code (`shootHeld`, `fpsAcc/fpsN`, `#fps`, the never-true pod branch, the `speechSynthesis` guard in
+`endRun`), the duplicate `#toasts` div. No gameplay or save-format change. Acceptance: all tests pass;
+a forced `localStorage` write failure shows the toast once and play continues.
+
+## H — Hub + free-planet map (4 slices)
+
+No save-format change is expected in H1–H4: locks, the recommendation and the layout are all derived from
+data that is already saved (`trail.steps`, `forms`, memory, the log). If a slice turns out to need a saved
+field, it bumps the version with a migration and a fixture, per CLAUDE.md. Every slice: keyboard, controller
+and touch; menus fit a portrait phone; `Gráficos: Leves` and reduced motion (`prefers-reduced-motion`)
+turn animations off.
+
+### H1 — No locks + one recommended session ⏳
+Logic only, on today's A4 map.
+- Every unit and step is open from the start; hex fog removed; the step card no longer says "locked".
+  Bosses still give stars and XP but open nothing. Free-practice level select: all levels open.
+- `S.unlocked` (campaign level) stays in the save, untouched, but no longer gates anything on the map.
+- **Recommendation** (`recommend()`, one function, data-driven thresholds in `content/trail.js`):
+  1) Revisão de hoje if enough items are due; 2) else the next unplayed step of the planet played most
+  recently (from the log); 3) else the first planet in learning order with steps not yet passed. The
+  recommended planet / step glows; a Jogar button in the map header starts it.
+- Topics get a level badge in `content/trail.js` (`cefr: 'A1' | 'A2' | 'B1'`).
+Acceptance: a fresh save can start any step; an existing v4 save keeps every star, XP and memory value;
+Jogar starts a sensible step for a new player, a player with due reviews and a mid-unit player;
+`test_trail.py` gating tests replaced by "everything open" + recommendation tests; all tests pass.
+
+### H2 — Free-planet map ⏳
+Rework A4's layout, keep its art.
+- No lane, no beacons on a path. Planets placed by level: A1 close to home, A2 further, B1 at the frontier
+  (the existing sector looks mark the bands). Each planet shows its name, level badge and total stars.
+  Cargo units are stations next to the planet they go with.
+- Tap a planet → a planet panel with its steps (Aprender, Praticar, Ouvir, Revisar, Chefe…) and their stars;
+  tap a step → today's step card. The recommended planet glows.
+- Keyboard / D-pad move between planets by direction; A / Enter opens the panel, B / Esc closes.
+  Portrait phone: the map becomes a list grouped by level.
+- Empty bands (no B1 content yet) show the band, not fake planets.
+Acceptance: every planet and step reachable by mouse, touch, keyboard and controller; no planet cut off on
+iPhone portrait or landscape; drawn once per visit (no per-frame map work); all tests pass.
+
+### H3 — Hub home screen ⏳
+- New home screen: your ship in its **Hangar** (= the shooter games; opens the planet map), **Estação**
+  shown as "Em breve", a big **Jogar** (the H1 recommendation, one tap), small icons for Painel and
+  Configurações. Landscape: places in space; portrait: a list. Vector style, gentle animation (off in
+  Leves / reduced motion). Sketch: https://claude.ai/artifact/Ur2qnXwbvyLZQj6DTsPDTK
+- Places come from data (a short list in `content/trail.js` or a new `content/hub.js`), so Estação and
+  later games are added without layout code.
+- Prática livre stays reachable (from the Hangar's planet map or Painel), unchanged inside.
+Acceptance: from opening the game to playing is one tap on Jogar; Estação can't be started and says so;
+all screens work with the three input types and fit a portrait phone; all tests pass.
+
+### H4 — Streamline ⏳
+- Configurações shows the few settings most players need (modo texto / áudio / ambos, voz, velocidade da
+  fala, som, música); the rest sit behind "Mais opções". Saved values don't change.
+- Prática livre trimmed: campaign and level select are hidden (the map replaces them); custom structures
+  and weak points stay. Code kept; no save change.
+Acceptance: no setting's saved value changes; a player who used campaign still has all stats; all tests pass.
+
+## S — Shooter content expansion (mostly data) ⏳
+New planets, mostly new rows in content files:
+- **ser vs estar**, using Fran's personality (ser: inteligente, tímido…) and mood (estar: feliz, cansado…)
+  adjectives, ideally as crew members with moods.
+- **Present-tense endings**: regular -ar / -er / -ir, then common irregulars.
+- **Possessives**: spoken *dele / dela* vs *seu*.
+Each is a planet on the map with its level badge. Where a topic needs a new question generator, that is
+the only code change, and it is kept small. Acceptance: content tests cover every new row; all tests pass.
+
+## C — Game 2: Estação ⏳ (approved; C1 right after H4, C2–C7 after S)
+Overcooked-inspired: a computer crewmate shouts orders in Portuguese; you move around a small station and
+carry them out (*Leva essa caixa pra lá!*, *Pega aquilo atrás de você!*). The crewmate is visible and moves,
+so este / esse / aquele and aqui / aí / ali / lá depend on the speaker (fixes E7). Wrong actions visibly do
+the wrong thing. Pressure is gentle and optional (orders queue, they don't stack). Replaces the old
+C (Navigation) and E (Cargo run); absorbs the Engineering / Tactical ideas. The Carga vocabulary units stay.
+
+- **C1 — Prototype:** one room, one crewmate, 4–5 crates, rung 1 only. It answers one question: *is
+  following shouted orders fun for 3 minutes?* Play-test it (owner + at least one other player) before
+  anything else in C. Touch, keyboard and controller from the start.
+- **C2…C7 — one grammar rung per slice** (LEARNING_DESIGN, Estação ladder): 2) full demonstratives relative
+  to the speaker, aqui / aí / ali / lá / cá, daqui / daí / dali; 3) place prepositions; 4) origin / destination /
+  route; 5) two-step orders; 6) se + present, negation, precisar de, ter que; 7) B1 polite requests.
+- **Later layers:** the player gives the orders (word tiles; the crewmate does literally what was said);
+  speaking (see Later); couch two-player.
+Acceptance (C1): a 3-minute round plays on iPhone, desktop and controller; language vs gameplay errors
+logged separately; the owner's go / no-go recorded in DEVELOPMENT_LOG.
+
+## R — Reflexo ⏳ (promising)
+WarioWare-style 5-second microgames with one-word orders; "O comandante mandou…" rounds; quick mixed review.
+Candidate daily warm-up behind Jogar. Moves before C2–C7 if the Estação prototype disappoints.
+
+## T — Testemunha ⏳ (promising)
+Memory party game: watch a 10-second event, answer quick questions. Perfeito vs imperfeito, estava + -ndo,
+tinha + particípio, quando / enquanto / antes / depois. Replaces F (Battle replay).
+
+## AL — Alfândega ⏳ (promising)
+Papers, Please in space customs: check travellers' stories against their documents. Ser vs estar,
+descriptions, comparatives, relative clauses, past tense. May swap with T.
+
+## B — Shooter+ ⏳ (after C)
 - **Combat breaks** between questions: a short enemy wave with no Portuguese, as reward and breather.
   Never combat while a sentence is on screen.
 - **Boss steps**: the boss's shield only drops on a correct answer; hits land in between.
 - **Hangar**: first 3–4 unlockable ships / trails / colours from stars and XP (cosmetic, or changing
-  *how* you play — never making the Portuguese easier).
+  *how* you play — never making the Portuguese easier). May come earlier only if motivation needs it.
 Acceptance: combat can be turned down or off in settings; language vs aim errors still separated.
 
-## C — Minigame 2: Navigation ⏳
-Free top-down flight; follow spoken / written directions. Visible speaker, so aqui / aí / ali / lá
-depend on who is speaking, not fixed distances. Venha aqui, Fique aí, Vá até ali, Volte para cá,
-Saia daí; perto de / longe de, dentro de / fora de, atrás de / na frente de, ao lado de, entre.
-New trail units use it. Share code with the shooter only where this mode needs it.
-
-## D — Minigame 3: Comms ⏳
-Decode a transmission: listen, then build the sentence from word tiles (later: type it).
-First step where the player *produces* Portuguese. Records listening vs reading separately;
-the dashboard shows both.
-
-## E — Minigame 4: Cargo run ⏳
-Pick up and deliver: de (from) / para (to) / em (at) / por (through), com / sem, action verbs,
-gender and plural agreement.
-
-## F — Minigame 5: Battle replay ⏳
-Watch a short event, put it in order or pick the sentence that describes it: perfeito vs imperfeito,
-estava + gerúndio, tinha + particípio, quando / enquanto / antes / depois.
+## Layers across games (no milestone of their own yet)
+- **Listening:** radio orders, audio-only rounds (Ouvir steps today).
+- **Producing:** building or typing your own sentence; the Escrever screen is the seed.
+These replace D (Comms) as a separate game.
 
 ## Later ⏳
+- **Speaking in Estação**, free path first: say it, then hear it (self-check). Then opt-in browser speech
+  recognition (works in a Safari / Chrome tab, **not** in the Home Screen app), matched only against the few
+  orders that fit the scene, never grading pronunciation. Keep the recognizer swappable for on-device
+  recognition in the native wrapper.
+- **Native wrapper** for the App Store (Mac + Apple developer fee).
 - **Smart review, next steps** (spaced intervals done in A3): distinct-sentence tracking, a fitted model
   (e.g. FSRS), mastery formula (LEARNING_DESIGN.md), decision time separate from flying time.
-- **Couch co-op**: two controllers on one screen (no server needed). Online co-op would need a
-  backend — not planned.
 - Recorded Brazilian voice for all lines (see DEVELOPMENT_LOG.md, voice options).
-- Engineering and Tactical minigames; galaxy-map look for the trail.
-- **Side missions** (like Duolingo's side games): optional branches off the trail that mix earlier content.
-  Shelved 2026-11-27 by owner's choice.
-- **Fran's adjectives** — personalidade (ser: inteligente, tímido…) and estados / sentimentos (estar: feliz,
-  cansado…): a ser vs. estar unit, ideally as crew members with moods; plus her ship-repair idea (fix a
-  sentence / translate / say how you feel) → fits B (combat breaks) or D (Comms).
+- Fran's ship-repair idea (fix a sentence / translate / say how you feel) → B or a producing layer.
+- B2 content.
+
+**Deferred games:** Desarme (bomb manual: conditions and subjunctive, two phones, no server), Diplomacia
+(negotiation: subjunctive and conditional), Ritmo (verb endings on the beat), a typing mode for the shooter.
+**Shelved:** side missions (owner's choice, 2026-11-27); online co-op (needs a backend).
 
 ## Priorities
-1. Never lose progress. 2. Never mis-measure learning. 3. Keep it fun and short-session friendly.
-4. New minigames as thin vertical slices, one per milestone.
+1. Never lose progress. 2. Never mis-measure learning. 3. Fun, short sessions, one tap to play.
+4. New learning games before polish of existing ones. 5. Thin vertical slices, one per milestone.

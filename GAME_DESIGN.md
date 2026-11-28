@@ -2,10 +2,19 @@
 
 ## Vision
 
-A persistent space adventure where understanding Brazilian Portuguese *is* the
-gameplay. The player rises from rookie pilot to commander. Every mode shares one
-profile, one ship hangar, one set of controls, one audio/speech system and one
-learning record.
+Fun, repeatable grammar practice for **anyone learning Brazilian Portuguese**, A1–B1 first (B2 later).
+It supplements Duolingo and in-person learning rather than replacing them: no lessons, no full
+curriculum, just short sessions where understanding Portuguese *is* the gameplay. Built for the
+**iPhone** first (web / Home Screen app, no costs; a native wrapper later); desktop, keyboard and
+controller keep working. Streamlined like Duolingo: one tap from opening the game to playing, few
+visible settings.
+
+A small lineup of games, each built around one way of using language, shares one profile, one
+hangar, one set of controls, one audio / speech system and one learning record. The player rises
+from cadet to commander.
+
+The owner (English speaker, A1–A2, ADHD) is the first test case, so the focus rules below apply to
+every game.
 
 Design rule: if the player could succeed while ignoring the Portuguese, the
 mission is badly designed.
@@ -33,7 +42,8 @@ in the lower area and shoots upward.
 Wrong → −25, target marked, short explanation, must hit the marked target (or skip);
 the structure returns 2–4 questions later in a different sentence.
 
-**Structure:** the trail is the home screen (see below, implemented in A). *Prática livre*: campaign
+**Structure (today):** the A4 trail map is the home screen; it becomes the hub + free-planet map below
+(ROADMAP H1–H4). *Prática livre*: campaign
 (levels 1–8 unlock by readiness), level select, custom structure selection, "weak points" practice, progress dashboard, settings
 (text / audio / both, voice, speech rate, game speed, timer, instruction mix, sfx/music,
 graphics quality), pause, end-of-round summary.
@@ -46,38 +56,57 @@ hold ATIRAR to shoot, tap the highlighted message to continue, Pular to skip aft
 F fullscreen. Xbox: stick/D-pad, A shoot, Y replay, B skip, X explain, Start pause; menus
 navigable with D-pad + A/B.
 
-## Structure: the trail
+## Structure: hub and free-planet map (planned, ROADMAP H1–H4)
 
-Like Duolingo's path, but every step is a minigame session.
+**Hub (home screen), StarCraft-style.** Each game is a place in space:
+- your ship in its **Hangar** = the shooter games (Atirador + Carga); opens the planet map;
+- **Estação** = game 2, shown as "Em breve" until it exists; more places later;
+- a big **Jogar** button starts the recommended session in one tap;
+- small icons for **Painel** and **Configurações**.
+Landscape: places drawn in space in the existing vector style, 3D-ish; portrait: a list. Animations
+are off in `Gráficos: Leves` and with reduced motion. Sketch: https://claude.ai/artifact/Ur2qnXwbvyLZQj6DTsPDTK
 
-- **Units** follow the grammar order (today: the 8 shooter levels). Each unit is a short winding
-  path of ~5 **steps**: Aprender (easy, hints) → Praticar → Ouvir (spoken only) → Revisar (weakest
-  words, including earlier units) → Chefe (boss: harder, no hints).
-- **A step** is one short session (8–12 questions, 2–4 minutes) of one minigame. Finishing gives
-  0–3 stars by first-try accuracy (≥ 70 / 85 / 95 %), XP and sometimes an unlock.
-- **Opening the way:** the next step opens when a step is finished; the next unit opens when its
-  boss is passed. Every finished step stays replayable. Free practice (level select, custom
-  structures, weak points, dashboard) is always one tap away.
-- **Mixing:** once several minigames exist, a unit mixes them, so variety comes inside a unit,
-  not just between units.
-- Data-driven: the trail lives in a content file, so units and steps are added without code changes.
+**Planet map: free planets, no path, no locks.**
+- Each planet = one grammar topic, labelled with its name and a level badge (A1 / A2 / B1). Cargo
+  vocabulary units are stations near the planets they go with.
+- Distance from home = level: A1 close, A2 further, B1 at the frontier (sector looks mark the bands).
+- Tapping a planet shows its steps (Aprender, Praticar, Ouvir, Revisar, Chefe…) with their stars;
+  stars stay as progress.
+- **Every topic is playable from the start.** The recommended planet glows, and that is what Jogar
+  starts: due reviews first, else the planet you were working on, else the next topic in learning order.
+- Steps work as today: one short session (8–12 questions, 2–4 minutes) of one game, 0–3 stars by
+  first-try accuracy (≥ 70 / 85 / 95 %), XP. A boss (Chefe) gives stars and XP but opens nothing.
+- Data-driven: planets, steps, levels and hub places live in content files.
 
-## Minigames
+## Games (lineup A1–B1)
 
-| # | Minigame | Core action | Language focus | Status |
-|---|---|---|---|---|
-| 0 | Carga (shooter variant) | a stream of bubbles: fly into the ordered object; shoot junk; destroy it → write its name | 68 everyday nouns with o / a (gender), first writing; spaced repetition | ✅ playable |
-| 1 | Shooter | shoot / fly into the right target | demonstratives, contractions, articles, por / para | ✅ playable |
-| 2 | Navigation | fly where you are told (top-down, visible speaker) | aqui / aí / ali / lá / cá, daqui / daí / dali, perto de, dentro de, atrás de, entre, esquerda / direita | planned (C) |
-| 3 | Comms | listen, build the sentence from tiles (later: type) | listening, sentence building, recall | planned (D) |
-| 4 | Cargo run | pick up and deliver | de / para / em / por, com / sem, action verbs, agreement | planned (E) |
-| 5 | Battle replay | order events / pick the matching sentence | perfeito vs imperfeito, estava + gerúndio, tinha + particípio, quando / enquanto / antes / depois | planned (F) |
-| – | Engineering, Tactical | manage systems / multi-step orders | precisar de, ter que, poder; primeiro, depois, se, porque… | later |
+Each game is built around one way of using language.
 
-Navigation must show **where the speaker is**: aqui / aí / ali / lá depend on the speaker and
-listener, not on fixed distances.
+| Game | Core action | Language focus | Status |
+|---|---|---|---|
+| **Atirador** (shooter) | shoot / fly into the right target | word forms: demonstratives, contractions, articles, por / para; then ser / estar, present endings, possessives (ROADMAP S) | ✅ playable |
+| **Carga** (shooter variant) | bubble stream: fly into the ordered object; destroy it → write its name | everyday nouns with o / a, first writing, spaced repetition | ✅ playable |
+| **Estação** | a visible crewmate shouts orders; move around a small station and carry them out | orders, place, pronouns: demonstratives and aqui / aí / ali / lá relative to the speaker, place prepositions, de / para / por, two-step orders, se, B1 polite requests | approved (C) |
+| **Reflexo** (WarioWare) | 5-second microgames with one-word orders; "O comandante mandou…" | quick mixed review; candidate daily warm-up behind Jogar | promising (R) |
+| **Testemunha** (memory party game) | watch a 10-second event, answer quick questions | perfeito vs imperfeito, estava + -ndo, tinha + particípio, quando / enquanto / antes / depois | promising (T) |
+| **Alfândega** (Papers, Please) | space customs: check travellers' stories against their documents | ser vs estar, descriptions, comparatives, relative clauses, past tense | promising (AL) |
 
-## Combat (Shooter+)
+**Estação rules.** The crewmate is visible and moves, so este / esse / aquele and aqui / aí / ali / lá
+depend on who is speaking, not on fixed distances (fixes E7). Wrong actions visibly do the wrong thing
+(the crate goes where you were *told*, not where you meant). Pressure is gentle and optional: orders
+queue rather than stack. First a prototype (one room, one crewmate, 4–5 crates, *essa / aquela* +
+*pra cá / pra lá*) to answer one question: is following shouted orders fun for 3 minutes? Later layers:
+the player gives the orders with word tiles (the crewmate does literally what was said), then speaking,
+then couch two-player. Estação replaces the old Navigation and Cargo-run ideas and absorbs Engineering /
+Tactical; the Carga vocabulary units are a different thing and stay.
+
+**Layers across games** (not separate games): listening (radio orders, audio-only rounds) and producing
+(building or typing your own sentence; the Escrever screen is the seed). These replace Comms.
+
+**Deferred:** Desarme (bomb manual: conditions and subjunctive, two phones, no server), Diplomacia
+(negotiation: subjunctive and conditional), Ritmo (verb endings on the beat), a typing mode for the shooter.
+
+## Combat (Shooter+, ROADMAP B, after Estação)
 
 Combat adds excitement but must never compete with reading:
 - **Combat breaks** come *between* questions: a short wave with no Portuguese, as reward and breather.
@@ -87,13 +116,14 @@ Combat adds excitement but must never compete with reading:
 ## Progression and unlocks
 
 - **Player:** XP and rank (Cadete → Comandante), from first-try correct answers; mastered words give less.
-- **Language:** units open by passing bosses; mastery and review come from the learning data.
+- **Language:** no locks; every topic is open. Stars show progress per step; mastery and review come from
+  the learning data; Jogar steers toward what is due or next.
 - **Hangar:** ships, trails, colours (cosmetic) and a few that change *how* you play (e.g. tractor
   beam for cargo runs). Never pay-to-win, no real money, no waiting timers, nothing that answers for you.
 
 ## Co-op (later)
 
-Couch co-op on one screen with two controllers (shared boss fights or taking turns) needs no server.
+Couch co-op on one screen with two controllers (Estação two-player, shared boss fights or taking turns) needs no server.
 Online co-op would need a backend, which the project avoids; not planned.
 
 ## Shared technical assets already present

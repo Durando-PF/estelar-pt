@@ -5,14 +5,20 @@ latest entries of DEVELOPMENT_LOG.md (what just happened).
 
 ## What this project is
 
-**Estelar: Português** — a browser space game for learning Brazilian Portuguese
-(A1–A2). Today it is one working arcade shooter (`index.html`). It will grow into a
-persistent adventure: a Duolingo-style **trail** of short steps, each step a minigame
-(shooter first, more to come), sharing one player profile, ship unlocks and learning data.
-Full vision: GAME_DESIGN.md. Educational design: LEARNING_DESIGN.md.
+**Estelar: Português** — a browser space game giving fun, repeatable grammar practice to anyone
+learning Brazilian Portuguese, A1–B1 first. A supplement to Duolingo and classes, not a course.
+Target: iPhone (web / Home Screen app, no costs); desktop, keyboard and controller keep working.
+Today: the shooter (Atirador) and its Carga variant on a space-map trail (`index.html`). Planned
+(ROADMAP H1–H4): a hub home screen where each game is a place in space, one-tap **Jogar**, and a
+free-planet map (one planet per topic, distance = level, **no locks**). Next new game: Estação.
+Full vision: GAME_DESIGN.md. Educational design and A1–B1 coverage: LEARNING_DESIGN.md.
 
-The player is a native English speaker with ADHD: keep each moment focused on one
-decision, keep feedback immediate, avoid clutter and long waits.
+The owner (native English speaker, A1–A2, ADHD) is the first test case: keep each moment focused
+on one decision, keep feedback immediate, avoid clutter and long waits. Keep it streamlined: one
+tap from opening to playing, few visible settings.
+
+**Work only in the GitHub repo** (`Durando-PF/estelar-pt`, branch `main`); fetch it fresh before
+starting. Do not work from or push from any other copy.
 
 ## Hard constraints
 

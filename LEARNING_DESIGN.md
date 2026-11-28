@@ -2,26 +2,82 @@
 
 ## Learner
 
-Native English speaker, Brazilian Portuguese A1–A2, ADHD. Known difficulties:
+**Audience:** anyone learning Brazilian Portuguese, A1–B1 first (B2 later), usually alongside Duolingo
+or classes. The game gives fun, repeatable grammar practice; it doesn't teach lessons or cover a full
+curriculum. Explanations are in English for now.
+
+**First test case:** the owner, a native English speaker at A1–A2 with ADHD. Known difficulties:
 demonstratives + contractions, prepositions, spatial expressions, verb conjugation,
 sentence construction, listening, past-tense distinctions, connectors and sequencing,
-and recalling learned structures independently.
+and recalling learned structures independently. The ADHD focus rules (GAME_DESIGN) apply to everyone.
 
 Target language: practical, everyday **Brazilian** Portuguese. Prefer spoken-standard
 forms (*Se afaste*, *pra* in listening once introduced) and note formal alternatives.
+
+**BP choices for every game:** *você* and *a gente* first; *dele / dela* for "his / her"; spoken object
+pronouns in listening (*pega ele*, *me dá*), with the textbook form explained; *ir* + infinitive as the main
+future; *pra* in speech.
 
 ## Principles
 
 1. **Meaning before form.** Actions in the game carry the meaning (shoot it, fly into it,
    fly through it), so the grammar is felt, not just recognised.
-2. **One new thing at a time.** Introduce forms in small batches; unlock the next batch
-   only after the current one is stable.
+2. **One new thing at a time.** Introduce forms in small batches. Nothing is locked (every topic is
+   open), so pacing comes from the recommendation behind Jogar, the level badges and spaced review.
 3. **Recognition → comprehension → recall.** Move from choosing a labelled option, to
    following an order, to listening without text, to building and typing the sentence.
 4. **Errors teach.** Each mistake shows the right answer, a one-line reason, an English
    explanation on demand, and the structure returns soon in a *different* sentence.
 5. **Spaced review.** Weak structures appear more often; mastered ones still return.
 6. **Count only real language errors** (see "Error types").
+
+## A1–B1 coverage map
+
+Each topic with its main game and status. Levels are approximate. ✅ = playable today.
+
+| Level | Topic | Main game | Status |
+|---|---|---|---|
+| A1 | demonstratives + contractions | Atirador | ✅ |
+| A1 | articles, em / de contractions | Atirador | ✅ |
+| A1 | everyday nouns + gender | Carga | ✅ |
+| A1 | adjective agreement | Atirador / Carga | partial |
+| A1 | ser / estar | Atirador (S), later Alfândega | planned |
+| A1 | present tense | Atirador (S) | planned |
+| A1 | possessives (*dele / dela* vs *seu*) | Atirador (S) | planned |
+| A1 | *tem* = there is | Estação | planned |
+| A1 | question words | Alfândega | promising |
+| A1 | informal commands | Estação, Reflexo | planned |
+| A2 | place prepositions, aqui / aí / ali / lá | Estação | planned |
+| A2 | por / para | Atirador / Estação | partial |
+| A2 | verbs with fixed prepositions (*gostar de*, *precisar de*) | Estação | planned |
+| A2 | object pronouns (spoken: *pega ele*, *me dá*) | Estação | planned |
+| A2 | pretérito perfeito | Testemunha | promising |
+| A2 | perfeito vs imperfeito, estava + -ndo | Testemunha | promising |
+| A2 | *ir* + infinitive | Estação | planned |
+| A2 | comparatives | Alfândega | promising |
+| A2 | basic connectors | Testemunha | promising |
+| B1 | polite requests (conditional + present subjunctive) | Estação | planned |
+| B1 | tinha + particípio | Testemunha | promising |
+| B1 | relative pronouns | Alfândega | promising |
+| B1 | reported speech | Testemunha / Alfândega | promising |
+| B1 | impersonal *se*, reflexives | Estação | planned |
+
+"Planned" = in an approved milestone; "promising" = its game is not yet confirmed (ROADMAP R / T / AL).
+
+## Estação grammar ladder (one rung per slice, ROADMAP C)
+
+1. *essa / aquela* + *pra cá / pra lá* (prototype C1)
+2. full demonstratives relative to the speaker; aqui / aí / ali / lá / cá, daqui / daí / dali
+3. place prepositions: em cima de, embaixo de, dentro de, fora de, atrás de, na frente de, ao lado de,
+   entre, perto de / longe de
+4. origin / destination / route: de, para, por, pelo / pela, com / sem
+5. two-step orders: primeiro… depois…, antes de, quando
+6. se + present, negation, precisar de, ter que
+7. B1 polite requests: *Você poderia…?*, *Preciso que você leve…* (conditional + first present subjunctive)
+
+The crewmate is visible and moves, so demonstratives and place adverbs are judged from the speaker's
+position, never from fixed distances. Estação contrasts *este / esse* (near a speaker) with *aquele*
+(away from both), and *aqui / aí* with *ali / lá*, rather than scoring *este* vs *esse* on its own (E12).
 
 ## Current content (Mode 1)
 
@@ -49,6 +105,7 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 - Confusions: `expected>chosen` counts; confused words are offered first as distractors.
 - Mastered = box ≥ 4, ≥ 8 attempts, last-8 accuracy ≥ 85 %.
 - Ready (for unlock) = box ≥ 3 and ≥ 5 attempts. A level unlocks when all its forms are ready.
+  (Campaign only; the planet map has no locks from H1 on.)
 - Selection weight rises with low box, recent errors and confusions; mastered forms keep weight 0.35.
 
 ## Known educational issues (audit, Nov 2026)
@@ -57,15 +114,17 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 |---|---|---|---|
 | E1 | Hitting a wrong object by stray fire or flying over it counts as a language error | inflates errors, punishes aim | ✅ M1: blocked shots and bumps are `aim` (see heuristic below) |
 | E2 | Timeouts count as language errors | same | ✅ M1: logged as `timeout`, no mastery change |
-| E3 | No timestamps → no retention across sessions; a level can unlock in one sitting | allows bypass by cramming | add last-seen dates, require success on ≥ 2 different days to master (Later: smart review); units open via boss steps (A) |
-| E4 | Reading vs listening not recorded | dashboard can't show it; can't target listening | ✅ M1: logged per attempt; Ouvir steps (A) and Comms (D) measure listening; dashboard view in D |
+| E3 | No timestamps → no retention across sessions; a level can unlock in one sitting | allows bypass by cramming | spaced repetition (A3) adds dates and intervals; ≥ 2 days to master is Later (smart review). Boss gating is removed in H1 (no locks), so cramming is no longer a bypass risk, only a measurement one |
+| E4 | Reading vs listening not recorded | dashboard can't show it; can't target listening | ✅ M1: logged per attempt; Ouvir steps (A) measure listening; the listening layer across games extends it; dashboard view still to do |
 | E5 | Response time includes flying time on "touch" orders | RT not a clean comprehension signal | record decision time (first move toward a target) separately (Later) |
 | E6 | Sentence context not tracked | can't tell if a form is known only in one frame | log frame id per attempt; reward variety (Later) |
-| E7 | Depth rows teach aqui/aí/lá as fixed distances; speaker position not shown | brief forbids implying fixed distances | keep in Mode 1 as a labelled simplification; Mode 2 teaches it properly with a visible speaker and listener |
-| E8 | Note "nada de = nothing about" (Não sei nada disso) | misleading | change to "saber de = to know about" (content fix) |
-| E9 | *Afaste-se* is formal written order | less everyday | prefer *Se afaste* / *Fique longe de*, keep formal as note (content fix) |
-| E10 | Only multiple-choice recognition and action; no recall | brief wants recall | Mode 7 + typed answers (later) |
+| E7 | Depth rows teach aqui/aí/lá as fixed distances; speaker position not shown | brief forbids implying fixed distances | keep in the shooter as a labelled simplification; Estação (C) teaches it with a visible, moving speaker |
+| E8 | Note "nada de = nothing about" (Não sei nada disso) | misleading | change to "saber de = to know about" (M2 maintenance) |
+| E9 | *Afaste-se* is formal written order | less everyday | prefer *Se afaste* / *Fique longe de*, keep formal as note (M2 maintenance) |
+| E10 | Only multiple-choice recognition and action; no recall | brief wants recall | Escrever (A2) is the first recall; the producing layer (tiles, typing) and Estação orders given by the player extend it |
 | E11 | Hints drop by box only, never come back after a lapse except via box loss | fine; monitor | — |
+| E12 | Spoken BP often uses *esse / essa / isso* for things near the speaker too, but from level 4 the shooter can show both an AQUI (este) and an AÍ (esse) target and scores choosing the other as `language` | may inflate este>esse confusions and drill a contrast natives often blur | M2: "Por quê?" note says this is the textbook / written rule and speech often uses *esse* for both. Estação contrasts *este / esse* vs *aquele* instead. Whether the shooter stops scoring este↔esse as `language` is an owner decision |
+| E13 | Glosses "I don't believe **in** that / in what he said" for *Não acredito nisso / naquilo que ele disse* | unnatural English | M2: "I don't believe that / what he said"; note *acreditar em = to believe (a claim) / believe in* |
 
 ## Shared learning-item schema (target, from M1 on)
 
@@ -77,11 +136,11 @@ Every item, in any mode, should be describable as:
   accept: [...] | condition,      // answers or a mission completion check
   mistakes: { wrong: why },       // common errors with explanations
   related: [...], prereq: [...],
-  modes: ['shooter', 'nav', ...] }
+  modes: ['shooter', 'estacao', ...] }
 ```
 
-Today's tables already hold most of these fields implicitly; M1 makes them explicit
-without changing what the shooter shows.
+Today's tables already hold most of these fields implicitly. Making them explicit is deferred until a
+second game (Estação) needs the shared schema.
 
 ## Error types (implemented in M1)
 

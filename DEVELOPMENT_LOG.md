@@ -2,6 +2,34 @@
 
 Newest first.
 
+## 2026-11-27 — Direction: hub, free planets, game lineup A1–B1 (docs only)
+
+Design discussion with the owner; docs updated by the project lead. No code changed.
+**Decisions**
+- **Audience:** anyone learning Brazilian Portuguese, A1–B1 first (B2 later); a supplement to Duolingo and
+  classes, not a course. **Target:** iPhone web / Home Screen app at no cost; native wrapper later. The owner
+  stays the first test case; the focus rules stay.
+- **Home:** StarCraft-style hub (Hangar = shooter games, Estação "Em breve"), one-tap Jogar, small Painel /
+  Configurações icons. **Map:** free planets, one per topic, distance = level (A1 / A2 / B1), cargo units as
+  stations; **no locks**; the recommended planet glows and is what Jogar starts. A4's art, saves and memory kept.
+- **Game 2: Estação** (approved): Overcooked-style shouted orders with a visible, moving crewmate (fixes E7);
+  prototype C1 first (rung 1 only, "is it fun for 3 minutes?"). Replaces C (Navigation) and E (Cargo run);
+  absorbs Engineering / Tactical.
+- **Lineup:** Atirador + Carga ✅, Estação approved, Reflexo / Testemunha / Alfândega promising (confirmed one
+  at a time). Comms (D) is no longer a game: listening and producing become layers across games. F (Battle
+  replay) → Testemunha. Deferred: Desarme, Diplomacia, Ritmo, shooter typing mode.
+- **Order:** M2 maintenance → H1–H4 (hub + map) → C1 (Estação prototype) → S (shooter content: ser / estar,
+  present endings, possessives) → C2–C7 (Estação rungs) → R → T → AL; B (Shooter+) after C. C1 moved ahead of S
+  on the project lead's advice: test the riskiest idea (is it fun?) before cheap content.
+- **Retired rule:** the original brief's "don't allow bypassing learning requirements" gating. Pacing now comes
+  from the recommendation, level badges and spaced review; mastery measurement is unchanged.
+- **Working copy:** the PC copy (`Documents\estelar-pt`) had diverged from GitHub and is retired; its unpushed
+  audit fixes are re-done in M2. All work happens on GitHub `main`.
+**Docs:** ROADMAP (new direction, order, H1–H4 with acceptance criteria, S, C, R, T, AL, Later), GAME_DESIGN
+(vision, hub + map, game lineup), LEARNING_DESIGN (audience, BP choices, A1–B1 coverage map, Estação ladder,
+E3/E4/E7/E10 updated, E12/E13 added), CLAUDE.md (what this project is, work only on GitHub).
+**Save impact:** none expected for H1–H4 (locks and recommendation are derived from saved data).
+
 ## 2026-11-27 — A4: the trail as a space map
 
 Owner asked for a prettier trail "like Overcooked's world map, with planets and asteroids"; layout agreed on a
