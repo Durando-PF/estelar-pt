@@ -94,13 +94,13 @@ The trail drawn as a scrolling space map: sectors, planets and stations, beacons
 motherships, hex fog over locked units (sector names and planet colours in `content/trail.js`).
 Reworked by H2 (free planets, no lane, no fog); the art stays.
 
-## M2 — Maintenance 🔜
+## M2 — Maintenance ✅
 Briefed separately. Re-applies audit fixes that were made on an outdated copy and never reached `main`:
 the *Não sei nada disso* note (saber de = to know about), *Se afaste* instead of *Afaste-se* (formal form kept
 as a note), "believe" glosses (*Não acredito nisso / naquilo que ele disse*), the este / esse "Por quê?"
 note (textbook rule; speech often uses *esse* for both), a visible one-time toast when a save fails, dead
 code (`shootHeld`, `fpsAcc/fpsN`, `#fps`, the never-true pod branch, the `speechSynthesis` guard in
-`endRun`), the duplicate `#toasts` div. No gameplay or save-format change. Acceptance: all tests pass;
+`endRun`), the duplicate `#toasts` div (there was only one). No gameplay or save-format change. Acceptance: all tests pass;
 a forced `localStorage` write failure shows the toast once and play continues.
 
 ## H — Hub + free-planet map (4 slices)
@@ -111,7 +111,7 @@ field, it bumps the version with a migration and a fixture, per CLAUDE.md. Every
 and touch; menus fit a portrait phone; `Gráficos: Leves` and reduced motion (`prefers-reduced-motion`)
 turn animations off.
 
-### H1 — No locks + one recommended session ⏳
+### H1 — No locks + one recommended session 🔜
 Logic only, on today's A4 map.
 - Every unit and step is open from the start; hex fog removed; the step card no longer says "locked".
   Bosses still give stars and XP but open nothing. Free-practice level select: all levels open.

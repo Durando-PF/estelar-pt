@@ -41,12 +41,17 @@ def main():
         page.evaluate(SPEEDUP)
         c.ok(page.evaluate(START, "u0-aprender-1") == "obj", "Unidade 0 does not use bubble questions")
         page.wait_for_timeout(1500)
-        snap = page.evaluate(f"(() => {{ const o = {E}.G.objs.filter(o => !o.dead && !o.done); return {{n: o.length, t: o.filter(x => x.isT).length, ys: o.map(x => x.y)}}; }})()")
+        # keep references to the live bubbles and their positions, so the flow check follows the same bubbles
+        snap = page.evaluate(f"(() => {{ const o = {E}.G.objs.filter(o => !o.dead && !o.done); window.__flow = o.map(x => [x, x.y]); return {{n: o.length, t: o.filter(x => x.isT).length}}; }})()")
         c.ok(4 <= snap["n"] <= 8, f"Aprender stream should keep up to 8 bubbles on screen, got {snap['n']}")
         c.ok(snap["t"] >= 1, "no target bubble in the stream")
         page.wait_for_timeout(800)
-        ys2 = page.evaluate(f"{E}.G.objs.filter(o => !o.dead && !o.done).map(o => o.y)")
-        c.ok(max(ys2) > max(snap["ys"]) or len(ys2) != len(snap["ys"]), "bubbles are not flowing")
+        flow = page.evaluate(f"""(() => {{ const live = {E}.G.objs.filter(o => !o.dead && !o.done);
+          const kept = window.__flow.filter(([o]) => live.includes(o));
+          return {{moved: kept.filter(([o, y]) => o.y > y).length, gone: window.__flow.length - kept.length,
+                   added: live.filter(o => !window.__flow.some(([p]) => p === o)).length}}; }})()""")
+        # flowing = bubbles still on screen moved down, or the stream replaced some (old ones left, new ones entered)
+        c.ok(flow["moved"] > 0 or (flow["gone"] > 0 and flow["added"] > 0), f"bubbles are not flowing: {flow}")
         q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{f: q.f, ans: q.ans, hint: q.hint}}; }})()")
         c.ok(q["hint"], "Aprender should show the English")
         log0 = page.evaluate(f"{E}.save.log.length")

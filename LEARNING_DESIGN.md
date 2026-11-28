@@ -119,12 +119,12 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 | E5 | Response time includes flying time on "touch" orders | RT not a clean comprehension signal | record decision time (first move toward a target) separately (Later) |
 | E6 | Sentence context not tracked | can't tell if a form is known only in one frame | log frame id per attempt; reward variety (Later) |
 | E7 | Depth rows teach aqui/aí/lá as fixed distances; speaker position not shown | brief forbids implying fixed distances | keep in the shooter as a labelled simplification; Estação (C) teaches it with a visible, moving speaker |
-| E8 | Note "nada de = nothing about" (Não sei nada disso) | misleading | change to "saber de = to know about" (M2 maintenance) |
-| E9 | *Afaste-se* is formal written order | less everyday | prefer *Se afaste* / *Fique longe de*, keep formal as note (M2 maintenance) |
+| E8 | Note "nada de = nothing about" (Não sei nada disso) | misleading | ✅ M2: note is now "saber de = to know about" |
+| E9 | *Afaste-se* is formal written order | less everyday | ✅ M2: frame D4 and the daquilo sentence use *Se afaste*; the note gives *Afaste-se* as the formal / written form |
 | E10 | Only multiple-choice recognition and action; no recall | brief wants recall | Escrever (A2) is the first recall; the producing layer (tiles, typing) and Estação orders given by the player extend it |
 | E11 | Hints drop by box only, never come back after a lapse except via box loss | fine; monitor | — |
-| E12 | Spoken BP often uses *esse / essa / isso* for things near the speaker too, but from level 4 the shooter can show both an AQUI (este) and an AÍ (esse) target and scores choosing the other as `language` | may inflate este>esse confusions and drill a contrast natives often blur | M2: "Por quê?" note says this is the textbook / written rule and speech often uses *esse* for both. Estação contrasts *este / esse* vs *aquele* instead. Whether the shooter stops scoring este↔esse as `language` is an owner decision |
-| E13 | Glosses "I don't believe **in** that / in what he said" for *Não acredito nisso / naquilo que ele disse* | unnatural English | M2: "I don't believe that / what he said"; note *acreditar em = to believe (a claim) / believe in* |
+| E12 | Spoken BP often uses *esse / essa / isso* for things near the speaker too, but from level 4 the shooter can show both an AQUI (este) and an AÍ (esse) target and scores choosing the other as `language` | may inflate este>esse confusions and drill a contrast natives often blur | ✅ explained in M2: the est- / ess- "Por quê?" texts and the "why not" line say this is the textbook / written contrast the game checks and that speech often uses *esse* for both. Scoring unchanged. Estação contrasts *este / esse* vs *aquele* instead. Whether the shooter stops scoring este↔esse as `language` is an owner decision |
+| E13 | Glosses "I don't believe **in** that / in what he said" for *Não acredito nisso / naquilo que ele disse* (and "I believe in this" for *Eu acredito nisto*) | unnatural English | ✅ M2: "I don't believe that", "I believe this", "I don't believe what he said"; note *acreditar em = to believe (a claim) / believe in* |
 
 ## Shared learning-item schema (target, from M1 on)
 

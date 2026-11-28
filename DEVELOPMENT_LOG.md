@@ -2,6 +2,55 @@
 
 Newest first.
 
+## 2026-11-28 — M2: Maintenance (audit fixes)
+
+From the project audit (2026-11-27). No new features, no gameplay change, no save-format change. These fixes were
+first made on an old local copy (before Milestone A) that was deleted, then redone on the A4 code in a branch
+(`maintenance/audit-fixes`); applied to `main` on top of the direction docs, and the branch deleted.
+
+**Content** (`content/shooter-pt.js`)
+- E8: *Não sei nada disso* note "nada de = nothing about" → "saber de = to know about".
+- E9: *Afaste-se* → everyday *Se afaste* in frame D4 and the daquilo sentence; the note keeps *Afaste-se* as the
+  formal / written form.
+  Checked: the D4 key uses the frame id (unchanged). The daquilo sentence's key (`N:` + text) changes, but sentence
+  keys are only used inside a session (repeat avoidance, retest) and in the attempt log, which nothing reads back.
+  Memory (`forms[f].m`, `js/memory.js`) and all stats are keyed by form, so saves are unaffected.
+- E13: "believe in" glosses fixed: "I don't believe that", "I believe this", "I don't believe what he said";
+  notes "acreditar em = to believe (a claim) / believe in".
+- E12 (este vs esse): the est- and ess- "Por quê?" texts (`FAMTIP`) and the "Why not the others?" line in
+  `index.html` for an est-/ess- mix-up now say this is the textbook / written contrast the game checks and that
+  everyday speech often uses *esse* for both (the aquel- line is unchanged). `FAMS.desc` is left as is: it feeds
+  the one-line feedback label, which was deliberately kept to one line. Scoring unchanged.
+
+**Visible save failures** (`index.html`)
+- `save()` no longer swallows a failed `localStorage` write silently: play continues, and on the first failure in
+  a page session one toast says the progress wasn't saved and suggests *Exportar progresso*. Never more than once
+  per session. Test: `test_save.py` case 5 forces `setItem` to throw (from a run and from settings) and checks
+  exactly one toast, no JS errors, settings still applied, saving resumes when storage works, and no second toast
+  on a later failure. Verified it fails on the old `save()`.
+- Toasts were drawn *under* menu screens (`#toasts` came earlier in the page than the screens, no z-index), so
+  a toast shown in a menu was nearly invisible behind the screen background. This affected existing menu
+  toasts too (Progresso exportado, Termine o passo anterior, import errors). `#toasts` now has `z-index:30`
+  (above screens and the write screen, below the Gire o celular overlay). Visible change: menu toasts are
+  now readable. Checked by screenshot on desktop and a landscape phone size.
+
+**Dead code removed** (`index.html`), each confirmed unused: `shootHeld`; `fpsAcc`, `fpsN` (`lastT` kept, it is
+used); the empty `<span id="fps">` in the HUD; the never-true `(o.kind==='pod'&&false)` branch and the empty
+`if(o.kind==='asteroid'&&!o.verts){}` after it; in `endRun`, `speechSynthesis&&TTS.ok&&…` → `TTS.ok&&…` (no
+ReferenceError where the API is missing). There is only one `<div id="toasts">`, so nothing to remove there.
+No behaviour or random-number change (the removed branch never ran, so it never called `rnd()`).
+
+**Docs:** LEARNING_DESIGN E8, E9, E13 done; E12 explained (scoring unchanged). ROADMAP: M2 ✅, H1 🔜.
+The roadmap also listed "the duplicate `#toasts` div": there is only one, so nothing was removed.
+
+**Test fix (approved):** `test_objects.py` "bubbles are not flowing" failed about 1 run in 5 on unchanged `main`.
+It compared the lowest bubble 0.8 s apart; when one bubble left the bottom and another entered in that window,
+the count stayed the same and the check failed although the stream was moving. It now follows the same bubbles
+(by object identity) across both snapshots and checks that they moved down. Test-only change.
+
+**Tests:** `python tests/run_all.py` ALL PASS before and after. Explainer texts also checked by rendering them.
+
+**Owner decisions still open:** este / esse scoring in the shooter (E12); touch rule for new modes (audit F5).
 ## 2026-11-27 — Direction: hub, free planets, game lineup A1–B1 (docs only)
 
 Design discussion with the owner; docs updated by the project lead. No code changed.
