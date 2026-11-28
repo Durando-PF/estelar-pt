@@ -1,4 +1,5 @@
-"""Save format tests: v1, v2 and v3 saves migrate losslessly to v4; bad or newer saves are backed up, never wiped."""
+"""Save format tests: v1, v2 and v3 saves migrate losslessly to v4; bad or newer saves are backed up, never wiped;
+a failed write is reported once and never crashes play."""
 import json
 import sys
 
@@ -174,6 +175,33 @@ def main():
         st = page.evaluate("window.__estelar.save")
         c.ok(st["v"] == 4 and st["unlocked"] == 1 and st["player"] == {"xp": 0} and st["trail"] == {"steps": {}}, "fresh profile wrong")
         c.ok(not [k for k in page.evaluate("Object.keys(localStorage)") if "_backup_" in k], "fresh start made a backup")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 5. A failed write (storage full or blocked) never crashes play and is reported exactly once per session.
+    with game_page() as (page, errors):
+        page.evaluate("""() => {
+          window.__saveToasts = 0;
+          new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes)
+            if (n.classList && n.classList.contains('toast') && n.textContent.includes('Progresso não salvo')) window.__saveToasts++; })
+            .observe(document.getElementById('toasts'), {childList: true});
+          window.__realSetItem = Storage.prototype.setItem;
+          Storage.prototype.setItem = function () { throw new DOMException('full', 'QuotaExceededError'); };
+        }""")
+        page.evaluate("window.__estelar.quitRun()")              # a save from the game flow
+        page.evaluate("""() => { const e = document.getElementById('o-sfx'); e.value = '0.3';
+          e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }""")  # a save from settings
+        page.evaluate("window.__estelar.quitRun()")
+        page.wait_for_timeout(200)
+        c.ok(page.evaluate("window.__saveToasts") == 1, f"expected one save-failure toast, got {page.evaluate('window.__saveToasts')}")
+        c.ok(page.evaluate("window.__estelar.ST.sfx") == 0.3, "setting did not apply in memory after a failed save")
+        # storage works again, then fails again: still only one toast this session
+        page.evaluate("Storage.prototype.setItem = window.__realSetItem; window.__estelar.quitRun()")
+        c.ok(json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))["settings"]["sfx"] == 0.3, "save did not resume once storage worked")
+        page.evaluate("Storage.prototype.setItem = function () { throw new Error('blocked'); }; window.__estelar.quitRun()")
+        page.wait_for_timeout(200)
+        n = page.evaluate("window.__saveToasts")
+        c.ok(n == 1, f"save-failure toast should appear once per session, got {n}")
+        page.evaluate("() => { Storage.prototype.setItem = window.__realSetItem; }")
         c.ok(not errors, f"JS errors: {errors}")
 
     return c.done()

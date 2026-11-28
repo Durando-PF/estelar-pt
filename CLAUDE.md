@@ -99,7 +99,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 
 - `smoke_test.py` — page loads, all levels start, ~3,400 generated questions well formed.
 - `test_content.py` — every noun/form/template in the content files (shooter + trail) is valid and usable.
-- `test_save.py` — v1/v2/v3 → v4 migrations are lossless; unreadable/newer saves are backed up.
+- `test_save.py` — v1/v2/v3 → v4 migrations are lossless; unreadable/newer saves are backed up; a failed write shows one toast and never crashes.
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.
 - `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue.
 - `test_trail.py` — trail: step runs, stars, XP, gating, step settings, keyboard/gamepad, export/import.

@@ -62,10 +62,12 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 | E5 | Response time includes flying time on "touch" orders | RT not a clean comprehension signal | record decision time (first move toward a target) separately (Later) |
 | E6 | Sentence context not tracked | can't tell if a form is known only in one frame | log frame id per attempt; reward variety (Later) |
 | E7 | Depth rows teach aqui/aí/lá as fixed distances; speaker position not shown | brief forbids implying fixed distances | keep in Mode 1 as a labelled simplification; Mode 2 teaches it properly with a visible speaker and listener |
-| E8 | Note "nada de = nothing about" (Não sei nada disso) | misleading | change to "saber de = to know about" (content fix) |
-| E9 | *Afaste-se* is formal written order | less everyday | prefer *Se afaste* / *Fique longe de*, keep formal as note (content fix) |
+| E8 | Note "nada de = nothing about" (Não sei nada disso) | misleading | ✅ maintenance 2026-11-28: note is now "saber de = to know about" |
+| E9 | *Afaste-se* is formal written order | less everyday | ✅ maintenance 2026-11-28: frame D4 and the daquilo sentence use *Se afaste*; the note gives *Afaste-se* as the formal / written form |
 | E10 | Only multiple-choice recognition and action; no recall | brief wants recall | Mode 7 + typed answers (later) |
 | E11 | Hints drop by box only, never come back after a lapse except via box loss | fine; monitor | — |
+| E12 | Este vs esse is scored: from level 4 a scene can hold both an AQUI (este) and an AÍ (esse) target, and choosing the other is a `language` error, although everyday BP often uses *esse* for both | may inflate este>esse confusions and drill a contrast natives often blur | explained, maintenance 2026-11-28: the est-/ess- "Por quê?" texts and the "why not" line say this is the textbook / written contrast the game checks and that speech often uses *esse* for both. **Scoring unchanged; owner decision pending** (keep scoring it, or stop counting este↔esse as `language`). Navigation (C) can contrast *este / esse* vs *aquele* with a visible speaker instead |
+| E13 | "Believe in" glosses where the sentence means believing a claim (*Eu não acredito nisso / Eu acredito nisto / Eu não acredito naquilo que ele disse*) | unnatural English, wrong meaning | ✅ maintenance 2026-11-28: "I don't believe that", "I believe this", "I don't believe what he said"; note "acreditar em = to believe (a claim) / believe in" |
 
 ## Shared learning-item schema (target, from M1 on)
 

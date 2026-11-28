@@ -74,7 +74,7 @@ const FRAMES=[
  {id:'D1',p:'de',t:'Eu gosto {X} {N}.',en:'I like {D} {n}.',nouns:['nave','lua','estação','nebulosa','planeta','foguete','cometa','anel','portal'],bad:['em',''],note:'gostar de = to like'},
  {id:'D2',p:'de',t:'Saia {X} {N}!',en:'Get out of {D} {n}!',nouns:['nave','estação','cápsula','nebulosa','base','foguete','túnel'],bad:[''],note:'sair de = to leave / get out of'},
  {id:'D3',p:'de',t:'Precisamos {X} {N}.',en:'We need {D} {n}.',nouns:['nave','caixa','cápsula','sonda','foguete','satélite','mapa'],bad:['em'],note:'precisar de = to need'},
- {id:'D4',p:'de',t:'Afaste-se {X} {N}!',en:'Stay away from {D} {n}!',nouns:['nave','nebulosa','sonda','asteroide','cometa','planeta','portal'],bad:['em',''],note:'afastar-se de = to move away from'},
+ {id:'D4',p:'de',t:'Se afaste {X} {N}!',en:'Stay away from {D} {n}!',nouns:['nave','nebulosa','sonda','asteroide','cometa','planeta','portal'],bad:['em',''],note:'se afastar de = to move away from (formal / written: Afaste-se)'},
  {id:'D5',p:'de',t:'Tenho medo {X} {N}.',en:"I'm afraid of {D} {n}.",nouns:['nave','nebulosa','asteroide','cometa','portal','planeta'],bad:[''],note:'ter medo de = to be afraid of'},
  {id:'D6',p:'de',t:'O motor {X} {N} quebrou.',en:'The engine of {D} {n} broke.',nouns:['nave','sonda','cápsula','foguete','satélite'],bad:[''],note:'de = of (belonging to)'},
  {id:'D7',p:'de',t:'Cuide {X} {N}!',en:'Take care of {D} {n}!',nouns:['nave','estação','base','sonda','caixa','satélite'],bad:['em',''],note:'cuidar de = to take care of'},
@@ -96,19 +96,19 @@ const NEUTRAL=[
  {a:'isso',t:'O que é ___?',en:'What is that?',bad:['em','de']},
  {a:'isso',t:'Não faça ___!',en:"Don't do that!",bad:['em','de']},
  {a:'isso',t:'Repita ___, por favor.',en:'Repeat that, please.',bad:['em','de']},
- {a:'nisso',t:'Eu não acredito ___.',en:"I don't believe in that.",bad:['de',''],note:'acreditar em = to believe in'},
+ {a:'nisso',t:'Eu não acredito ___.',en:"I don't believe that.",bad:['de',''],note:'acreditar em = to believe (a claim) / believe in'},
  {a:'nisso',t:'Não confio ___.',en:"I don't trust that.",bad:['de',''],note:'confiar em = to trust'},
  {a:'nisso',t:'Ele insistiu ___.',en:'He insisted on that.',bad:['de',''],note:'insistir em = to insist on'},
  {a:'nisso',t:'Pense ___ com calma.',en:'Think about that calmly.',bad:['de'],note:'pensar em = to think about'},
  {a:'disso',t:'Eu gosto ___.',en:'I like that.',bad:['em',''],note:'gostar de = to like'},
  {a:'disso',t:'Eu preciso ___.',en:'I need that.',bad:['em'],note:'precisar de = to need'},
  {a:'disso',t:'Tenho medo ___.',en:"I'm afraid of that.",bad:['em',''],note:'ter medo de = to be afraid of'},
- {a:'disso',t:'Não sei nada ___.',en:"I don't know anything about that.",bad:['em',''],note:'nada de = nothing about'},
+ {a:'disso',t:'Não sei nada ___.',en:"I don't know anything about that.",bad:['em',''],note:'saber de = to know about'},
  {a:'disso',t:'Cuide ___ para mim.',en:'Take care of that for me.',bad:['em',''],note:'cuidar de = to take care of'},
  {a:'isto',t:'O que é ___ aqui?',en:'What is this here?',bad:['em','de']},
  {a:'isto',t:'Leia ___.',en:'Read this.',bad:['em','de']},
  {a:'isto',t:'___ é meu.',en:'This is mine.',bad:['em','de']},
- {a:'nisto',t:'Eu acredito ___.',en:'I believe in this.',bad:['de',''],note:'acreditar em = to believe in'},
+ {a:'nisto',t:'Eu acredito ___.',en:'I believe this.',bad:['de',''],note:'acreditar em = to believe (a claim) / believe in'},
  {a:'nisto',t:'Clique ___ aqui.',en:'Click on this here.',bad:['de',''],note:'clicar em = to click on'},
  {a:'nisto',t:'Não toque ___!',en:"Don't touch this!",bad:['de'],note:'tocar em = to touch'},
  {a:'disto',t:'Eu preciso ___ aqui.',en:'I need this here.',bad:['em'],note:'precisar de = to need'},
@@ -117,12 +117,12 @@ const NEUTRAL=[
  {a:'aquilo',t:'O que é ___ lá longe?',en:'What is that over there?',bad:['em','de']},
  {a:'aquilo',t:'Você viu ___?',en:'Did you see that?',bad:['em','de']},
  {a:'aquilo',t:'Destrua ___!',en:'Destroy that thing over there!',bad:['em','de']},
- {a:'naquilo',t:'Eu não acredito ___ que ele disse.',en:"I don't believe in what he said.",bad:['de',''],note:'acreditar em = to believe in'},
+ {a:'naquilo',t:'Eu não acredito ___ que ele disse.',en:"I don't believe what he said.",bad:['de',''],note:'acreditar em = to believe (a claim) / believe in'},
  {a:'naquilo',t:'Ninguém confia ___.',en:'Nobody trusts that.',bad:['de',''],note:'confiar em = to trust'},
  {a:'naquilo',t:'Pense ___ que eu falei.',en:'Think about what I said.',bad:['de'],note:'pensar em = to think about'},
  {a:'daquilo',t:'Você se lembra ___?',en:'Do you remember that?',bad:['em',''],note:'lembrar-se de = to remember'},
  {a:'daquilo',t:'Tenho medo ___ lá.',en:"I'm afraid of that thing over there.",bad:['em',''],note:'ter medo de = to be afraid of'},
- {a:'daquilo',t:'Afaste-se ___!',en:'Stay away from that!',bad:['em',''],note:'afastar-se de = to move away from'}
+ {a:'daquilo',t:'Se afaste ___!',en:'Stay away from that!',bad:['em',''],note:'se afastar de = to move away from (formal / written: Afaste-se)'}
 ];
 /* Bare prepositions. gl = gloss shown as the easy hint. */
 const PREPITEMS=[
@@ -176,8 +176,8 @@ const INSTR_ART={
 };
 
 const FAMTIP={
- est:'The <span class="k">est-</span> words (este, esta, isto) mean <i>this</i>: something right here, next to the speaker (<b>aqui</b>).',
- ess:'The <span class="k">ess-</span> words (esse, essa, isso) mean <i>that</i>: something near the person you are talking to, or something just mentioned (<b>aí</b>). In casual Brazilian speech people also use them for <i>this</i>.',
+ est:'The <span class="k">est-</span> words (este, esta, isto) mean <i>this</i>: something right here, next to the speaker (<b>aqui</b>). That is the textbook / written contrast this game checks; in everyday speech, <i>esse / essa / isso</i> are often used for both.',
+ ess:'The <span class="k">ess-</span> words (esse, essa, isso) mean <i>that</i>: something near the person you are talking to, or something just mentioned (<b>aí</b>). Este vs esse is the textbook / written contrast this game checks; in everyday speech, <i>esse / essa / isso</i> are often used for both, including for <i>this</i>.',
  aq:'The <span class="k">aquel-</span> words (aquele, aquela, aquilo) mean <i>that over there</i>: something far from both of you (<b>lá</b>).'
 };
 const PREPTIP={

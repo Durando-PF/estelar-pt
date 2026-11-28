@@ -53,7 +53,7 @@ canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
 .exbox p{margin:0 0 10px}.exbox ul{margin:0 0 8px;padding-left:22px}.exbox li{margin-bottom:4px}
 .exbox .k{color:var(--cy);font-weight:700}.exbox .sum{border-top:1px solid var(--line);padding-top:10px;color:var(--ok);font-family:Orbitron,sans-serif;font-size:18px}
 #keys{position:absolute;left:16px;bottom:10px;font-size:13px;color:#6f70a3}
-#toasts{position:absolute;right:16px;top:90px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#toasts{position:absolute;right:16px;top:90px;display:flex;flex-direction:column;gap:8px;align-items:flex-end;z-index:30}
 .toast{background:var(--panel);border:1px solid var(--cy);color:var(--ink);padding:8px 14px;border-radius:8px;font-size:16px;animation:tin .3s ease}
 .toast.gold{border-color:var(--yl)}
 @keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1}}
@@ -235,7 +235,7 @@ button,select,input,label{touch-action:manipulation}
 <div id="touch"></div>
 <div id="hud" class="hidden">
   <div id="hl">PONTOS<br><b id="score">0</b><br>COMBO <b id="combo">x1</b></div>
-  <div id="hr">PERGUNTA <b id="qn">1/20</b><br><span id="mlab">Nível 1</span><br><span id="fps"></span></div>
+  <div id="hr">PERGUNTA <b id="qn">1/20</b><br><span id="mlab">Nível 1</span></div>
   <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê?<span class="khint"> <span class="kbd" id="whyk">E</span></span></button><button id="skipb" class="hidden">Pular ▸<span class="khint"> <span class="kbd" id="skipk">Enter</span></span></button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
   <div id="tbtns" class="tctl"><button class="tb" id="tb-pause" aria-label="Pausa">⏸</button><button class="tb" id="tb-say" aria-label="Ouvir de novo">🔊</button><button class="tb" id="tb-fs" aria-label="Tela cheia">⛶</button></div>
   <button id="fire" class="tctl" aria-label="Atirar">ATIRAR</button>
@@ -491,8 +491,9 @@ const freshState=()=>SV.fresh(DEF_SETTINGS);
 const LOADED=(()=>{try{return SV.load(localStorage,DEF_SETTINGS)}catch(e){return SV.load({getItem(){throw e}},DEF_SETTINGS)}})();
 let S=LOADED.state;
 const ST=S.settings;
-let lastSave=0;
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){}lastSave=now()}
+let lastSave=0,saveFailTold=false;
+// a failed write (storage full or blocked) never stops play, but the player hears about it once per page session
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){if(!saveFailTold){saveFailTold=true;toast('Progresso não salvo neste navegador (armazenamento cheio ou bloqueado). Use Exportar progresso para guardar uma cópia.')}}lastSave=now()}
 const fs=f=>S.forms[f]||(S.forms[f]={att:0,cor:0,box:0,hist:[],rtSum:0,rtN:0});
 const recentAcc=(r,n)=>{const h=r.hist.slice(-n);return h.length?h.reduce((a,b)=>a+b,0)/h.length:0};
 const isMastered=f=>{const r=fs(f);return r.box>=4&&r.att>=8&&recentAcc(r,8)>=0.85};
@@ -878,7 +879,7 @@ function speakQ(q){
 }
 
 /* ================= INPUT ================= */
-const keys=new Set();let shootHeld=false;
+const keys=new Set();
 const pad={btn:[],ax:[0,0],has:false,navT:0};
 let lastPad=false;
 addEventListener('keydown',e=>{
@@ -1101,8 +1102,7 @@ function buildObjs(q){
     if(o.kind==='orb'){o.sc=o.parent.sc;o.dx=(BASER[o.parent.kind]*o.parent.sc+22);o.x=o.parent.x+o.dx;o.ty=o.parent.ty}
     o.r=BASER[o.kind]*o.sc;o.y=-90-i*30;o.vy=0;o.ang=rnd()*6.28;o.spin=(rnd()-0.5)*1.2;o.bob=rnd()*6.28;
     o.dead=false;o.done=false;o.dim=false;o.flash=0;o.alpha=1;
-    if(o.kind==='asteroid'||(o.kind==='pod'&&false)){o.verts=[];const n=10;for(let k=0;k<n;k++)o.verts.push(0.75+rnd()*0.3)}
-    if(o.kind==='asteroid'&&!o.verts){}
+    if(o.kind==='asteroid'){o.verts=[];const n=10;for(let k=0;k<n;k++)o.verts.push(0.75+rnd()*0.3)}
     G.objs.push(o);
   });
 }
@@ -1316,7 +1316,7 @@ function showWhy(){$('#whyk').textContent=lastPad?'X':'E';$('#skipk').textConten
 function advance(){if(G.explainOpen)return;if(G.phase==='resolved'&&ST.adv==='space'&&G.pt>0.35){G.phase='leave';G.pt=0;G.warp=1.6;$('#cont').classList.add('hidden')}}
 function endRun(){
   G.stream=null;
-  G.state='summary';$('#hud').classList.add('hidden');speechSynthesis&&TTS.ok&&speechSynthesis.cancel();
+  G.state='summary';$('#hud').classList.add('hidden');TTS.ok&&speechSynthesis.cancel();
   const acc=sess.answered?Math.round(sess.correct/sess.answered*100):0;
   const avg=sess.rts.length?(sess.rts.reduce((a,b)=>a+b,0)/sess.rts.length).toFixed(1):'—';
   S.highs.push({score:sess.score,acc,date:today(),mode:sess.label()});S.highs.sort((a,b)=>b.score-a.score);S.highs=S.highs.slice(0,10);
@@ -1372,7 +1372,7 @@ function whyWrong(w,q){
     else why.push(`it has <b>${x.p}</b> (${PREP_EN[x.p]}) inside, but here you need <b>${A.p}</b>`);
   }
   if(x.b!==A.b){
-    if(B.fam!==B0.fam&&B0.fam!=='art')why.push(`it's an ${B.fam==='est'?'est-':B.fam==='ess'?'ess-':'aquel-'} word, a different distance`);
+    if(B.fam!==B0.fam&&B0.fam!=='art')why.push(`it's an ${B.fam==='est'?'est-':B.fam==='ess'?'ess-':'aquel-'} word, a different distance`+(B.fam!=='aq'&&B0.fam!=='aq'?' in the textbook / written contrast this game checks (in everyday speech, <i>esse</i> is often used for both)':''));
     else if(B.g==='n'&&B0.g!=='n')why.push(`it's the neutral form, and neutral words (isso, isto, aquilo) can never go in front of a noun`);
     else if(B.g!==B0.g&&q.noun)why.push(`it's ${GNAME[B.g]}, but <i>${esc(q.noun)}</i> is ${GNAME[B0.g]}`);
     else if(B.g!==B0.g)why.push(`it's ${GNAME[B.g]||'neutral'}, but you need the ${GNAME[B0.g]||'neutral'} form`);
@@ -1630,7 +1630,7 @@ function drawPlayer(t){
   ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(4,-4);ctx.lineTo(-4,-4);ctx.closePath();fillA('#fff',0.9);
   ctx.restore();
 }
-let lastT=0,fpsAcc=0,fpsN=0;
+let lastT=0;
 function render(dt,t){
   ctx.setTransform(K,0,0,K,0,0);
   const sh=G.shake>0?G.shake*14:0;
