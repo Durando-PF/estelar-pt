@@ -87,14 +87,14 @@ Plain `<script src>` files, no modules or bundler, so the game still opens from 
 | `GRAMMAR DATA` | reads the content tables; contraction function `C`, derived `FORMS` |
 | `STORAGE` | loads via `EstelarSave.load`, `save()`, per-form stats `fs()` |
 | `LEARNER` | Leitner-style boxes, `weight` (× memory factor), `pickForm`, `record` (updates `forms[k].m`), unlocking |
-| `TRAIL` | units/steps from trail.js, `unitOpen`/`stepOpen`, `stepPool`, `completeStep` (stars, XP), `rankOf`, per-run config `CFG()` / `MODE()` |
+| `TRAIL` | units/steps from trail.js (nothing locked), `recommend()` / `nextStep()` (what Jogar starts), `stepPool`, `completeStep` (stars, XP), `rankOf`, per-run config `CFG()` / `MODE()` |
 | `QUESTION GENERATION` | `genComp` (fill the gap), `genDem`/`genColor`/`genPara` (instructions), `genObj` (Unidade 0 bubbles; object keys `v:<word>`), `makeQuestion` |
 | `AUDIO` / `SPEECH` | WebAudio SFX + music; Web Speech pt-BR TTS |
 | `INPUT` | keyboard, touch (drag steering `TP`, ATIRAR button), gamepad polling, menu navigation |
 | `GAME STATE` | run/session lifecycle; cargo bubble `STREAM` (`streamStart`/`streamTick`/`streamOrder`/`bounce`); `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` (each question records once: `q.recorded`); `objShot`, write screen `openWrite`/`gradeWrite`/`writeSubmit`/`closeWrite` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
-| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail space map (`trailLayout`, `renderTrail`, `moveShip`) + step card, menus, dashboard, settings, export / import |
+| `LAYOUT / SCREENS` | `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail space map (`trailLayout`, `renderTrail`, `moveShip`, Jogar `playRecommended`) + step card, menus, dashboard, settings, export / import |
 
 `window.__estelar` exposes internals for tests. Keep it working.
 
@@ -108,7 +108,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_save.py` — v1/v2/v3 → v4 migrations are lossless; unreadable/newer saves are backed up; a failed write shows one toast and never crashes.
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.
 - `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue.
-- `test_trail.py` — trail: step runs, stars, XP, gating, step settings, keyboard/gamepad, export/import.
+- `test_trail.py` — trail: step runs, stars, XP, everything open, recommendation / Jogar, step settings, keyboard/gamepad, export/import, v4 saves untouched.
 - `test_objects.py` — cargo units: bubble stream, destroy → write, grading, keyboard/controller/touch writing.
 - `test_memory.py` — spaced repetition rules (fake clock), item frequency, Revisão de hoje, dashboard.
 

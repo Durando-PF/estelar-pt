@@ -7,8 +7,10 @@
      its level's forms; a step's forms default to its unit's forms.
    - type: one of STEP_TYPES below. A step may override any field of its type (n, hint, opts, mode, pool, write).
    - game: 'objects' units (cargo units) use content/objects-pt.js words (forms = object words, e.g. 'carro')
-     and the bubble stream; other units use the shooter grammar forms. Cargo units never lock grammar units:
-     a cargo unit is open when the grammar unit before it is open. title: optional heading (default "Unidade N").
+     and the bubble stream; other units use the shooter grammar forms.
+   - title: optional heading (default "Unidade N").
+   - cefr: the unit's level badge, 'A1' | 'A2' | 'B1' (see LEARNING_DESIGN.md, coverage map).
+   Nothing is locked: every unit and step is open. Pacing comes from the recommendation (RECOMMEND) and the badges.
    Step type fields:
      n     questions in the run
      hint  'auto' (normal adaptive hints), 'easy' (hints never fade past "? + essa"),
@@ -19,7 +21,7 @@
      pool  'step' (the step's forms), 'review' (weakest forms of this and earlier units),
            'boss' (unit forms + up to 3 weak forms from earlier units)
      write chance (0-1) that a bubble question starts by writing the pictured object's name (objects units)
-     boss  true: passing it (≥ 1 star) opens the next unit
+     boss  true: the unit's boss (no hints); gives stars and XP like any step, opens nothing
    Map (home screen): SECTORS group units into regions of the space map, in path order; every unit is in
    exactly one sector. A unit's look: {color, shade, light, ring} for a planet (grammar units); cargo units
    (game 'objects') are drawn as space stations. look on a sector: 'orbit' | 'belt' | 'nebula' | 'frontier'. */
@@ -31,9 +33,15 @@ const STEP_TYPES={
  ouvir:{name:'Ouvir',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Só áudio: ouça e responda. O texto aparece depois.'},
  revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.'},
  escrever:{name:'Escrever',icon:'✍️',n:8,hint:'auto',opts:3,mode:null,pool:'step',write:1,desc:'Escreva o nome de cada objeto (com o ou a), depois pegue-o.'},
- chefe:{name:'Chefe',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'Sem dicas, quatro opções. Passe com ★ para abrir a próxima unidade.'}
+ chefe:{name:'Chefe',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'Sem dicas, quatro opções. O teste da unidade.'}
 };
 const STARS=[70,85,95];            // first-try accuracy (%) for 1, 2, 3 stars
+// What Jogar starts (index.html recommend()):
+//   1) Revisão de hoje when one game (words or grammar) has at least reviewDue items due;
+//   2) else the next unplayed step of the unit played most recently;
+//   3) else the first step without a star in the first unit (learning order) that has one,
+//      skipping units whose forms are all mastered or already in memory.
+const RECOMMEND={reviewDue:5};
 const XP={correct:10,mastered:3,star:15}; // per first-try correct answer; if the form was already mastered; per newly earned star
 const RANKS=[
  {name:'Cadete',xp:0},{name:'Aspirante',xp:250},{name:'Piloto',xp:600},
@@ -44,44 +52,44 @@ const std=u=>[
  {id:u+'-revisar',type:'revisar'},{id:u+'-chefe',type:'chefe'}
 ];
 const UNITS=[
- {id:'u0',num:0,game:'objects',name:'Carga perdida · primeiras coisas',steps:[
+ {id:'u0',cefr:'A1',num:0,game:'objects',name:'Carga perdida · primeiras coisas',steps:[
    {id:'u0-aprender-1',type:'aprender',forms:['carro','casa','dinheiro','roupa','celular']},
    {id:'u0-aprender-2',type:'aprender',forms:['chave','livro','cadeira','sapato','relógio']},
    {id:'u0-aprender-3',type:'aprender',forms:['mochila','bicicleta','computador','cama','bolsa','copo']},
    {id:'u0-praticar',type:'praticar',n:12},{id:'u0-ouvir',type:'ouvir'},
    {id:'u0-escrever',type:'escrever'},{id:'u0-chefe',type:'chefe',write:0.3}]},
- {id:'u1',level:1,steps:[{id:'u1-aprender',type:'aprender'},...std('u1')]},
- {id:'u2',level:2,steps:[{id:'u2-aprender',type:'aprender'},...std('u2')]},
- {id:'c2',game:'objects',title:'Carga 2',name:'Em casa e comida',steps:[
+ {id:'u1',cefr:'A1',level:1,steps:[{id:'u1-aprender',type:'aprender'},...std('u1')]},
+ {id:'u2',cefr:'A1',level:2,steps:[{id:'u2-aprender',type:'aprender'},...std('u2')]},
+ {id:'c2',cefr:'A1',game:'objects',title:'Carga 2',name:'Em casa e comida',steps:[
    {id:'c2-aprender-1',type:'aprender',forms:['porta','sofá','televisão','lâmpada','chuveiro','banheira']},
    {id:'c2-aprender-2',type:'aprender',forms:['vela','vassoura','presente','tesoura','guarda-chuva']},
    {id:'c2-aprender-3',type:'aprender',forms:['maçã','pão','café','queijo','ovo','banana','bolo']},
    {id:'c2-aprender-4',type:'aprender',forms:['pizza','sorvete','cenoura','tomate','uva','leite','laranja','morango']},
    {id:'c2-praticar',type:'praticar',n:12},{id:'c2-ouvir',type:'ouvir'},
    {id:'c2-escrever',type:'escrever'},{id:'c2-chefe',type:'chefe',write:0.3}]},
- {id:'u3',level:3,steps:[{id:'u3-aprender',type:'aprender'},...std('u3')]},
- {id:'u4',level:4,steps:[
+ {id:'u3',cefr:'A1',level:3,steps:[{id:'u3-aprender',type:'aprender'},...std('u3')]},
+ {id:'u4',cefr:'A1',level:4,steps:[
    {id:'u4-aprender-1',type:'aprender',forms:['esta','nesta','desta']},
    {id:'u4-aprender-2',type:'aprender',forms:['este','neste','deste']},
    {id:'u4-aprender-3',type:'aprender',forms:['isto','nisto','disto']},...std('u4')]},
- {id:'c3',game:'objects',title:'Carga 3',name:'Roupa, transporte e natureza',steps:[
+ {id:'c3',cefr:'A1',game:'objects',title:'Carga 3',name:'Roupa, transporte e natureza',steps:[
    {id:'c3-aprender-1',type:'aprender',forms:['vestido','calça','chapéu','meia','casaco']},
    {id:'c3-aprender-2',type:'aprender',forms:['boné','luva','gravata','bota']},
    {id:'c3-aprender-3',type:'aprender',forms:['ônibus','avião','barco','trem','moto','caminhão','táxi','helicóptero']},
    {id:'c3-aprender-4',type:'aprender',forms:['árvore','flor','sol','lua','estrela','montanha','praia','mar','nuvem']},
    {id:'c3-praticar',type:'praticar',n:12},{id:'c3-ouvir',type:'ouvir'},
    {id:'c3-escrever',type:'escrever'},{id:'c3-chefe',type:'chefe',write:0.3}]},
- {id:'u5',level:5,steps:[
+ {id:'u5',cefr:'A1',level:5,steps:[
    {id:'u5-aprender-1',type:'aprender',forms:['aquela','naquela','daquela']},
    {id:'u5-aprender-2',type:'aprender',forms:['aquele','naquele','daquele']},
    {id:'u5-aprender-3',type:'aprender',forms:['aquilo','naquilo','daquilo']},...std('u5')]},
- {id:'u6',level:6,steps:[
+ {id:'u6',cefr:'A1',level:6,steps:[
    {id:'u6-aprender-1',type:'aprender',forms:['no','na','do','da']},
    {id:'u6-aprender-2',type:'aprender',forms:['nos','nas','dos','das']},...std('u6')]},
- {id:'u7',level:7,steps:[
+ {id:'u7',cefr:'A2',level:7,steps:[
    {id:'u7-aprender-1',type:'aprender',forms:['pelo','pela','pelos','pelas']},
    {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
- {id:'u8',level:8,name:'Tudo junto',steps:std('u8')}
+ {id:'u8',cefr:'A2',level:8,name:'Tudo junto',steps:std('u8')}
 ];
 const SECTORS=[
  {id:'s1',name:'Órbita inicial',look:'orbit',units:['u0','u1','u2']},
@@ -101,5 +109,5 @@ const LOOKS={
 };
 UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id]});
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
-window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS,SECTORS};
+window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS,SECTORS,RECOMMEND};
 })();

@@ -163,7 +163,8 @@ def main():
     with game_page() as (page, errors):
         c.ok(page.evaluate(f"{E}.curStep().id") == "u0-aprender-1", "new players should start at Unidade 0")
         c.ok(page.inner_text("#path").startswith("UNIDADE 0"), "Unidade 0 is not first on the trail")
-        c.ok(page.evaluate(f"{E}.stepOpen({E}.STEP['u1-aprender'])"), "Unidade 0 must not lock unit 1")
+        c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEPS.length") and page.locator("#path .node.lock").count() == 0,
+             "every step should be open (nothing is locked)")
         page.evaluate(SPEEDUP)
         page.evaluate(f"{E}.ST.quality = 'low'")
         page.click(".node.cur")

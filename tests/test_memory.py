@@ -63,7 +63,7 @@ def main():
         c.ok(m and m["streak"] == 1 and m["last"] > 0, f"a right answer did not update memory: {m}")
         page.evaluate(f"{E}.quitRun()")
 
-        # Revisão de hoje: lists due items from open units only and runs them
+        # Revisão de hoje: lists due items from every unit (H1: nothing is locked) and runs them
         page.evaluate(f"""(() => {{ const E = {E}, S = E.save, D = E.MEM.DAY, now = Date.now();
           S.forms['v:carro'] = {{att: 6, cor: 6, box: 4, hist: [1,1,1,1,1,1], rtSum: 9, rtN: 6, m: {{ivl: 2.5, due: now - D, streak: 3, lapses: 0, last: now - 4 * D, relearn: 0}}}};
           S.forms['v:porta'] = {{att: 6, cor: 6, box: 4, hist: [1,1,1,1,1,1], rtSum: 9, rtN: 6, m: {{ivl: 2.5, due: now - D, streak: 3, lapses: 0, last: now - 4 * D, relearn: 0}}}};
@@ -71,7 +71,7 @@ def main():
           E.showScreen('trail'); }})()""")
         due = page.evaluate(f"{E}.dueForms('objects')")
         c.ok("v:carro" in due and "v:casa" not in due, f"due list wrong: {due}")
-        c.ok("v:porta" not in due, "a word from a cargo unit that isn't open yet was listed as due")
+        c.ok("v:porta" in due, "a due word from a later cargo unit was left out (every unit is open)")
         c.ok("para revisar" in page.inner_text("#revinfo"), "trail does not show the review count")
         page.click("#revbtn")
         c.ok(page.is_visible("#s-review"), "Revisão de hoje screen did not open")

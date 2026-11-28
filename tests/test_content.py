@@ -81,6 +81,11 @@ CHECK_JS = r"""
   if (inSec.join() !== uids.filter(id => inSec.includes(id)).join()) P.push('sectors must list units in path order');
   for (const sc of T.SECTORS) if (!['orbit', 'belt', 'nebula', 'frontier'].includes(sc.look)) P.push(`sector ${sc.id}: unknown look ${sc.look}`);
   for (const u of T.UNITS) if ((u.game || 'shooter') === 'shooter' && !u.look) P.push(`unit ${u.id}: grammar units need a planet look`);
+  // level badges (H1): every unit has one; levels never go down along the path
+  const CEFR = ['A1', 'A2', 'B1'];
+  for (const u of T.UNITS) if (!CEFR.includes(u.cefr)) P.push(`unit ${u.id}: cefr must be A1, A2 or B1, got ${u.cefr}`);
+  for (let i = 1; i < T.UNITS.length; i++) if (CEFR.indexOf(T.UNITS[i].cefr) < CEFR.indexOf(T.UNITS[i - 1].cefr)) P.push(`unit ${T.UNITS[i].id}: level badge lower than the unit before it`);
+  if (!(T.RECOMMEND && Number.isInteger(T.RECOMMEND.reviewDue) && T.RECOMMEND.reviewDue >= 1)) P.push('RECOMMEND.reviewDue must be a whole number >= 1');
   for (let i = 1; i < T.RANKS.length; i++) if (T.RANKS[i].xp <= T.RANKS[i - 1].xp) P.push(`rank ${T.RANKS[i].name}: XP must increase`);
   return { problems: P, nForms: forms.length };
 }

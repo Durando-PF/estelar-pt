@@ -95,7 +95,7 @@ def main():
         c.ok(len([k for k in keys if "_backup_" in k]) == 1, "reloading a v4 save created another backup")
         c.ok(not errors, f"JS errors: {errors}")
 
-    # 1b. v2 save (with log, events, meta) migrates to v4 keeping every field; trail opens campaign units.
+    # 1b. v2 save (with log, events, meta) migrates to v4 keeping every field; nothing on the map is locked.
     raw2 = json.dumps(V2)
     with game_page({KEY: raw2}) as (page, errors):
         st = page.evaluate("window.__estelar.save")
@@ -115,13 +115,11 @@ def main():
         keys = page.evaluate("Object.keys(localStorage)")
         bk = [k for k in keys if k.startswith(KEY + "_backup_v2_")]
         c.ok(len(bk) == 1 and page.evaluate(f"localStorage.getItem('{bk[0]}')") == raw2, "v2 original not backed up")
-        # campaign level 3 -> trail units 1-3 open; units 1-2 (already passed) have every step open; unit 4 locked
-        # (Unidade 0, everyday objects, is open for everyone and does not change the suggested step)
-        opened = page.evaluate("(() => { const E = window.__estelar; return E.UNITS.filter(u => u.game === 'shooter').map(u => [E.unitOpen(u), u.steps.filter(E.stepOpen).length, u.steps.length]); })()")
-        c.ok([o[0] for o in opened[:4]] == [True, True, True, False], f"wrong units open for campaign level 3: {opened}")
-        c.ok(opened[0][1] == opened[0][2] and opened[1][1] == opened[1][2], f"passed units should have all steps open: {opened}")
-        c.ok(opened[2][1] == 1, f"current unit should open at its first step: {opened}")
-        c.ok(page.evaluate("window.__estelar.curStep().id") == "u3-aprender", "the suggested step should be in the furthest open unit")
+        # H1: nothing is locked, whatever the old campaign level; the campaign level itself is kept as it was
+        c.ok(page.locator("#path .node.lock").count() == 0 and page.locator("#fog").count() == 0, "an old save shows locked steps or fog")
+        c.ok(st["unlocked"] == 3, "the campaign level was changed")
+        # no step history and Unidade 0's words are all new to this player, so Jogar suggests Unidade 0
+        c.ok(page.evaluate("window.__estelar.recommend().step.id") == "u0-aprender-1", "a v2 player should be sent to the first unit with new material")
         # dashboard numbers unchanged
         page.evaluate("window.__estelar.showScreen('dash')")
         dash = page.inner_text("#dash")

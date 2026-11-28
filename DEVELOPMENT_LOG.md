@@ -2,6 +2,59 @@
 
 Newest first.
 
+## 2026-11-28 — H1: No locks + one recommended session
+
+Logic on today's A4 map; no save-format change (everything is derived from `trail.steps`, `forms`, memory and the
+log). Plan approved by the owner with two changes: the level badges below, and rule 3 skipping known units.
+
+**No locks** (`index.html`, `content/trail.js`)
+- Removed `unitOpen`, `stepOpen`, `unitReached`, `unplayed`, `prevGrammar`, `bossPassed`: every unit and step is open.
+  Hex fog, 🔒, "bloqueado", dimmed planets, lock styles and the "Termine o passo anterior…" toast are gone.
+- Bosses still give stars and XP but open nothing: `completeStep` no longer returns `opened`; the summary's
+  "Unidade N aberta!" message and toast are gone. A failed boss still says it needs 70 %. "Próximo" on the summary is
+  always the next step on the path (also across units).
+- `S.unlocked` is untouched in the save; campaign mode (Prática livre) still raises it, but nothing on the map reads it.
+  Level select: no "bloqueado" tag; the sub-text says every level is open.
+- Revisão de hoje now draws from every unit (only words already met can be due, so in practice nothing changes).
+- Texts: boss description (`trail.js`), Como jogar trail paragraph, step labels for screen readers ("recomendado").
+
+**Recommendation** — `recommend()` / `nextStep()`; threshold `RECOMMEND.reviewDue` (5) in `content/trail.js`.
+1. Revisão de hoje when one game (words / grammar) has ≥ `reviewDue` items due (the game with more).
+2. Else the next unplayed step of the unit played most recently: newest log entry with a step id (also catches a
+   step quit midway) or newest finished step (`trail.steps[id].last`).
+3. Else the first step without a star in the first unit (learning order) that has one, **skipping units whose
+   forms are all known** (mastered, or in memory with an interval > 0). Fallback: the step with the fewest stars.
+- `curStep` = `nextStep` (ship, focus, "próximo"). The recommended planet gets a glow ring; when the recommendation
+  is a review, the Revisão button pulses instead.
+- **▶ Jogar** in the map header starts it in one tap; its small line says what (e.g. "Unidade 1 · Ouvir",
+  "Revisão · 7 estruturas"). Keyboard / controller reach it like any header button (D-pad up from the first step).
+- To keep the header on one row at 1280 px: "Revisão de hoje" button shows "🔁 Revisão" (full name kept as its
+  label for screen readers), Prática livre sub-line "Níveis, painel", slightly smaller header gaps.
+
+**Level badges:** `cefr` per unit — A1 = u0, u1–u6, c2, c3; A2 = u7, u8; no B1 yet (LEARNING_DESIGN coverage map).
+Shown on the unit tag (e.g. "UNIDADE 0 · A1"); H2 draws them properly.
+
+**Motion:** new `prefers-reduced-motion` rule turns off the map animations (ship bob, twinkle, pulse, glow) and the
+smooth map scroll, like `Gráficos: Leves`.
+
+**Tests** — ALL PASS.
+- `test_trail.py`: gating tests replaced by "everything open" (no lock / fog / bloqueado; a late boss starts straight
+  away; bosses open nothing); new recommendation cases: new player → u0-aprender-1, mid-unit → next unplayed step,
+  most recent unit from the log wins, finished unit → rule 3, Jogar starts the step, `reviewDue − 1` due → step and
+  `reviewDue` due → Revisão (Jogar starts it); **known units skipped** (Unidade 0 all mastered / in memory →
+  u1-aprender; one word still learning keeps Unidade 0; units 0 and 1 known → u2-aprender; checked that it fails
+  without the skip rule); a v4 save keeps every star, XP, campaign level and form/memory value after loading,
+  drawing the map and asking for the recommendation.
+- `test_content.py`: every unit has a valid `cefr`, badges never go down along the path, `reviewDue` valid.
+- `test_save.py` (v2 → no locks, campaign level kept), `test_objects.py`, `test_memory.py` (a due word from a later
+  cargo unit now appears in Revisão): updated for the no-locks rule.
+- Play-tested (Playwright, desktop + phone sizes): Jogar → full run → summary, campaign run, level select,
+  settings, dashboard, controller (D-pad to Jogar, A starts), Leves and reduced motion (no animations),
+  landscape and portrait phone map header.
+
+**Note for the owner:** a player who only ever played the old campaign (no step history, Unidade 0 words never
+seen) is still sent to Unidade 0, because those words are new to them. Units they already know are skipped.
+
 ## 2026-11-28 — M2: Maintenance (audit fixes)
 
 From the project audit (2026-11-27). No new features, no gameplay change, no save-format change. These fixes were

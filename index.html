@@ -100,19 +100,19 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbd{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-family:Orbitron,sans-serif;font-size:13px;background:#141046}
 .pausebox{max-width:460px;margin:120px auto 0}
 /* ---- trail (home screen) ---- */
-.thead{display:flex;align-items:center;gap:12px 14px;flex-wrap:wrap;margin-bottom:6px}
+.thead{display:flex;align-items:center;gap:12px 10px;flex-wrap:wrap;margin-bottom:6px}
 .thead h1{font-size:36px;margin-right:auto}
-.rank{display:flex;flex-direction:column;gap:4px;min-width:190px;font-size:15px;color:var(--dim)}
+.rank{display:flex;flex-direction:column;gap:4px;min-width:170px;font-size:15px;color:var(--dim)}
 .rank b{font-family:Orbitron,sans-serif;color:var(--yl);font-size:18px}
 .rank .meter{height:10px}
 .starsum{font-family:Orbitron,sans-serif;font-size:22px;color:var(--yl)}
 .thead .btn{min-height:48px}
+#playbtn small{max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #path{max-width:760px;margin:0 auto 30px}
 .unit-h{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(20,16,70,.65);border:1px solid var(--line);border-radius:12px;padding:10px 18px;margin:22px 0 6px}
 .unit-h b{font-family:Orbitron,sans-serif;font-size:16px;color:var(--cy);display:block}
 .unit-h span{font-size:18px}
 .unit-h .us{font-family:Orbitron,sans-serif;color:var(--yl);font-size:16px;white-space:nowrap}
-.unit-h.lock b,.unit-h.lock span,.unit-h.lock .us{color:#6f70a3}
 .unit-b{position:relative}
 .unit-b svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .unit-b polyline{fill:none;stroke:#3b3890;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -127,7 +127,6 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .node.open .dot{border-color:var(--cy);background:radial-gradient(circle at 50% 35%,#24407a,#141046 70%)}
 .node.done .dot{border-color:var(--yl);background:radial-gradient(circle at 50% 35%,#4a3a12,#141046 72%)}
 .node.boss .dot{width:86px;height:86px;border-color:var(--mg)}
-.node.lock{color:#6f70a3}.node.lock .dot{background:#0b0a24;border-color:#2a2860;filter:grayscale(1)}
 .node.cur .dot{animation:npulse 1.5s ease-in-out infinite}
 @keyframes npulse{50%{box-shadow:0 0 0 9px rgba(63,240,255,.18),0 0 26px rgba(63,240,255,.55);transform:scale(1.06)}}
 .node:hover .dot,.node:focus-visible .dot{box-shadow:0 0 0 4px rgba(63,240,255,.45);transform:scale(1.06)}
@@ -157,15 +156,18 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #path .unit-h span{display:block;font-size:14px;line-height:1.25}
 #path .unit-h .us{font-size:13px;margin-top:2px}
 .sector-name{position:absolute;top:10px;font:700 15px Orbitron,sans-serif;letter-spacing:.06em;color:rgba(233,231,255,.55);text-transform:uppercase;pointer-events:none;white-space:nowrap}
-#fog{position:absolute;top:0;bottom:0;right:0;pointer-events:none;transition:left 1.4s ease-in-out}
-#fog svg{width:100%;height:100%}
 #ship{position:absolute;width:40px;height:40px;pointer-events:none;transition:left .5s ease-in-out,top .5s ease-in-out;filter:drop-shadow(0 0 6px rgba(63,240,255,.7))}
 #ship svg{animation:shipbob 1.6s ease-in-out infinite}
 @keyframes shipbob{50%{transform:translateY(-4px)}}
 .twinkle{animation:twinkle 2.6s ease-in-out infinite}
 @keyframes twinkle{50%{opacity:.15}}
-.lowfx #ship svg,.lowfx .twinkle,.lowfx .node.cur .dot{animation:none}
-.lowfx #fog,.lowfx #ship{transition:none}
+.glow{transform-box:fill-box;transform-origin:center;animation:glow 2.4s ease-in-out infinite}
+@keyframes glow{50%{opacity:.35;transform:scale(1.08)}}
+.thead .btn.reco{box-shadow:0 0 0 3px rgba(255,210,63,.55);animation:rpulse 1.6s ease-in-out infinite}
+@keyframes rpulse{50%{box-shadow:0 0 0 6px rgba(255,210,63,.25),0 0 18px rgba(255,210,63,.5)}}
+.lowfx #ship svg,.lowfx .twinkle,.lowfx .node.cur .dot,.lowfx .glow,.lowfx .reco{animation:none!important}
+.lowfx #ship{transition:none}
+@media (prefers-reduced-motion:reduce){#ship svg,.twinkle,.node.cur .dot,.glow,.reco{animation:none!important}#ship,.node .dot{transition:none}}
 .portrait #path .node .lab{font-size:15px}
 /* ---- write screen (Unidade 0: write the object's name) ---- */
 #write{position:absolute;inset:0;background:rgba(3,2,12,.78);display:flex;align-items:center;justify-content:center;z-index:5}
@@ -256,9 +258,10 @@ button,select,input,label{touch-action:manipulation}
     <h1>ESTELAR<span>//</span>PT</h1>
     <div class="rank"><b id="rankname">Cadete</b><div class="meter"><i id="rankbar" style="width:0"></i></div><span id="rankxp"></span></div>
     <div class="starsum" title="estrelas">★ <span id="starsum">0</span></div>
-    <button class="btn" id="revbtn">🔁 Revisão de hoje<small id="revinfo"></small></button>
-    <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Níveis, estruturas, painel</small></button>
+    <button class="btn" id="revbtn" aria-label="Revisão de hoje">🔁 Revisão<small id="revinfo"></small></button>
+    <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Níveis, painel</small></button>
     <button class="btn" data-go="settings" aria-label="Configurações">⚙</button>
+    <button class="btn main" id="playbtn">▶ Jogar<small id="playinfo"></small></button>
   </div>
   <div id="map"><div id="path"></div></div>
 </section>
@@ -320,7 +323,7 @@ button,select,input,label{touch-action:manipulation}
 
 <section class="screen hidden" id="s-levels">
   <h2>Escolher nível</h2>
-  <p class="sub">Levels unlock as you show steady accuracy. You can still practise any level — locked ones are just marked.</p>
+  <p class="sub">Every level is open. Pick any one to practise.</p>
   <div class="grid" id="lvlgrid"></div>
   <div class="row" style="margin-top:18px"><button class="btn" data-back>Voltar</button></div>
 </section>
@@ -397,7 +400,7 @@ button,select,input,label{touch-action:manipulation}
       <h3>Adaptive learning</h3>
       <p>Every word form is tracked separately: accuracy, response time, and which words you mix it up with. Weak forms come back more often; a form only counts as mastered after many answers with high recent accuracy, and mastered forms still return now and then for review.</p>
       <h3>The trail</h3>
-      <p>The home screen is a trail of units. Each unit has short steps: <b>Aprender</b> (with hints), <b>Praticar</b>, <b>Ouvir</b> (listening only), <b>Revisar</b> (your weakest words) and the <b>Chefe</b> (no hints). Finish a step to open the next; 70 / 85 / 95 % right on the first try gives ★ / ★★ / ★★★. Pass the boss with at least ★ to open the next unit. Right answers give XP and raise your rank.</p>
+      <p>The home screen is a trail of units. Each unit has short steps: <b>Aprender</b> (with hints), <b>Praticar</b>, <b>Ouvir</b> (listening only), <b>Revisar</b> (your weakest words) and the <b>Chefe</b> (no hints). Everything is open: play any step, in any order. 70 / 85 / 95 % right on the first try gives ★ / ★★ / ★★★. <b>Jogar</b> starts the step suggested for you (or today's review when enough words are due); the suggested planet glows. Right answers give XP and raise your rank.</p>
       <p>Your progress is saved in this browser only. Use <b>Exportar / Importar progresso</b> (Prática livre or Painel) to back it up or move it to another device.</p>
     </div>
   </div>
@@ -564,42 +567,45 @@ function record(f,ok,rt,chosen){
 // Units and steps come from content/trail.js. Progress per step: S.trail.steps[id] = {stars,best,plays,last}.
 const TRAILC=window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.trail;
 if(!TRAILC){document.body.innerHTML='<p style="color:#fff;font:20px sans-serif;padding:40px">Could not load content/trail.js — keep the content folder next to index.html.</p>';throw new Error('trail content missing')}
-const {STEP_TYPES,STARS,XP,RANKS}=TRAILC;
+const {STEP_TYPES,STARS,XP,RANKS}=TRAILC,RECO=TRAILC.RECOMMEND||{reviewDue:5};
 const UNITS=TRAILC.UNITS.map((u,i)=>{
   const game=u.game||'shooter',num=u.num!=null?u.num:/^u\d+$/.test(u.id)?+u.id.slice(1):i+1,key=w=>game==='objects'?'v:'+w:w;
-  const unit={id:u.id,i,n:i+1,num,game,look:u.look||null,title:u.title||'Unidade '+num,level:u.level,name:u.name||(u.level?LEVELS[u.level-1].name:u.id),
+  const unit={id:u.id,i,n:i+1,num,game,look:u.look||null,cefr:u.cefr||null,title:u.title||'Unidade '+num,level:u.level,name:u.name||(u.level?LEVELS[u.level-1].name:u.id),
     forms:u.forms?u.forms.map(key):game==='objects'?u.steps.flatMap(st=>(st.forms||[]).map(key)):levelForms(u.level)};
   unit.steps=u.steps.map((st,j)=>{const T=STEP_TYPES[st.type];return {write:0,...T,...st,T,unit,j,forms:st.forms?st.forms.map(key):unit.forms.slice()}});
   return unit;
 });
-// the grammar unit before u on the path (cargo units hang off it), or null
-const prevGrammar=u=>{for(let i=u.i-1;i>=0;i--)if(UNITS[i].game==='shooter')return UNITS[i];return null};
 const STEPS=UNITS.flatMap(u=>u.steps);
 const STEP={};STEPS.forEach(st=>STEP[st.id]=st);
 const srec=st=>S.trail.steps[st.id]||null;
 const starsOf=st=>{const r=srec(st);return r?r.stars:0};
 const stepDone=st=>{const r=srec(st);return !!(r&&r.plays>0)};
-const bossPassed=u=>u.steps.filter(st=>st.boss).every(st=>starsOf(st)>=1);
-// Grammar units: open if first, if the previous grammar unit's boss was passed, or the campaign already reached the level.
-// Cargo units (objects) never lock anything: open when the grammar unit before them is open (or none comes before).
-const unitOpen=u=>{const p=prevGrammar(u);
-  if(u.game==='objects')return !p||unitOpen(p);
-  return !p||bossPassed(p)||(u.level!=null&&u.level<=S.unlocked)};
-// Steps open in order; units the campaign has already passed have all steps open.
-const stepOpen=st=>{const u=st.unit;if(!unitOpen(u))return false;
-  return st.j===0||stepDone(st)||stepDone(u.steps[st.j-1])||(u.level!=null&&u.level<S.unlocked)};
-// The step to suggest: the first unplayed step of the furthest open unit (else any unplayed open step, else the last open one).
-// A unit counts as reached when it is the first, its previous boss was passed, it has a played step,
-// or the campaign (with some play) already got to its level. Brand-new players start at the first unit.
-// A cargo unit is reached when nothing comes before it, or the grammar unit before it was passed, or it was played.
-const unitReached=u=>{const p=prevGrammar(u);if(u.steps.some(stepDone)||u.i===0)return true;
-  if(u.game==='objects')return !p||bossPassed(p);
-  return !p||bossPassed(p)||(u.level!=null&&u.level<=S.unlocked&&S.answered>0)};
-const unplayed=u=>u.steps.find(st=>stepOpen(st)&&!stepDone(st));
-// Suggest the furthest reached unit — but a reached cargo unit just before it, with steps left, comes first (path order).
-const curStep=()=>{const F=[...UNITS].reverse().find(x=>unitOpen(x)&&unitReached(x)),P=UNITS[F.i-1];
-  if(P&&P.game==='objects'&&unitOpen(P)&&unitReached(P)&&unplayed(P))return unplayed(P);
-  return unplayed(F)||STEPS.find(st=>stepOpen(st)&&!stepDone(st))||[...STEPS].reverse().find(stepOpen)};
+// Nothing is locked (H1): every unit and step is open. Pacing comes from recommend() and the level badges.
+// A form is known when it is mastered or already in spaced-repetition memory (reads S.forms without adding entries).
+const knownForm=f=>{const r=S.forms[f];return !!r&&(isMastered(f)||!!(r.m&&r.m.ivl>0))};
+const unitKnown=u=>u.forms.length>0&&u.forms.every(knownForm);
+// The unit played most recently: the newest step answer in the log, or the newest finished step.
+function lastUnit(){
+  let u=null,t=-1;
+  for(const e of S.log||[])if(e&&e.s&&STEP[e.s]&&e.t>t){t=e.t;u=STEP[e.s].unit}
+  for(const id in S.trail.steps){const r=S.trail.steps[id];if(STEP[id]&&r&&r.last>t){t=r.last;u=STEP[id].unit}}
+  return u;
+}
+// The step to play next: 2) the next unplayed step of the unit played most recently; 3) else the first step
+// without a star in the first unit (learning order) that has one, skipping units whose forms are all known;
+// else the step with the fewest stars.
+function nextStep(){
+  const L=lastUnit(),inL=L&&L.steps.find(st=>!stepDone(st));if(inL)return inL;
+  for(const u of UNITS){if(unitKnown(u))continue;const st=u.steps.find(st=>starsOf(st)<1);if(st)return st}
+  return STEPS.reduce((a,st)=>starsOf(st)<starsOf(a)?st:a,STEPS[0]);
+}
+// What Jogar starts: 1) Revisão de hoje when one game has at least RECO.reviewDue items due (the game with more), else nextStep().
+function recommend(){
+  const n={objects:dueForms('objects').length,shooter:dueForms('shooter').length},g=n.objects>=n.shooter?'objects':'shooter';
+  const step=nextStep();
+  return n[g]>=RECO.reviewDue?{kind:'review',game:g,n:n[g],step}:{kind:'step',step};
+}
+const curStep=nextStep;
 const starsFor=acc=>STARS.filter(t=>acc>=t).length;
 function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1].xp)i++;return {i,r:RANKS[i],next:RANKS[i+1]||null}}
 function gainXP(n){
@@ -630,14 +636,12 @@ function stepPool(st){
 // Record a finished step. Returns what changed (for the summary). Pure on S, so tests can call it.
 function completeStep(st,correct,answered){
   const acc=answered?Math.round(correct/answered*100):0,stars=starsFor(acc);
-  const before=UNITS.map(unitOpen);
   const r=S.trail.steps[st.id]||(S.trail.steps[st.id]={stars:0,best:0,plays:0,last:0});
   const newStars=Math.max(0,stars-r.stars);
   r.stars=Math.max(r.stars,stars);r.best=Math.max(r.best,acc);r.plays++;r.last=Date.now();
   gainXP(newStars*XP.star);
-  const opened=UNITS.find((u,i)=>!before[i]&&unitOpen(u)&&u.game==='shooter')||UNITS.find((u,i)=>!before[i]&&unitOpen(u))||null;
   save();
-  return {acc,stars,newStars,best:r.stars,opened,passed:!st.boss||stars>=1};
+  return {acc,stars,newStars,best:r.stars,passed:!st.boss||stars>=1};
 }
 // Settings for this run only: never written to ST.
 const CFG=()=>sess&&sess.cfg||null;
@@ -1327,13 +1331,11 @@ function endRun(){
   let nxt=null;
   if(st){
     const res=completeStep(st,sess.correct,sess.answered);
-    nxt=STEPS[STEPS.indexOf(st)+1];if(nxt&&!stepOpen(nxt))nxt=null;
+    nxt=STEPS[STEPS.indexOf(st)+1]||null;
     const sts=[0,1,2].map(i=>i<res.stars?'★':'<span class="off">★</span>').join('');
-    let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para passar pelo chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
-    if(res.opened)msg='<b style="color:var(--yl)">'+esc(res.opened.title)+' aberta: '+esc(res.opened.name)+'!</b>';
+    let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para vencer o chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
     top=`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — ${msg}${res.best>res.stars?' Melhor: '+'★'.repeat(res.best):''}</p>`;
     foot=`<p class="sub">${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP <b style="color:var(--ok)">+${sess.xp}</b></p>`;
-    if(res.opened){toast(res.opened.title+' aberta!','gold');sfx('unlock')}
   }
   $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent='Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
   $('#again').textContent=st?'Repetir':'Jogar de novo';
@@ -1750,8 +1752,8 @@ document.addEventListener('click',e=>{
   if(back){sfx('ui');showScreen(back.dataset.back||backTo)}
   if(act){sfx('ui');if(act.dataset.act==='export')exportProgress();else if(act.dataset.act==='import')$('#impfile').click()}
 });
-/* ---------- Revisão de hoje: everything due, from units you have opened ---------- */
-const openForms=game=>UNITS.filter(u=>u.game===game&&unitOpen(u)).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
+/* ---------- Revisão de hoje: everything due (all units are open) ---------- */
+const openForms=game=>UNITS.filter(u=>u.game===game).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
 const dueForms=game=>openForms(game).filter(memDue).sort((a,b)=>fs(a).m.due-fs(b).m.due);
 function reviewPool(game){
   const due=dueForms(game).slice(0,12);
@@ -1769,8 +1771,8 @@ function renderReview(){
 $('#revbtn').onclick=()=>{sfx('ui');showScreen('review')};
 /* ---------- trail screen ---------- */
 /* The trail is drawn as a long space map: sectors, a planet (or cargo station) per unit, the steps as
-   beacons along a hyperspace lane, a mothership on each boss, hex fog over what is still locked, and
-   your ship on the focused step. All of it is drawn once per visit; only the ship and a few stars move. */
+   beacons along a hyperspace lane, a mothership on each boss, a glow on the recommended planet, and
+   your ship on the focused step. Nothing is locked. All of it is drawn once per visit; only the ship and a few stars move. */
 const MAP_H=520,MAP_MID=255,STEP_DX=114;
 function mapRand(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)/2147483646}}
 function trailLayout(){
@@ -1787,15 +1789,14 @@ function trailLayout(){
     const x1=L.nodes[last.steps[last.steps.length-1].id].x+80;return {...sc,x0,x1}});
   return L;
 }
-function planetSVG(u,x,y,dim){
-  const o=dim?' opacity=".55"':'';
+function planetSVG(u,x,y){
+  const o='';
   if(u.game==='objects')return `<g transform="translate(${x-46} ${y-30})"${o}><rect x="2" y="26" width="30" height="16" rx="2" fill="#3d7bd9"/><rect x="60" y="26" width="30" height="16" rx="2" fill="#3d7bd9"/><rect x="30" y="32" width="32" height="5" fill="#c6d4ee"/><polygon points="34,12 58,12 68,32 58,52 34,52 24,32" fill="#dfe6f5"/><polygon points="34,12 58,12 63,22 29,22" fill="#ffffff"/><circle cx="46" cy="34" r="8" fill="#ff9d3c"/><rect x="44" y="0" width="4" height="12" fill="#c6d4ee"/><circle cx="46" cy="1" r="3.5" fill="#ffd23f"/></g>`;
   const L=u.look||{color:'#7a7ab8',shade:'#55558a',light:'#c8c8ee'};
   const ring=L.ring?`<ellipse cx="${x}" cy="${y+3}" rx="72" ry="15" fill="none" stroke="${L.ring}" stroke-width="6" opacity=".9"/>`:'';
   const front=L.ring?`<path d="M${x-72} ${y+3} A72 15 0 0 0 ${x+72} ${y+3}" fill="none" stroke="${L.ring}" stroke-width="6"/>`:'';
   return `<g${o}>${ring}<circle cx="${x}" cy="${y}" r="46" fill="${L.color}"/><path d="M${x} ${y-46} A46 46 0 0 1 ${x} ${y+46} A32 46 0 0 0 ${x} ${y-46} Z" fill="${L.shade}"/><circle cx="${x-15}" cy="${y-15}" r="10" fill="${L.light}"/><circle cx="${x+14}" cy="${y+18}" r="6" fill="${L.shade}"/><circle cx="${x-20}" cy="${y+20}" r="3.5" fill="${L.shade}"/>${front}</g>`;
 }
-let fogLastX=null;
 function renderTrail(){
   const R=rankOf(S.player.xp);
   $('#rankname').textContent=R.r.name;
@@ -1804,7 +1805,9 @@ function renderTrail(){
   const due=dueForms('objects').length+dueForms('shooter').length;
   $('#revinfo').textContent=due?due+' para revisar':'em dia ✓';$('#revbtn').classList.toggle('main',due>0);
   $('#starsum').textContent=STEPS.reduce((a,st)=>a+starsOf(st),0)+' / '+STEPS.length*3;
-  const cur=curStep(),L=trailLayout(),rnd_=mapRand(7),low=ST.quality==='low';
+  const rec=recommend(),cur=rec.step,L=trailLayout(),rnd_=mapRand(7),low=ST.quality==='low';
+  $('#revbtn').classList.toggle('reco',rec.kind==='review');
+  $('#playinfo').textContent=rec.kind==='review'?'Revisão · '+rec.n+' '+(rec.game==='objects'?'palavras':'estruturas'):cur.unit.title+' · '+cur.name;
   document.body.classList.toggle('lowfx',low);
   const H=MAP_H,W=L.W,g=[];
   // sectors: soft regions with their own scenery
@@ -1825,40 +1828,39 @@ function renderTrail(){
   g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#ffe08a" stroke-opacity=".18" stroke-width="16" stroke-linejoin="round"/>`);
   g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-dasharray="12 10" stroke-linejoin="round"/>`);
   // planets / stations, and a mothership under each boss
-  for(const u of UNITS){const P=L.units[u.id];g.push(planetSVG(u,P.x,P.y,!unitOpen(u)))}
+  if(rec.kind==='step'){const P=L.units[cur.unit.id],c=cur.unit.look?cur.unit.look.light:'#9fe8ff';
+    g.push(`<circle class="glow" cx="${P.x}" cy="${P.y}" r="70" fill="${c}" opacity=".16"/><circle class="glow" cx="${P.x}" cy="${P.y}" r="60" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>`)}
+  for(const u of UNITS){const P=L.units[u.id];g.push(planetSVG(u,P.x,P.y))}
   for(const st of STEPS)if(st.boss){const N=L.nodes[st.id];g.push(`<ellipse cx="${N.x}" cy="${N.y+12}" rx="62" ry="18" fill="#ff4fd8"/><ellipse cx="${N.x}" cy="${N.y+17}" rx="48" ry="9" fill="#c0259e"/>${[-44,-22,22,44].map(d=>`<circle cx="${N.x+d}" cy="${N.y+15}" r="3.5" fill="#fff6a8"/>`).join('')}`)}
   // unit tags and step beacons (real buttons, in path order, so keyboard / controller / screen readers walk the path)
   const html=[];
   for(const u of UNITS){
-    const P=L.units[u.id],open=unitOpen(u),got=u.steps.reduce((a,st)=>a+starsOf(st),0);
+    const P=L.units[u.id],got=u.steps.reduce((a,st)=>a+starsOf(st),0);
     const top=P.y>MAP_MID?P.y-46-76:P.y+60;
-    html.push(`<div class="unit-h${open?'':' lock'}" style="left:${P.x-90}px;top:${top}px"><b>${esc(u.title.toUpperCase())}${open?'':' · 🔒'}</b><span>${esc(u.name)}</span><div class="us">★ ${got}/${u.steps.length*3}</div></div>`);
+    html.push(`<div class="unit-h" style="left:${P.x-90}px;top:${top}px"><b>${esc(u.title.toUpperCase())}${u.cefr?' · '+u.cefr:''}</b><span>${esc(u.name)}</span><div class="us">★ ${got}/${u.steps.length*3}</div></div>`);
     for(const st of u.steps){
-      const N=L.nodes[st.id],op=stepOpen(st),dn=stepDone(st),r=srec(st);
-      const cls=['node',op?'open':'lock',dn?'done':'',st===cur?'cur':'',st.boss?'boss':''].join(' ');
+      const N=L.nodes[st.id],dn=stepDone(st),r=srec(st);
+      const cls=['node','open',dn?'done':'',st===cur?'cur':'',st.boss?'boss':''].join(' ');
       const stars=dn?'★'.repeat(r.stars)+'<span style="color:#3b3890">'+'★'.repeat(3-r.stars)+'</span>':'';
-      html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(op?'':' (bloqueado)'))}"><span class="dot">${op?st.icon:'🔒'}</span><span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${op?(st===cur?'próximo':'aberto'):'bloqueado'}</small>`}</span></button>`);
+      html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(st===cur?' (recomendado)':''))}"><span class="dot">${st.icon}</span><span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
     }
   }
   for(const sc of L.sectors)html.push(`<div class="sector-name" style="left:${sc.x0+30}px">${esc(sc.name)}</div>`);
-  // hex fog over everything still locked; it slides back when a sector opens
-  const firstLocked=UNITS.find(u=>!unitOpen(u)),fogX=firstLocked?L.units[firstLocked.id].x-110:W;
-  html.push(`<div id="fog" style="left:${fogLastX!=null&&fogLastX<W?fogLastX:fogX}px"><svg><defs><pattern id="hexfog" width="52" height="90" patternUnits="userSpaceOnUse"><polygon points="26,0 52,15 52,45 26,60 0,45 0,15" fill="#1d1a46" stroke="#3a3680" stroke-width="2"/><polygon points="0,45 26,60 26,90 0,105 -26,90 -26,60" fill="#17153a" stroke="#3a3680" stroke-width="2"/><polygon points="52,45 78,60 78,90 52,105 26,90 26,60" fill="#17153a" stroke="#3a3680" stroke-width="2"/><polygon points="0,-45 26,-30 26,0 0,15 -26,0 -26,-30" fill="#17153a" stroke="#3a3680" stroke-width="2"/><polygon points="52,-45 78,-30 78,0 52,15 26,0 26,-30" fill="#17153a" stroke="#3a3680" stroke-width="2"/></pattern></defs><rect width="100%" height="100%" fill="#120f30"/><rect width="100%" height="100%" fill="url(#hexfog)" opacity=".92"/></svg></div>`);
   html.push(`<div id="ship"><svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,2 36,34 20,28 4,34" fill="#3ff0ff"/><polygon points="20,2 20,28 4,34" fill="#1fb3c4"/><polygon points="14,31 20,40 26,31" fill="#ff4fd8"/><circle cx="20" cy="17" r="4" fill="#fff"/></svg></div>`);
   const path=$('#path');path.style.width=W+'px';
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
-  if(fogX!==fogLastX){const f=$('#fog');requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=fogX+'px'}));fogLastX=fogX}
   mapLayout=L;moveShip(cur?cur.id:null,true);
   $$('#path [data-step]').forEach(b=>{b.onclick=()=>{if(!mapDragged)openStep(STEP[b.dataset.step])};b.addEventListener('focus',()=>moveShip(b.dataset.step))});
 }
 let mapLayout=null,mapDragged=false;
+const REDUCED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 // the ship flies to the focused step and the map follows it
 function moveShip(id,instant){
   const N=id&&mapLayout&&mapLayout.nodes[id],sh=$('#ship');if(!N||!sh)return;
   if(instant)sh.style.transition='none';
   sh.style.left=(N.x-20)+'px';sh.style.top=(N.y-(STEP[id].boss?36:32)-40)+'px';
   if(instant){sh.offsetWidth;sh.style.transition=''}
-  const m=$('#map');m.scrollTo({left:Math.max(0,N.x-m.clientWidth/2),behavior:instant||ST.quality==='low'?'auto':'smooth'});
+  const m=$('#map');m.scrollTo({left:Math.max(0,N.x-m.clientWidth/2),behavior:instant||ST.quality==='low'||REDUCED()?'auto':'smooth'});
 }
 (()=>{ // mouse: wheel scrolls sideways, drag pans (touch scrolls natively)
   const m=$('#map');let d=null;
@@ -1870,7 +1872,6 @@ function moveShip(id,instant){
 let cardStep=null;
 function openStep(st){
   sfx('ui');
-  if(!stepOpen(st)){toast(unitOpen(st.unit)?'Termine o passo anterior para abrir este.':'Passe pelo chefe da unidade anterior para abrir esta.');return}
   cardStep=st;const r=srec(st);
   $('#sc-ico').textContent=st.icon;
   $('#sc-title').textContent=st.unit.title+' · '+st.name;
@@ -1880,6 +1881,9 @@ function openStep(st){
   showScreen('step');
 }
 $('#sc-go').onclick=()=>{if(cardStep)startRun('step',cardStep.id)};
+// Jogar: one tap starts the recommendation
+function playRecommended(){const r=recommend();sfx('ui');if(r.kind==='review')startRun('review',r.game);else startRun('step',r.step.id)}
+$('#playbtn').onclick=playRecommended;
 function fmtTime(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'min':m+'min '+(s%60)+'s'}
 function renderMenu(){
   const u=S.unlocked,L=LEVELS[u-1];
@@ -1893,8 +1897,7 @@ function boxDots(b){return '●'.repeat(b)+'○'.repeat(5-b)}
 function renderLevels(){
   $('#lvlgrid').innerHTML=LEVELS.map(L=>{
     const lf=levelForms(L.n),m=lf.filter(isMastered).length,prog=Math.round(lf.reduce((a,f)=>a+fs(f).box,0)/(lf.length*5)*100);
-    const locked=L.n>S.unlocked;
-    return `<button class="btn lvl" data-lvl="${L.n}"><span style="font-family:Orbitron;font-size:15px;color:var(--cy)">NÍVEL ${L.n}${locked?' · bloqueado':''}</span><span>${esc(L.name)}</span><div class="meter"><i style="width:${prog}%"></i></div><small>${m}/${lf.length} dominadas</small></button>`}).join('');
+    return `<button class="btn lvl" data-lvl="${L.n}"><span style="font-family:Orbitron;font-size:15px;color:var(--cy)">NÍVEL ${L.n}</span><span>${esc(L.name)}</span><div class="meter"><i style="width:${prog}%"></i></div><small>${m}/${lf.length} dominadas</small></button>`}).join('');
   $$('#lvlgrid [data-lvl]').forEach(b=>b.onclick=()=>startRun('level',+b.dataset.lvl));
 }
 function renderCustom(){
@@ -1992,8 +1995,8 @@ fit();showScreen('trail');requestAnimationFrame(loop);
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
-  OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,unitReached,
-  UNITS,STEPS,STEP,stepOpen,unitOpen,stepPool,completeStep,rankOf,curStep,answer,showScreen,quitRun,importText,get ST(){return ST},TTS};
+  OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
+  UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,get ST(){return ST},TTS};
 }
 </script>
 </body>

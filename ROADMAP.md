@@ -111,7 +111,7 @@ field, it bumps the version with a migration and a fixture, per CLAUDE.md. Every
 and touch; menus fit a portrait phone; `Gráficos: Leves` and reduced motion (`prefers-reduced-motion`)
 turn animations off.
 
-### H1 — No locks + one recommended session 🔜
+### H1 — No locks + one recommended session ✅
 Logic only, on today's A4 map.
 - Every unit and step is open from the start; hex fog removed; the step card no longer says "locked".
   Bosses still give stars and XP but open nothing. Free-practice level select: all levels open.
@@ -121,11 +121,13 @@ Logic only, on today's A4 map.
   recently (from the log); 3) else the first planet in learning order with steps not yet passed. The
   recommended planet / step glows; a Jogar button in the map header starts it.
 - Topics get a level badge in `content/trail.js` (`cefr: 'A1' | 'A2' | 'B1'`).
+- Done 2026-11-28 with two owner changes: badges A1 = u0, u1–u6, c2, c3; A2 = u7, u8 (no B1 content yet);
+  rule 3 skips units whose forms are all mastered or in memory.
 Acceptance: a fresh save can start any step; an existing v4 save keeps every star, XP and memory value;
 Jogar starts a sensible step for a new player, a player with due reviews and a mid-unit player;
 `test_trail.py` gating tests replaced by "everything open" + recommendation tests; all tests pass.
 
-### H2 — Free-planet map ⏳
+### H2 — Free-planet map 🔜
 Rework A4's layout, keep its art.
 - No lane, no beacons on a path. Planets placed by level: A1 close to home, A2 further, B1 at the frontier
   (the existing sector looks mark the bands). Each planet shows its name, level badge and total stars.
