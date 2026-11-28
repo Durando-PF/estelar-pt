@@ -42,12 +42,14 @@ each built around one way of using language. Details: GAME_DESIGN.md. Coverage: 
 This replaces the trail-of-locked-units direction (A) and the old minigame list (C Navigation, D Comms,
 E Cargo run, F Battle replay).
 
-## Order (decided 2026-11-27)
+## Order (updated 2026-11-28, after the second audit)
 
-**M2 (maintenance) → H1 → H2 → H3 → H4 (hub + free-planet map) → C1 (Estação prototype) → S (shooter
+**M2 → H1 → M3 (audit fixes) → C1 (Estação prototype) → H2 → H3 → H4 (map, hub, streamline) → S (shooter
 content) → C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
 
-- C1 comes before S (owner, 2026-11-27): "is following shouted orders fun?" is the biggest open question,
+- C1 moved ahead of H2–H4 (owner, 2026-11-28, on the audit's advice, N5): Jogar already gives one tap to
+  play, and "is Estação fun?" matters more than the map's look. The hub (H3) can then launch a real Estação.
+- C1 also comes before S (owner, 2026-11-27): "is following shouted orders fun?" is the biggest open question,
   and S is cheap content that can wait. If C1 disappoints, R (Reflexo) moves up and C2–C7 wait.
 - Approved: M2, H1–H4, S, C. R, T and AL are promising, confirmed one at a time after the previous game is
   play-tested. R moves up if the Estação prototype (C1) disappoints; T and AL may swap.
@@ -103,6 +105,23 @@ code (`shootHeld`, `fpsAcc/fpsN`, `#fps`, the never-true pod branch, the `speech
 `endRun`), the duplicate `#toasts` div (there was only one). No gameplay or save-format change. Acceptance: all tests pass;
 a forced `localStorage` write failure shows the toast once and play continues.
 
+## M3 — Audit fixes (2026-11-28 audit) 🔜
+From `AUDIT_2026-11-28.md` (project file) plus the owner's iPhone test. No save-format change expected.
+- **N1:** a right answer given while a hint shows the answer's parts doesn't count toward an item leaving
+  "learning"; "known" (what Jogar skips) needs at least one real, on-time review a day or more later.
+- **N2:** memory is the one source of truth for "known" and "due"; the box model stays only for hint tiers
+  and the campaign. Write the rule in LEARNING_DESIGN. The "Dominado ✓" toast follows memory.
+- **N3:** the iPhone hint says to play from the Home Screen icon (Safari tabs may forget progress after a
+  week away); the Painel shows "último backup: N dias", with a gentle reminder after 7 days.
+- **N6:** Revisão is recommended on the total due count across both games; rule 3 prefers units after the
+  last one played, then earlier ones.
+- **iPhone stutter:** about 0.25 s pauses when collecting bubbles or moving fast (owner, real iPhone).
+  Measure first (one save per answer is a suspect); fix the cause.
+Acceptance: two hinted right answers never make a unit "known" (test); the toast and the Memória column
+agree; the backup line shows; the stutter is gone on the owner's iPhone; all tests pass.
+(Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space
+around the portrait map is left for H2.)
+
 ## H — Hub + free-planet map (4 slices)
 
 No save-format change is expected in H1–H4: locks, the recommendation and the layout are all derived from
@@ -127,7 +146,7 @@ Acceptance: a fresh save can start any step; an existing v4 save keeps every sta
 Jogar starts a sensible step for a new player, a player with due reviews and a mid-unit player;
 `test_trail.py` gating tests replaced by "everything open" + recommendation tests; all tests pass.
 
-### H2 — Free-planet map 🔜
+### H2 — Free-planet map ⏳ (after C1)
 Rework A4's layout, keep its art.
 - No lane, no beacons on a path. Planets placed by level: A1 close to home, A2 further, B1 at the frontier
   (the existing sector looks mark the bands). Each planet shows its name, level badge and total stars.
@@ -137,6 +156,7 @@ Rework A4's layout, keep its art.
 - Keyboard / D-pad move between planets by direction; A / Enter opens the panel, B / Esc closes.
   Portrait phone: the map becomes a list grouped by level.
 - Empty bands (no B1 content yet) show the band, not fake planets.
+- Portrait: use the whole screen (today's map is a narrow band with empty space above and below).
 Acceptance: every planet and step reachable by mouse, touch, keyboard and controller; no planet cut off on
 iPhone portrait or landscape; drawn once per visit (no per-frame map work); all tests pass.
 
@@ -167,7 +187,7 @@ New planets, mostly new rows in content files:
 Each is a planet on the map with its level badge. Where a topic needs a new question generator, that is
 the only code change, and it is kept small. Acceptance: content tests cover every new row; all tests pass.
 
-## C — Game 2: Estação ⏳ (approved; C1 right after H4, C2–C7 after S)
+## C — Game 2: Estação ⏳ (approved; C1 right after M3, C2–C7 after S)
 Overcooked-inspired: a computer crewmate shouts orders in Portuguese; you move around a small station and
 carry them out (*Leva essa caixa pra lá!*, *Pega aquilo atrás de você!*). The crewmate is visible and moves,
 so este / esse / aquele and aqui / aí / ali / lá depend on the speaker (fixes E7). Wrong actions visibly do

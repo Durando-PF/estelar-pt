@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-11-28 — Decision: audit fixes, then Estação prototype before the map
+
+Second project audit (`AUDIT_2026-11-28.md`, project file): healthy with minor concerns; main finding N1
+(an item counts as known after two quick, possibly hinted right answers, and Jogar skips its unit).
+Owner's iPhone test: works; ~0.25 s stutter when collecting bubbles or moving fast; the status bar does not
+cover the portrait header; the portrait map leaves much of the screen empty.
+**Decisions:** new milestone M3 (N1, N2, N3 a/b, N6, the stutter). Then C1 (Estação prototype) before H2–H4
+(audit N5). Order: M3 → C1 → H2 → H3 → H4 → S → C2–C7 → R → T → AL → B.
+The stale `maintenance/audit-fixes` branch is to be deleted by the owner on GitHub (sessions can't delete branches).
+
 ## 2026-11-28 — H1: No locks + one recommended session
 
 Logic on today's A4 map; no save-format change (everything is derived from `trail.steps`, `forms`, memory and the
