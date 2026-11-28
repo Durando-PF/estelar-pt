@@ -103,10 +103,20 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 
 - Per form: attempts, correct, a box 0–5 (+1 right, −2 wrong), last 20 results, response time.
 - Confusions: `expected>chosen` counts; confused words are offered first as distractors.
-- Mastered = box ≥ 4, ≥ 8 attempts, last-8 accuracy ≥ 85 %.
-- Ready (for unlock) = box ≥ 3 and ≥ 5 attempts. A level unlocks when all its forms are ready.
-  (Campaign only; the planet map has no locks from H1 on.)
-- Selection weight rises with low box, recent errors and confusions; mastered forms keep weight 0.35.
+- **One rule for "known" (M3, audit N2): spaced-repetition memory is the single source of truth for "known"
+  and "due".** A form or word is *known* when it survived at least one real, on-time review a day or more after
+  it left learning (`MEM.known`: interval > 1 day). This one rule drives Jogar's "skip known units", the
+  "Dominado ✓" toast, the Painel's *Dominadas* list, the boss step's extra weak forms, Treinar pontos fracos and
+  the smaller XP for known items. *Due* = memory says it is time for a review (Revisão de hoje).
+- **Hinted answers (M3, audit N1):** a right answer given while the answer is on screen doesn't count toward
+  memory (no streak, no growth; stats and box still update): fill-the-gap at hint tier 0 (`em + essa`, or the
+  gloss), Carga orders while the English word shows, and every question in an Aprender step. A wrong answer counts
+  the same, hinted or not. Writing (Carga) is recall and always counts.
+- The box (0–5) stays for: hint tiers, the campaign (Ready for unlock = box ≥ 3 and ≥ 5 attempts; a level
+  unlocks when all its forms are ready; campaign level cards) and the base selection weight (how weak a form is),
+  which memory's factor then scales (due → often, safely in memory → rarely). `isMastered` (box ≥ 4, ≥ 8
+  attempts, last-8 ≥ 85 %) is kept only there, never as "known".
+- Selection weight rises with low box, recent errors and confusions; box-mastered forms keep weight 0.35.
 
 ## Known educational issues (audit, Nov 2026)
 
@@ -114,7 +124,7 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 |---|---|---|---|
 | E1 | Hitting a wrong object by stray fire or flying over it counts as a language error | inflates errors, punishes aim | ✅ M1: blocked shots and bumps are `aim` (see heuristic below) |
 | E2 | Timeouts count as language errors | same | ✅ M1: logged as `timeout`, no mastery change |
-| E3 | No timestamps → no retention across sessions; a level can unlock in one sitting | allows bypass by cramming | spaced repetition (A3) adds dates and intervals; ≥ 2 days to master is Later (smart review). Boss gating is removed in H1 (no locks), so cramming is no longer a bypass risk, only a measurement one |
+| E3 | No timestamps → no retention across sessions; a level can unlock in one sitting | allows bypass by cramming | spaced repetition (A3) adds dates and intervals. Boss gating is removed in H1 (no locks), so cramming is no longer a bypass risk, only a measurement one. ✅ M3: "known" needs one real review a day or more later, and hinted right answers don't count, so one sitting can no longer make a unit known (and Jogar skip it) |
 | E4 | Reading vs listening not recorded | dashboard can't show it; can't target listening | ✅ M1: logged per attempt; Ouvir steps (A) measure listening; the listening layer across games extends it; dashboard view still to do |
 | E5 | Response time includes flying time on "touch" orders | RT not a clean comprehension signal | record decision time (first move toward a target) separately (Later) |
 | E6 | Sentence context not tracked | can't tell if a form is known only in one frame | log frame id per attempt; reward variety (Later) |

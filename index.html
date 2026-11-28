@@ -217,6 +217,7 @@ button,select,input,label{touch-action:manipulation}
 #rotate h2{font-family:Orbitron,sans-serif;color:var(--cy);font-size:30px;margin:0}
 #rotate p{color:var(--dim);font-size:20px;margin:0;max-width:440px}
 #mobhint{margin-top:10px;color:var(--yl);font-size:15px}
+#bkline{margin:0 0 10px}#bkline.bkdue{color:var(--yl)}
 /* ---- portrait phone: menus re-flow into a narrow column ---- */
 .portrait .screen{padding:22px 22px 30px}
 .portrait .screen h1{font-size:40px}
@@ -398,10 +399,11 @@ button,select,input,label{touch-action:manipulation}
       <p><b>Phone / tablet:</b> hold it sideways. Drag anywhere to fly (the ship follows your finger), hold <b>ATIRAR</b> to shoot, tap a highlighted message to continue. ⏸ pauses, 🔊 repeats, ⛶ goes full screen.</p>
       <p>Xbox controller: left stick / D-pad move · <span class="kbd">A</span> shoot · <span class="kbd">Y</span> hear again · <span class="kbd">B</span> skip · <span class="kbd">Start</span> pause. D-pad and A also work in menus.</p>
       <h3>Adaptive learning</h3>
-      <p>Every word form is tracked separately: accuracy, response time, and which words you mix it up with. Weak forms come back more often; a form only counts as mastered after many answers with high recent accuracy, and mastered forms still return now and then for review.</p>
+      <p>Every word form is tracked separately: accuracy, response time, and which words you mix it up with. Weak forms come back more often; a form only counts as mastered once you get it right again in a review a day or more later (answers given while a hint shows the answer don't count toward that), and mastered forms still return now and then for review.</p>
       <h3>The trail</h3>
       <p>The home screen is a trail of units. Each unit has short steps: <b>Aprender</b> (with hints), <b>Praticar</b>, <b>Ouvir</b> (listening only), <b>Revisar</b> (your weakest words) and the <b>Chefe</b> (no hints). Everything is open: play any step, in any order. 70 / 85 / 95 % right on the first try gives ★ / ★★ / ★★★. <b>Jogar</b> starts the step suggested for you (or today's review when enough words are due); the suggested planet glows. Right answers give XP and raise your rank.</p>
-      <p>Your progress is saved in this browser only. Use <b>Exportar / Importar progresso</b> (Prática livre or Painel) to back it up or move it to another device.</p>
+      <p>Your progress is saved in this browser only. Use <b>Exportar / Importar progresso</b> (Prática livre or Painel) to back it up or move it to another device. The Painel shows when you last exported.</p>
+      <p><b>iPhone:</b> play from the Home Screen icon (Share → Add to Home Screen). In a Safari tab, Safari may erase the progress after 7 days without opening the game. Safari and the icon keep <i>separate</i> progress: export in one and import in the other to move it.</p>
     </div>
   </div>
   <div class="row" style="margin-top:12px"><button class="btn" data-back>Voltar</button></div>
@@ -550,16 +552,16 @@ function pickForm(pool){
 }
 const MEM=window.EstelarMemory;
 const memDue=f=>MEM.isDue(fs(f).m,Date.now());
-function record(f,ok,rt,chosen){
-  const r=fs(f),wasM=isMastered(f);
-  r.m=MEM.review(r.m,ok,Date.now()); // spaced repetition: only Portuguese answers get here
+function record(f,ok,rt,chosen,hinted){
+  const r=fs(f),wasK=knownForm(f);
+  r.m=MEM.review(r.m,ok,Date.now(),hinted); // spaced repetition: only Portuguese answers get here; a hinted right answer doesn't count
   r.att++;r.hist.push(ok?1:0);if(r.hist.length>20)r.hist.shift();
   r.rtSum+=rt;r.rtN++;
   if(ok){r.cor++;r.box=Math.min(5,r.box+1)}
   else{r.box=Math.max(0,r.box-2);if(chosen&&chosen!==f)S.conf[f+'>'+chosen]=(S.conf[f+'>'+chosen]||0)+1}
   S.answered++;S.correct+=ok?1:0;S.rtSum+=rt;S.rtN++;
   const d=dayRec();d.q++;d.c+=ok?1:0;
-  if(!wasM&&isMastered(f)){toast('Dominado: '+cap(formLabel(f))+' ✓','gold')}
+  if(!wasK&&knownForm(f)){toast('Dominado: '+cap(formLabel(f))+' ✓','gold')} // known = memory (N2), same as the Memória column
   checkUnlock();save();
 }
 
@@ -581,8 +583,10 @@ const srec=st=>S.trail.steps[st.id]||null;
 const starsOf=st=>{const r=srec(st);return r?r.stars:0};
 const stepDone=st=>{const r=srec(st);return !!(r&&r.plays>0)};
 // Nothing is locked (H1): every unit and step is open. Pacing comes from recommend() and the level badges.
-// A form is known when it is mastered or already in spaced-repetition memory (reads S.forms without adding entries).
-const knownForm=f=>{const r=S.forms[f];return !!r&&(isMastered(f)||!!(r.m&&r.m.ivl>0))};
+// A form is known when spaced-repetition memory says so: it survived at least one real review a day or more
+// later (MEM.known). Memory is the one source of truth for "known" and "due"; the box only drives hint tiers
+// and the campaign. Reads S.forms without adding entries.
+const knownForm=f=>{const r=S.forms[f];return !!r&&MEM.known(r.m)};
 const unitKnown=u=>u.forms.length>0&&u.forms.every(knownForm);
 // The unit played most recently: the newest step answer in the log, or the newest finished step.
 function lastUnit(){
@@ -592,18 +596,21 @@ function lastUnit(){
   return u;
 }
 // The step to play next: 2) the next unplayed step of the unit played most recently; 3) else the first step
-// without a star in the first unit (learning order) that has one, skipping units whose forms are all known;
-// else the step with the fewest stars.
+// without a star in a unit that isn't all known, looking first at the units after the one played most recently
+// (learning order), then wrapping round to earlier ones; else the step with the fewest stars.
 function nextStep(){
   const L=lastUnit(),inL=L&&L.steps.find(st=>!stepDone(st));if(inL)return inL;
-  for(const u of UNITS){if(unitKnown(u))continue;const st=u.steps.find(st=>starsOf(st)<1);if(st)return st}
+  const from=L?L.i+1:0,order=UNITS.slice(from).concat(UNITS.slice(0,from));
+  for(const u of order){if(unitKnown(u))continue;const st=u.steps.find(st=>starsOf(st)<1);if(st)return st}
   return STEPS.reduce((a,st)=>starsOf(st)<starsOf(a)?st:a,STEPS[0]);
 }
-// What Jogar starts: 1) Revisão de hoje when one game has at least RECO.reviewDue items due (the game with more), else nextStep().
+// What Jogar starts: 1) Revisão de hoje when at least RECO.reviewDue items are due across both games (one Revisão
+// is one game: the one with more due; a tie goes to the game played most recently), else nextStep().
 function recommend(){
-  const n={objects:dueForms('objects').length,shooter:dueForms('shooter').length},g=n.objects>=n.shooter?'objects':'shooter';
+  const n={objects:dueForms('objects').length,shooter:dueForms('shooter').length},L=lastUnit();
+  const g=n.objects!==n.shooter?(n.objects>n.shooter?'objects':'shooter'):(L?L.game:'objects');
   const step=nextStep();
-  return n[g]>=RECO.reviewDue?{kind:'review',game:g,n:n[g],step}:{kind:'step',step};
+  return n.objects+n.shooter>=RECO.reviewDue?{kind:'review',game:g,n:n[g],step}:{kind:'step',step};
 }
 const curStep=nextStep;
 const starsFor=acc=>STARS.filter(t=>acc>=t).length;
@@ -624,7 +631,7 @@ function stepPool(st){
   }
   if(st.pool==='boss'){
     const own=st.forms.slice();
-    const earlier=unitForms(st.unit.i,st.unit.game).filter(f=>!own.includes(f)&&fs(f).att>0&&!isMastered(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
+    const earlier=unitForms(st.unit.i,st.unit.game).filter(f=>!own.includes(f)&&fs(f).att>0&&!knownForm(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
     return own.concat(earlier);
   }
   if(st.unit.game==='objects'&&st.type!=='aprender'){ // due words from earlier cargo units ride along
@@ -701,7 +708,10 @@ function genComp(f){
   const options=shuffle([f,...opts]);
   const xs=options.length===3?[330,640,950]:[250,505,775,1030];
   const objs=options.map((w,i)=>({kind:pick(['pod','pod','asteroid']),color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''?cap(w):w,word:w,isT:w===f,fit:w,desc:cap(w),y:340+(i%2)*26}));
-  return {...extra,type:'comp',f,parts,ans:f,en,note,key,hint,scene:{act:'shoot',zones:false,objs,need:1}};
+  // hinted: the hint shows the answer's parts / gloss (tier 0), or the step gives hints (Aprender). Such a right
+  // answer updates stats but doesn't count toward memory (js/memory.js).
+  const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
+  return {...extra,type:'comp',f,parts,ans:f,en,note,key,hint,hinted,scene:{act:'shoot',zones:false,objs,need:1}};
 }
 function zonesAvail(pool){const z=new Set();pool.forEach(x=>{const F=FORMS[x];if(F.b&&BASES[F.b].fam!=='art')z.add(FAMS[BASES[F.b].fam].zone)});return z}
 function canInstr(f,pool){const F=FORMS[f];if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
@@ -792,7 +802,8 @@ function genObj(f){
   const cf=CFG(),tier=tierOf(f);
   const ti=Math.floor(rnd()*OBJC.ORDERS.length),T=OBJC.ORDERS[ti],O=OBJ[f];
   const hint=MODE()==='audio'||(cf&&cf.hint==='none')||(!(cf&&cf.hint==='easy')&&tier>=2)?null:O.en;
-  return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,
+  // hinted when the English word is on screen (it gives the whole answer away) or the step gives hints
+  return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,hinted:!!hint||!!(cf&&cf.hint==='easy'),
     scene:{act:'touch',zones:false,stream:true,objs:[],need:1}};
 }
 function makeQuestion(f,pool,avoid){
@@ -807,6 +818,7 @@ function makeQuestion(f,pool,avoid){
     if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break;
   }
   sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
+  {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true} // Aprender: every question gives hints
   q.full=cap(q.parts[0]+q.ans+q.parts[1]);
   return q;
 }
@@ -1061,7 +1073,7 @@ function startRun(mode,arg){
 function weakest(){
   const tried=ALLFORMS.filter(f=>fs(f).att>0);
   const score=f=>{const r=fs(f);return recentAcc(r,10)*0.7+r.box/5*0.3-Math.min(0.3,confCount(f)/20)};
-  let out=tried.sort((a,b)=>score(a)-score(b)).filter(f=>!isMastered(f)).slice(0,6);
+  let out=tried.sort((a,b)=>score(a)-score(b)).filter(f=>!knownForm(f)).slice(0,6);
   if(out.length<3)out=campaignPool().sort((a,b)=>fs(a).box-fs(b).box).slice(0,6);
   return out;
 }
@@ -1180,8 +1192,8 @@ function resolve(){
   if(first){
     q.recorded=true;const rt=q.firstRt;
     logAttempt(q,'ok',null);
-    const wasM=isMastered(q.f);
-    record(q.f,true,rt,null);
+    const wasM=knownForm(q.f);
+    record(q.f,true,rt,null,q.hinted);
     gainXP(wasM?XP.mastered:XP.correct);
     sess.correct++;sess.answered++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo);sess.rts.push(rt);sess.hist.push(1);
     const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
@@ -1289,7 +1301,7 @@ function writeSubmit(){
   if(!q.recorded){
     q.recorded=true;const rt=Math.round((q.firstRt!=null?q.firstRt:(now()-q.t0)/1000)*100)/100;
     SV.pushLog(S,{t:Date.now(),m:'objects',f:q.f,k:q.key,qt:'write',mod:W_.tiles?'tiles':'typed',r:g.ok?'ok':'language',rt,ch:normW(typed),s:sess.step?sess.step.id:undefined});
-    const wasM=isMastered(q.f);record(q.f,g.ok,rt,g.ok?null:(g.chosen||null));
+    const wasM=knownForm(q.f);record(q.f,g.ok,rt,g.ok?null:(g.chosen||null)); // writing is recall: never hinted
     sess.answered++;sess.rts.push(rt);sess.hist.push(g.ok?1:0);
     if(g.ok){gainXP(wasM?XP.mastered:XP.correct);sess.correct++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo)}
     else{sess.combo=0;sess.missed[q.f]=(sess.missed[q.f]||0)+1;sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key})}
@@ -1737,7 +1749,7 @@ function showScreen(id){
   $$('.screen').forEach(s=>s.classList.add('hidden'));
   if(!id)return;
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
-  if(id==='trail')renderTrail();if(id==='review')renderReview();
+  if(id==='trail'){renderTrail();backupNudge()}if(id==='review')renderReview();
   if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
   if(!IS_TOUCH){const f=el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
   updRotate();
@@ -1890,7 +1902,7 @@ function renderMenu(){
   const lf=levelForms(u),rd=lf.filter(ready).length;
   $('#campinfo').textContent='Nível '+u+' — '+L.name+(u<8?' · '+rd+'/'+lf.length+' prontas para o próximo':'');
   const acc=S.answered?Math.round(S.correct/S.answered*100):0;
-  $('#mobhint').textContent=IS_TOUCH&&!STANDALONE()?(IS_IOS?'📱 Tela cheia no iPhone: Compartilhar → Adicionar à Tela de Início.':'📱 Toque em ⛶ durante o jogo para tela cheia, ou instale: menu ⋮ → Adicionar à tela inicial.'):'';
+  $('#mobhint').textContent=IS_TOUCH&&!STANDALONE()?(IS_IOS?'📱 Jogue pelo ícone (Compartilhar → Adicionar à Tela de Início): tela cheia, e o progresso fica guardado. Numa aba do Safari ele pode sumir após 7 dias sem abrir o jogo. Safari e o ícone têm progresso separado: use Exportar / Importar para levar.':'📱 Toque em ⛶ durante o jogo para tela cheia, ou instale: menu ⋮ → Adicionar à tela inicial.'):'';
   $('#menustats').textContent=S.answered?`${S.answered} respostas · ${acc}% de acerto · ${fmtTime(S.time)} de prática · recorde ${S.highs[0]?S.highs[0].score:0}`:'Primeira vez? Comece pela trilha — ela começa devagar, com dicas e sem limite de tempo.';
 }
 function boxDots(b){return '●'.repeat(b)+'○'.repeat(5-b)}
@@ -1913,29 +1925,42 @@ function memLabel(f){
   if(st==='learning')return '<span class="st-l">aprendendo</span>';
   const d=Math.ceil((r.m.due-Date.now())/MEM.DAY);
   const when=d<=0?'<b style="color:var(--yl)">revisar hoje</b>':'próxima em '+d+(d===1?' dia':' dias');
+  // "em memória" = known (MEM.known), the same rule as the Dominado toast; before its first real review an
+  // item waits as "1ª revisão"
+  if(!MEM.known(r.m))return `<span class="st-l">1ª revisão</span> · ${when}`;
   return `<span class="st-m">${st==='long'?'memória longa':'em memória'}</span> · ${when}`;
+}
+// Last export (backup): days since, or null when never. A gentle reminder after BACKUP_DAYS (N3).
+const BACKUP_DAYS=7;
+const backupAge=()=>S.meta&&S.meta.lastExport?Math.floor((Date.now()-S.meta.lastExport)/864e5):null;
+const backupDue=()=>{const d=backupAge();return d==null?S.answered>=30:d>=BACKUP_DAYS};
+function backupLine(){const d=backupAge();return d==null?'nunca':d===0?'hoje':d===1?'ontem':'há '+d+' dias'}
+let backupTold=false;
+function backupNudge(){ // once per page session, when the map opens and a backup is due
+  if(backupTold||!backupDue())return;backupTold=true;
+  toast(backupAge()==null?'Seu progresso ainda não tem backup — Painel › Exportar progresso.':'Último backup '+backupLine()+' — Painel › Exportar progresso.');
 }
 function renderDash(){
   const acc=S.answered?Math.round(S.correct/S.answered*100):0;
   const avg=S.rtN?(S.rtSum/S.rtN).toFixed(1)+'s':'—';
-  const mastered=ALLFORMS.filter(isMastered);
+  const mastered=ALLFORMS.filter(knownForm);
   const conf=Object.entries(S.conf).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([k,S.daily[k]||{q:0,c:0,t:0}])}
   const maxQ=Math.max(1,...days.map(d=>d[1].q));
   const rows=ALLFORMS.map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
     const st=memLabel(f);
     return `<tr><td><b>${esc(f)}</b> <span style="color:#6f70a3">N${FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
-  $('#dash').innerHTML=`<div class="grid">
+  $('#dash').innerHTML=`<p id="bkline" class="${backupDue()?'bkdue':'sub'}">💾 Último backup: ${backupLine()}${backupDue()?' — exporte para não perder o progresso.':''}</p><div class="grid">
     <div class="card"><div class="big">${fmtTime(S.time)}</div><div class="lab">tempo total de prática</div></div>
     <div class="card"><div class="big">${S.answered}</div><div class="lab">perguntas respondidas · ${acc}% de primeira</div></div>
     <div class="card"><div class="big">${avg}</div><div class="lab">tempo médio de resposta</div></div>
-    <div class="card"><div class="big">${dueForms('objects').length+dueForms('shooter').length}</div><div class="lab">para revisar hoje · ${Object.keys(S.forms).filter(f=>S.forms[f].m&&S.forms[f].m.ivl>0).length} em memória</div></div></div>
+    <div class="card"><div class="big">${dueForms('objects').length+dueForms('shooter').length}</div><div class="lab">para revisar hoje · ${Object.keys(S.forms).filter(f=>MEM.known(S.forms[f].m)).length} em memória</div></div></div>
    <p class="sub" style="margin:8px 0 0">Não contam como erro de português: ${S.events.aim} desvios de mira · ${S.events.timeout} tempos esgotados</p>
    <div class="two" style="margin-top:6px">
     <div><h3>Últimos 14 dias</h3><div class="bars">${days.map(([k,d])=>`<div title="${k}: ${d.q} perguntas, ${Math.round(d.t/60)} min"><span>${d.q||''}</span><i style="height:${d.q/maxQ*90}%"></i>${k.slice(8)}</div>`).join('')}</div>
      <h3>Palavras que você mais confunde</h3>${conf.length?`<table>${conf.map(([k,n])=>{const [a,b]=k.split('>');return `<tr><td>esperado <b>${esc(formLabel(a))}</b></td><td>você escolheu <b style="color:var(--bad)">${esc(formLabel(b))}</b></td><td class="n">×${n}</td></tr>`}).join('')}</table>`:'<p class="sub">Nada ainda.</p>'}</div>
     <div><h3>Recordes</h3>${S.highs.length?`<table>${S.highs.map((h,i)=>`<tr><td class="n">${i+1}.</td><td class="n"><b>${h.score}</b></td><td class="n">${h.acc}%</td><td>${esc(h.mode)}</td><td class="n">${esc(h.date)}</td></tr>`).join('')}</table>`:'<p class="sub">Jogue uma rodada para registrar.</p>'}
-     <h3>Dominadas</h3><p>${mastered.length?mastered.map(esc).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura precisa de várias respostas certas seguidas.</span>'}</p></div>
+     <h3>Dominadas</h3><p>${mastered.length?mastered.map(esc).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura fica dominada quando você acerta de novo numa revisão, um dia ou mais depois.</span>'}</p></div>
    </div>
    <h3>Precisão por estrutura</h3>
    <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Memória</th></tr>${rows}</table>
@@ -1949,13 +1974,13 @@ $('#reset').onclick=()=>{if(!resetArm){resetArm=true;$('#reset').textContent='Te
   const st={...S.settings};S=freshState();S.settings=st;save();location.reload()};
 /* ---------- export / import progress (backup, moving between devices) ---------- */
 function exportProgress(){
-  save();
+  const prev=S.meta.lastExport;S.meta.lastExport=Date.now();save(); // optional field: old saves simply have none
   try{
     const blob=new Blob([SV.exportText(S)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='estelar-progresso-'+today()+'.json';
     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
     toast('Progresso exportado: '+a.download);
-  }catch(e){toast('Não foi possível exportar neste navegador.')}
+  }catch(e){S.meta.lastExport=prev;save();toast('Não foi possível exportar neste navegador.')}
 }
 let pendingImport=null;
 const profLine=x=>`${x.answered} respostas · ${x.answered?Math.round(x.correct/x.answered*100):0}% de acerto · ${fmtTime(x.time)} · ${esc(rankOf(x.player.xp).r.name)} (${x.player.xp} XP) · ${Object.values(x.trail.steps).reduce((a,r)=>a+r.stars,0)} ★`;

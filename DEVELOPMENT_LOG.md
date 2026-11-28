@@ -2,6 +2,79 @@
 
 Newest first.
 
+## 2026-11-28 — M3: audit fixes (N1, N2, N3 a/b, N6) + stutter probe
+
+Plan approved by the owner (hinted Carga orders, the once-per-session backup toast, the live `?perf` probe).
+No save-format change: `S.meta.lastExport` is an optional field like `touchHinted`; old saves read it as "never".
+
+**N1 — hinted answers and "known"** (`js/memory.js`, `index.html`)
+- `review(m, ok, t, hinted)`: a right answer given while the answer is on screen changes only `last` (no streak,
+  no growth). A wrong answer counts the same, hinted or not.
+- `q.hinted` is set for fill-the-gap at hint tier 0 (the parts `em + essa`, or the gloss), Carga orders while the
+  English word shows, and every question in an Aprender step (`hint:'easy'`). Writing (Carga) is recall: never hinted.
+- New `MEM.known(m)` = interval > 1 day, i.e. the item survived one real, on-time review a day or more after it
+  left learning. Effect: a word needs about 6 right answers in Carga before it can graduate (the English hint goes at
+  box 4), and a unit is skipped by Jogar only after a real review on a later day.
+**N2 — one rule for "known":** `knownForm` = `MEM.known`, used by the Jogar skip, the Dominado toast (now when an item
+first becomes known), the Painel's *Dominadas* list and "em memória" count, the Memória column ("1ª revisão" while
+an item waits for its first real review), the boss step's extra weak forms, Treinar pontos fracos and the smaller XP
+for known items. The box stays for hint tiers, the campaign (unlocking, level cards, structure picker) and the base
+practice weight. Rule written in LEARNING_DESIGN ("Current learner model"); E3 updated.
+**Owner's save:** units that were skipped as "known" after quick right answers come back in Jogar until a real
+review passes; nothing is lost (stats, box, memory and stars untouched).
+
+**N6 — recommendation** (`recommend()` / `nextStep()`, comment in `content/trail.js`)
+- Rule 1: Revisão when the *total* due across both games is ≥ `reviewDue` (5). One Revisão is one game: the one with
+  more due; a tie goes to the game of the unit played most recently.
+- Rule 3: units after the one played most recently first, then wrapping round to earlier ones (still skipping known
+  units). So a 0-star step left in unit 1 no longer comes before unit 6 after finishing unit 5.
+
+**N3 — iPhone progress** (`index.html`)
+- (a) iPhone Safari hint (Prática livre) and Como jogar: play from the Home Screen icon; a Safari tab may lose progress
+  after 7 days without opening the game; Safari and the icon keep separate progress (Exportar / Importar to move it).
+- (b) Export stamps `S.meta.lastExport` (restored if the export fails; the exported file carries its own date). Painel:
+  "💾 Último backup: hoje / ontem / há N dias / nunca", in yellow with a short nudge when due. Due = 7+ days, or never
+  exported after 30+ answers. When due, one toast per page session as the map opens ("… Painel › Exportar progresso").
+
+**iPhone stutter (~0.25 s when collecting bubbles or moving fast) — measured, not fixed yet**
+- Chromium profile of a real Carga run with a full save (3,000-entry log, 418 KB): collecting = `answer → resolve →
+  record → save()` + panel/HUD DOM updates; ~0.9 s later the next order is spoken (`speechSynthesis.cancel + speak`).
+  Fast movement = bumps (bounce: sound only) and deliberate-looking touches (wrong answer: save + panel).
+
+  | Chromium | collect handler median / max | of which save | save, empty log |
+  |---|---|---|---|
+  | normal CPU | 5.8 / 14.7 ms | 4.7 ms | 0.2 ms |
+  | CPU 4× slower | 21 / 57 ms | 14.4 ms | 0.4 ms |
+
+  Saving is most of the collect work and grows with the log, but nothing in Chromium comes near 250 ms. No canvas
+  blur (glow is faked), sound and particles are cheap. Safari-only suspects that Chromium can't show: speech start,
+  Safari's `localStorage` write cost, and (in a Safari tab) toolbar resizes re-running `fit()` and resizing the canvas.
+  Playwright's WebKit can't be downloaded in the build environment.
+- **Probe:** `js/perf.js`, loaded first, does nothing unless the address has `?perf`. With it: every frame's gap split
+  into game script vs the rest, and per slow frame (> 50 ms) the saves (ms, KB), speech ms, viewport resizes, canvas
+  size changes, finger moves, panel/toast DOM changes, answers and particles. Small overlay (touches pass through);
+  **Copiar** copies a text report. Checked in a throttled Carga run: it attributes a 150 ms answer frame to a 26 ms
+  save of 418 KB + 13 panel changes, and caught the auto switch to light graphics resizing the canvas.
+- **Next (owner):** open `https://patrickcharlesflynn.com/estelar-pt/?perf` in Safari on the iPhone, play Carga ~2 minutes
+  collecting bubbles and moving fast, tap Copiar, send the text. The fix follows those numbers (M3 stays 🔜).
+  The Home Screen app always opens without `?perf` (manifest `start_url`), so the probe runs in Safari only for now.
+
+**Tests** — ALL PASS (9 suites).
+- `test_memory.py`: hinted answers don't build a streak or graduate (fake clock), a hinted miss still counts, known =
+  one real review; in play, a tier-0 question is hinted and its right answer leaves memory untouched (stats and box
+  move), a tier-1 one counts; a whole Aprender run never makes unit 1's forms known; the Dominado toast fires on the
+  first real review and not for a box-mastered form without memory; Memória column "1ª revisão" vs "em memória"
+  matches *Dominadas*. Checked that these fail with the old game code.
+- `test_trail.py`: known units (memory) skipped, box-only and just-graduated words not known; unit 1 finished → unit 2;
+  unit 5 finished with a 0-star step in unit 1 → unit 6; last unit → wraps to Unidade 0; 4 + 4 due → Revisão, tie →
+  most recent game, more due wins; export records its date (file too); backup line and once-per-session nudge
+  (never / 8 days / 3 days / old save without the field). Checked that the N6 cases fail with the old code.
+- `test_mobile.py`: iPhone Safari user agent → the hint explains the icon and backups.
+- New `test_perf.py`: without `?perf` nothing is wrapped or shown; with it, a 140 ms script frame and a 418 KB save are
+  attributed, the report is complete, Zerar clears, and the game still records answers.
+- Screens checked on iPhone sizes (landscape and portrait): the longer iPhone hint, the Painel backup line, the
+  compact probe overlay during play.
+
 ## 2026-11-28 — Decision: audit fixes, then Estação prototype before the map
 
 Second project audit (`AUDIT_2026-11-28.md`, project file): healthy with minor concerns; main finding N1

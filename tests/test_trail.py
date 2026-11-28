@@ -200,14 +200,16 @@ def main():
         page.evaluate(f"""(() => {{ const E = {E}; for (const id of ['u1-aprender', 'u1-praticar']) E.completeStep(E.STEP[id], 9, 10);
           E.save.answered = 42; E.save.correct = 30; }})()""")
         page.click("#freebtn")
-        before = page.evaluate(f"JSON.stringify({E}.save)")
         with page.expect_download() as dl:
             page.click("#s-menu [data-act=export]")
+        before = page.evaluate(f"JSON.stringify({E}.save)")   # after: exporting stamps meta.lastExport (N3)
+        c.ok(page.evaluate(f"Date.now() - {E}.save.meta.lastExport") < 60000, "export did not record its date")
         path = tmp / dl.value.suggested_filename
         dl.value.save_as(path)
         c.ok(path.name.startswith("estelar-progresso-") and path.suffix == ".json", f"export file name: {path.name}")
         data = json.loads(path.read_text(encoding="utf-8"))
         c.ok(data.get("app") == "estelar-pt" and data["save"]["v"] == 4, "export file format wrong")
+        c.ok(data["save"]["meta"].get("lastExport"), "the exported file should carry its own backup date")
         # wipe, then import the file
         page.evaluate("localStorage.clear()")
         page.reload()
@@ -248,6 +250,37 @@ def main():
         c.ok(page.evaluate(f"{E}.save.answered") == 42, "cancelling the import changed the progress")
         c.ok(not errors, f"JS errors: {errors}")
 
+    # 5b. Backup reminder (N3): the Painel shows the last export; the map nudges once per session when it is
+    #     7+ days old (or never, after 30 answers); a fresh backup or a new player gets no nudge.
+    def nudges(page):
+        return page.evaluate("[...document.querySelectorAll('.toast')].filter(t => t.textContent.includes('Exportar progresso')).length")
+    with game_page() as (page, errors):
+        E = "window.__estelar"
+        page.evaluate(f"{E}.showScreen('dash')")
+        c.ok("Último backup: nunca" in page.inner_text("#bkline") and not page.evaluate("document.getElementById('bkline').classList.contains('bkdue')"),
+             "a new player: backup line should say 'nunca' without the reminder")
+        page.evaluate(f"{E}.showScreen('trail')")
+        c.ok(nudges(page) == 0, "a new player should not be nudged to back up")
+    with game_page() as (page, errors):
+        E = "window.__estelar"
+        page.evaluate(f"(() => {{ const S = {E}.save; S.answered = 40; S.meta.lastExport = Date.now() - 8 * 864e5; }})()")
+        page.evaluate(f"{E}.showScreen('dash')")
+        c.ok("há 8 dias" in page.inner_text("#bkline") and page.evaluate("document.getElementById('bkline').classList.contains('bkdue')"),
+             f"Painel backup line wrong: {page.inner_text('#bkline')}")
+        page.evaluate(f"{E}.showScreen('trail')"); page.evaluate(f"{E}.showScreen('menu')"); page.evaluate(f"{E}.showScreen('trail')")
+        c.ok(nudges(page) == 1, f"an 8-day-old backup should nudge exactly once per session, got {nudges(page)}")
+    with game_page() as (page, errors):
+        E = "window.__estelar"
+        page.evaluate(f"(() => {{ const S = {E}.save; S.answered = 40; S.meta.lastExport = Date.now() - 3 * 864e5; }})()")
+        page.evaluate(f"{E}.showScreen('trail')")
+        c.ok(nudges(page) == 0, "a 3-day-old backup should not nudge")
+        page.evaluate(f"{E}.showScreen('dash')")
+        c.ok("há 3 dias" in page.inner_text("#bkline"), "Painel should show a recent backup's age")
+        page.evaluate(f"(() => {{ const S = {E}.save; delete S.meta.lastExport; S.answered = 40; }})()")   # an old save without the field
+        page.evaluate(f"{E}.showScreen('dash')")
+        c.ok("nunca" in page.inner_text("#bkline"), "a save without lastExport should read as 'never'")
+        c.ok(not errors, f"JS errors: {errors}")
+
     # 6. The recommendation (Jogar): new player, mid-unit player, the most recent unit, due reviews, known units skipped.
     reco_due = None
     with game_page() as (page, errors):
@@ -263,19 +296,30 @@ def main():
           S.log.push({{t: Date.now() + 5000, m: 'shooter', f: 'aquela', k: 'x', qt: 'comp', mod: 'both', r: 'ok', rt: 1, ch: null, s: 'u5-praticar'}});
           out.logged = id();
           S.log.pop();
-          // unit 1 fully played -> rule 3: the first unit (learning order) with a step without a star: Unidade 0
+          // unit 1 fully played -> rule 3: the next unit after it with a step without a star (N6): Unidade 2
           for (const st of E.STEP['u1-aprender'].unit.steps) E.completeStep(st, 10, 10);
           out.done = id();
+          // a 0-star step left behind in unit 1, unit 5 then finished -> unit 6 comes before going back (N6)
+          E.completeStep(E.STEP['u1-ouvir'], 2, 10);
+          const u5 = E.UNITS.find(u => u.id === 'u5'); for (const st of u5.steps) {{ E.completeStep(st, 10, 10); S.trail.steps[st.id].last = Date.now() + 10000; }}
+          out.after5 = id(); out.u6first = E.UNITS[u5.i + 1].steps[0].id;
+          // the last unit finished -> wraps round to the first unit with an unstarred step (Unidade 0)
+          const lastU = E.UNITS[E.UNITS.length - 1]; for (const st of lastU.steps) {{ E.completeStep(st, 10, 10); S.trail.steps[st.id].last = Date.now() + 20000; }}
+          out.wrapped = id();
+          for (const k of Object.keys(S.trail.steps)) delete S.trail.steps[k];
+          E.completeStep(E.STEP['u1-aprender'], 10, 10); E.completeStep(E.STEP['u1-praticar'], 6, 10);   // back to mid-unit 1
           return out; }})()""")
         c.ok(r["mid"] == "u1-ouvir", f"mid-unit player should get the next unplayed step of unit 1: {r}")
         c.ok(r["logged"] == "u5-aprender-1", f"the unit answered in most recently should come first: {r}")
-        c.ok(r["done"] == "u0-aprender-1", f"after finishing unit 1 the first unit with unstarred steps should come: {r}")
+        c.ok(r["done"] == "u2-aprender", f"after finishing unit 1 the next unit should come, not an earlier one: {r}")
+        c.ok(r["after5"] == r["u6first"], f"after finishing unit 5 the next unit should come before a 0-star step in unit 1: {r}")
+        c.ok(r["wrapped"] == "u0-aprender-1", f"after the last unit the recommendation should wrap round to the start: {r}")
         # Jogar starts the recommended step in one tap
         page.evaluate(SPEEDUP)
         page.evaluate(f"{E}.showScreen('trail')")
-        c.ok("Unidade 0 · Aprender" in page.inner_text("#playinfo"), "Jogar label does not follow the recommendation")
+        c.ok("Unidade 1 · Ouvir" in page.inner_text("#playinfo"), "Jogar label does not follow the recommendation")
         page.click("#playbtn")
-        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u0-aprender-1", "Jogar did not start the recommended step")
+        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u1-ouvir", "Jogar did not start the recommended step")
         page.evaluate(f"{E}.quitRun()")
         # due reviews: one short of the threshold -> step; at the threshold -> Revisão de hoje for that game
         def make_due(n):
@@ -295,29 +339,49 @@ def main():
         c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.mode") == "review" and page.evaluate(f"{E}.sess.arg") == "shooter",
              "Jogar did not start Revisão de hoje")
         page.evaluate(f"{E}.quitRun()")
+        # N6: the threshold is on the total due across both games; a tie goes to the game played most recently
+        below = reco_due - 1
+        make_due(below)
+        def words_due(n):
+            page.evaluate(f"""(() => {{ const S = {E}.save, past = Date.now() - 2 * 864e5;
+              ['v:carro', 'v:casa', 'v:porta', 'v:cama', 'v:livro', 'v:bolsa'].forEach((f, i) => {{
+                S.forms[f] = {{att: 3, cor: 3, box: 2, hist: [1,1,1], rtSum: 6, rtN: 3, m: i < {n} ? {{ivl: 1, due: past, streak: 2, lapses: 0, last: past, relearn: 0}} : null}}; }}); }})()""")
+        words_due(below)
+        rv = page.evaluate(f"{E}.recommend()")
+        c.ok(rv["kind"] == "review" and rv["n"] == below, f"{below} grammar + {below} words due should make Jogar a review: {rv}")
+        c.ok(rv.get("game") == "shooter", f"a tie should go to the game played most recently (unit 1, grammar): {rv}")
+        words_due(below + 1 if below + 1 <= 6 else 6)
+        c.ok(page.evaluate(f"{E}.recommend()")["game"] == "objects", "the game with more due items should be reviewed")
+        words_due(0); make_due(0)
         c.ok(not errors, f"JS errors: {errors}")
 
-    # 6b. Rule 3 skips units whose forms are all known (mastered or in memory): a returning player who knows
-    #     Unidade 0's words is not sent back there; one unknown word is enough to keep the unit.
+    # 6b. Rule 3 skips units whose forms are all known (memory: survived a review a day or more later, N1/N2):
+    #     a returning player who knows Unidade 0's words is not sent back there; one unknown word keeps the unit,
+    #     and neither a box-only "mastered" form nor a freshly graduated one (interval 1 day) counts as known.
     with game_page() as (page, errors):
         E = "window.__estelar"
         r = page.evaluate(f"""(() => {{ const E = {E}, S = E.save, t = Date.now(), out = {{}};
           const u0 = E.UNITS.find(u => u.id === 'u0'), u1 = E.UNITS.find(u => u.id === 'u1');
-          // half mastered (no memory record), half in memory, nothing played on the trail, no log
-          u0.forms.forEach((f, i) => {{ S.forms[f] = i % 2
-            ? {{att: 10, cor: 10, box: 5, hist: Array(10).fill(1), rtSum: 20, rtN: 10}}
-            : {{att: 4, cor: 4, box: 2, hist: [1, 1, 1, 1], rtSum: 8, rtN: 4, m: {{ivl: 3, due: t + 2 * 864e5, streak: 2, lapses: 0, last: t, relearn: 0}}}}; }});
+          const inMem = ivl => ({{att: 6, cor: 6, box: 4, hist: [1, 1, 1, 1, 1, 1], rtSum: 9, rtN: 6, m: {{ivl, due: t + 2 * 864e5, streak: 3, lapses: 0, last: t, relearn: 0}}}});
+          // every word in memory after a real review (interval 3 days), nothing played on the trail, no log
+          u0.forms.forEach(f => {{ S.forms[f] = inMem(3); }});
           out.known = E.recommend().step.id;
           const last = u0.forms[u0.forms.length - 1], keep = S.forms[last];
           S.forms[last] = {{att: 2, cor: 1, box: 1, hist: [0, 1], rtSum: 5, rtN: 2, m: {{ivl: 0, due: 0, streak: 1, lapses: 0, last: t, relearn: 0}}}};
           out.oneUnknown = E.recommend().step.id;
+          S.forms[last] = {{att: 10, cor: 10, box: 5, hist: Array(10).fill(1), rtSum: 20, rtN: 10}};   // box-mastered, no memory
+          out.boxOnly = E.recommend().step.id;
+          S.forms[last] = inMem(1);                                                                    // just graduated
+          out.justGraduated = E.recommend().step.id;
           S.forms[last] = keep;
           // units 0 and 1 known -> unit 2 (Carga 2's words are new, but it comes after unit 2 in learning order)
-          u1.forms.forEach(f => {{ S.forms[f] = {{att: 10, cor: 10, box: 5, hist: Array(10).fill(1), rtSum: 20, rtN: 10}}; }});
+          u1.forms.forEach(f => {{ S.forms[f] = inMem(2.5); }});
           out.both = E.recommend().step.id;
           return out; }})()""")
         c.ok(r["known"] == "u1-aprender", f"a unit whose words are all known should be skipped: {r}")
         c.ok(r["oneUnknown"] == "u0-aprender-1", f"one word still being learned should keep the unit: {r}")
+        c.ok(r["boxOnly"] == "u0-aprender-1", f"a box-mastered word without memory is not known (N2): {r}")
+        c.ok(r["justGraduated"] == "u0-aprender-1", f"a word that only just graduated (1 day) is not known yet (N1): {r}")
         c.ok(r["both"] == "u2-aprender", f"known units 0 and 1 should both be skipped: {r}")
         page.evaluate(f"{E}.showScreen('trail')")
         c.ok("Unidade 2" in page.inner_text("#playinfo"), "Jogar label does not skip known units")

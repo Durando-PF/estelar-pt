@@ -37,10 +37,12 @@ const STEP_TYPES={
 };
 const STARS=[70,85,95];            // first-try accuracy (%) for 1, 2, 3 stars
 // What Jogar starts (index.html recommend()):
-//   1) Revisão de hoje when one game (words or grammar) has at least reviewDue items due;
+//   1) Revisão de hoje when at least reviewDue items are due across both games (words + grammar);
+//      the review is for the game with more due (a tie: the game played most recently);
 //   2) else the next unplayed step of the unit played most recently;
-//   3) else the first step without a star in the first unit (learning order) that has one,
-//      skipping units whose forms are all mastered or already in memory.
+//   3) else the first step without a star, looking at the units after the one played most recently
+//      first (learning order), then wrapping round to earlier ones; units whose forms are all known
+//      (survived a real spaced review) are skipped.
 const RECOMMEND={reviewDue:5};
 const XP={correct:10,mastered:3,star:15}; // per first-try correct answer; if the form was already mastered; per newly earned star
 const RANKS=[

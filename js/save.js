@@ -8,7 +8,7 @@
      events  {aim, timeout, skip, action} counters of non-language events
      modes   {} per-mode data (shooter:{} for now)
      player  {} player progression (filled in a later milestone)
-     meta    {created, migrations:[...]}
+     meta    {created, migrations:[...]}; optional, added without a version bump: touchHinted, missTips, lastExport (ms)
    Save format v3 (adds to v2):
      trail   {steps:{[stepId]:{stars 0-3, best % first-try, plays, last ms}}}  (stepId from content/trail.js)
      player  {xp}  player progression; rank is derived from xp (content/trail.js RANKS)

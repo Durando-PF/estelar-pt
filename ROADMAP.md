@@ -105,18 +105,20 @@ code (`shootHeld`, `fpsAcc/fpsN`, `#fps`, the never-true pod branch, the `speech
 `endRun`), the duplicate `#toasts` div (there was only one). No gameplay or save-format change. Acceptance: all tests pass;
 a forced `localStorage` write failure shows the toast once and play continues.
 
-## M3 — Audit fixes (2026-11-28 audit) 🔜
+## M3 — Audit fixes (2026-11-28 audit) 🔜 (all but the stutter fix done; waiting for the owner's probe numbers)
 From `AUDIT_2026-11-28.md` (project file) plus the owner's iPhone test. No save-format change expected.
-- **N1:** a right answer given while a hint shows the answer's parts doesn't count toward an item leaving
+- ✅ **N1:** a right answer given while a hint shows the answer's parts doesn't count toward an item leaving
   "learning"; "known" (what Jogar skips) needs at least one real, on-time review a day or more later.
-- **N2:** memory is the one source of truth for "known" and "due"; the box model stays only for hint tiers
+- ✅ **N2:** memory is the one source of truth for "known" and "due"; the box model stays only for hint tiers
   and the campaign. Write the rule in LEARNING_DESIGN. The "Dominado ✓" toast follows memory.
-- **N3:** the iPhone hint says to play from the Home Screen icon (Safari tabs may forget progress after a
+- ✅ **N3:** the iPhone hint says to play from the Home Screen icon (Safari tabs may forget progress after a
   week away); the Painel shows "último backup: N dias", with a gentle reminder after 7 days.
-- **N6:** Revisão is recommended on the total due count across both games; rule 3 prefers units after the
+- ✅ **N6:** Revisão is recommended on the total due count across both games; rule 3 prefers units after the
   last one played, then earlier ones.
 - **iPhone stutter:** about 0.25 s pauses when collecting bubbles or moving fast (owner, real iPhone).
   Measure first (one save per answer is a suspect); fix the cause.
+  ◐ Measured in Chromium (not reproduced; saving grows with the log); a `?perf` probe is live for the iPhone
+  measurement. The fix follows the owner's numbers (DEVELOPMENT_LOG, M3).
 Acceptance: two hinted right answers never make a unit "known" (test); the toast and the Memória column
 agree; the backup line shows; the stutter is gone on the owner's iPhone; all tests pass.
 (Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space

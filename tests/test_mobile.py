@@ -132,6 +132,18 @@ def main():
         page.evaluate("window.__estelar.startRun('level', 1)")
         c.ok(not page.is_visible("#fire") and page.is_visible("#keys"), "desktop shows touch controls")
         b.close()
+        # N3: in a Safari tab on iPhone, the hint says to play from the Home Screen icon and why (progress can be erased)
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, device_scale_factor=3,
+                            user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
+        page = ctx.new_page()
+        page.route("http*://**", lambda r: r.abort())
+        page.goto(PAGE)
+        page.wait_for_function("window.__estelar !== undefined")
+        page.evaluate("window.__estelar.showScreen('menu')")
+        hint = page.inner_text("#mobhint")
+        c.ok("ícone" in hint and "7 dias" in hint and "Exportar" in hint, f"iPhone Safari hint should explain the Home Screen icon and backups: {hint}")
+        b.close()
     return c.done()
 
 

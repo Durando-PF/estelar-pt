@@ -10,15 +10,20 @@
    (first interval 1 day); a right answer when due multiplies the interval by GROWTH (more if it was
    overdue and still remembered); a right answer before it is due barely counts (no growth); a miss
    sends it back to learning and shortens its interval (it is not reset to zero).
-   Only Portuguese answers reach review(): aim, bumps, destroyed bubbles and timeouts never do. */
+   Only Portuguese answers reach review(): aim, bumps, destroyed bubbles and timeouts never do.
+   A right answer given while a hint showed the answer (hinted) is not a test of memory: it changes nothing
+   but `last` (no streak, no growth). A wrong answer counts the same, hinted or not.
+   known(m): the item survived at least one real spaced review (interval over 1 day). This is the one
+   rule for "known" everywhere (Jogar, Dominado toast, Painel, weak points). */
 (function(){
 'use strict';
 const DAY=864e5,GRADUATE=2,GROWTH=2.5,LONG=21,MAXIVL=365,LAPSE_KEEP=0.3;
 const blank=()=>({ivl:0,due:0,streak:0,lapses:0,last:0,relearn:0});
 // is an item in memory due (or overdue) at time t?
 const isDue=(m,t)=>!!(m&&m.ivl>0&&t>=m.due);
-function review(m0,ok,t){
+function review(m0,ok,t,hinted){
   const m={...blank(),...(m0||{})};
+  if(ok&&hinted){m.last=t;return m}
   if(!ok){
     if(m.ivl>0){m.lapses++;m.relearn=Math.max(1,Math.round(m.ivl*LAPSE_KEEP*10)/10)}
     m.ivl=0;m.due=0;m.streak=0;m.last=t;return m;
@@ -33,6 +38,7 @@ function review(m0,ok,t){
   } // early review: no growth, keep the due date
   m.last=t;return m;
 }
+const known=m=>!!(m&&m.ivl>1);
 // state for the dashboard: 'new' | 'learning' | 'memory' | 'long'
 function state(m,att){if(!att)return 'new';if(!m||m.ivl===0)return 'learning';return m.ivl>=LONG?'long':'memory'}
 // how much more often (or less) an item should appear now, relative to its normal weight
@@ -49,5 +55,5 @@ function seed(r,t){
   if(r.box>=3)return {...blank(),ivl:1,due:t,streak:2};
   return {...blank(),streak:Math.min(1,r.box)};
 }
-window.EstelarMemory={DAY,GRADUATE,GROWTH,LONG,blank,review,isDue,state,factor,seed};
+window.EstelarMemory={DAY,GRADUATE,GROWTH,LONG,blank,review,isDue,known,state,factor,seed};
 })();
