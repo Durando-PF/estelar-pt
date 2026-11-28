@@ -20,6 +20,9 @@ tap from opening to playing, few visible settings.
 **Work only in the GitHub repo** (`Durando-PF/estelar-pt`, branch `main`); fetch it fresh before
 starting. Do not work from or push from any other copy.
 
+**Pre-release:** the owner is the only player so far. Don't spend effort on other players' old
+saves; protect the owner's progress and keep the save rules (hard constraint 6).
+
 ## Hard constraints
 
 1. **Preserve the working game.** Never rebuild from scratch. Do not change working
