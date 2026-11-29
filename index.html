@@ -885,7 +885,13 @@ function makeQuestion(f,pool,avoid){
 
 /* ================= AUDIO ================= */
 const AU={ctx:null};
+// iPhone: one steady audio mode. With Safari's default ('auto') the phone switches audio around each spoken sentence
+// (the game's sound is lowered, then restored), and on the owner's iPhone the screen froze ~0.32 s as each sentence
+// ended (stutter probe, 2026-11-29). 'playback' = media audio for the whole visit. Side effects: the game is heard
+// with the ringer switch on silent (the in-game volumes still apply), and other apps' music pauses.
+function audioMode(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}}
 function audioInit(){
+  audioMode();
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
   try{
     const c=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=c;

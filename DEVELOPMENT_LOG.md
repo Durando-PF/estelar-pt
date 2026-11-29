@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-11-29 — Try: one steady iPhone audio mode (freeze when the voice ends)
+
+Owner: "try the fix" (instead of the Só texto test first). **Unproven on the iPhone; this is the experiment.**
+
+**Done**
+- `audioMode()` (index.html, `AUDIO`), called from `audioInit` (first tap / key / controller button): sets
+  `navigator.audioSession.type = 'playback'` where Safari has it (16.4+); elsewhere nothing happens. Reason: with the
+  default `'auto'` the phone switches audio around each spoken sentence, and the probe showed every freeze ~3.1–3.9 s
+  after the voice started, i.e. as it ended.
+- **Side effects (owner to judge):** the game is now heard with the ringer switch on silent (in-game volumes still
+  apply; this also helps Ouvir on a silenced phone, cf. Fran), and other apps' music pauses while playing. If that's
+  unwanted, the next try is `'ambient'`.
+- Probe: the header shows `sessão de áudio …`; each freeze also shows when the voice last **finished**
+  (`terminou …ms antes`), so the next report confirms or rules out the voice's end directly.
+
+**Tests:** `test_perf.py` — a stubbed `navigator.audioSession` stays `auto` until the first tap, then `playback`; the
+report shows it and times a voice that ends. Full suite: ALL PASS.
+
+**Next (owner):** close and reopen the app, Zerar, Carga ~5 min with the voice on, Copiar, paste. Fixed if the
+~0.32 s freezes are gone (or no longer follow `terminou`).
+
 ## 2026-11-29 — Stutter probe: what the game was doing just before each freeze
 
 **Owner's report** (Home Screen app, iPhone, Carga, ~37 min): 8 freezes of 314–324 ms in play mode, about one every
