@@ -7,6 +7,9 @@
    - what happened since the previous frame: saves (JSON.stringify + localStorage.setItem: ms, KB),
      speech (speechSynthesis.cancel / speak: ms), viewport resizes, canvas size changes, pointer moves,
      panel/toast DOM changes, answers recorded, particle count, game phase.
+   Also, per slow frame (2026-11-29): objects on screen and new ones since the frame before (and how long since the
+   last new one), pictures drawn for the first time, canvases created, how long since the voice last started (and
+   whether it is still speaking), how long since the game phase changed.
    Frames over 50 ms are kept (the worst 12 shown); also the last 6 taps (where, what the browser reported under the
    finger, whether a step card opened) and the last 5 JavaScript errors. "Copiar" copies a text report. */
 (function(){
@@ -17,7 +20,9 @@ let on=false;try{on=new URLSearchParams(location.search).has('perf')||localStora
 window.EstelarPerfSwitch=()=>{let was=false;try{was=localStorage.getItem(FLAG)==='1';if(was)localStorage.removeItem(FLAG);else localStorage.setItem(FLAG,'1')}catch(e){}return !was};
 if(!on)return;
 const now=()=>performance.now();
-const cur={js:0,save:0,saveKB:0,saves:0,str:0,speak:0,cancel:0,resize:0,vv:0,ptr:0,dom:0,cw:0,scr:0,tstart:0};
+const cur={js:0,save:0,saveKB:0,saves:0,str:0,speak:0,cancel:0,resize:0,vv:0,ptr:0,dom:0,cw:0,scr:0,tstart:0,
+  newObj:0,first:0,newCv:0}; // new game objects (bubbles…), pictures drawn for the first time, canvases created
+let lastNewObj=-1e9,lastVoice=-1e9,lastPhaseAt=-1e9,lastPhase=null;
 let lastDown=-1e9,lastDownOn='-';
 const zero=()=>{for(const k in cur)cur[k]=0};
 const P={frames:0,over50:0,over100:0,worst:[],gaps:[],start:now(),errors:[],taps:[]};
@@ -29,9 +34,15 @@ const si=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){const t=now();try{return si.apply(this,arguments)}finally{cur.save+=now()-t;cur.saves++;cur.saveKB+=String(v).length/1024}};
 if(window.speechSynthesis){
   const ss=window.speechSynthesis,sp=ss.speak.bind(ss),ca=ss.cancel.bind(ss);
-  try{ss.speak=function(u){const t=now();try{return sp(u)}finally{cur.speak+=now()-t}};
+  try{ss.speak=function(u){const t=now();try{if(u&&u.addEventListener)u.addEventListener('start',()=>{lastVoice=now()});return sp(u)}finally{cur.speak+=now()-t}};
       ss.cancel=function(){const t=now();try{return ca()}finally{cur.cancel+=now()-t}}}catch(e){}
 }
+// pictures: a canvas created (the game makes one per emoji, once), and the first time any picture is drawn
+const ce=document.createElement.bind(document);
+document.createElement=function(tag){if(String(tag).toLowerCase()==='canvas')cur.newCv++;return ce.apply(document,arguments)};
+const seenImg=new WeakSet(),di=CanvasRenderingContext2D.prototype.drawImage;
+CanvasRenderingContext2D.prototype.drawImage=function(src){if(src&&typeof src==='object'&&!seenImg.has(src)){seenImg.add(src);cur.first++}return di.apply(this,arguments)};
+const seenObj=new WeakSet();
 const raf=window.requestAnimationFrame.bind(window);
 window.requestAnimationFrame=function(cb){return raf(t=>{const s=now();try{cb(t)}finally{cur.js+=now()-s}})};
 addEventListener('resize',()=>cur.resize++);
@@ -63,6 +74,9 @@ function tick(t){
   const E=window.__estelar,G=E&&E.G,S=E&&E.save;
   const cv=document.getElementById('cv');if(cv&&cv.width!==lastCW){if(lastCW)cur.cw++;lastCW=cv.width}
   const ans=S?S.answered:null,dAns=lastAns==null||ans==null?0:ans-lastAns;lastAns=ans;
+  let alive=0;
+  if(G&&G.objs)for(const o of G.objs){if(!o||typeof o!=='object')continue;if(!o.dead&&!o.done)alive++;if(!seenObj.has(o)){seenObj.add(o);cur.newObj++;lastNewObj=last||t}}
+  if(G&&G.phase!==lastPhase){lastPhase=G.phase;lastPhaseAt=last||t}
   if(last){
     const gap=t-last;P.frames++;
     if(P.gaps.length<20000)P.gaps.push(Math.round(gap*10)/10);
@@ -72,7 +86,9 @@ function tick(t){
         save:Math.round(cur.save+cur.str),saves:cur.saves,saveKB:Math.round(cur.saveKB),speak:Math.round(cur.speak+cur.cancel),
         vv:cur.vv+cur.resize,cw:cur.cw,ptr:cur.ptr,dom:cur.dom,ans:dAns,parts:G&&G.parts?G.parts.length:0,phase:G?G.phase:'-',
         scr:cur.scr,ts:cur.tstart,down:Math.round(t-gap-lastDown),on:lastDownOn,
-        playing:document.documentElement.classList.contains('playing')};
+        playing:document.documentElement.classList.contains('playing'),
+        objs:alive,newObj:cur.newObj,sinceNew:Math.round(t-gap-lastNewObj),first:cur.first,newCv:cur.newCv,
+        sinceVoice:Math.round(t-gap-lastVoice),talking:!!(window.speechSynthesis&&speechSynthesis.speaking),sincePhase:Math.round(t-gap-lastPhaseAt)};
       P.worst.push(h);P.worst.sort((a,b)=>b.gap-a.gap);if(P.worst.length>12)P.worst.length=12;
     }
   }
@@ -84,7 +100,8 @@ raf(tick);
 let box=null,list=null;
 function med(a){if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]}
 // toque = ms between the last finger-down and the start of the slow frame (where: stage / bar / ui)
-function line(h){return `${h.gap}ms @${h.at}s · js ${h.js} · save ${h.save}${h.saves?' ('+h.saveKB+'KB)':''} · fala ${h.speak} · vp ${h.vv} · canvas ${h.cw} · dedo ${h.ptr} · dom ${h.dom} · resp ${h.ans} · part ${h.parts} · scroll ${h.scr} · toque ${h.down<60000?h.down+'ms '+h.on:'-'}${h.ts?' (novo)':''} · ${h.phase}${h.playing?'':' · sem modo jogo'}`}
+function line(h){return `${h.gap}ms @${h.at}s · js ${h.js} · save ${h.save}${h.saves?' ('+h.saveKB+'KB)':''} · fala ${h.speak} · vp ${h.vv} · canvas ${h.cw} · dedo ${h.ptr} · dom ${h.dom} · resp ${h.ans} · part ${h.parts} · scroll ${h.scr} · toque ${h.down<60000?h.down+'ms '+h.on:'-'}${h.ts?' (novo)':''} · ${h.phase}${h.sincePhase<60000?' há '+h.sincePhase+'ms':''}${h.playing?'':' · sem modo jogo'}`+
+  (h.objs==null?'':`\n   bolhas ${h.objs} · novas ${h.newObj} (última ${h.sinceNew<60000?h.sinceNew+'ms antes':'-'}) · 1ª imagem ${h.first} · canvas novo ${h.newCv} · voz ${h.sinceVoice<60000?'começou '+h.sinceVoice+'ms antes':'-'}${h.talking?' (falando)':''}`)}
 function report(){
   const E=window.__estelar,S=E&&E.save;let kb=0;try{kb=Math.round((localStorage.getItem((window.EstelarSave||{}).KEY)||'').length/1024)}catch(e){}
   const st=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);

@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-11-29 — Stutter probe: what the game was doing just before each freeze
+
+**Owner's report** (Home Screen app, iPhone, Carga, ~37 min): 8 freezes of 314–324 ms in play mode, about one every
+4–5 min. Each one: game script 0–1 ms, no save, no speech call, no DOM change, no finger movement ("dedo 0"), the last
+touch mostly 4–5 s earlier; phases `active` / `resolved`, never `arrive` (when the voice starts). The 57 s–20 min
+lines were outside a run (app in the background); the 331 ms one was a rotation. So: the browser itself stops drawing;
+not our script, the save, the voice call or the finger (the drag fix holds). Owner: "it seems to happen when more
+bubbles are coming in." Suspect (not proven): a bubble picture being handed to the iPhone's graphics chip again.
+
+**Done** (`js/perf.js` only; no gameplay change, still inert without `?perf` / the hidden switch). Each slow frame now
+also records, on a second line of the report: `bolhas` (objects on screen), `novas` (new objects since the frame
+before, and how long before the freeze the last one appeared), `1ª imagem` (pictures drawn for the first time:
+`drawImage` sources never seen before), `canvas novo` (canvases created; the game makes one per emoji, once), `voz`
+(how long before the freeze the voice last started, and whether it was still speaking), and `há …ms` after the
+phase (time since the phase changed, e.g. just after an answer).
+
+**Tests:** `test_perf.py` — without the probe `createElement` / `drawImage` stay native; a slow frame right after a
+new bubble and a never-drawn picture shows them; the report has the new fields. Full suite: ALL PASS.
+
+**Next (owner):** Home Screen icon, meter on, Zerar, play Carga ~5 min, Copiar, paste. Then fix what it points to
+(if pictures: one picture atlas built at run start).
+
 ## 2026-11-29 — Ouvir can't get you stuck; este ↔ esse counts as right (small job before C1)
 
 **Tester feedback (Fran, iPhone Safari, Carga · Unidade 0 · Ouvir, question 1):** the screen only said "Ouça a instrução —

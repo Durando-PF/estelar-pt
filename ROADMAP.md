@@ -132,6 +132,8 @@ Acceptance: two hinted right answers never make a unit "known" (test); the toast
 agree; the backup line shows; the stutter is gone on the owner's iPhone; all tests pass.
 **Open issue (after M3):** rare ~0.32 s stalls remain at order / answer moments (no longer during drags).
 Suspect: starting the voice. Owner's test: Só texto, Zerar, 2 min, Copiar; the fix is its own small job.
+2026-11-29 report: 8 × ~0.32 s in 37 min, none at the voice's start, no script / save / finger; owner: "when more
+bubbles are coming in". Probe now records new bubbles, first-time pictures, voice timing per freeze; next report decides the fix.
 (Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space
 around the portrait map is left for H2.)
 

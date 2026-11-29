@@ -119,7 +119,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_memory.py` — spaced repetition rules (fake clock), hinted answers don't count, "known" = one real review, Dominado toast follows memory, item frequency, Revisão de hoje, dashboard.
 - `test_hub.py` — hub (H3a): home screen, places from data in order, Estação "em breve" starts nothing, each place opens only its game's map, Início / Esc / B back, Painel and Configurações, one-tap Jogar names the game, runs return to their game's map, step cards name their game, a new place in the data shows, keyboard / controller / touch, iPhone fit, animations off in Leves and reduced motion, v4 saves untouched.
 - `test_listen.py` — Ouvir can't get you stuck: a voice that never starts shows the text with a note, the run's first tap speaks or primes speech, touch / keyboard / controller hints, the first-time line, Mostrar texto (button, T, LB) counts like a hint; este ↔ esse is a `variant` (right for the run, no memory change), aquele still wrong.
-- `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames and saves are attributed and the game still plays; the hidden switch turns it on and off; tap trace and errors in the report.
+- `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames, saves, new bubbles, first-time pictures and voice timing are attributed and the game still plays; the hidden switch turns it on and off; tap trace and errors in the report.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
 and add a fixture of the previous version to `test_save.py`.

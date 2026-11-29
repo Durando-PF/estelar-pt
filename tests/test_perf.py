@@ -11,6 +11,8 @@ NATIVE = """() => ({
   stringify: /\\[native code\\]/.test(JSON.stringify.toString()),
   setItem: /\\[native code\\]/.test(Storage.prototype.setItem.toString()),
   raf: /\\[native code\\]/.test(window.requestAnimationFrame.toString()),
+  createElement: /\\[native code\\]/.test(document.createElement.toString()),
+  drawImage: /\\[native code\\]/.test(CanvasRenderingContext2D.prototype.drawImage.toString()),
   perf: window.__perf === undefined,
   overlay: !document.querySelector('div[style*="99999"]') })"""
 
@@ -55,6 +57,22 @@ def main():
         page.wait_for_function("window.__estelar.G.phase === 'active'")
         page.evaluate("(() => { const E = window.__estelar, t = E.G.objs.find(o => o.isT); E.answer(t, 'shot', t.x); })()")
         c.ok(page.evaluate("window.__estelar.save.answered") == 1, "the game did not record an answer with the probe on")
+        # Carga: a slow frame right after a new bubble with a never-drawn picture shows bubbles / new / 1ª imagem / voz
+        page.evaluate("window.__estelar.quitRun()")
+        page.evaluate("window.__estelar.startRun('step', 'u0-praticar')")
+        page.wait_for_function("window.__estelar.G.phase === 'active' && window.__estelar.G.objs.length > 2")
+        page.click("text=Zerar")
+        page.evaluate("""() => new Promise(res => requestAnimationFrame(() => { const E = window.__estelar, o = E.G.objs.find(o => o.kind === 'bubble');
+          E.G.objs.push(Object.assign({}, o, {y: 200, dead: false, done: false}));
+          const c = document.createElement('canvas'); c.width = c.height = 8; document.getElementById('cv').getContext('2d').drawImage(c, 0, 0);
+          const t = performance.now(); while (performance.now() - t < 120) {} res(); }))""")
+        page.wait_for_timeout(300)
+        w = page.evaluate("window.__perf.worst")
+        h = max(w, key=lambda x: x["gap"]) if w else {}
+        c.ok(h.get("newObj", 0) >= 1 and h.get("first", 0) >= 1 and h.get("newCv", 0) >= 1 and h.get("objs", 0) > 2 and h.get("sinceNew") == 0,
+             f"new bubble / first picture / canvas not attributed to the slow frame: {h}")
+        r = page.evaluate("window.__perf.report()")
+        c.ok("bolhas" in r and "1ª imagem" in r and "canvas novo" in r and "voz" in r and " há " in r, f"report misses the new fields: {r[-600:]}")
         c.ok(not errors, f"JS errors with ?perf: {errors}")
         b.close()
 
