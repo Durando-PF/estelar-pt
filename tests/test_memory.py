@@ -92,7 +92,7 @@ def main():
           S.forms['v:carro'] = {{att: 6, cor: 6, box: 4, hist: [1,1,1,1,1,1], rtSum: 9, rtN: 6, m: {{ivl: 2.5, due: now - D, streak: 3, lapses: 0, last: now - 4 * D, relearn: 0}}}};
           S.forms['v:porta'] = {{att: 6, cor: 6, box: 4, hist: [1,1,1,1,1,1], rtSum: 9, rtN: 6, m: {{ivl: 2.5, due: now - D, streak: 3, lapses: 0, last: now - 4 * D, relearn: 0}}}};
           S.forms['v:casa'] = {{att: 6, cor: 6, box: 4, hist: [1,1,1,1,1,1], rtSum: 9, rtN: 6, m: {{ivl: 6, due: now + 5 * D, streak: 3, lapses: 0, last: now, relearn: 0}}}};
-          E.showScreen('trail'); }})()""")
+          E.openMap('objects'); }})()""")
         due = page.evaluate(f"{E}.dueForms('objects')")
         c.ok("v:carro" in due and "v:casa" not in due, f"due list wrong: {due}")
         c.ok("v:porta" in due, "a due word from a later cargo unit was left out (every unit is open)")
@@ -102,7 +102,7 @@ def main():
         page.click("[data-rev=objects]")
         c.ok(page.evaluate(f"{E}.sess.mode") == "review" and "v:carro" in page.evaluate(f"{E}.sess.poolFn()"), "review run does not use the due words")
         page.evaluate(f"{E}.quitRun()")
-        c.ok(page.is_visible("#s-trail"), "quitting a review should return to the trail")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "objects", "quitting a review should return to its game's map")
         page.evaluate(f"{E}.showScreen('dash')")
         dash = page.inner_text("#dash")
         c.ok("para revisar hoje" in dash and "revisar hoje" in dash and "próxima em" in dash, "dashboard does not show memory")

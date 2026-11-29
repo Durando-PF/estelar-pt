@@ -100,13 +100,13 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kbd{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-family:Orbitron,sans-serif;font-size:13px;background:#141046}
 .pausebox{max-width:460px;margin:120px auto 0}
 /* ---- trail (home screen) ---- */
-.thead{display:flex;align-items:center;gap:12px 10px;flex-wrap:wrap;margin-bottom:6px}
-.thead h1{font-size:36px;margin-right:auto}
-.rank{display:flex;flex-direction:column;gap:4px;min-width:170px;font-size:15px;color:var(--dim)}
+.thead{display:flex;align-items:center;gap:12px 8px;flex-wrap:wrap;margin-bottom:6px}
+.thead h1{font-size:28px;margin-right:auto;white-space:nowrap}
+.rank{display:flex;flex-direction:column;gap:4px;min-width:150px;max-width:172px;font-size:15px;color:var(--dim)}
 .rank b{font-family:Orbitron,sans-serif;color:var(--yl);font-size:18px}
 .rank .meter{height:10px}
-.starsum{font-family:Orbitron,sans-serif;font-size:22px;color:var(--yl)}
-.thead .btn{min-height:48px}
+.starsum{font-family:Orbitron,sans-serif;font-size:20px;color:var(--yl);white-space:nowrap}
+.thead .btn{min-height:48px;padding:9px 14px}
 #playbtn small{max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #path{max-width:760px;margin:0 auto 30px}
 .unit-h{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(20,16,70,.65);border:1px solid var(--line);border-radius:12px;padding:10px 18px;margin:22px 0 6px}
@@ -171,6 +171,48 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lowfx #ship{transition:none}
 @media (prefers-reduced-motion:reduce){#ship svg,.twinkle,.node.cur .dot,.glow,.reco{animation:none!important}#ship,.node .dot{transition:none}}
 .portrait #path .node .lab{font-size:15px}
+/* ---- hub (home screen, H3a): one place per game (content/hub.js, js/hub.js) ---- */
+#s-hub{display:flex;flex-direction:column;gap:14px;background:radial-gradient(ellipse 520px 300px at 18% 20%,rgba(255,63,210,.14),transparent 70%),radial-gradient(ellipse 640px 300px at 50% 108%,rgba(63,240,255,.16),transparent 70%),linear-gradient(180deg,#070521,#04030c 75%)}
+.hub-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hub-top h1{font-size:40px}
+.hub-icons{display:flex;gap:10px}
+.hub-ico{width:56px;height:56px;padding:0;display:flex;align-items:center;justify-content:center}
+.hub-label{font:700 15px Orbitron,sans-serif;letter-spacing:.14em;color:var(--dim);text-transform:uppercase;text-align:center}
+.hub-places{display:flex;gap:26px;justify-content:center;align-items:center;flex:1;min-height:0}
+.place{flex:0 1 340px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 16px 18px;background:rgba(14,12,46,.72);border:2px solid var(--line);border-radius:22px;color:var(--ink);font:inherit;cursor:pointer;text-align:center}
+.place:hover,.place:focus-visible{border-color:var(--cy);outline:none;box-shadow:0 0 0 3px rgba(63,240,255,.3),0 0 30px rgba(63,240,255,.18)}
+.place .pl-art svg{display:block;width:200px;height:170px}
+.pl-txt{display:flex;flex-direction:column;gap:5px;align-items:center}
+.pl-txt b{font:800 24px Orbitron,sans-serif;letter-spacing:.04em;color:var(--cy)}
+.pl-rule{font-size:17px;line-height:1.3}
+.pl-stars{font:700 17px Orbitron,sans-serif;color:var(--yl)}
+.pl-soon{font:700 14px Orbitron,sans-serif;color:var(--dim);border:1px dashed var(--dim);border-radius:8px;padding:2px 10px}
+.place.soon{border-style:dashed;background:rgba(10,9,30,.55)}
+.place.soon .pl-art{filter:grayscale(.8) brightness(.6)}
+.place.soon .pl-txt b{color:var(--dim)}.place.soon .pl-rule{color:var(--dim)}
+.hub-play{order:5;display:flex;justify-content:center;margin-top:auto}
+#hubplay{min-width:360px;text-align:center;font:800 28px Orbitron,sans-serif;letter-spacing:.12em;padding:12px 40px;border-radius:40px;border-color:var(--cy);animation:hubpulse 2.2s ease-out infinite}
+#hubplay small{font:600 16px 'Exo 2',sans-serif;letter-spacing:0;color:var(--ink);margin-top:3px;max-width:520px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes hubpulse{0%{box-shadow:0 0 0 0 rgba(63,240,255,.5)}100%{box-shadow:0 0 0 16px rgba(63,240,255,0)}}
+.hub-float,.hub-bob,.hub-bob2,.hub-shadow{transform-box:fill-box;transform-origin:center}
+.hub-float{animation:hubfloat 3.2s ease-in-out infinite}
+.hub-bob{animation:hubfloat 2.6s ease-in-out infinite}.hub-bob2{animation:hubfloat 3s ease-in-out .8s infinite}
+.hub-shadow{animation:hubshadow 3.2s ease-in-out infinite}
+@keyframes hubfloat{50%{transform:translateY(-7px)}}
+@keyframes hubshadow{50%{transform:scale(.85);opacity:.35}}
+.lowfx #hubplay,.lowfx .hub-float,.lowfx .hub-bob,.lowfx .hub-bob2,.lowfx .hub-shadow{animation:none!important}
+@media (prefers-reduced-motion:reduce){#hubplay,.hub-float,.hub-bob,.hub-bob2,.hub-shadow{animation:none!important}}
+.portrait .hub-top h1{font-size:30px}
+.portrait .hub-play{order:0;margin-top:4px}
+.portrait #hubplay{width:100%;min-width:0;min-height:104px;font-size:30px}
+.portrait #hubplay small{max-width:none;white-space:normal}
+.portrait .hub-label{text-align:left}
+.portrait .hub-places{flex-direction:column;align-items:stretch;flex:none;gap:12px}
+.portrait .place{flex:none;flex-direction:row;text-align:left;padding:12px 16px;gap:14px}
+.portrait .place .pl-art svg{width:100px;height:85px}
+.portrait .pl-txt{align-items:flex-start}
+/* map header names its game; step card names its game */
+.scgame{font-size:16px;color:var(--dim);margin-bottom:6px}.scgame b{color:var(--cy);font:700 16px Orbitron,sans-serif}
 /* ---- write screen (Unidade 0: write the object's name) ---- */
 #write{position:absolute;inset:0;background:rgba(3,2,12,.78);display:flex;align-items:center;justify-content:center;z-index:5}
 .wrbox{width:680px;background:var(--panel);border:2px solid var(--cy);border-radius:14px;padding:16px 28px 20px;text-align:center}
@@ -258,9 +300,12 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 <input type="file" id="impfile" accept=".json,application/json" style="display:none">
 <div id="rotate" class="hidden"><div class="ico">📱</div><h2>Gire o celular</h2><p>Turn your phone sideways to play. The game is paused until then.</p></div>
 
-<section class="screen" id="s-trail">
+<section class="screen" id="s-hub"></section>
+
+<section class="screen hidden" id="s-trail">
   <div class="thead">
-    <h1>ESTELAR<span>//</span>PT</h1>
+    <button class="btn" data-back="hub" id="homebtn" aria-label="Início">◂ Início</button>
+    <h1 id="mapname">ESTELAR<span>//</span>PT</h1>
     <div class="rank"><b id="rankname">Cadete</b><div class="meter"><i id="rankbar" style="width:0"></i></div><span id="rankxp"></span></div>
     <div class="starsum" title="estrelas">★ <span id="starsum">0</span></div>
     <button class="btn" id="revbtn" aria-label="Revisão de hoje">🔁 Revisão<small id="revinfo"></small></button>
@@ -273,6 +318,7 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 
 <section class="screen hidden" id="s-step">
   <div class="stepbox">
+    <div class="scgame" id="sc-game"></div>
     <div class="ico" id="sc-ico"></div>
     <h2 id="sc-title"></h2>
     <p class="sub" id="sc-desc" style="margin:4px 0 10px"></p>
@@ -304,7 +350,7 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
   <p class="sub">Demonstrativos, preposições e contrações — aprenda atirando no lugar certo. Tudo aqui também conta para o seu progresso.</p>
   <div class="menuwrap">
     <div class="col">
-      <button class="btn" data-back="trail">◂ Voltar para a trilha</button>
+      <button class="btn" data-back="trail">◂ Voltar para o mapa</button>
       <button class="btn main" data-go="campaign">Jogar campanha<small id="campinfo">Nível 1</small></button>
       <button class="btn" data-go="levels">Escolher nível</button>
       <button class="btn" data-go="custom">Escolher estruturas</button>
@@ -433,6 +479,8 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 <script src="content/shooter-pt.js"></script>
 <script src="content/objects-pt.js"></script>
 <script src="content/trail.js"></script>
+<script src="content/hub.js"></script>
+<script src="js/hub.js"></script>
 <script src="js/memory.js"></script>
 <script src="js/save.js"></script>
 <script>
@@ -594,25 +642,31 @@ const stepDone=st=>{const r=srec(st);return !!(r&&r.plays>0)};
 const knownForm=f=>{const r=S.forms[f];return !!r&&MEM.known(r.m)};
 const unitKnown=u=>u.forms.length>0&&u.forms.every(knownForm);
 // The unit played most recently: the newest step answer in the log, or the newest finished step.
-function lastUnit(){
-  let u=null,t=-1;
-  for(const e of S.log||[])if(e&&e.s&&STEP[e.s]&&e.t>t){t=e.t;u=STEP[e.s].unit}
-  for(const id in S.trail.steps){const r=S.trail.steps[id];if(STEP[id]&&r&&r.last>t){t=r.last;u=STEP[id].unit}}
+// game (optional): only that game's units (a game's map, H3a).
+function lastUnit(game){
+  let u=null,t=-1;const ok=id=>STEP[id]&&(!game||STEP[id].unit.game===game);
+  for(const e of S.log||[])if(e&&e.s&&ok(e.s)&&e.t>t){t=e.t;u=STEP[e.s].unit}
+  for(const id in S.trail.steps){const r=S.trail.steps[id];if(ok(id)&&r&&r.last>t){t=r.last;u=STEP[id].unit}}
   return u;
 }
+const gameUnits=game=>game?UNITS.filter(u=>u.game===game):UNITS;
 // The step to play next: 2) the next unplayed step of the unit played most recently; 3) else the first step
 // without a star in a unit that isn't all known, looking first at the units after the one played most recently
 // (learning order), then wrapping round to earlier ones; else the step with the fewest stars.
-function nextStep(){
-  const L=lastUnit(),inL=L&&L.steps.find(st=>!stepDone(st));if(inL)return inL;
-  const from=L?L.i+1:0,order=UNITS.slice(from).concat(UNITS.slice(0,from));
+// game (optional): the same rules within one game's units (a game's map, H3a).
+function nextStep(game){
+  const US=gameUnits(game),SS=US.flatMap(u=>u.steps);
+  const L=lastUnit(game),inL=L&&L.steps.find(st=>!stepDone(st));if(inL)return inL;
+  const from=L?US.indexOf(L)+1:0,order=US.slice(from).concat(US.slice(0,from));
   for(const u of order){if(unitKnown(u))continue;const st=u.steps.find(st=>starsOf(st)<1);if(st)return st}
-  return STEPS.reduce((a,st)=>starsOf(st)<starsOf(a)?st:a,STEPS[0]);
+  return SS.reduce((a,st)=>starsOf(st)<starsOf(a)?st:a,SS[0]);
 }
 // What Jogar starts: 1) Revisão de hoje when at least RECO.reviewDue items are due across both games (one Revisão
 // is one game: the one with more due; a tie goes to the game played most recently), else nextStep().
-function recommend(){
+// game (optional, a game's map): only that game: its Revisão when it alone has RECO.reviewDue due, else its next step.
+function recommend(game){
   const n={objects:dueForms('objects').length,shooter:dueForms('shooter').length},L=lastUnit();
+  if(game){const step=nextStep(game);return n[game]>=RECO.reviewDue?{kind:'review',game,n:n[game],step}:{kind:'step',step}}
   const g=n.objects!==n.shooter?(n.objects>n.shooter?'objects':'shooter'):(L?L.game:'objects');
   const step=nextStep();
   return n.objects+n.shooter>=RECO.reviewDue?{kind:'review',game:g,n:n[g],step}:{kind:'step',step};
@@ -928,7 +982,7 @@ addEventListener('keydown',e=>{
     else if(k==='Enter'){if(G.phase==='retry')skipRetry();else advance()}
     else if(k===' ')advance();
   } else if(G.state==='paused'&&(k==='Escape'||k==='p'||k==='P'))resumeGame();
-  else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&visScreen()&&['s-trail','s-step','s-import','s-menu','s-summary'].includes(visScreen().id)){
+  else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&visScreen()&&['s-hub','s-trail','s-step','s-import','s-menu','s-summary'].includes(visScreen().id)){
     e.preventDefault();menuNav(visScreen(),k==='ArrowUp'||k==='ArrowLeft'?-1:1,0)}
   else if(k==='Escape'){const b=visScreen()&&visScreen().querySelector('[data-back]');if(b)b.click()}
 });
@@ -1066,12 +1120,12 @@ const hasVoice=()=>TTS.ok&&TTS.voices.length>0;
 function startRun(mode,arg){
   let poolFn,label,cfg=null,step=null;
   if(mode==='step'){
-    step=STEP[arg];const p=stepPool(step);poolFn=()=>p;label=()=>step.unit.title+' · '+step.name;
+    step=STEP[arg];const p=stepPool(step);poolFn=()=>p;label=()=>gameTag(step.unit.game)+step.unit.title+' · '+step.name;
     cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0,bubbles:step.bubbles||null};
     if(cfg.mode==='audio'&&!hasVoice()){cfg.mode=null;setTimeout(()=>toast('Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.'),300)}
   }
   else if(mode==='review'){
-    const p=reviewPool(arg);poolFn=()=>p;label=()=>'Revisão de hoje · '+GAME_NAME[arg];
+    const p=reviewPool(arg);poolFn=()=>p;label=()=>gameTag(arg)+'Revisão de hoje · '+GAME_NAME[arg];
     cfg={n:Math.min(15,Math.max(6,p.length+2)),hint:'auto',opts:null,mode:null,write:arg==='objects'?0.2:0};
   }
   else if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
@@ -1356,7 +1410,7 @@ function endRun(){
   let nxt=null;
   if(st){
     const res=completeStep(st,sess.correct,sess.answered);
-    nxt=STEPS[STEPS.indexOf(st)+1]||null;
+    {const SS=gameUnits(st.unit.game).flatMap(u=>u.steps);nxt=SS[SS.indexOf(st)+1]||null} // the next step of the same game
     const sts=[0,1,2].map(i=>i<res.stars?'★':'<span class="off">★</span>').join('');
     let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para vencer o chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
     top=`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — ${msg}${res.best>res.stars?' Melhor: '+'★'.repeat(res.best):''}</p>`;
@@ -1364,6 +1418,7 @@ function endRun(){
   }
   $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent='Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
   $('#again').textContent=st?'Repetir':'Jogar de novo';
+  {const pl=placeOf(runGame()||mapGame);$('#totrail').textContent=pl?'Mapa · '+pl.name:'Mapa'}
   $('#again').classList.toggle('main',!nxt);
   $('#sumbody').innerHTML=top+`<div class="grid">
    <div class="card"><div class="big">${sess.score}</div><div class="lab">pontos${isHigh?' · <b style="color:var(--yl)">novo recorde!</b>':''}</div></div>
@@ -1376,7 +1431,9 @@ function endRun(){
 }
 function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');TTS.ok&&speechSynthesis.cancel()}
 function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}
-function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;TTS.ok&&speechSynthesis.cancel();save();showScreen(sess&&(sess.step||sess.mode==='review')?'trail':'menu')}
+function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;TTS.ok&&speechSynthesis.cancel();save();const g=runGame();if(g)openMap(g);else showScreen('menu')}
+// The game a trail run belongs to (a step's unit, or a Revisão's game); null for Prática livre runs.
+const runGame=()=>!sess?null:sess.step?sess.step.unit.game:sess.mode==='review'?sess.arg:null;
 
 /* ================= PANEL / HUD ================= */
 function hl(q,cls){return esc(q.parts[0])+`<b class="${cls||''}">${esc(q.parts[0]===''?cap(q.ans):q.ans)}</b>`+esc(q.parts[1])}
@@ -1779,13 +1836,13 @@ function showScreen(id){
   setPlaying(!id&&G.state==='play');
   if(!id)return;
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
-  if(id==='trail'){renderTrail();backupNudge()}if(id==='review')renderReview();
+  if(id==='hub'){renderHub();backupNudge()}if(id==='trail'){renderTrail();backupNudge()}if(id==='review')renderReview();
   if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
-  if(!IS_TOUCH){const f=el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
+  if(!IS_TOUCH){const f=el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go,#hubplay')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
   updRotate();
 }
 // Voltar: a button's data-back names its target; empty = the screen you came from.
-let backTo='trail';
+let backTo='hub';
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');const back=e.target.closest('[data-back]');const act=e.target.closest('[data-act]');
   if(go){sfx('ui');const g=go.dataset.go;
@@ -1811,22 +1868,41 @@ function renderReview(){
   $$('#rv-btns [data-rev]').forEach(b=>b.onclick=()=>startRun('review',b.dataset.rev));
 }
 $('#revbtn').onclick=()=>{sfx('ui');showScreen('review')};
+/* ---------- hub (home screen, H3a): one place per game; data content/hub.js, markup js/hub.js ---------- */
+const HUB=window.EstelarHub||null,PLACES=(window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.hub&&window.ESTELAR_CONTENT.hub.PLACES)||[];
+const placeOf=game=>HUB?HUB.placeFor(PLACES,game):null;
+const gameTag=game=>{const p=placeOf(game);return p?p.name+' · ':''};
+let mapGame=null; // the game whose map is open (each place opens the map showing only its game's units)
+function openMap(game){mapGame=game||mapGame;showScreen('trail')}
+const recText=rec=>rec.kind==='review'?'Revisão · '+rec.n+' '+(rec.game==='objects'?'palavras':'estruturas'):rec.step.unit.title+' · '+rec.step.name;
+const recGame=rec=>rec.kind==='review'?rec.game:rec.step.unit.game;
+function renderHub(){
+  const el=$('#s-hub');if(!HUB){el.innerHTML='<p class="sub">Could not load js/hub.js.</p>';return}
+  const rec=recommend(),stars={};
+  for(const st of STEPS){const a=stars[st.unit.game]||(stars[st.unit.game]=[0,0]);a[0]+=starsOf(st);a[1]+=3}
+  el.innerHTML=HUB.html(PLACES,{stars,play:recText(rec),playPlace:placeOf(recGame(rec))});
+  document.body.classList.toggle('lowfx',ST.quality==='low');
+  $('#hubplay').onclick=()=>playRecommended();
+  $$('#s-hub [data-place]').forEach(b=>b.onclick=()=>{const p=PLACES.find(x=>x.id===b.dataset.place);if(!p)return;sfx('ui');
+    if(!HUB.playable(p)||!gameUnits(p.game).length){toast(p.soonText||p.name+': em breve.');return}
+    openMap(p.game)});
+}
 /* ---------- trail screen ---------- */
 /* The trail is drawn as a long space map: sectors, a planet (or cargo station) per unit, the steps as
    beacons along a hyperspace lane, a mothership on each boss, a glow on the recommended planet, and
    your ship on the focused step. Nothing is locked. All of it is drawn once per visit; only the ship and a few stars move. */
 const MAP_H=520,MAP_MID=255,STEP_DX=114;
 function mapRand(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)/2147483646}}
-function trailLayout(){
-  let x=120,k=0;const L={units:{},nodes:{},route:[]};
-  for(const u of UNITS){
+function trailLayout(US){
+  US=US||UNITS;let x=120,k=0;const L={units:{},nodes:{},route:[]};
+  for(const u of US){
     const y=MAP_MID+Math.sin(k*0.62)*105;L.units[u.id]={x,y};L.route.push([x,y]);
     x+=150;
     for(const st of u.steps){k++;const ny=MAP_MID+Math.sin(k*0.62)*115;L.nodes[st.id]={x,y:ny};L.route.push([x,ny]);x+=STEP_DX}
     x+=62;k++;
   }
   L.W=x+40;
-  L.sectors=(TRAILC.SECTORS||[]).map(sc=>{const us=UNITS.filter(u=>sc.units.includes(u.id));
+  L.sectors=(TRAILC.SECTORS||[]).map(sc=>({sc,us:US.filter(u=>sc.units.includes(u.id))})).filter(o=>o.us.length).map(({sc,us})=>{
     const x0=Math.min(...us.map(u=>L.units[u.id].x))-95,last=us[us.length-1];
     const x1=L.nodes[last.steps[last.steps.length-1].id].x+80;return {...sc,x0,x1}});
   return L;
@@ -1846,10 +1922,14 @@ function renderTrail(){
   $('#rankxp').textContent=R.next?S.player.xp+' / '+R.next.xp+' XP → '+R.next.name:S.player.xp+' XP · patente máxima';
   const due=dueForms('objects').length+dueForms('shooter').length;
   $('#revinfo').textContent=due?due+' para revisar':'em dia ✓';$('#revbtn').classList.toggle('main',due>0);
-  $('#starsum').textContent=STEPS.reduce((a,st)=>a+starsOf(st),0)+' / '+STEPS.length*3;
-  const rec=recommend(),cur=rec.step,L=trailLayout(),rnd_=mapRand(7),low=ST.quality==='low';
+  // one game's map (H3a): only its units; the header names the game
+  if(!mapGame||!gameUnits(mapGame).length)mapGame=recommend().step.unit.game;
+  const US=gameUnits(mapGame),SS=US.flatMap(u=>u.steps),pl=placeOf(mapGame);
+  $('#mapname').innerHTML=pl?`${esc(pl.icon||'')} ${esc(pl.name.toUpperCase())}`:'ESTELAR<span>//</span>PT';$('#mapname').title=pl?pl.rule||'':'';
+  $('#starsum').textContent=SS.reduce((a,st)=>a+starsOf(st),0)+' / '+SS.length*3;
+  const rec=recommend(mapGame),cur=rec.step,L=trailLayout(US),rnd_=mapRand(7),low=ST.quality==='low';
   $('#revbtn').classList.toggle('reco',rec.kind==='review');
-  $('#playinfo').textContent=rec.kind==='review'?'Revisão · '+rec.n+' '+(rec.game==='objects'?'palavras':'estruturas'):cur.unit.title+' · '+cur.name;
+  $('#playinfo').textContent=recText(rec);
   document.body.classList.toggle('lowfx',low);
   const H=MAP_H,W=L.W,g=[];
   // sectors: soft regions with their own scenery
@@ -1872,11 +1952,11 @@ function renderTrail(){
   // planets / stations, and a mothership under each boss
   if(rec.kind==='step'){const P=L.units[cur.unit.id],c=cur.unit.look?cur.unit.look.light:'#9fe8ff';
     g.push(`<circle class="glow" cx="${P.x}" cy="${P.y}" r="70" fill="${c}" opacity=".16"/><circle class="glow" cx="${P.x}" cy="${P.y}" r="60" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>`)}
-  for(const u of UNITS){const P=L.units[u.id];g.push(planetSVG(u,P.x,P.y))}
-  for(const st of STEPS)if(st.boss){const N=L.nodes[st.id];g.push(`<ellipse cx="${N.x}" cy="${N.y+12}" rx="62" ry="18" fill="#ff4fd8"/><ellipse cx="${N.x}" cy="${N.y+17}" rx="48" ry="9" fill="#c0259e"/>${[-44,-22,22,44].map(d=>`<circle cx="${N.x+d}" cy="${N.y+15}" r="3.5" fill="#fff6a8"/>`).join('')}`)}
+  for(const u of US){const P=L.units[u.id];g.push(planetSVG(u,P.x,P.y))}
+  for(const st of SS)if(st.boss){const N=L.nodes[st.id];g.push(`<ellipse cx="${N.x}" cy="${N.y+12}" rx="62" ry="18" fill="#ff4fd8"/><ellipse cx="${N.x}" cy="${N.y+17}" rx="48" ry="9" fill="#c0259e"/>${[-44,-22,22,44].map(d=>`<circle cx="${N.x+d}" cy="${N.y+15}" r="3.5" fill="#fff6a8"/>`).join('')}`)}
   // unit tags and step beacons (real buttons, in path order, so keyboard / controller / screen readers walk the path)
   const html=[];
-  for(const u of UNITS){
+  for(const u of US){
     const P=L.units[u.id],got=u.steps.reduce((a,st)=>a+starsOf(st),0);
     const top=P.y>MAP_MID?P.y-46-76:P.y+60;
     // the unit's picture and label card open its next step (players tap the satellite / planet, not only the circles)
@@ -1951,7 +2031,8 @@ function moveShip(id,instant){
 let cardStep=null;
 function openStep(st){
   sfx('ui');
-  cardStep=st;const r=srec(st);
+  cardStep=st;const r=srec(st),pl=placeOf(st.unit.game);
+  $('#sc-game').innerHTML=pl?`<b>${esc((pl.icon?pl.icon+' ':'')+pl.name)}</b> · ${esc(pl.rule||'')}`:''; // every step card names its game
   $('#sc-ico').textContent=st.icon;
   $('#sc-title').textContent=st.unit.title+' · '+st.name;
   $('#sc-desc').textContent=st.desc;
@@ -1961,8 +2042,9 @@ function openStep(st){
 }
 $('#sc-go').onclick=()=>{if(cardStep)startRun('step',cardStep.id)};
 // Jogar: one tap starts the recommendation
-function playRecommended(){const r=recommend();sfx('ui');if(r.kind==='review')startRun('review',r.game);else startRun('step',r.step.id)}
-$('#playbtn').onclick=playRecommended;
+// game (optional): a game's map plays that game's recommendation; the hub's Jogar plays the overall one
+function playRecommended(game){const r=recommend(game);sfx('ui');if(r.kind==='review')startRun('review',r.game);else startRun('step',r.step.id)}
+$('#playbtn').onclick=()=>playRecommended(mapGame);
 function fmtTime(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'min':m+'min '+(s%60)+'s'}
 function renderMenu(){
   const u=S.unlocked,L=LEVELS[u-1];
@@ -2078,17 +2160,18 @@ $('#o-voice').addEventListener('change',e=>{ST.voice=e.target.value;loadVoices()
 $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak(['Atire naquela nave! O inimigo está nessa estação.']);ST.mode=m};
 $('#fsbtn').onclick=toggleFS;
 $('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pquit').onclick=quitRun;
-$('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>showScreen('trail');
+$('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());
 $('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',id)};
 
 if(IS_TOUCH)$('#cont').textContent='Toque para continuar ▸';
 if(!CAN_FS)$('#tb-fs').style.display='none';
-fit();showScreen('trail');requestAnimationFrame(loop);
+fit();showScreen('hub');requestAnimationFrame(loop);
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
-  UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,get ST(){return ST},TTS};
+  UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
+  PLACES,openMap,get mapGame(){return mapGame},runGame,get ST(){return ST},TTS};
 }
 </script>
 </body>

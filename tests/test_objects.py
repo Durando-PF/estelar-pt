@@ -162,9 +162,10 @@ def main():
     # 5. A whole step: new player starts here, earns stars and XP; dashboard lists objects; light graphics OK.
     with game_page() as (page, errors):
         c.ok(page.evaluate(f"{E}.curStep().id") == "u0-aprender-1", "new players should start at Unidade 0")
-        c.ok(page.inner_text("#path").startswith("UNIDADE 0"), "Unidade 0 is not first on the trail")
-        c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEPS.length") and page.locator("#path .node.lock").count() == 0,
-             "every step should be open (nothing is locked)")
+        page.click("[data-place=carga]")   # H3a: the hub is home; a new player's next step is on the Carga map
+        c.ok(page.inner_text("#path").startswith("UNIDADE 0"), "Unidade 0 is not first on the Carga map")
+        c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'objects').length") and page.locator("#path .node.lock").count() == 0,
+             "every Carga step should be open (nothing is locked)")
         page.evaluate(SPEEDUP)
         page.evaluate(f"{E}.ST.quality = 'low'")
         page.click(".node.cur")

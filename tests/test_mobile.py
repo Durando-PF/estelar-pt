@@ -41,8 +41,19 @@ def main():
             c.ok(r["sw"] <= r["iw"] + 1, f"{name} portrait: page wider than screen ({r['sw']} > {r['iw']})")
             c.ok(abs(r["w"] - r["iw"]) < 2 and r["x"] >= -1, f"{name} portrait: menu not full width {r}")
             c.ok(page.evaluate("document.body.classList.contains('touch')"), f"{name}: touch mode not detected")
-            # trail (home) fits the narrow screen: every node inside the stage, no sideways scroll
-            c.ok(page.is_visible("#s-trail"), f"{name} portrait: trail is not the home screen")
+            # H3a: the hub is the home screen; in portrait it is a list that fits the width (Jogar on top, every place
+            # fully inside the stage, no sideways scroll)
+            c.ok(page.is_visible("#s-hub"), f"{name} portrait: the hub is not the home screen")
+            hub = page.evaluate("""(() => { const b = document.getElementById('box').getBoundingClientRect(), s = document.getElementById('s-hub');
+              const els = [...s.querySelectorAll('.place, #hubplay, .hub-ico')].map(e => e.getBoundingClientRect());
+              const play = document.getElementById('hubplay').getBoundingClientRect(), first = s.querySelector('.place').getBoundingClientRect();
+              return {inside: els.every(r => r.left >= b.left - 1 && r.right <= b.right + 1), n: s.querySelectorAll('.place').length,
+                      side: s.scrollWidth <= s.clientWidth + 1, playFirst: play.bottom <= first.top + 1}; })()""")
+            c.ok(hub["n"] >= 3 and hub["inside"] and hub["side"], f"{name} portrait: the hub does not fit the screen {hub}")
+            c.ok(hub["playFirst"], f"{name} portrait: Jogar should come before the places in the list")
+            # a game's map (Carga: a new player's next step is there) fits the narrow screen
+            page.tap("[data-place=carga]")
+            c.ok(page.is_visible("#s-trail"), f"{name} portrait: tapping Carga did not open its map")
             # the space map scrolls sideways inside its own frame: the frame fits the screen, the current
             # step is fully in view, and no step is cut off at the top or bottom
             fit = page.evaluate("""(() => { const b = document.getElementById('box').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect();
@@ -82,6 +93,12 @@ def main():
                  f"{name} landscape: stage does not fit the screen {r}")
             c.ok(r["sw"] <= r["iw"] + 1, f"{name} landscape: page scrolls sideways")
             page.evaluate("window.__estelar.save.settings.mix = 0")  # fill-the-gap questions
+            # H3a: the hub fits the landscape stage (places and Jogar inside it, nothing cut off at the bottom)
+            hub = page.evaluate("""(() => { const b = document.getElementById('box').getBoundingClientRect();
+              return [...document.querySelectorAll('#s-hub .place, #hubplay, #s-hub .hub-ico')].every(e => { const r = e.getBoundingClientRect();
+                return r.left >= b.left - 1 && r.right <= b.right + 1 && r.top >= b.top - 1 && r.bottom <= b.bottom + 1; }); })()""")
+            c.ok(page.is_visible("#s-hub") and hub, f"{name} landscape: the hub does not fit the stage")
+            page.tap("[data-place=atirador]")
             page.tap("#freebtn")
             page.tap("[data-go=campaign]")
             c.ok(page.evaluate(WAIT_ACTIVE) == "active", f"{name}: question never became active")
@@ -218,12 +235,12 @@ def main():
             card = lambda: page.is_visible("#sc-go")
             title = lambda: page.inner_text("#sc-title")
             tag = f"{vp['width']}x{vp['height']}"
-            for step in ("u0-praticar", "c2-ouvir", "u1-aprender"):
-                page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(100)
+            for step in ("u0-praticar", "c2-ouvir", "u1-aprender"):   # each on its own game's map (H3a)
+                page.evaluate(f"window.__estelar.openMap(window.__estelar.STEP['{step}'].unit.game)"); page.wait_for_timeout(100)
                 bug_tap(centre(step))
                 want = page.evaluate(f"window.__estelar.STEP['{step}'].name")
                 c.ok(card() and want in title(), f"{tag}: a tap delivered to the map background should open {step}: {card() and title()}")
-            page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(100)
+            page.evaluate("window.__estelar.openMap('objects')"); page.wait_for_timeout(100)
             bug_tap(centre("u0-praticar"), dx=40)
             c.ok(not card(), f"{tag}: a swipe should not open a step")
             empty = page.evaluate("""(() => { const m = document.getElementById('map').getBoundingClientRect(), bs = [...document.querySelectorAll('#path [data-step]')].map(b => b.getBoundingClientRect());
@@ -234,18 +251,18 @@ def main():
                 bug_tap(empty)
                 c.ok(not card(), f"{tag}: a tap on empty map space should not open a step")
             # a real finger tap: the card opens, the browser's follow-up click doesn't start the run by itself
-            page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(100)
+            page.evaluate("window.__estelar.openMap('objects')"); page.wait_for_timeout(100)
             pt = centre("u0-praticar"); page.touchscreen.tap(pt["x"], pt["y"]); page.wait_for_timeout(900)
             c.ok(card() and page.evaluate("window.__estelar.G.state") != "play", f"{tag}: a real tap should open the card and not start the run by itself")
             r = page.evaluate("(() => { const r = document.getElementById('sc-go').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()")
             page.touchscreen.tap(r["x"], r["y"]); page.wait_for_timeout(400)
             c.ok(page.evaluate("window.__estelar.sess && window.__estelar.sess.step && window.__estelar.sess.step.id") == "u0-praticar", f"{tag}: Começar should start the step")
-            page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(900)
+            page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.openMap('objects')"); page.wait_for_timeout(900)
             r = page.evaluate("(() => { const r = document.getElementById('playbtn').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()")
             page.touchscreen.tap(r["x"], r["y"]); page.wait_for_timeout(400)
             c.ok(page.evaluate("!!window.__estelar.sess") and not card(), f"{tag}: Jogar should still start the recommended run (portrait: paused on 'Gire o celular')")
             # a finger tap on the Carga perdida satellite opens the unit's next step (owner's tap, screenshot 2026-11-29)
-            page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(900)
+            page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.openMap('objects')"); page.wait_for_timeout(900)
             pt = page.evaluate("""(() => { const el = document.querySelector('.unit-hit[data-unit="u0"]'), m = document.getElementById('map');
               m.scrollLeft = Math.max(0, el.offsetLeft - m.clientWidth / 2); const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
             page.touchscreen.tap(pt["x"], pt["y"]); page.wait_for_timeout(400)

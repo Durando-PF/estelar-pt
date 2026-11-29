@@ -42,8 +42,9 @@ in the lower area and shoots upward.
 Wrong → −25, target marked, short explanation, must hit the marked target (or skip);
 the structure returns 2–4 questions later in a different sentence.
 
-**Structure (today):** the A4 trail map is the home screen; it becomes the hub + free-planet map below
-(ROADMAP H1–H4). *Prática livre*: campaign
+**Structure (today):** the hub is the home screen (H3a): Atirador, Carga and Estação ("em breve") as places, plus
+Jogar. Each place opens the A4 trail map showing only that game's units; every step card and run names its game.
+The maps become per-game free-planet maps (ROADMAP H2). *Prática livre*: campaign
 (levels 1–8 unlock by readiness), level select, custom structure selection, "weak points" practice, progress dashboard, settings
 (text / audio / both, voice, speech rate, game speed, timer, instruction mix, sfx/music,
 graphics quality), pause, end-of-round summary.

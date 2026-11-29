@@ -2,6 +2,43 @@
 
 Newest first.
 
+## 2026-11-29 — H3a: choose your game (hub home screen)
+
+**Why:** the owner couldn't tell which game a step would start (the map mixed Atirador and Carga units).
+
+**Done** (no save-format change, no gameplay change)
+- **Hub = new home screen** (`#s-hub`). It shows three places from `content/hub.js`, each with its icon, name, one-line
+  rule and stars: **Atirador** (grammar), **Carga** (words) and **Estação**. Estação says "Em breve": tapping it shows a
+  toast and starts nothing. Also a big **▶ JOGAR** that names the game and step it starts ("📦 Carga · Unidade 0 · Aprender"),
+  and small Painel / Configurações icons.
+  - Landscape: places side by side, vector drawings, a gentle float and the Jogar pulse (both off in Leves and with
+    reduced motion).
+  - Portrait: Jogar on top, then a list.
+  - The markup lives in its own file, `js/hub.js` (pure; audit N9). index.html only wires the clicks.
+- **Each place opens the map showing only its game's units.** `renderTrail` filters by `mapGame`, and sectors with
+  no units of that game are dropped. The header has "◂ Início" (Esc / controller B go back too) and the game's name.
+- **Every step card names its game** (icon, name, rule). So does the run's label in the HUD, also for runs Jogar starts.
+- **A finished or quit run goes back to its game's map** (`runGame()`). The summary's map button reads "Mapa · Atirador".
+  Prática livre runs still return to Prática livre, which stays reachable from every map.
+- **Kept inside one game** (needed so a map never starts the other game):
+  - A map's own Jogar plays that game's recommendation (`recommend(game)`: same rules, that game's units only;
+    its Revisão when that game alone has enough due).
+  - The summary's "Próximo" is the next step of the same game. It used to be the next step on the mixed path:
+    after u4's boss, Carga 3.
+  - The hub's Jogar keeps the overall recommendation, unchanged.
+- The backup reminder also fires on the hub (still once per session).
+- The map header was tightened (smaller title, rank text may wrap) so Início fits on one row.
+
+**Tests:** ALL PASS.
+- New `test_hub.py` (see CLAUDE.md).
+- Updated for the hub as home: smoke, mobile (portrait hub list fits, landscape hub fits, maps opened per game),
+  trail (each map shows only its game's steps, quit returns to the game's map, the next step stays in the game, both
+  headers fit on one row), objects, memory and perf (they open the Carga map first).
+
+**Known limitations**
+- Revisão on a map still offers both games (unchanged screen).
+- The maps are still today's A4 layout, filtered. Per-game free-planet maps are H2.
+
 ## 2026-11-29 — Decision: choose-your-game hub (H3a) before Estação; M3 closed
 
 Owner, after play-testing: game selection is unclear. The trail mixes Atirador and Carga units and nothing

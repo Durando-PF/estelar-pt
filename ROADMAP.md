@@ -173,7 +173,7 @@ Rework A4's layout, keep its art.
 Acceptance: every planet and step reachable by mouse, touch, keyboard and controller; no planet cut off on
 iPhone portrait or landscape; drawn once per visit (no per-frame map work); all tests pass.
 
-### H3a — Choose your game ⏳ 🔜
+### H3a — Choose your game ✅
 A thin first slice of the hub, so it is always clear which game you are about to play.
 - New home screen: three **places** from data (`content/hub.js`), each with its icon, name and one-line rule:
   **Atirador** (grammar: shoot the right word), **Carga** (words: fly into the object they ask for),
@@ -188,6 +188,8 @@ A thin first slice of the hub, so it is always clear which game you are about to
 Acceptance: from opening to playing is one tap on Jogar; Atirador's map shows no Carga units and vice versa;
 every step card names its game; a new place added to `content/hub.js` shows without code changes; keyboard,
 controller and touch; nothing cut off on iPhone portrait or landscape; all tests pass.
+Done 2026-11-29 (`content/hub.js`, `js/hub.js`, `tests/test_hub.py`). Also, so a map never sends you to another game:
+a map's own Jogar plays that game's recommendation, and the summary's "next step" stays in the same game.
 
 ### H3b — Estação on the hub ⏳ (after C1)
 Estação's place opens the prototype instead of "Em breve". Anything else from the old H3 plan still missing.

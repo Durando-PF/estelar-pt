@@ -8,9 +8,9 @@ latest entries of DEVELOPMENT_LOG.md (what just happened).
 **Estelar: Português** — a browser space game giving fun, repeatable grammar practice to anyone
 learning Brazilian Portuguese, A1–B1 first. A supplement to Duolingo and classes, not a course.
 Target: iPhone (web / Home Screen app, no costs); desktop, keyboard and controller keep working.
-Today: the shooter (Atirador) and its Carga variant on a space-map trail (`index.html`). Planned
-(ROADMAP H1–H4): a hub home screen where each game is a place in space, one-tap **Jogar**, and a
-free-planet map (one planet per topic, distance = level, **no locks**). Next new game: Estação.
+Today: a hub home screen (H3a: choose your game — Atirador, Carga, Estação "em breve", one-tap **Jogar**);
+each game opens its own space-map trail of units (`index.html`). Planned (ROADMAP H2–H4): a free-planet map per
+game (one planet per topic, distance = level, **no locks**). Next new game: Estação.
 Full vision: GAME_DESIGN.md. Educational design and A1–B1 coverage: LEARNING_DESIGN.md.
 
 The owner (native English speaker, A1–A2, ADHD) is the first test case: keep each moment focused
@@ -74,6 +74,8 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `content/shooter-pt.js` | Mode 1 content (pure data) → `window.ESTELAR_CONTENT.shooter` |
 | `content/objects-pt.js` | Unidade 0 everyday objects (word, gender, English, emoji) and order templates → `window.ESTELAR_CONTENT.objects` |
 | `content/trail.js` | trail units, steps, step types, stars, XP, ranks (pure data) → `window.ESTELAR_CONTENT.trail`. Never rename a step id (saved in progress). |
+| `content/hub.js` | hub places, one per game (id, `game`, icon, name, one-line rule, `status:'soon'`, art) → `window.ESTELAR_CONTENT.hub`. A new place needs only a row. |
+| `js/hub.js` | hub markup (pure): places, Jogar, Painel / Configurações icons, landscape drawings `ART` → `window.EstelarHub`; index.html wires the clicks |
 | `js/memory.js` | spaced repetition: `review` (interval rules; hinted right answers don't count), `known` (the one "known" rule), `factor` (how often an item appears), `seed` → `window.EstelarMemory` |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
 | `js/perf.js` | stutter probe (dev tool): does nothing unless the address has `?perf` or the hidden switch is on (5 taps on the Configurações title; for the Home Screen app); then times frames and shows the worst ones, the last taps and JavaScript errors (Copiar = text report) → `window.__perf` |
@@ -98,7 +100,7 @@ Plain `<script src>` files, no modules or bundler, so the game still opens from 
 | `GAME STATE` | run/session lifecycle; cargo bubble `STREAM` (`streamStart`/`streamTick`/`streamOrder`/`bounce`); `classifyMiss` (language / action / aim), `logAttempt`, `answer`/`resolve`/`wrong` (each question records once: `q.recorded`); `objShot`, write screen `openWrite`/`gradeWrite`/`writeSubmit`/`closeWrite` |
 | `PANEL / HUD` | question panel, English "Por quê?" explainer |
 | `UPDATE` / `RENDER` | per-frame logic and canvas vector drawing |
-| `LAYOUT / SCREENS` | `setPlaying()` (play mode: no browser gestures, no page-wide touchmove listener; set by `showScreen`), `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail space map (`trailLayout`, `renderTrail`, `moveShip`, unit picture / label card / ship open the unit's next step `openUnit`, touch tap tolerance `stepAt`, Jogar `playRecommended`) + step card, menus, dashboard, settings, export / import |
+| `LAYOUT / SCREENS` | hub `renderHub()` (places open `openMap(game)`; "em breve" places start nothing), `mapGame` (the open map's game; `recommend(game)` / `nextStep(game)` / `playRecommended(game)` stay in it; runs return to it via `runGame()`), `placeOf(game)` / `gameTag` (step card and run label name the game), `setPlaying()` (play mode: no browser gestures, no page-wide touchmove listener; set by `showScreen`), `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail space map for one game (`trailLayout(units)`, `renderTrail`, `moveShip`, unit picture / label card / ship open the unit's next step `openUnit`, touch tap tolerance `stepAt`, Jogar `playRecommended`) + step card, menus, dashboard, settings, export / import |
 
 `window.__estelar` exposes internals for tests. Keep it working.
 
@@ -115,6 +117,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_trail.py` — trail: step runs, stars, XP, everything open, unit picture / label / ship open the next step (no circle covered), recommendation / Jogar (total due, units after the last one first, known = memory), step settings, keyboard/gamepad, export/import, backup reminder, v4 saves untouched.
 - `test_objects.py` — cargo units: bubble stream, destroy → write, grading, keyboard/controller/touch writing.
 - `test_memory.py` — spaced repetition rules (fake clock), hinted answers don't count, "known" = one real review, Dominado toast follows memory, item frequency, Revisão de hoje, dashboard.
+- `test_hub.py` — hub (H3a): home screen, places from data in order, Estação "em breve" starts nothing, each place opens only its game's map, Início / Esc / B back, Painel and Configurações, one-tap Jogar names the game, runs return to their game's map, step cards name their game, a new place in the data shows, keyboard / controller / touch, iPhone fit, animations off in Leves and reduced motion, v4 saves untouched.
 - `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames and saves are attributed and the game still plays; the hidden switch turns it on and off; tap trace and errors in the report.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,

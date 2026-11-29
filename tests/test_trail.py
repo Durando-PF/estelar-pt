@@ -1,4 +1,4 @@
-"""Trail tests (milestones A, H1): home screen, step runs, stars, XP, rank, everything open, the recommendation
+"""Trail tests (milestones A, H1, H3a): each game's map (opened from the hub), step runs, stars, XP, rank, everything open, the recommendation
 (Jogar), step settings, keyboard and gamepad navigation, export / import, v4 saves kept intact."""
 import json
 import pathlib
@@ -31,11 +31,14 @@ SPEEDUP = "(() => { const st = window.__estelar.ST; st.adv = 'auto'; st.gs = 3; 
 def main():
     c = Checker("trail")
 
-    # 1. New player: trail is home, every step is open; playing one earns stars and XP; the next step is offered.
+    # 1. New player: the hub is home (H3a); each game's map shows only that game's steps, all open; playing one earns
+    #    stars and XP; the next step of the same game is offered.
     with game_page() as (page, errors):
         E = "window.__estelar"
-        c.ok(page.is_visible("#s-trail"), "trail is not the home screen")
-        c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEPS.length"), "not every step is on the map")
+        c.ok(page.is_visible("#s-hub") and not page.is_visible("#s-trail"), "the hub is not the home screen")
+        page.click("[data-place=carga]")
+        n_obj = page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'objects').length")
+        c.ok(page.locator("#path .node").count() == n_obj, "the Carga map should show every Carga step and nothing else")
         c.ok(page.locator("#path .node.lock").count() == 0 and page.locator("#fog").count() == 0 and "🔒" not in page.inner_text("#path"),
              "a new player sees locked steps or fog")
         c.ok("bloqueado" not in page.inner_text("#path"), "a step is labelled bloqueado")
@@ -45,6 +48,12 @@ def main():
         c.ok("Cadete" in page.inner_text("#rankname"), "rank not shown")
         tops = page.evaluate("[...document.querySelectorAll('.thead > *')].map(e => e.getBoundingClientRect().bottom)")
         c.ok(max(tops) < 110, f"trail header wraps onto a second row on desktop: {tops}")
+        page.click("#homebtn")
+        page.click("[data-place=atirador]")
+        c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').length"),
+             "the Atirador map should show every grammar step and nothing else")
+        tops = page.evaluate("[...document.querySelectorAll('.thead > *')].map(e => e.getBoundingClientRect().bottom)")
+        c.ok(max(tops) < 110, f"Atirador's map header wraps onto a second row on desktop: {tops}")
         settings_before = page.evaluate(f"JSON.stringify({E}.save.settings)")
         page.click("[data-step=u1-aprender]")
         c.ok(page.is_visible("#s-step") and "Unidade 1 · Aprender" in page.inner_text("#sc-title"), "step card did not open")
@@ -70,7 +79,8 @@ def main():
         page.click("#next")
         c.ok(page.evaluate(f"{E}.sess.step.id") == "u1-praticar" and page.evaluate(f"{E}.G.state") == "play", "next step did not start")
         page.evaluate(f"{E}.quitRun()")
-        c.ok(page.is_visible("#s-trail"), "quitting a step does not return to the trail")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "shooter" and page.locator("#path [data-step=u1-praticar]").count() == 1,
+             "quitting a step does not return to its game's map")
         c.ok(page.evaluate(f"{E}.save.trail.steps['u1-praticar']") is None, "a quit step was recorded as played")
         c.ok(not errors, f"JS errors: {errors}")
 
@@ -132,21 +142,24 @@ def main():
         c.ok(r["ranks"] == ["Cadete", "Cadete", "Aspirante", "Piloto", "Comandante", "Comandante"], f"ranks wrong: {r['ranks']}")
         # any step can be started straight away, even a late boss; the summary then offers the next step on the path
         page.evaluate(SPEEDUP)
+        page.evaluate(f"{E}.openMap('shooter')")
         page.click("[data-step=u8-chefe]")
         c.ok(page.is_visible("#s-step") and "Unidade 8 · Chefe" in page.inner_text("#sc-title"), "a late boss cannot be opened")
         page.evaluate(f"{E}.startRun('step', 'u4-chefe')")
         res = page.evaluate(PLAY_STEP, 12)
         c.ok(res["state"] == "summary", f"u4 boss did not finish: {res['state']}")
         c.ok(page.is_visible("#next"), "no next step after the last step of a unit")
-        c.ok(page.evaluate("document.getElementById('next').dataset.step") == "c3-aprender-1", "the next step should be the next one on the path")
+        c.ok(page.evaluate("document.getElementById('next').dataset.step") == "u5-aprender-1",
+             "the next step should be the next one of the same game (H3a: a Carga unit sits between u4 and u5 on the path)")
         c.ok("aberta" not in page.inner_text("#sumbody"), "the summary still says a unit was opened")
         page.evaluate(f"{E}.showScreen('trail')")
         c.ok(page.locator(".unit-h.lock").count() == 0, "unit headers marked locked")
         c.ok(not errors, f"JS errors: {errors}")
 
-    # 4. Keyboard and Xbox controller on the trail.
+    # 4. Keyboard and Xbox controller on the trail (the Carga map: a new player's next step is there).
     with game_page() as (page, errors):
         E = "window.__estelar"
+        page.evaluate(f"{E}.openMap('objects')")
         page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u0-aprender-1'")
         page.keyboard.press("ArrowDown")
         c.ok(page.evaluate("document.activeElement.dataset.step") == "u0-aprender-2", "ArrowDown does not move along the trail")
@@ -199,7 +212,7 @@ def main():
         E = "window.__estelar"
         page.evaluate(f"""(() => {{ const E = {E}; for (const id of ['u1-aprender', 'u1-praticar']) E.completeStep(E.STEP[id], 9, 10);
           E.save.answered = 42; E.save.correct = 30; }})()""")
-        page.click("#freebtn")
+        page.click("[data-place=atirador]"); page.click("#freebtn")   # H3a: Prática livre is on the maps
         with page.expect_download() as dl:
             page.click("#s-menu [data-act=export]")
         before = page.evaluate(f"JSON.stringify({E}.save)")   # after: exporting stamps meta.lastExport (N3)
@@ -215,7 +228,7 @@ def main():
         page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         c.ok(page.evaluate(f"{E}.save.answered") == 0, "wipe failed")
-        page.click("#freebtn")
+        page.click("[data-place=atirador]"); page.click("#freebtn")   # H3a: Prática livre is on the maps
         page.set_input_files("#impfile", str(path))
         page.wait_for_selector("#s-import:not(.hidden)")
         c.ok("42 respostas" in page.inner_text("#im-body"), "import screen does not describe the file")
@@ -293,7 +306,7 @@ def main():
             page.wait_for_timeout(150)
             return page.inner_text("#sc-title") if page.is_visible("#sc-go") else None
         def back():
-            page.evaluate(f"{E}.showScreen('trail')"); page.wait_for_timeout(100)
+            page.evaluate(f"{E}.openMap('objects')"); page.wait_for_timeout(100)
         back()
         pt = centre('.unit-hit[data-unit="u0"]'); page.mouse.click(pt["x"], pt["y"])
         c.ok(opened() and "Aprender" in opened() and page.evaluate("document.getElementById('sc-title').textContent.startsWith(window.__estelar.STEP['u0-aprender-1'].unit.title)"),
@@ -356,7 +369,7 @@ def main():
         c.ok(r["wrapped"] == "u0-aprender-1", f"after the last unit the recommendation should wrap round to the start: {r}")
         # Jogar starts the recommended step in one tap
         page.evaluate(SPEEDUP)
-        page.evaluate(f"{E}.showScreen('trail')")
+        page.evaluate(f"{E}.openMap('shooter')")
         c.ok("Unidade 1 · Ouvir" in page.inner_text("#playinfo"), "Jogar label does not follow the recommendation")
         page.click("#playbtn")
         c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u1-ouvir", "Jogar did not start the recommended step")
@@ -372,7 +385,7 @@ def main():
         make_due(reco_due)
         rv = page.evaluate(f"{E}.recommend()")
         c.ok(rv["kind"] == "review" and rv["game"] == "shooter" and rv["n"] == reco_due, f"{reco_due} due grammar forms should make Jogar a review: {rv}")
-        page.evaluate(f"{E}.showScreen('trail')")
+        page.evaluate(f"{E}.openMap('shooter')")
         c.ok("Revisão" in page.inner_text("#playinfo") and page.evaluate("document.getElementById('revbtn').classList.contains('reco')"),
              "the map does not show that Jogar starts the review")
         page.click("#playbtn")
@@ -437,16 +450,19 @@ def main():
     with game_page({KEY: v4}) as (page, errors):
         E = "window.__estelar"
         before = json.loads(v4)
-        page.evaluate(f"{E}.showScreen('trail')")
+        page.evaluate(f"{E}.showScreen('hub')")
+        page.evaluate(f"{E}.openMap('objects')")
+        done = page.evaluate("document.querySelectorAll('#path .node.done').length")
         page.evaluate(f"{E}.recommend()")
         page.evaluate(f"{E}.showScreen('levels')")
-        page.evaluate(f"{E}.showScreen('trail')")
+        page.evaluate(f"{E}.openMap('shooter')")
+        done += page.evaluate("document.querySelectorAll('#path .node.done').length")
         after = page.evaluate(f"{E}.save")
         c.ok(after["trail"] == before["trail"], "trail stars changed")
         c.ok(after["player"] == before["player"], "XP changed")
         c.ok(after["unlocked"] == before["unlocked"], "campaign level changed")
         c.ok(all(after["forms"][f] == r for f, r in before["forms"].items()), "a form's stats or memory changed")
-        c.ok(page.evaluate("document.querySelectorAll('#path .node.done').length") == len(before["trail"]["steps"]), "played steps not shown as done")
+        c.ok(done == len(before["trail"]["steps"]), "played steps not shown as done on their game's map")
         c.ok("bloqueado" not in page.inner_text("#lvlgrid"), "level select still marks levels as locked")
         c.ok(not errors, f"JS errors: {errors}")
 
