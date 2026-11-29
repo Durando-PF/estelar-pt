@@ -2,6 +2,40 @@
 
 Newest first.
 
+## 2026-11-29 — M3: map taps fixed on iPhone (Carga never opened) + probe tap trace
+
+**Owner:** Carga could never be started on the iPhone ("tapping a Carga unit or step on the map does nothing; it never
+worked"); the shooter was played via ▶ Jogar. `?perf` report (Home Screen app, portrait 402×812): the taps reached
+`path` / `s-trail` (the map background and the trail screen), not the step button under the finger. In Chromium
+emulation (portrait and landscape) every step button is hit at its centre and edges, so this is iPhone-only: WebKit
+hit-testing of taps in a sideways-scrolling map inside the scaled (transformed) stage. The finger's position is still
+right; only the element picked under it is wrong.
+
+**Fix** (`index.html`, map only):
+- A short touch tap on the map (≤ 10 px movement, ≤ 0.6 s) is resolved by `stepAt(x, y)`: the finger's position against
+  the step buttons' on-screen boxes (what the player sees), within 24 px of a button. Swipes and long presses don't
+  count, empty space does nothing, controls outside the map (Jogar, Revisão, menu, ⚙) keep their normal behaviour.
+- The browser's own click that follows that finger-up at the same spot (≤ 12 px, ≤ 0.4 s) is swallowed once, so the step
+  can't open twice and the click can't hit the card that just opened (e.g. Começar). Other taps are untouched (an
+  earlier 0.7 s blanket block also swallowed a quick Voltar tap; caught by the existing mobile test).
+- Mouse, keyboard and controller are unchanged (they still use the button's click / focus).
+
+**Probe** (`js/perf.js`): the report adds `toques:` (last 6 taps: position, what the browser reported under the finger at
+down → up, movement, duration, and whether a step card opened, with its title) and `erros:` (last 5 JavaScript errors
+with file:line); the overlay flags errors.
+
+**Stalls (owner's Home Screen app reports):** no longer tied to touches: ~0.32 s, rare (3–7 in 80 s), the last touch 0.6–16 s
+earlier, at order / answer moments (`arrive`, `retry`, `resolved`). Unchanged with sound effects and music off, and with
+light graphics (canvas 1024×576), so not WebAudio and not drawing. Next suspect: the spoken voice (its start is async;
+the probe only times the call). Owner's next test: Modo de prática → Só texto.
+
+**Tests** — ALL PASS.
+- `test_mobile.py` (portrait 402×812 and landscape 750×402): a tap delivered to the map background (the iPhone bug)
+  opens the step under the finger, for a Carga step, a Carga 2 step and a shooter step; a swipe and an empty spot open
+  nothing; a real tap opens the card without starting the run, Começar then starts it; Jogar still starts the
+  recommended run. The 6 bug-tap cases fail on the old code.
+- `test_perf.py`: on a touch screen the report lists the tap (step, card opened) and a thrown error; the overlay flags it.
+
 ## 2026-11-28 — M3: stutter fix (play mode) + probe for the Home Screen app
 
 Owner's `?perf` report (Firefox on iPhone, Safari tab, 750×322 at 3×, 52 s): median frame 17 ms; six stalls of

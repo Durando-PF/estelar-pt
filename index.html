@@ -1893,6 +1893,37 @@ function renderTrail(){
   $$('#path [data-step]').forEach(b=>{b.onclick=()=>{if(!mapDragged)openStep(STEP[b.dataset.step])};b.addEventListener('focus',()=>moveShip(b.dataset.step))});
 }
 let mapLayout=null,mapDragged=false;
+// Map taps by position (touch). On iPhone, taps in the sideways-scrolling map inside the scaled stage were sometimes
+// delivered to the map background instead of the step button under the finger (owner's ?perf report: touches on
+// #path / #s-trail, Carga steps never opened). So a short touch tap on the map is resolved here from the finger's
+// position against the buttons' on-screen boxes (what the player sees), and the button's own click is then ignored
+// so a step never opens twice. Swipes (> 10 px) and long presses don't count; controls outside the map keep their
+// normal behaviour; mouse, keyboard and controller are unchanged.
+let mapTap=null,mapGhost=null;
+function stepAt(x,y){
+  const m=$('#map').getBoundingClientRect();if(x<m.left||x>m.right||y<m.top||y>m.bottom)return null;
+  let best=null,bd=1e9;
+  for(const b of $$('#path [data-step]')){const r=b.getBoundingClientRect();
+    const d=Math.hypot(Math.max(r.left-x,0,x-r.right),Math.max(r.top-y,0,y-r.bottom));if(d<bd){bd=d;best=b}}
+  return best&&bd<=24?best:null; // within a finger's width of a button
+}
+document.addEventListener('pointerdown',e=>{
+  mapTap=null;
+  if(e.pointerType==='mouse'||$('#s-trail').classList.contains('hidden'))return;
+  const t=e.target;if(t&&t.closest&&t.closest('button,a,select,input,label')&&!t.closest('#path'))return; // a control outside the map
+  mapTap={x:e.clientX,y:e.clientY,t:now(),id:e.pointerId};
+},true);
+document.addEventListener('pointercancel',()=>{mapTap=null},true);
+document.addEventListener('pointerup',e=>{
+  const d=mapTap;mapTap=null;if(!d||e.pointerId!==d.id)return;
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>10||now()-d.t>600)return;
+  const b=stepAt(e.clientX,e.clientY);if(!b)return;
+  mapGhost={x:e.clientX,y:e.clientY,until:now()+400};openStep(STEP[b.dataset.step]);
+},true);
+// the browser's own click follows that finger-up at the same spot: swallow that one click (so it can't open the step
+// a second time or hit the card that just opened); any other tap is untouched
+document.addEventListener('click',e=>{const g=mapGhost;if(!g)return;mapGhost=null;
+  if(now()<g.until&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<=12){e.stopPropagation();e.preventDefault()}},true);
 const REDUCED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 // the ship flies to the focused step and the map follows it
 function moveShip(id,instant){

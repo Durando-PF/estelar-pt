@@ -193,6 +193,58 @@ def main():
         c.ok(page.evaluate(ta) != "none" and ("touchmove", False) in doc_listeners(), "after quitting, menus should get normal touch handling and the pinch guard back")
         c.ok(not errors, f"JS errors: {errors}")
         b.close()
+
+        # M3 map-tap fix: on iPhone, taps on the map were delivered to the map background (#path) instead of the step
+        # button under the finger, so Carga steps never opened. A short touch tap is now resolved by position.
+        for vp in ({"width": 402, "height": 812}, {"width": 750, "height": 402}):
+            b = p.chromium.launch()
+            ctx = b.new_context(viewport=vp, is_mobile=True, has_touch=True, device_scale_factor=3)
+            page = ctx.new_page()
+            page.route("http*://**", lambda r: r.abort())
+            errors = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(PAGE)
+            page.wait_for_function("window.__estelar !== undefined")
+            page.wait_for_timeout(300)
+            def centre(step):
+                return page.evaluate(f"""(() => {{ const m = document.getElementById('map'), b = document.querySelector('[data-step="{step}"]');
+                  m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2); const r = b.getBoundingClientRect();
+                  return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()""")
+            def bug_tap(pt, dx=0, pid=11):   # what the iPhone did: pointer events whose target is the map background
+                page.dispatch_event("#path", "pointerdown", {"pointerType": "touch", "pointerId": pid, "clientX": pt["x"], "clientY": pt["y"], "bubbles": True})
+                page.dispatch_event("#path", "pointerup", {"pointerType": "touch", "pointerId": pid, "clientX": pt["x"] + dx, "clientY": pt["y"], "bubbles": True})
+                page.wait_for_timeout(150)
+            card = lambda: page.is_visible("#sc-go")
+            title = lambda: page.inner_text("#sc-title")
+            tag = f"{vp['width']}x{vp['height']}"
+            for step in ("u0-praticar", "c2-ouvir", "u1-aprender"):
+                page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(100)
+                bug_tap(centre(step))
+                want = page.evaluate(f"window.__estelar.STEP['{step}'].name")
+                c.ok(card() and want in title(), f"{tag}: a tap delivered to the map background should open {step}: {card() and title()}")
+            page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(100)
+            bug_tap(centre("u0-praticar"), dx=40)
+            c.ok(not card(), f"{tag}: a swipe should not open a step")
+            empty = page.evaluate("""(() => { const m = document.getElementById('map').getBoundingClientRect(), bs = [...document.querySelectorAll('#path [data-step]')].map(b => b.getBoundingClientRect());
+              for (let y = m.top + 4; y < m.bottom; y += 6) for (let x = m.left + 4; x < m.right; x += 6)
+                if (bs.every(r => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom)) > 60)) return {x, y};
+              return null; })()""")
+            if empty:
+                bug_tap(empty)
+                c.ok(not card(), f"{tag}: a tap on empty map space should not open a step")
+            # a real finger tap: the card opens, the browser's follow-up click doesn't start the run by itself
+            page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(100)
+            pt = centre("u0-praticar"); page.touchscreen.tap(pt["x"], pt["y"]); page.wait_for_timeout(900)
+            c.ok(card() and page.evaluate("window.__estelar.G.state") != "play", f"{tag}: a real tap should open the card and not start the run by itself")
+            r = page.evaluate("(() => { const r = document.getElementById('sc-go').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()")
+            page.touchscreen.tap(r["x"], r["y"]); page.wait_for_timeout(400)
+            c.ok(page.evaluate("window.__estelar.sess && window.__estelar.sess.step && window.__estelar.sess.step.id") == "u0-praticar", f"{tag}: Começar should start the step")
+            page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(900)
+            r = page.evaluate("(() => { const r = document.getElementById('playbtn').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()")
+            page.touchscreen.tap(r["x"], r["y"]); page.wait_for_timeout(400)
+            c.ok(page.evaluate("!!window.__estelar.sess") and not card(), f"{tag}: Jogar should still start the recommended run (portrait: paused on 'Gire o celular')")
+            c.ok(not errors, f"{tag}: JS errors: {errors}")
+            b.close()
     return c.done()
 
 

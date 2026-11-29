@@ -1,6 +1,7 @@
 """Stutter probe (js/perf.js): inert without ?perf (nothing wrapped, no overlay); with ?perf it shows an overlay,
 times frames, attributes a slow frame to game script time and a save to the save column, and builds a report;
-the hidden switch (5 taps on the Configurações title) turns it on and off for the Home Screen app."""
+the hidden switch (5 taps on the Configurações title) turns it on and off for the Home Screen app;
+on touch screens it lists the last taps and any JavaScript errors."""
 import sys
 
 from helpers import Checker, PAGE, game_page
@@ -55,6 +56,25 @@ def main():
         page.evaluate("(() => { const E = window.__estelar, t = E.G.objs.find(o => o.isT); E.answer(t, 'shot', t.x); })()")
         c.ok(page.evaluate("window.__estelar.save.answered") == 1, "the game did not record an answer with the probe on")
         c.ok(not errors, f"JS errors with ?perf: {errors}")
+        b.close()
+
+    # 2b. touch screen: the report lists the last taps (where, what was under the finger, did a card open) and errors
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        page = b.new_context(viewport={"width": 750, "height": 402}, is_mobile=True, has_touch=True, device_scale_factor=3).new_page()
+        page.route("http*://**", lambda r: r.abort())
+        page.goto(PAGE + "?perf")
+        page.wait_for_function("window.__estelar !== undefined && window.__perf && window.__perf.frames > 5")
+        pt = page.evaluate("""(() => { const m = document.getElementById('map'), b = document.querySelector('[data-step="u0-praticar"]');
+          m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2); const r = b.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
+        page.touchscreen.tap(pt["x"], pt["y"])
+        page.wait_for_timeout(400)
+        page.evaluate("setTimeout(() => { throw new Error('probe test error'); }, 0)")
+        page.wait_for_timeout(200)
+        r = page.evaluate("window.__perf.report()")
+        c.ok("toques:" in r and "passo u0-praticar" in r and "abriu:" in r, f"tap trace missing or wrong: {r[-500:]}")
+        c.ok("erros:" in r and "probe test error" in r, f"errors not captured: {r[-300:]}")
+        c.ok("ERROS" in page.inner_text("body"), "the overlay should flag errors")
         b.close()
 
     # 3. the hidden switch (Home Screen app: no ?perf): 5 taps on the Configurações title turn the probe on for the

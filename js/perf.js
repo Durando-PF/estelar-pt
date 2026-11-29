@@ -7,7 +7,8 @@
    - what happened since the previous frame: saves (JSON.stringify + localStorage.setItem: ms, KB),
      speech (speechSynthesis.cancel / speak: ms), viewport resizes, canvas size changes, pointer moves,
      panel/toast DOM changes, answers recorded, particle count, game phase.
-   Frames over 50 ms are kept (the worst 12 shown); "Copiar" copies a text report to paste to the developer. */
+   Frames over 50 ms are kept (the worst 12 shown); also the last 6 taps (where, what the browser reported under the
+   finger, whether a step card opened) and the last 5 JavaScript errors. "Copiar" copies a text report. */
 (function(){
 'use strict';
 const FLAG='estelar_perf';
@@ -19,7 +20,7 @@ const now=()=>performance.now();
 const cur={js:0,save:0,saveKB:0,saves:0,str:0,speak:0,cancel:0,resize:0,vv:0,ptr:0,dom:0,cw:0,scr:0,tstart:0};
 let lastDown=-1e9,lastDownOn='-';
 const zero=()=>{for(const k in cur)cur[k]=0};
-const P={frames:0,over50:0,over100:0,worst:[],gaps:[],start:now()};
+const P={frames:0,over50:0,over100:0,worst:[],gaps:[],start:now(),errors:[],taps:[]};
 window.__perf=P;
 // --- wrappers (only with ?perf) ---
 const js=JSON.stringify;
@@ -37,6 +38,21 @@ addEventListener('resize',()=>cur.resize++);
 if(window.visualViewport)visualViewport.addEventListener('resize',()=>cur.vv++);
 addEventListener('pointermove',()=>cur.ptr++,{passive:true,capture:true});
 addEventListener('scroll',()=>cur.scr++,{passive:true,capture:true});
+// JavaScript errors (last 5): message and where
+const err=(msg,src,line)=>{P.errors.push(`@${Math.round((now()-P.start)/100)/10}s ${String(msg).slice(0,160)}${src?' — '+String(src).split('/').pop()+':'+(line||'?'):''}`);if(P.errors.length>5)P.errors.shift()};
+addEventListener('error',e=>err(e.message||(e.error&&e.error.message)||'error',e.filename,e.lineno),true);
+addEventListener('unhandledrejection',e=>err('promise: '+(e.reason&&e.reason.message||e.reason)));
+// last 6 taps: position, what the browser reported under the finger (down → up), and whether a step card opened
+const desc=t=>{if(!t||!t.closest)return '-';const b=t.closest('[data-step]');if(b)return 'passo '+b.dataset.step;
+  return (t.id||(t.closest('button')&&(t.closest('button').id||t.closest('button').textContent.trim().slice(0,12)))||(typeof t.className==='string'&&t.className.split(' ')[0])||t.tagName||'-').toString().toLowerCase()};
+let tapDown=null;
+addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;tapDown={x:Math.round(e.clientX),y:Math.round(e.clientY),t:now(),on:desc(e.target)}},{passive:true,capture:true});
+addEventListener('pointerup',e=>{const d=tapDown;tapDown=null;if(!d)return;
+  const moved=Math.round(Math.hypot(e.clientX-d.x,e.clientY-d.y)),cardWas=!!(document.getElementById('s-step')&&!document.getElementById('s-step').classList.contains('hidden'));
+  const rec={at:Math.round((d.t-P.start)/100)/10,x:d.x,y:d.y,down:d.on,up:desc(e.target),moved,ms:Math.round(now()-d.t),card:'-'};
+  P.taps.push(rec);if(P.taps.length>6)P.taps.shift();
+  setTimeout(()=>{const c=document.getElementById('s-step'),open=c&&!c.classList.contains('hidden');
+    rec.card=open&&!cardWas?'abriu: '+((document.getElementById('sc-title')||{}).textContent||'?'):open?'já aberto':'não'},250)},{passive:true,capture:true});
 // where the finger came down: stage (steering layer), bar (page beside the stage), ui (panel, buttons), other
 addEventListener('touchstart',e=>{cur.tstart++;lastDown=now();const t=e.target,id=t&&t.id;
   lastDownOn=id==='touch'?'stage':(t===document.body||t===document.documentElement)?'bar':t&&t.closest&&t.closest('button,#panel,#tbtns')?'ui':(id||(t&&t.tagName)||'-').toLowerCase()},{passive:true,capture:true});
@@ -77,7 +93,9 @@ function report(){
     navigator.userAgent,'app (ícone): '+st+' · tela '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio+' · canvas '+(cv?cv.width+'x'+cv.height:'-'),
     'save '+kb+' KB · log '+(S&&S.log?S.log.length:0)+' · gráficos '+(E&&E.ST?E.ST.quality:'-')+' · ligado por '+(new URLSearchParams(location.search).has('perf')?'?perf':'botão escondido'),
     `frames ${P.frames} · mediana ${med(P.gaps)} ms · >50ms ${P.over50} · >100ms ${P.over100} · ${Math.round((now()-P.start)/1000)} s`,
-    ...P.worst.map(line)].join('\n');
+    ...P.worst.map(line),
+    'toques: '+(P.taps.length?'':'nenhum'),...P.taps.map(t=>`  @${t.at}s ${t.x},${t.y} · ${t.down} → ${t.up} · ${t.moved}px ${t.ms}ms · cartão ${t.card}`),
+    'erros: '+(P.errors.length?'':'nenhum'),...P.errors.map(e=>'  '+e)].join('\n');
 }
 function draw(){
   if(!box){
@@ -90,7 +108,7 @@ function draw(){
     const row=document.createElement('div');
     row.append(b('Copiar',x=>{const r=report();const done=()=>{x.textContent='Copiado ✓';setTimeout(()=>x.textContent='Copiar',1500)};
       if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(r).then(done,()=>fallback(r,done));else fallback(r,done)}),
-      b('Zerar',()=>{P.frames=P.over50=P.over100=0;P.worst=[];P.gaps=[];P.start=now();draw()}),
+      b('Zerar',()=>{P.frames=P.over50=P.over100=0;P.worst=[];P.gaps=[];P.taps=[];P.errors=[];P.start=now();draw()}),
       b('+',x=>{const more=list.dataset.more!=='1';list.dataset.more=more?'1':'0';x.textContent=more?'–':'+';draw()}));
     box.append(list,row);document.body.appendChild(box);
     // DOM changes in the question panel and toasts (feedback, Por quê?, toasts) count as "dom"
@@ -98,7 +116,7 @@ function draw(){
     ['panel','toasts','hud'].forEach(id=>{const el=document.getElementById(id);if(el)mo.observe(el,{childList:true,subtree:true,characterData:true,attributes:true})});
   }
   // compact by default (one line, small corner); "+" shows the 4 worst frames. "Copiar" always has everything.
-  list.textContent=`perf ${P.frames} quadros · mediana ${med(P.gaps)} ms · >50ms ${P.over50} · >100ms ${P.over100}`+(list.dataset.more==='1'?'\n'+P.worst.slice(0,4).map(line).join('\n'):'');
+  list.textContent=`perf ${P.frames} quadros · mediana ${med(P.gaps)} ms · >50ms ${P.over50} · >100ms ${P.over100}${P.errors.length?' · ERROS '+P.errors.length:''}`+(list.dataset.more==='1'?'\n'+P.worst.slice(0,4).map(line).join('\n'):'');
 }
 function fallback(r,done){const t=document.createElement('textarea');t.value=r;t.style.cssText='position:fixed;left:0;top:0;width:90vw;height:40vh;z-index:100000';
   document.body.appendChild(t);t.focus();t.select();try{document.execCommand('copy');done()}catch(e){}setTimeout(()=>t.remove(),8000)}
