@@ -2,6 +2,34 @@
 
 Newest first.
 
+## 2026-11-29 — Fix: Enter after a written answer was sometimes lost (flaky `test_objects.py`)
+
+**Report (Project Lead):** `test_objects.py` failed 3 runs in 9 on `a761e9f` (0 in 5 on `37573fa`). It crashed at line 87,
+hiding the failures at lines 84–85: after a correct typed answer, the second Enter ("Reconstruir e pegar") didn't close
+the write screen.
+
+**Cause (measured, not from H3a's code):** `writeSubmit` hides the input and moves focus to the result button only
+20 ms later (`setTimeout`). The write screen's key handler acted on Enter only while the input had focus. A second Enter
+in those 20 ms found focus on the page body and was dropped. A probe caught it: in 1 run of 8 the second Enter came
+6 ms after the first, with focus on BODY, and the write screen stayed open. That matches the report.
+- The suspects from H3a were ruled out: focus was never on a hidden hub button. H3a only shifted the test's timing.
+- Players hit the same bug whenever focus wasn't on the button, for example after clicking elsewhere on the result.
+
+**Fix** (`index.html`, write screen only):
+- While the result shows, Enter continues (`closeWrite`) wherever the focus is.
+- A held Enter (key repeat) doesn't skip the result.
+- The result button gets focus at once, not 20 ms later.
+
+**Tests**
+- `test_objects.py` now prints its failures before any crash.
+- New regression check: a repeated Enter keeps the result; a blurred focus plus Enter still continues. On the old
+  code it fails every run.
+- 10 runs in a row: 10 PASS. Full suite: ALL PASS.
+- Real keyboard check (keyboard-only from the hub): Jogar → Carga → write.
+  - Correct answer, then Enter at human speed: continues.
+  - Wrong answer, then an immediate second Enter: continues.
+  - The Escrever step ("Pegar"): continues.
+
 ## 2026-11-29 — H3a: choose your game (hub home screen)
 
 **Why:** the owner couldn't tell which game a step would start (the map mixed Atirador and Carga units).

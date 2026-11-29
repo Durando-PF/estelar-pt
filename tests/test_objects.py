@@ -21,6 +21,16 @@ REC = f"(k => {{ const r = {E}.save.forms[k]; return r ? [r.att, r.cor] : [0, 0]
 
 def main():
     c = Checker("objects")
+    try:
+        return run(c)
+    except Exception:
+        for f in c.fails:   # failures found before the crash, which would otherwise be hidden
+            print("FAIL", f)
+        print("objects: FAIL (crashed; traceback follows)")
+        raise
+
+
+def run(c):
 
     # 1. Grading rules (pure).
     with game_page() as (page, errors):
@@ -80,6 +90,11 @@ def main():
         log = page.evaluate(f"{E}.save.log.slice(-1)[0]")
         c.ok(log["qt"] == "write" and log["mod"] == "typed" and log["r"] == "ok", f"write log wrong: {log}")
         c.ok(page.evaluate(f"{E}.save.forms['{q['f']}'].m.streak") == 1, "the written answer did not reach memory")
+        # a held Enter (key repeat) must not skip the result; Enter must work wherever the focus is (it used to need
+        # focus on the button, which arrived 20 ms late: a quick second Enter was lost, 3 runs in 9)
+        page.evaluate("window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', repeat: true}))")
+        c.ok(page.evaluate(f"{E}.G.writeOpen"), "a held Enter should not skip the result")
+        page.evaluate("document.activeElement && document.activeElement.blur()")
         page.keyboard.press("Enter")  # Reconstruir e pegar
         c.ok(not page.evaluate(f"{E}.G.writeOpen") and page.evaluate(f"{E}.G.phase") == "retry", "not back to collecting")
         c.ok(page.evaluate(f"{E}.G.objs.some(o => o.isT && !o.dead && o.y < 0)"), "no rebuilt target entering the stream")

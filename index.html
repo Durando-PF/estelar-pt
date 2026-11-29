@@ -963,6 +963,9 @@ addEventListener('keydown',e=>{
   if(G.writeOpen){ // the write screen owns the keyboard (letters must not move the ship or toggle full screen)
     const inInput=document.activeElement&&document.activeElement.id==='wr-in';
     if(k==='Enter'&&inInput){e.preventDefault();writeSubmit()}
+    // result shown: Enter continues wherever the focus is (it used to need focus on the button, which arrived 20 ms
+    // late, so a quick second Enter was lost). A held Enter (repeat) doesn't skip the result.
+    else if(k==='Enter'&&G.write&&G.write.res){e.preventDefault();if(!e.repeat)closeWrite()}
     else if(!inInput&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)){e.preventDefault();menuNav($('#write'),k==='ArrowUp'||k==='ArrowLeft'?-1:1,0)}
     else if(!inInput&&k==='Backspace'){e.preventDefault();writeBack()}
     return;
@@ -1382,7 +1385,7 @@ function writeSubmit(){
     +`<div class="row"><button class="btn main" id="wr-cont">${W_.reason==='destroy'?'Reconstruir e pegar ▸':'Pegar ▸'}</button></div>`;
   $('#wr-res').classList.remove('hidden');
   $('#wr-cont').onclick=closeWrite;
-  setTimeout(()=>$('#wr-cont').focus({preventScroll:true}),20);
+  $('#wr-cont').focus({preventScroll:true}); // at once (was 20 ms later): controller A / Tab land on it straight away
   speak([want]);
 }
 function closeWrite(){
