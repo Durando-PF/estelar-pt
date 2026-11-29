@@ -281,6 +281,46 @@ def main():
         c.ok("nunca" in page.inner_text("#bkline"), "a save without lastExport should read as 'never'")
         c.ok(not errors, f"JS errors: {errors}")
 
+    # 5c. The unit's picture (satellite / planet) and its label card open the unit's next step; so does the ship
+    #     marker. Owner tapped the Carga perdida satellite and nothing happened. Step circles are never covered.
+    with game_page() as (page, errors):
+        E = "window.__estelar"
+        def centre(sel):
+            return page.evaluate(f"""(() => {{ const el = document.querySelector('{sel}'), m = document.getElementById('map');
+              m.scrollLeft = Math.max(0, el.offsetLeft - m.clientWidth / 2); const r = el.getBoundingClientRect();
+              return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()""")
+        def opened():
+            page.wait_for_timeout(150)
+            return page.inner_text("#sc-title") if page.is_visible("#sc-go") else None
+        def back():
+            page.evaluate(f"{E}.showScreen('trail')"); page.wait_for_timeout(100)
+        back()
+        pt = centre('.unit-hit[data-unit="u0"]'); page.mouse.click(pt["x"], pt["y"])
+        c.ok(opened() and "Aprender" in opened() and page.evaluate("document.getElementById('sc-title').textContent.startsWith(window.__estelar.STEP['u0-aprender-1'].unit.title)"),
+             f"clicking the Carga perdida satellite should open its first step: {opened()}")
+        back()
+        page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['u0-aprender-1'], 9, 10); E.completeStep(E.STEP['u0-aprender-2'], 9, 10); }})()")
+        back()
+        pt = centre('.unit-h[data-unit="u0"]'); page.mouse.click(pt["x"], pt["y"])
+        want = page.evaluate(f"{E}.STEP['u0-aprender-3'].name")
+        c.ok(opened() and opened().endswith(want) and page.evaluate("window.__estelar.G.state") != "play",
+             f"clicking the label card should open the unit's next unplayed step ({want}) without starting it: {opened()}")
+        back()
+        pt = centre('.unit-hit[data-unit="c2"]'); page.mouse.click(pt["x"], pt["y"])
+        c.ok(opened() and "Carga 2" in opened(), f"the Carga 2 picture should open a Carga 2 step: {opened()}")
+        back()
+        ship = page.evaluate(f"(() => {{ const r = document.getElementById('ship').getBoundingClientRect(); return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()")
+        page.mouse.click(ship["x"], ship["y"])
+        c.ok(opened() is not None, "clicking the ship marker should open the step it sits on")
+        back()
+        covered = page.evaluate("""(() => { const m = document.getElementById('map'), out = [];
+          for (const b of document.querySelectorAll('#path [data-step]')) { m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2);
+            const r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.3);
+            if (!el || !b.contains(el)) out.push(b.dataset.step); }
+          return out; })()""")
+        c.ok(not covered, f"step circles covered by another element: {covered}")
+        c.ok(not errors, f"JS errors: {errors}")
+
     # 6. The recommendation (Jogar): new player, mid-unit player, the most recent unit, due reviews, known units skipped.
     reco_due = None
     with game_page() as (page, errors):

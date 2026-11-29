@@ -122,8 +122,9 @@ From `AUDIT_2026-11-28.md` (project file) plus the owner's iPhone test. No save-
   Fix shipped: play mode (no browser gestures anywhere during play, no page-wide touchmove listener, drag from the
   black bars). Waiting for the owner's check from the Home Screen icon (hidden probe switch).
   Owner's app report: stalls no longer follow touches (rare, ~0.32 s, at order / answer moments); next test: Só texto
-  (voice). Found on the way: on iPhone, taps on map steps reached the map background, so Carga steps never opened
-  (shooter ran via Jogar). Fixed: touch taps on the map are resolved by position.
+  (voice). Found on the way: Carga could never be started because the owner tapped the unit's satellite / label, which
+  weren't tappable (only the step circles were). Fixed: unit picture, label card and ship open the unit's next step.
+  (An earlier "iPhone tap bug" fix was a wrong diagnosis; its code is kept as tap tolerance.)
 Acceptance: two hinted right answers never make a unit "known" (test); the toast and the Memória column
 agree; the backup line shows; the stutter is gone on the owner's iPhone; all tests pass.
 (Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space

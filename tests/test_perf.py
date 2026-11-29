@@ -74,7 +74,11 @@ def main():
         r = page.evaluate("window.__perf.report()")
         c.ok("toques:" in r and "passo u0-praticar" in r and "abriu:" in r, f"tap trace missing or wrong: {r[-500:]}")
         c.ok("erros:" in r and "probe test error" in r, f"errors not captured: {r[-300:]}")
-        c.ok("ERROS" in page.inner_text("body"), "the overlay should flag errors")
+        try:   # the overlay redraws once a second
+            page.wait_for_function("document.body.innerText.includes('ERROS')", timeout=3000); flagged = True
+        except Exception:
+            flagged = False
+        c.ok(flagged, "the overlay should flag errors")
         b.close()
 
     # 3. the hidden switch (Home Screen app: no ?perf): 5 taps on the Configurações title turn the probe on for the

@@ -194,8 +194,9 @@ def main():
         c.ok(not errors, f"JS errors: {errors}")
         b.close()
 
-        # M3 map-tap fix: on iPhone, taps on the map were delivered to the map background (#path) instead of the step
-        # button under the finger, so Carga steps never opened. A short touch tap is now resolved by position.
+        # Map touch taps: a short tap near a step circle opens it (tap tolerance resolved by position). Added on a wrong
+        # diagnosis (an "iPhone hit-test bug", DEVELOPMENT_LOG 2026-11-29); the cases still check the tolerance, swipes,
+        # empty space, no ghost start, Jogar, and (below) the real fix: the unit's satellite opens its step.
         for vp in ({"width": 402, "height": 812}, {"width": 750, "height": 402}):
             b = p.chromium.launch()
             ctx = b.new_context(viewport=vp, is_mobile=True, has_touch=True, device_scale_factor=3)
@@ -210,7 +211,7 @@ def main():
                 return page.evaluate(f"""(() => {{ const m = document.getElementById('map'), b = document.querySelector('[data-step="{step}"]');
                   m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2); const r = b.getBoundingClientRect();
                   return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()""")
-            def bug_tap(pt, dx=0, pid=11):   # what the iPhone did: pointer events whose target is the map background
+            def bug_tap(pt, dx=0, pid=11):   # a touch whose reported target is the map background, at a step's position
                 page.dispatch_event("#path", "pointerdown", {"pointerType": "touch", "pointerId": pid, "clientX": pt["x"], "clientY": pt["y"], "bubbles": True})
                 page.dispatch_event("#path", "pointerup", {"pointerType": "touch", "pointerId": pid, "clientX": pt["x"] + dx, "clientY": pt["y"], "bubbles": True})
                 page.wait_for_timeout(150)
@@ -243,6 +244,12 @@ def main():
             r = page.evaluate("(() => { const r = document.getElementById('playbtn').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()")
             page.touchscreen.tap(r["x"], r["y"]); page.wait_for_timeout(400)
             c.ok(page.evaluate("!!window.__estelar.sess") and not card(), f"{tag}: Jogar should still start the recommended run (portrait: paused on 'Gire o celular')")
+            # a finger tap on the Carga perdida satellite opens the unit's next step (owner's tap, screenshot 2026-11-29)
+            page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.showScreen('trail')"); page.wait_for_timeout(900)
+            pt = page.evaluate("""(() => { const el = document.querySelector('.unit-hit[data-unit="u0"]'), m = document.getElementById('map');
+              m.scrollLeft = Math.max(0, el.offsetLeft - m.clientWidth / 2); const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
+            page.touchscreen.tap(pt["x"], pt["y"]); page.wait_for_timeout(400)
+            c.ok(card() and page.evaluate("window.__estelar.G.state") != "play", f"{tag}: tapping the Carga perdida satellite should open its step card")
             c.ok(not errors, f"{tag}: JS errors: {errors}")
             b.close()
     return c.done()

@@ -2,7 +2,34 @@
 
 Newest first.
 
-## 2026-11-29 — M3: map taps fixed on iPhone (Carga never opened) + probe tap trace
+## 2026-11-29 — M3: unit picture / label / ship open the next step (the real Carga problem); wrong diagnosis corrected
+
+**Correction to the previous entry ("map taps fixed on iPhone").** That fix was built on a **wrong diagnosis.** I read the
+probe's `path → path` taps as an iPhone hit-testing bug (taps meant for step buttons delivered to the map background) and
+didn't ask what exactly was being tapped. The owner's next report showed the same on the **laptop**, and his screenshot
+showed what he taps: the **Carga perdida satellite and its label card**, which have never been tappable. Only the round
+step circles were, and those open fine on both devices. There was no iPhone bug. Lesson: with a tap problem, first ask
+for (or render) exactly what is tapped; the probe's taps were 34–73 px from any step circle, which pointed at this.
+What happens to that code: the position-based handler (`stepAt`) is kept as finger tolerance (a tap within 24 px of a
+step circle opens it; swipes, long presses and empty space don't; the follow-up click is swallowed once), with its
+comment, CLAUDE.md, ROADMAP and test comments corrected. It can be removed if the owner prefers less code.
+
+**Fix** (`index.html`, map only; keyboard and controller navigation unchanged):
+- Each unit gets a round tap area over its picture (satellite / station / planet, `.unit-hit`, 120 px), and its label
+  card (`.unit-h`) is tappable: both open the unit's **next step** (`openUnit`: the first step not played yet, else the
+  first step). The ship marker is tappable too and opens the step it sits on. They are plain elements with a click
+  handler and `cursor:pointer` (iPhone delivers taps to them), not extra buttons, so D-pad / Tab still move between
+  the step buttons only. The tap areas sit under the step circles and never cover one (tested).
+
+**Tests** — ALL PASS.
+- `test_trail.py`: clicking the Carga perdida satellite opens its first step; after two steps are played the label card
+  opens the third; the Carga 2 picture opens a Carga 2 step; the ship opens its step; no run starts by itself; no step
+  circle is covered by another element. Fails on the old code.
+- `test_mobile.py`: a finger tap on the Carga perdida satellite opens its step card, portrait and landscape.
+- `test_perf.py`: the "overlay flags errors" check waited a fixed 0.2 s for an overlay that redraws once a second (passed
+  by luck before); it now waits for the flag.
+
+## 2026-11-29 — M3: map taps "fixed" on iPhone — WRONG DIAGNOSIS, see the correction above (+ probe tap trace)
 
 **Owner:** Carga could never be started on the iPhone ("tapping a Carga unit or step on the map does nothing; it never
 worked"); the shooter was played via ▶ Jogar. `?perf` report (Home Screen app, portrait 402×812): the taps reached

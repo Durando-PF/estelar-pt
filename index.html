@@ -156,7 +156,9 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #path .unit-h span{display:block;font-size:14px;line-height:1.25}
 #path .unit-h .us{font-size:13px;margin-top:2px}
 .sector-name{position:absolute;top:10px;font:700 15px Orbitron,sans-serif;letter-spacing:.06em;color:rgba(233,231,255,.55);text-transform:uppercase;pointer-events:none;white-space:nowrap}
-#ship{position:absolute;width:40px;height:40px;pointer-events:none;transition:left .5s ease-in-out,top .5s ease-in-out;filter:drop-shadow(0 0 6px rgba(63,240,255,.7))}
+#path .unit-hit{position:absolute;width:120px;height:120px;border-radius:50%;cursor:pointer}
+#path .unit-h{cursor:pointer}
+#ship{position:absolute;width:40px;height:40px;cursor:pointer;transition:left .5s ease-in-out,top .5s ease-in-out;filter:drop-shadow(0 0 6px rgba(63,240,255,.7))}
 #ship svg{animation:shipbob 1.6s ease-in-out infinite}
 @keyframes shipbob{50%{transform:translateY(-4px)}}
 .twinkle{animation:twinkle 2.6s ease-in-out infinite}
@@ -1877,7 +1879,9 @@ function renderTrail(){
   for(const u of UNITS){
     const P=L.units[u.id],got=u.steps.reduce((a,st)=>a+starsOf(st),0);
     const top=P.y>MAP_MID?P.y-46-76:P.y+60;
-    html.push(`<div class="unit-h" style="left:${P.x-90}px;top:${top}px"><b>${esc(u.title.toUpperCase())}${u.cefr?' · '+u.cefr:''}</b><span>${esc(u.name)}</span><div class="us">★ ${got}/${u.steps.length*3}</div></div>`);
+    // the unit's picture and label card open its next step (players tap the satellite / planet, not only the circles)
+    html.push(`<div class="unit-hit" data-unit="${u.id}" style="left:${P.x-60}px;top:${P.y-60}px"></div>`);
+    html.push(`<div class="unit-h" data-unit="${u.id}" style="left:${P.x-90}px;top:${top}px"><b>${esc(u.title.toUpperCase())}${u.cefr?' · '+u.cefr:''}</b><span>${esc(u.name)}</span><div class="us">★ ${got}/${u.steps.length*3}</div></div>`);
     for(const st of u.steps){
       const N=L.nodes[st.id],dn=stepDone(st),r=srec(st);
       const cls=['node','open',dn?'done':'',st===cur?'cur':'',st.boss?'boss':''].join(' ');
@@ -1891,14 +1895,18 @@ function renderTrail(){
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
   mapLayout=L;moveShip(cur?cur.id:null,true);
   $$('#path [data-step]').forEach(b=>{b.onclick=()=>{if(!mapDragged)openStep(STEP[b.dataset.step])};b.addEventListener('focus',()=>moveShip(b.dataset.step))});
+  $$('#path [data-unit]').forEach(el=>{el.onclick=()=>{if(!mapDragged)openUnit(el.dataset.unit)}});
+  $('#ship').onclick=()=>{if(!mapDragged&&shipAt)openStep(STEP[shipAt])};
 }
+// A unit's next step: the first one not played yet, else its first step.
+function openUnit(id){const u=UNITS.find(x=>x.id===id);if(u)openStep(u.steps.find(st=>!stepDone(st))||u.steps[0])}
+let shipAt=null; // the step the ship marker sits on (tapping the ship opens it)
 let mapLayout=null,mapDragged=false;
-// Map taps by position (touch). On iPhone, taps in the sideways-scrolling map inside the scaled stage were sometimes
-// delivered to the map background instead of the step button under the finger (owner's ?perf report: touches on
-// #path / #s-trail, Carga steps never opened). So a short touch tap on the map is resolved here from the finger's
-// position against the buttons' on-screen boxes (what the player sees), and the button's own click is then ignored
-// so a step never opens twice. Swipes (> 10 px) and long presses don't count; controls outside the map keep their
-// normal behaviour; mouse, keyboard and controller are unchanged.
+// Touch tap tolerance on the map: a short touch tap within 24 px of a step circle opens that step (resolved from the
+// finger's position against the buttons' on-screen boxes), and the button's own click is then ignored so a step never
+// opens twice. Swipes (> 10 px) and long presses don't count; controls outside the map keep their normal behaviour;
+// mouse, keyboard and controller are unchanged. NOTE: added 2026-11-29 on a wrong diagnosis (an "iPhone hit-test
+// bug"); the real problem was that the unit picture / label weren't tappable (see DEVELOPMENT_LOG). Kept as tolerance.
 let mapTap=null,mapGhost=null;
 function stepAt(x,y){
   const m=$('#map').getBoundingClientRect();if(x<m.left||x>m.right||y<m.top||y>m.bottom)return null;
@@ -1927,7 +1935,7 @@ document.addEventListener('click',e=>{const g=mapGhost;if(!g)return;mapGhost=nul
 const REDUCED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 // the ship flies to the focused step and the map follows it
 function moveShip(id,instant){
-  const N=id&&mapLayout&&mapLayout.nodes[id],sh=$('#ship');if(!N||!sh)return;
+  const N=id&&mapLayout&&mapLayout.nodes[id],sh=$('#ship');if(!N||!sh)return;shipAt=id;
   if(instant)sh.style.transition='none';
   sh.style.left=(N.x-20)+'px';sh.style.top=(N.y-(STEP[id].boss?36:32)-40)+'px';
   if(instant){sh.offsetWidth;sh.style.transition=''}
