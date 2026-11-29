@@ -42,13 +42,16 @@ each built around one way of using language. Details: GAME_DESIGN.md. Coverage: 
 This replaces the trail-of-locked-units direction (A) and the old minigame list (C Navigation, D Comms,
 E Cargo run, F Battle replay).
 
-## Order (updated 2026-11-28, after the second audit)
+## Order (updated 2026-11-29)
 
-**M2 → H1 → M3 (audit fixes) → C1 (Estação prototype) → H2 → H3 → H4 (map, hub, streamline) → S (shooter
-content) → C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
+**M2 → H1 → M3 (audit fixes) → H3a (choose your game) → C1 (Estação prototype) → H2 (map, per game) →
+H3b (Estação on the hub) → H4 (streamline) → S (shooter content) → C2–C7 (Estação rungs) → R → T → AL**,
+then B (Shooter+).
 
-- C1 moved ahead of H2–H4 (owner, 2026-11-28, on the audit's advice, N5): Jogar already gives one tap to
-  play, and "is Estação fun?" matters more than the map's look. The hub (H3) can then launch a real Estação.
+- H3a moved ahead of C1 (owner, 2026-11-29): in play-testing, the mixed trail made it unclear which game a
+  step starts (Atirador and Carga side by side, nothing saying which is which). C1 also needs a door into the
+  game. This reverses the 2026-11-28 "C1 before H2–H4" order for this one thin slice only; H2 and H4 still
+  come after C1.
 - C1 also comes before S (owner, 2026-11-27): "is following shouted orders fun?" is the biggest open question,
   and S is cheap content that can wait. If C1 disappoints, R (Reflexo) moves up and C2–C7 wait.
 - Approved: M2, H1–H4, S, C. R, T and AL are promising, confirmed one at a time after the previous game is
@@ -105,7 +108,7 @@ code (`shootHeld`, `fpsAcc/fpsN`, `#fps`, the never-true pod branch, the `speech
 `endRun`), the duplicate `#toasts` div (there was only one). No gameplay or save-format change. Acceptance: all tests pass;
 a forced `localStorage` write failure shows the toast once and play continues.
 
-## M3 — Audit fixes (2026-11-28 audit) 🔜 (all but the stutter fix done; waiting for the owner's probe numbers)
+## M3 — Audit fixes (2026-11-28 audit) ✅ (closed 2026-11-29; the iPhone stalls stay an open issue, below)
 From `AUDIT_2026-11-28.md` (project file) plus the owner's iPhone test. No save-format change expected.
 - ✅ **N1:** a right answer given while a hint shows the answer's parts doesn't count toward an item leaving
   "learning"; "known" (what Jogar skips) needs at least one real, on-time review a day or more later.
@@ -127,6 +130,8 @@ From `AUDIT_2026-11-28.md` (project file) plus the owner's iPhone test. No save-
   (An earlier "iPhone tap bug" fix was a wrong diagnosis; its code is kept as tap tolerance.)
 Acceptance: two hinted right answers never make a unit "known" (test); the toast and the Memória column
 agree; the backup line shows; the stutter is gone on the owner's iPhone; all tests pass.
+**Open issue (after M3):** rare ~0.32 s stalls remain at order / answer moments (no longer during drags).
+Suspect: starting the voice. Owner's test: Só texto, Zerar, 2 min, Copiar; the fix is its own small job.
 (Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space
 around the portrait map is left for H2.)
 
@@ -154,11 +159,11 @@ Acceptance: a fresh save can start any step; an existing v4 save keeps every sta
 Jogar starts a sensible step for a new player, a player with due reviews and a mid-unit player;
 `test_trail.py` gating tests replaced by "everything open" + recommendation tests; all tests pass.
 
-### H2 — Free-planet map ⏳ (after C1)
+### H2 — Free-planet map ⏳ (after C1; one map per game)
 Rework A4's layout, keep its art.
 - No lane, no beacons on a path. Planets placed by level: A1 close to home, A2 further, B1 at the frontier
   (the existing sector looks mark the bands). Each planet shows its name, level badge and total stars.
-  Cargo units are stations next to the planet they go with.
+  Each game has its own map (H3a): Carga's stations are no longer mixed in with the grammar planets.
 - Tap a planet → a planet panel with its steps (Aprender, Praticar, Ouvir, Revisar, Chefe…) and their stars;
   tap a step → today's step card. The recommended planet glows.
 - Keyboard / D-pad move between planets by direction; A / Enter opens the panel, B / Esc closes.
@@ -168,7 +173,26 @@ Rework A4's layout, keep its art.
 Acceptance: every planet and step reachable by mouse, touch, keyboard and controller; no planet cut off on
 iPhone portrait or landscape; drawn once per visit (no per-frame map work); all tests pass.
 
-### H3 — Hub home screen ⏳
+### H3a — Choose your game ⏳ 🔜
+A thin first slice of the hub, so it is always clear which game you are about to play.
+- New home screen: three **places** from data (`content/hub.js`), each with its icon, name and one-line rule:
+  **Atirador** (grammar: shoot the right word), **Carga** (words: fly into the object they ask for),
+  **Estação** ("Em breve": tapping says so and starts nothing). A big **▶ Jogar** (the H1 recommendation,
+  one tap) and small icons for Painel and Configurações. Landscape: places in space, vector style, gentle
+  animation (off in Leves / reduced motion); portrait: a list. Sketch: https://claude.ai/artifact/Ur2qnXwbvyLZQj6DTsPDTK
+- **Each place opens today's map showing only that game's units** (filter by `game` in trail.js; no new map).
+  The map header gets "◂ Início" (Esc / B go back too) and names the game.
+- **Every step card names its game** (icon, name, one-line rule), including steps Jogar starts.
+- A finished or quit run returns to the map of the game it belongs to. Prática livre stays reachable.
+- No save-format change; no gameplay change.
+Acceptance: from opening to playing is one tap on Jogar; Atirador's map shows no Carga units and vice versa;
+every step card names its game; a new place added to `content/hub.js` shows without code changes; keyboard,
+controller and touch; nothing cut off on iPhone portrait or landscape; all tests pass.
+
+### H3b — Estação on the hub ⏳ (after C1)
+Estação's place opens the prototype instead of "Em breve". Anything else from the old H3 plan still missing.
+
+### H3 (original plan, now split into H3a and H3b) ⏳
 - New home screen: your ship in its **Hangar** (= the shooter games; opens the planet map), **Estação**
   shown as "Em breve", a big **Jogar** (the H1 recommendation, one tap), small icons for Painel and
   Configurações. Landscape: places in space; portrait: a list. Vector style, gentle animation (off in

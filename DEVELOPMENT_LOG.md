@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-11-29 — Decision: choose-your-game hub (H3a) before Estação; M3 closed
+
+Owner, after play-testing: game selection is unclear. The trail mixes Atirador and Carga units and nothing
+says which game a step starts, and the planned hub (Hangar = "the shooter games") would not have fixed that.
+**Decisions:** new thin slice **H3a** next: a home screen with three places (Atirador, Carga, Estação "Em breve")
+plus Jogar; each place opens the map filtered to that game; every step card names its game. Then C1, then H2
+(one map per game), H3b (Estação on the hub), H4. Reverses the 2026-11-28 "C1 first" for this one slice.
+**M3 closed.** The iPhone stalls (~0.3 s during drags) stay an open issue: play mode helped the cause it could
+reach; the next test (voice off: Só texto, Zerar, 2 min, Copiar) is the owner's, and the fix will be its own
+small job. The position-based tap tolerance (wrong diagnosis, see the M3 entries) is kept: tested and harmless.
+
 ## 2026-11-29 — M3: unit picture / label / ship open the next step (the real Carga problem); wrong diagnosis corrected
 
 **Correction to the previous entry ("map taps fixed on iPhone").** That fix was built on a **wrong diagnosis.** I read the
