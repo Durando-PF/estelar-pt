@@ -252,7 +252,8 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 #skipb{pointer-events:auto;margin:8px 0 0 8px;font:600 15px 'Exo 2',sans-serif;color:var(--ink);background:#141046;border:1px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer}
 .touch #cont{pointer-events:auto;display:inline-block;padding:8px 18px;border:2px solid var(--cy);border-radius:10px;font-size:18px;animation:none;cursor:pointer}
 .touch #cont.hidden{display:none!important}
-.touch #whyb,.touch #skipb{font-size:19px;padding:8px 16px}
+#showtxt{pointer-events:auto;margin:8px 0 0 8px;font:600 15px 'Exo 2',sans-serif;color:var(--ink);background:#141046;border:1px solid var(--cy);border-radius:8px;padding:4px 12px;cursor:pointer}
+.touch #whyb,.touch #skipb,.touch #showtxt{font-size:19px;padding:8px 16px}
 .touch .khint{display:none}
 .touch .btn{min-height:60px;font-size:21px}
 .touch .set select,.touch .set input[type=range]{min-height:50px}
@@ -285,11 +286,11 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 <div id="hud" class="hidden">
   <div id="hl">PONTOS<br><b id="score">0</b><br>COMBO <b id="combo">x1</b></div>
   <div id="hr">PERGUNTA <b id="qn">1/20</b><br><span id="mlab">Nível 1</span></div>
-  <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê?<span class="khint"> <span class="kbd" id="whyk">E</span></span></button><button id="skipb" class="hidden">Pular ▸<span class="khint"> <span class="kbd" id="skipk">Enter</span></span></button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
+  <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê?<span class="khint"> <span class="kbd" id="whyk">E</span></span></button><button id="skipb" class="hidden">Pular ▸<span class="khint"> <span class="kbd" id="skipk">Enter</span></span></button><button id="showtxt" class="hidden">Mostrar texto<span class="khint"> <span class="kbd" id="showk">T</span></span></button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
   <div id="tbtns" class="tctl"><button class="tb" id="tb-pause" aria-label="Pausa">⏸</button><button class="tb" id="tb-say" aria-label="Ouvir de novo">🔊</button><button class="tb" id="tb-fs" aria-label="Tela cheia">⛶</button></div>
   <button id="fire" class="tctl" aria-label="Atirar">ATIRAR</button>
   <div id="hint" class="hidden"></div>
-  <div id="keys">Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · B pula · X explica · Start pausa</div>
+  <div id="keys">Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Mostrar texto: T · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · LB mostra o texto · B pula · X explica · Start pausa</div>
 </div>
 <div id="explain" class="hidden"><div class="exbox"><div id="exbody"></div><div class="row" style="margin-top:14px"><button class="btn" id="exclose">Got it<span class="khint"> <span class="kbd">E</span> / <span class="kbd">Espaço</span></span></button></div></div></div>
 <div id="write" class="hidden"><div class="wrbox">
@@ -931,7 +932,8 @@ function musicTick(){
 }
 
 /* ================= SPEECH ================= */
-const TTS={ok:'speechSynthesis' in window,voices:[],voice:null,last:null};
+const TTS={ok:'speechSynthesis' in window,voices:[],voice:null,last:null,
+  started:false,tok:0,spoke:false,primed:false,silenceMs:2000}; // started: the last spoken list's first utterance fired onstart
 function loadVoices(){
   if(!TTS.ok)return;
   const all=speechSynthesis.getVoices();
@@ -944,13 +946,40 @@ function loadVoices(){
 if(TTS.ok){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 function speak(list){
   if(!TTS.ok||MODE()==='text')return;
-  TTS.last=list;speechSynthesis.cancel();
-  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;speechSynthesis.speak(u)});
+  TTS.last=list;TTS.started=false;TTS.spoke=true;const tok=++TTS.tok;
+  // cancel only when something is queued: on iPhone Safari a speak() straight after cancel() is sometimes dropped
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;
+    u.onstart=()=>{if(tok===TTS.tok)TTS.started=true};speechSynthesis.speak(u)});
+}
+// Safari only lets a page speak after a speak() inside a tap: the tap that starts a run speaks its first question,
+// or (if that question isn't spoken) this silent utterance.
+function primeSpeech(){
+  if(!TTS.ok||TTS.primed)return;TTS.primed=true;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}
+}
+/* ---------- Ouvir (listening only): never stuck ----------
+   textHidden: the question's text is hidden because the step is listening-only. If the voice hasn't started
+   ~2 s after speaking (speech blocked), the text appears with a note. "Mostrar texto" (T / LB / button) shows it
+   any time. Either way the question counts like a hint: a right answer gets no memory credit (M3 rule).
+   A muted phone or zero volume still fires onstart, so the button is the safety net there. */
+const textHidden=q=>!!q&&MODE()==='audio'&&!q.shown&&!q.writeFirst&&(G.phase==='arrive'||G.phase==='active'); // a wrong answer's panel already shows the text
+function watchSpeech(q){
+  const tok=TTS.tok;
+  setTimeout(()=>{if(tok!==TTS.tok||TTS.started||G.q!==q||G.state!=='play'||!textHidden(q))return;revealText(q,'silence')},TTS.silenceMs);
+}
+function revealText(q,why){
+  q=q||G.q;if(!q||!textHidden(q)||G.writeOpen)return false;
+  q.shown=why||'button';q.hinted=true;
+  renderPanel('ask');
+  if(why==='silence')$('#qhint').innerHTML='<span style="color:var(--cy)">Sem som? O texto apareceu.</span>';
+  return true;
 }
 function replay(){if(G.q){if(G.phase==='active'||G.phase==='arrive'||G.phase==='retry')speakQ(G.q);else speak([G.q.full])}}
 function speakQ(q){
   if(q.type!=='comp')speak([q.full]);
   else speak(q.parts[0].trim()?[q.parts[0].trim()+' …',q.parts[1].trim()||'']:['…',q.parts[1].trim()]);
+  if(textHidden(q))watchSpeech(q);
 }
 
 /* ================= INPUT ================= */
@@ -982,6 +1011,7 @@ addEventListener('keydown',e=>{
     if(k==='e'||k==='E')openExplain();
     else if(k==='Escape'||k==='p'||k==='P')pauseGame();
     else if(k==='r'||k==='R')replay();
+    else if(k==='t'||k==='T')revealText();
     else if(k==='Enter'){if(G.phase==='retry')skipRetry();else advance()}
     else if(k===' ')advance();
   } else if(G.state==='paused'&&(k==='Escape'||k==='p'||k==='P'))resumeGame();
@@ -1047,7 +1077,7 @@ function pollPad(dt){
   if(G.state==='play'){
     if(G.explainOpen){if(pressed(2)||pressed(1)||pressed(0)){closeExplain();if(pressed(0))advance()}return}
     if(pressed(2)){openExplain();return}
-    if(pressed(9))pauseGame();if(pressed(3)||pressed(8))replay();if(pressed(1)){if(G.phase==='retry')skipRetry();else advance()}if(pressed(0))advance();
+    if(pressed(9))pauseGame();if(pressed(3)||pressed(8))replay();if(pressed(4))revealText();if(pressed(1)){if(G.phase==='retry')skipRetry();else advance()}if(pressed(0))advance();
   } else {
     if(G.state==='paused'&&pressed(9)){resumeGame();return}
     const scr=visScreen();if(!scr)return;
@@ -1120,6 +1150,16 @@ const BASER={bubble:42,ship:34,asteroid:34,station:44,box:30,container:34,sat:30
 const HQ=()=>ST.quality!=='low';
 
 const hasVoice=()=>TTS.ok&&TTS.voices.length>0;
+// E12 (owner, 2026-11-29): este/esta/isto and esse/essa/isso are interchangeable in everyday Brazilian speech.
+// A swap (same preposition, same gender, same noun) is a variant: right for the run, logged 'variant'. Pure.
+function isVariant(q,o){
+  if(!q||!o||!o.fit||o.isT||(q.type!=='comp'&&q.type!=='instr'))return false;
+  const A=FORMS[q.ans],X=FORMS[o.fit];if(!A||!X||A.kind!=='word'||X.kind!=='word')return false;
+  const fa=BASES[A.b].fam,fx=BASES[X.b].fam;
+  if(!((fa==='est'&&fx==='ess')||(fa==='ess'&&fx==='est')))return false;
+  if(A.p!==X.p||BASES[A.b].g!==BASES[X.b].g)return false;
+  return q.type!=='instr'||!q.noun||o.noun===q.noun||(!o.noun&&o.parent&&o.parent.noun===q.noun);
+}
 function startRun(mode,arg){
   let poolFn,label,cfg=null,step=null;
   if(mode==='step'){
@@ -1135,10 +1175,12 @@ function startRun(mode,arg){
   else if(mode==='level'){const p=levelForms(arg);poolFn=()=>p;label=()=>'Nível '+arg+(arg===8?' · misturado':'')}
   else if(mode==='custom'){const p=S.custom.slice();poolFn=()=>p;label=()=>'Seleção · '+p.length+' estruturas'}
   else {const p=weakest();poolFn=()=>p;label=()=>'Pontos fracos · '+p.slice(0,4).join(', ')+(p.length>4?'…':'')}
-  sess={mode,arg,poolFn,label,cfg,step,xp:0,qi:0,N:cfg?cfg.n:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null};
+  const ouvirTip=!!(cfg&&cfg.mode==='audio'&&!S.meta.ouvirTold); // the first Ouvir run explains the task once
+  sess={mode,arg,poolFn,label,cfg,step,xp:0,qi:0,N:cfg?cfg.n:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null,ouvirTip};
+  if(ouvirTip){S.meta.ouvirTold=1;save()}
   G.state='play';G.objs=[];G.stream=null;G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
   showScreen(null);$('#hud').classList.remove('hidden');updHud();
-  nextQuestion();updRotate();showHint();
+  TTS.spoke=false;nextQuestion();if(TTS.spoke)TTS.primed=true;else primeSpeech();updRotate();showHint();
 }
 function weakest(){
   const tried=ALLFORMS.filter(f=>fs(f).att>0);
@@ -1155,7 +1197,7 @@ function nextQuestion(){
   const pk=pickForm(pool);
   const q=makeQuestion(pk.f,pool,pk.avoid);sess.lastF=pk.f;
   q.hits=0;q.firstRt=null;q.limit=computeLimit(q);
-  G.q=q;G.trail=[];G.fireTap=false;G.phase='arrive';G.pt=0;G.warp=1;$('#cont').classList.add('hidden');$('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');$('#tfill').style.width='100%';
+  G.q=q;G.trail=[];G.fireTap=false;G.phase='arrive';G.pt=0;G.warp=1;$('#cont').classList.add('hidden');$('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');$('#showtxt').classList.add('hidden');$('#tfill').style.width='100%';
   const cw=CFG()&&CFG().write;if(q.type==='obj'&&cw&&rnd()<cw)q.writeFirst=true;
   if(q.scene.stream){if(G.stream)streamOrder(q);else streamStart()}
   else{G.stream=null;buildObjs(q)}
@@ -1245,6 +1287,9 @@ function answer(o,how,bx){
     let kind='language';
     if(G.phase==='active'&&(q.type==='instr'||q.type==='obj')){kind=classifyMiss(missInfo(o,how,bx));if(kind==='aim'){aimMiss(o,how);return}}
     if(q.firstRt==null)q.firstRt=rt;
+    if(actOk&&isVariant(q,o)){ // este <-> esse: right for the run, no memory either way (E12)
+      o.done=true;if(how==='shot'){boom(o.x,o.y,o.color,o.r);sfx('boom')}else{sparkle(o.x,o.y,o.color);sfx('get')}
+      if(o.parent)o.parent.done=true;G.variantObj=o;resolve(true);return}
     wrong(o,how,kind);return;
   }
   if(q.firstRt==null)q.firstRt=rt;
@@ -1257,13 +1302,13 @@ function answer(o,how,bx){
     resolve();
   }
 }
-function resolve(){
+function resolve(variant){
   const q=G.q,first=G.phase==='active'&&!q.recorded;
   if(first){
     q.recorded=true;const rt=q.firstRt;
-    logAttempt(q,'ok',null);
+    logAttempt(q,variant?'variant':'ok',variant?G.variantObj:null);
     const wasM=knownForm(q.f);
-    record(q.f,true,rt,null,q.hinted);
+    if(!variant)record(q.f,true,rt,null,q.hinted);else save(); // a variant changes no memory, stats or confusions
     gainXP(wasM?XP.mastered:XP.correct);
     sess.correct++;sess.answered++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo);sess.rts.push(rt);sess.hist.push(1);
     const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
@@ -1272,7 +1317,7 @@ function resolve(){
   }
   sfx('ok');
   G.phase='resolved';G.pt=0;G.resDelay=(first?1.9:1.2)/Math.sqrt(ST.gs);
-  renderPanel(first?'ok':'retryok');updHud();showWhy();$('#cont').classList.toggle('hidden',ST.adv!=='space');
+  renderPanel(variant?'variant':first?'ok':'retryok');updHud();showWhy();$('#cont').classList.toggle('hidden',ST.adv!=='space');
   if(ST.readFull&&!q.scene.stream)speak([q.full]);
   if(q.scene.stream)$('#cont').classList.add('hidden');
 }
@@ -1459,7 +1504,8 @@ function whyWrong(w,q){
     else why.push(`it has <b>${x.p}</b> (${PREP_EN[x.p]}) inside, but here you need <b>${A.p}</b>`);
   }
   if(x.b!==A.b){
-    if(B.fam!==B0.fam&&B0.fam!=='art')why.push(`it's an ${B.fam==='est'?'est-':B.fam==='ess'?'ess-':'aquel-'} word, a different distance`+(B.fam!=='aq'&&B0.fam!=='aq'?' in the textbook / written contrast this game checks (in everyday speech, <i>esse</i> is often used for both)':''));
+    if(B.fam!==B0.fam&&B0.fam!=='art'&&B.fam!=='aq'&&B0.fam!=='aq'&&x.p===A.p&&B.g===B0.g)return `<b>${esc(cap(w))}</b>${x.p?` (${x.p} + ${x.b})`:''}: also fine. In everyday Brazilian speech <i>${B.fam==='est'?'este':'esse'}</i> and <i>${B0.fam==='est'?'este':'esse'}</i> are used for the same thing, so the game counts it as right.`;
+    if(B.fam!==B0.fam&&B0.fam!=='art'&&(B.fam==='aq'||B0.fam==='aq'))why.push(`it's an ${B.fam==='est'?'est-':B.fam==='ess'?'ess-':'aquel-'} word, a different distance (aquele = far from both of you)`);
     else if(B.g==='n'&&B0.g!=='n')why.push(`it's the neutral form, and neutral words (isso, isto, aquilo) can never go in front of a noun`);
     else if(B.g!==B0.g&&q.noun)why.push(`it's ${GNAME[B.g]}, but <i>${esc(q.noun)}</i> is ${GNAME[B0.g]}`);
     else if(B.g!==B0.g)why.push(`it's ${GNAME[B.g]||'neutral'}, but you need the ${GNAME[B0.g]||'neutral'} form`);
@@ -1512,21 +1558,26 @@ function openExplain(){if(!canExplain())return;$('#exbody').innerHTML=friendly(G
 function closeExplain(){$('#explain').classList.add('hidden');G.explainOpen=false}
 $('#whyb').onclick=openExplain;
 $('#cont').onclick=()=>advance();$('#skipb').onclick=()=>skipRetry();
-$('#tb-pause').onclick=()=>pauseGame();$('#tb-say').onclick=()=>replay();$('#tb-fs').onclick=()=>toggleFS();$('#exclose').onclick=closeExplain;
+$('#tb-pause').onclick=()=>pauseGame();$('#tb-say').onclick=()=>replay();$('#showtxt').onclick=()=>revealText();$('#tb-fs').onclick=()=>toggleFS();$('#exclose').onclick=closeExplain;
 function renderPanel(kind){
   const q=G.q,p=$('#panel'),qt=$('#qtext'),qh=$('#qhint'),fb=$('#fb');
   p.className='';fb.innerHTML='';
-  const hideText=MODE()==='audio'&&(kind==='ask');
+  const hideText=MODE()==='audio'&&kind==='ask'&&!q.shown;
   if(kind==='ask'){
-    if(hideText){qt.innerHTML='<span style="color:var(--cy)">Ouça a instrução</span> <span style="font-size:20px;color:var(--dim)">— R / Y para repetir</span>';}
+    const again=IS_TOUCH?'Toque 🔊 para ouvir de novo':'R / Y para repetir';
+    if(hideText){qt.innerHTML='<span style="color:var(--cy)">Ouça a instrução</span> <span style="font-size:20px;color:var(--dim)">— '+again+'</span>';}
     else if(q.type==='comp')qt.innerHTML=esc(q.parts[0])+'<span class="blank">&nbsp;</span>'+esc(q.parts[1]);
     else qt.innerHTML=esc(cap(q.full));
     qh.textContent=q.hint?'('+q.hint+')':'';
-    if(hideText&&q.type==='comp'){qt.innerHTML='<span style="color:var(--cy)">Ouça a frase</span> <span style="font-size:20px;color:var(--dim)">— complete a lacuna</span>'}
+    if(hideText&&q.type==='comp'){qt.innerHTML='<span style="color:var(--cy)">Ouça a frase</span> <span style="font-size:20px;color:var(--dim)">— complete a lacuna · '+again+'</span>'}
+    if(hideText&&sess&&sess.ouvirTip&&sess.qi===1)qh.innerHTML='<span style="color:var(--ink)">'+(q.type==='obj'?'Ouça e voe até o que pedirem':q.type==='comp'?'Ouça e atire na palavra que falta':'Ouça e faça o que pedirem')+'</span>';
   } else if(kind==='writing'){
     qt.innerHTML='<span style="color:var(--cy)">✍️ Escreva o nome do objeto</span>';qh.textContent='';
   } else if(kind==='collect'){
     qt.innerHTML=hl(q);qh.textContent='';fb.innerHTML=`<div class="en">${esc(q.en)}</div>`;
+  } else if(kind==='variant'){ // est- / ess- swapped: right for the run (E12)
+    const w=G.variantObj?G.variantObj.fit:'';p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
+    fb.innerHTML=`<div class="eq g">✔ ${esc(cap(w))} também vale <span class="en">· a frase usa ${esc(q.ans)}</span></div><div class="en">${esc(q.en)}</div>`;
   } else if(kind==='ok'||kind==='retryok'){
     p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
     fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div>`:`<div class="eq g">✔ ${esc(explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`;
@@ -1544,6 +1595,7 @@ function renderPanel(kind){
     if(MODE()!=='text')speak([q.full]);
   }
   $('#tbar').classList.toggle('hidden',!(isFinite(q.limit)&&kind==='ask'));
+  $('#showk').textContent=lastPad?'LB':'T';$('#showtxt').classList.toggle('hidden',!hideText);
 }
 function updHud(){
   if(!sess)return;
@@ -2174,7 +2226,7 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},runGame,get ST(){return ST},TTS};
+  PLACES,openMap,get mapGame(){return mapGame},runGame,get ST(){return ST},TTS,revealText,isVariant,renderPanel};
 }
 </script>
 </body>

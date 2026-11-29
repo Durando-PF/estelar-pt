@@ -176,8 +176,8 @@ const INSTR_ART={
 };
 
 const FAMTIP={
- est:'The <span class="k">est-</span> words (este, esta, isto) mean <i>this</i>: something right here, next to the speaker (<b>aqui</b>). That is the textbook / written contrast this game checks; in everyday speech, <i>esse / essa / isso</i> are often used for both.',
- ess:'The <span class="k">ess-</span> words (esse, essa, isso) mean <i>that</i>: something near the person you are talking to, or something just mentioned (<b>aí</b>). Este vs esse is the textbook / written contrast this game checks; in everyday speech, <i>esse / essa / isso</i> are often used for both, including for <i>this</i>.',
+ est:'The <span class="k">est-</span> words (este, esta, isto) mean <i>this</i>: something right here, next to the speaker (<b>aqui</b>). In everyday Brazilian speech, <i>esse / essa / isso</i> are used for this too, so the game counts either one as right; only the exact word counts toward memory. What it does check is <i>aquele</i>: far from both of you.',
+ ess:'The <span class="k">ess-</span> words (esse, essa, isso) mean <i>that</i>: something near the person you are talking to, or something just mentioned (<b>aí</b>). In everyday Brazilian speech they are also the usual word for <i>this</i>, so the game counts <i>este</i> or <i>esse</i> as right; only the exact word counts toward memory. What it does check is <i>aquele</i>: far from both of you.',
  aq:'The <span class="k">aquel-</span> words (aquele, aquela, aquilo) mean <i>that over there</i>: something far from both of you (<b>lá</b>).'
 };
 const PREPTIP={

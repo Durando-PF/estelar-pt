@@ -77,7 +77,7 @@ Each topic with its main game and status. Levels are approximate. ✅ = playable
 
 The crewmate is visible and moves, so demonstratives and place adverbs are judged from the speaker's
 position, never from fixed distances. Estação contrasts *este / esse* (near a speaker) with *aquele*
-(away from both), and *aqui / aí* with *ali / lá*, rather than scoring *este* vs *esse* on its own (E12).
+(away from both), and *aqui / aí* with *ali / lá*, and no game scores *este* vs *esse* on its own (E12).
 
 ## Current content (Mode 1)
 
@@ -133,7 +133,7 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
 | E9 | *Afaste-se* is formal written order | less everyday | ✅ M2: frame D4 and the daquilo sentence use *Se afaste*; the note gives *Afaste-se* as the formal / written form |
 | E10 | Only multiple-choice recognition and action; no recall | brief wants recall | Escrever (A2) is the first recall; the producing layer (tiles, typing) and Estação orders given by the player extend it |
 | E11 | Hints drop by box only, never come back after a lapse except via box loss | fine; monitor | — |
-| E12 | Spoken BP often uses *esse / essa / isso* for things near the speaker too, but from level 4 the shooter can show both an AQUI (este) and an AÍ (esse) target and scores choosing the other as `language` | may inflate este>esse confusions and drill a contrast natives often blur | ✅ explained in M2: the est- / ess- "Por quê?" texts and the "why not" line say this is the textbook / written contrast the game checks and that speech often uses *esse* for both. Scoring unchanged. Estação contrasts *este / esse* vs *aquele* instead. Whether the shooter stops scoring este↔esse as `language` is an owner decision |
+| E12 | Spoken BP often uses *esse / essa / isso* for things near the speaker too, but from level 4 the shooter can show both an AQUI (este) and an AÍ (esse) target and scored choosing the other as `language` | inflated este>esse confusions and drilled a contrast natives blur | ✅ **Owner decision 2026-11-29** (after native-speaker feedback): choosing an *ess-* form where the *est-* form is expected, or the other way round (same preposition, gender and noun), counts as right for the run (score, stars), is logged `variant` and changes no memory either way. *Este / esse* vs *aquele* is still scored as before. The est- / ess- "Por quê?" texts say both are fine. Estação still contrasts *este / esse* vs *aquele* |
 | E13 | Glosses "I don't believe **in** that / in what he said" for *Não acredito nisso / naquilo que ele disse* (and "I believe in this" for *Eu acredito nisto*) | unnatural English | ✅ M2: "I don't believe that", "I believe this", "I don't believe what he said"; note *acreditar em = to believe (a claim) / believe in* |
 
 ## Shared learning-item schema (target, from M1 on)

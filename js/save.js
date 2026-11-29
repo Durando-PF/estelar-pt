@@ -8,7 +8,7 @@
      events  {aim, timeout, skip, action} counters of non-language events
      modes   {} per-mode data (shooter:{} for now)
      player  {} player progression (filled in a later milestone)
-     meta    {created, migrations:[...]}; optional, added without a version bump: touchHinted, missTips, lastExport (ms)
+     meta    {created, migrations:[...]}; optional, added without a version bump: touchHinted, missTips, lastExport (ms), ouvirTold
    Save format v3 (adds to v2):
      trail   {steps:{[stepId]:{stars 0-3, best % first-try, plays, last ms}}}  (stepId from content/trail.js)
      player  {xp}  player progression; rank is derived from xp (content/trail.js RANKS)
@@ -17,10 +17,11 @@
                  (js/memory.js). v3 -> v4 seeds it from the old box / accuracy, so known items start a
                  few days out and shaky ones are due now.
    Log entry: {t: ms timestamp, m: mode, f: form, k: item key, qt: 'comp'|'instr',
-               mod: 'text'|'audio'|'both', r: 'ok'|'language'|'action'|'aim'|'timeout'|'skip',
+               mod: 'text'|'audio'|'both', r: 'ok'|'variant'|'language'|'action'|'aim'|'timeout'|'skip',
                rt: seconds, ch: chosen word or null, s: trail step id (optional, v3)}
    Unidade 0 (objects, no format change): m:'objects', f:'v:<word>', qt:'obj' or 'write' (mod 'typed'|'tiles'),
-   r:'destroy' = the right bubble was shot (not a Portuguese error; S.events.destroy counts them). */
+   r:'destroy' = the right bubble was shot (not a Portuguese error; S.events.destroy counts them).
+   r:'variant' = este <-> esse swapped (E12, 2026-11-29): right for the run, no memory change, ch = the word chosen. */
 (function(){
 'use strict';
 const KEY='estelar_pt_v1';      // key kept from v1 so old saves are found

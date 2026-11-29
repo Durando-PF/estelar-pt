@@ -2,6 +2,38 @@
 
 Newest first.
 
+## 2026-11-29 — Ouvir can't get you stuck; este ↔ esse counts as right (small job before C1)
+
+**Tester feedback (Fran, iPhone Safari, Carga · Unidade 0 · Ouvir, question 1):** the screen only said "Ouça a instrução —
+R / Y para repetir", no voice played, and she didn't know what to do. Later she could hear it. Cause unknown (muted
+phone, volume, or Safari blocking speech); not guessed. She liked hearing the full sentence after answering: kept as is.
+
+**Done** (no save-format change; `S.meta.ouvirTold` is a new optional flag like `missTips`)
+1. **Silence detection.** If an Ouvir question's voice doesn't fire `onstart` within ~2 s (`TTS.silenceMs`), the text
+   appears by itself with "Sem som? O texto apareceu." Replaying (🔊 / R / Y) is watched the same way.
+   - The tap that starts a run already speaks the first question; if that question isn't spoken (text mode, write
+     first), a silent utterance primes speech once per page (`primeSpeech`), so Safari allows later speech.
+   - `speak()` no longer calls `cancel()` when nothing is queued (on iPhone Safari a speak() right after cancel() is
+     sometimes dropped), and resumes a paused synthesizer. Not claimed as Fran's cause.
+   - A muted phone or zero volume probably still fires `onstart`; item 3's button is the safety net there.
+2. **Touch hint** says "Toque 🔊 para ouvir de novo" (the 🔊 button). Keyboard / controller keep "R / Y para repetir".
+3. **First Ouvir run** shows one line under the prompt: Carga "Ouça e voe até o que pedirem" (Atirador: "Ouça e atire
+   na palavra que falta" / "Ouça e faça o que pedirem", since its orders aren't all "fly to"). Once per save.
+   **"Mostrar texto"** button under the prompt while the text is hidden (touch tap, keyboard **T**, controller **LB**;
+   the key hint switches to LB with a controller). Using it counts like a hint: a right answer gets no memory credit
+   (M3 rule). The automatic reveal in item 1 counts the same way (the text was on screen before answering).
+4. **este ↔ esse (owner decision, after native-speaker feedback).** Choosing an *ess-* form where the *est-* form is
+   expected, or the other way round (same preposition, gender and, in orders, the same noun; `isVariant`), counts as
+   right for the run (score, combo, XP, stars), shows "✔ Nesse também vale · a frase usa neste", is logged
+   `r:'variant'` and changes no memory, stats or confusions either way. *Este / esse* vs *aquele* is scored as before.
+   The est- / ess- "Por quê?" texts and the "why not the others" line say both are fine; LEARNING_DESIGN E12 updated.
+
+**Tests:** new `test_listen.py` (simulated voice that never starts vs one that starts, priming, hints on touch /
+keyboard / controller, first-time line, Mostrar texto by button / T / LB with no memory credit, variant rules, variant
+run credit and log, aquele still wrong, Por quê? text). Full suite: ALL PASS.
+
+**To check on the iPhone:** Carga · Unidade 0 · Ouvir with the ringer switch on silent, then with volume up.
+
 ## 2026-11-29 — Fix: Enter after a written answer was sometimes lost (flaky `test_objects.py`)
 
 **Report (Project Lead):** `test_objects.py` failed 3 runs in 9 on `a761e9f` (0 in 5 on `37573fa`). It crashed at line 87,
