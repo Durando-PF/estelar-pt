@@ -24,6 +24,15 @@ new bubble and a never-drawn picture shows them; the report has the new fields. 
 **Next (owner):** Home Screen icon, meter on, Zerar, play Carga ~5 min, Copiar, paste. Then fix what it points to
 (if pictures: one picture atlas built at run start).
 
+**Owner's report with the new fields** (Carga, 290 s, Home Screen app): 9 in-play freezes of 313–328 ms (+1 of 479 ms).
+In every one: `1ª imagem 0`, `canvas novo 0` (not pictures), `novas 0` (no bubble had just come in; last one 33–667 ms
+earlier, i.e. random), not speaking at the time, and **the voice had started 3.1–3.9 s before, every time** (phases
+active / retry / resolved; the order's sentence is ~2–3 s long). So the freeze lines up with the **end** of the
+spoken order, not its start (why the earlier "voice start" check found nothing). Likely: iOS switching audio back
+after speech (the game's WebAudio music/SFX are ducked while the voice speaks). Not proven. Next: owner plays 5 min
+with Só texto; if the freezes stop, fix ideas: `navigator.audioSession.type` (Safari 16.4+), or not ducking / pausing
+the WebAudio graph around speech.
+
 ## 2026-11-29 — Ouvir can't get you stuck; este ↔ esse counts as right (small job before C1)
 
 **Tester feedback (Fran, iPhone Safari, Carga · Unidade 0 · Ouvir, question 1):** the screen only said "Ouça a instrução —
