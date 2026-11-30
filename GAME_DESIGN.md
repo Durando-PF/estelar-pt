@@ -91,7 +91,7 @@ Each game is built around one way of using language.
 | **Estação** | a visible crewmate shouts orders; move around a small station and carry them out | orders, place, pronouns: demonstratives and aqui / aí / ali / lá relative to the speaker, place prepositions, de / para / por, two-step orders, se, B1 polite requests | approved (C) |
 | **Reflexo** (WarioWare) | 5-second microgames with one-word orders; "O comandante mandou…" | quick mixed review; candidate daily warm-up behind Jogar | promising (R) |
 | **Testemunha** (memory party game) | watch a 10-second event, answer quick questions | perfeito vs imperfeito, estava + -ndo, tinha + particípio, quando / enquanto / antes / depois | promising (T) |
-| **Alfândega** (Papers, Please) | space customs: check travellers' stories against their documents | ser vs estar, descriptions, comparatives, relative clauses, past tense | promising (AL) |
+| **Alfândega** (Papers, Please) | space customs: check travellers' stories against their documents | A1 entry: negation, numbers, colour / gender / plural agreement against a cargo manifest; then ser vs estar, descriptions, comparatives, relative clauses, past tense | promising (AL) |
 
 **Estação rules.** The crewmate is visible and moves, so este / esse / aquele and aqui / aí / ali / lá
 depend on who is speaking, not on fixed distances (fixes E7). Wrong actions visibly do the wrong thing
@@ -101,12 +101,39 @@ queue rather than stack. First a prototype (one room, one crewmate, 4–5 crates
 the player gives the orders with word tiles (the crewmate does literally what was said), then speaking,
 then couch two-player. Estação replaces the old Navigation and Cargo-run ideas and absorbs Engineering /
 Tactical; the Carga vocabulary units are a different thing and stay.
+Ideas from the 2026-11-30 minigame list that are Estação rungs or variants, not games of their own:
+*Emergência* (orders under a gentle timer: *"Precisamos de água na sala dois!"*), *Resgate* (radio
+directions to a stranded crewmate: *"Estou atrás da montanha"*), *Transmissão* (audio-only dispatch; the
+speaker is off-screen, so these rungs practise place and description, not este / esse / aquele) and
+*Expedição* (find *"uma planta vermelha entre duas pedras"*). Watch for keyword-spotting: an order must not
+be solvable from one noun and a number; the grammar (não, agreement, the preposition) has to decide it.
+
+**Alfândega rules (adds the "Contrabando" idea, 2026-11-30).** The grammar *is* the verdict: a traveller's
+statement is checked against a manifest or log, and catching the contradiction means understanding the
+sentence. A1 rungs come first: negation (*"Não tenho cristais"*, manifest: 3), numbers and colour / gender /
+plural agreement (*"Tenho dois cristais azuis"*, hold: 2 red). Later rungs: ser vs estar, comparatives, then
+tense (*"Eu estava em Marte"* vs a log that says *está*). One statement and one document at a time (fits a
+landscape phone and one decision per moment); choices: Liberar / Inspecionar / Barrar. Statement + document
+pairs are content data, so cases come from tables, not hand-written scenes. B1 tier: several witnesses
+whose past-tense stories must agree (the "Investigação" idea), shared with Testemunha's grammar.
 
 **Layers across games** (not separate games): listening (radio orders, audio-only rounds) and producing
 (building or typing your own sentence; the Escrever screen is the seed). These replace Comms.
 
+**Mercado (parked idea, 2026-11-30; absorbs "Restaurante Espacial").** A small trading post on a station:
+goo-alien customers ask for things (*"Quero três cristais azuis"*, *"Dois sanduíches sem queijo e um
+suco"*) and you put the right items, in the right number, on the counter. Grammar: numbers, colour / gender /
+plural agreement, *com / sem*, *quero / queria / pode me dar*, *quanto custa*, then *mais / menos … que*
+and changing your mind (*"Na verdade, só um"*). Haggling is picking the right reply from 2–3, not free
+speech. Wrong item or count = language error; a slow counter is not. Everyday transfer is the point: the
+same words work in a Brazilian padaria. Overlaps Carga (ordered objects) and could reuse its object
+table. First prototype question: is filling one customer's order at a time fun for 3 minutes?
+
 **Deferred:** Desarme (bomb manual: conditions and subjunctive, two phones, no server), Diplomacia
-(negotiation: subjunctive and conditional), Ritmo (verb endings on the beat), a typing mode for the shooter.
+(negotiation: subjunctive and conditional), Ritmo (verb endings on the beat), a typing mode for the shooter,
+Infiltração (answer guards' questions in your cover story: needs free conversation, so an AI API, which hard
+constraint 2 rules out for now), Colônia (colony building as a meta layer: high cost and new save data, and the
+hub already gives the station-as-world feel).
 
 ## Combat (Shooter+, ROADMAP B, after Estação)
 

@@ -301,7 +301,10 @@ tinha + particípio, quando / enquanto / antes / depois. Replaces F (Battle repl
 
 ## AL — Alfândega ⏳ (promising)
 Papers, Please in space customs: check travellers' stories against their documents. Ser vs estar,
-descriptions, comparatives, relative clauses, past tense. May swap with T.
+descriptions, comparatives, relative clauses, past tense. May swap with T. Since 2026-11-30 it starts at A1
+(negation, numbers, agreement against a cargo manifest; the "Contrabando" idea), with an Investigação-style
+witness tier at B1: GAME_DESIGN.md → Alfândega rules. Mercado (trading post: numbers, agreement, com / sem) is
+parked in GAME_DESIGN.md, not on this list yet.
 
 ## B — Shooter+ ⏳ (after C)
 - **Combat breaks** between questions: a short enemy wave with no Portuguese, as reward and breather.

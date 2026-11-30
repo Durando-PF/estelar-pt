@@ -47,6 +47,10 @@ Each topic with its main game and status. Levels are approximate. ✅ = playable
 | A1 | *tem* = there is | Estação | planned |
 | A1 | question words | Alfândega | promising |
 | A1 | informal commands | Estação, Reflexo | planned |
+| A1 | numbers, prices (*quanto custa*), telling time, days and dates | Mercado, Alfândega (arrival times) | idea |
+| A1 | common irregular present (*ter, ir, fazer, poder, querer, dar, vir*) | Atirador (S), Estação | idea |
+| A1 | present progressive (*estou fazendo*) | Estação (what the crewmate is doing), Testemunha | idea |
+| A1 | negation, double negation (*não tem nada*, *não vi ninguém*) | Alfândega | idea |
 | A2 | place prepositions, aqui / aí / ali / lá | Estação | planned |
 | A2 | por / para | Atirador / Estação | partial |
 | A2 | verbs with fixed prepositions (*gostar de*, *precisar de*) | Estação | planned |
@@ -56,13 +60,35 @@ Each topic with its main game and status. Levels are approximate. ✅ = playable
 | A2 | *ir* + infinitive | Estação | planned |
 | A2 | comparatives | Alfândega | promising |
 | A2 | basic connectors | Testemunha | promising |
+| A2 | *já / ainda / ainda não / nunca / sempre / às vezes* | Estação (*"Já levou? Ainda não."*), Testemunha | idea |
+| A2 | quantifiers (*todo / tudo / algum / nenhum / muito / pouco*) | Mercado, Alfândega | idea |
+| A2 | *com / sem*, *mais / menos … que* in requests | Mercado | idea |
+| A2 | time expressions (*faz dois anos*, *desde*, *durante*, *há*) | Testemunha, Alfândega | idea |
+| A2 | *ficar* (stay / become / be located / *fica bem*) | Estação, Alfândega | idea |
+| A2 | diminutives (*-inho / -zinho*), spoken intensifiers | Mercado, listening layer | idea |
 | B1 | polite requests (conditional + present subjunctive) | Estação | planned |
 | B1 | tinha + particípio | Testemunha | promising |
 | B1 | relative pronouns | Alfândega | promising |
 | B1 | reported speech | Testemunha / Alfândega | promising |
 | B1 | impersonal *se*, reflexives | Estação | planned |
+| B1 | future subjunctive (*quando a porta abrir…*, *se der…*) | Estação (timed orders, rung 6) | idea |
+| B1 | present subjunctive beyond requests (*espero que*, *é importante que*) | Estação, later Diplomacia | idea |
+| B1 | personal infinitive (*pra eu fazer*, *antes de vocês saírem*) | Estação | idea |
 
-"Planned" = in an approved milestone; "promising" = its game is not yet confirmed (ROADMAP R / T / AL).
+"Planned" = in an approved milestone; "promising" = its game is not yet confirmed (ROADMAP R / T / AL);
+"idea" = gap found 2026-11-30, not yet in any milestone (its game may itself be parked, e.g. Mercado).
+
+## Ways of communicating (gaps found 2026-11-30)
+
+The games so far have the player recognise forms, follow orders, write nouns, judge statements
+(Alfândega) and, later, give orders (Comando). Not yet covered:
+
+| Gap | What it is | Where it could go |
+|---|---|---|
+| **Asking questions** | the player only answers or obeys, never asks | Alfândega: pick which question to ask the traveller (*De onde você vem?* / *O que tem na nave?*); the right one brings the useful answer |
+| **Social replies** | thanking, apologising, reacting (*Que pena!*, *Nossa!*, *Imagina*), *você* vs *o senhor* | Mercado customers: pick the fitting reply from 2–3 |
+| **Casual fast speech** | *tá, tô, cê, pra, num, né* at natural speed | listening layer: an audio-only rung per game with reduced forms, text shown after |
+| **Speaking** | saying the sentence aloud | Estação's speaking layer; iPhone Safari's built-in speech recognition needs no server, but recognition of learner accents is unreliable: prototype before committing, and never count a recognition failure as a language error |
 
 ## Estação grammar ladder (one rung per slice, ROADMAP C)
 
