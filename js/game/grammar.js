@@ -18,9 +18,12 @@ const levelForms=n=>n===8?ALLFORMS.slice():LEVELS[n-1].batches.flat();
 
 /* Everyday objects (Unidade 0): keys 'v:<word>' share the learner (boxes, weights, confusions) with grammar forms. */
 const OBJC=(window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.objects)||{OBJECTS:{},ORDERS:[{t:'Pegue {X}!',en:'Grab the {n}!'}],GENDER_TIP:''};
-const OBJ={};for(const w in OBJC.OBJECTS)OBJ['v:'+w]={w,...OBJC.OBJECTS[w]};
+// en = the word's meaning in the player's own language (English in pt; the en pack writes it as `mean`, in Portuguese)
+const OBJ={};for(const w in OBJC.OBJECTS){const O=OBJC.OBJECTS[w];OBJ['v:'+w]={w,...O,en:O.mean!=null?O.mean:O.en}}
+// the article written before an object's name, by gender (pt: o / a). {} = none (English: just the word)
+const OBJART=OBJC.ARTICLES||{m:'o',f:'a'},HASART=Object.keys(OBJART).length>0;
 const isObj=k=>!!OBJ[k];
-const objName=k=>(OBJ[k].g==='f'?'a ':'o ')+OBJ[k].w;
+const objName=k=>(HASART?(OBJ[k].g==='f'?OBJART.f:OBJART.m)+' ':'')+OBJ[k].w;
 const formLabel=k=>isObj(k)?objName(k):k;
 const NEUTRALCOL='#c9c4ee';
 const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];

@@ -248,7 +248,11 @@ speaks the player's own. Each direction has its own save; direction pt (the owne
   screen by `js/direction.js` (text nodes + title / aria-label, a MutationObserver); help rewritten in Portuguese
   (`uiHtml`). Direction pt runs none of it. Left for later: the pt grammar's legend and explanations (L4), voice
   texts (L3).
-- **L3** 🔜 English Carga (first playable English). **L4** gap-sentence engine + Atirador units 1–3.
+- **L3** ✅ English Carga (first playable English, behind `?lang=en`): `content/objects-en.js` (68 words, Portuguese
+  meanings), `trail-en.js` (3 cargo units, English step names), `hub-en.js` (Shooter / Station "coming soon"); the word
+  is written alone (no article); speech in en-US (device voice; the pt recordings are pt only); Portuguese "Por quê?";
+  dashboard and Prática livre show no pt grammar in en.
+- **L4** 🔜 gap-sentence engine + Atirador units 1–3.
   **L5** this / that zones, his / her. **L6** release: picker for new players, switch in Configurações, English voice.
 
 ## S — Shooter content expansion (mostly data) ⏳

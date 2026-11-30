@@ -267,6 +267,11 @@ function gradeWrite(typed,k){
   const want=objName(k),O=OBJ[k],t=normW(typed);
   if(t===want)return {ok:true};
   if(plainW(t)===plainW(want))return {ok:true,accent:true};
+  if(!HASART){ // no articles to learn (English): the word alone; a leading the / a / an is fine
+    const w=normW(t.replace(/^(the|an?) /,''));if(w===want)return {ok:true};
+    const other=Object.keys(OBJ).find(x=>x!==k&&plainW(OBJ[x].w)===plainW(w));
+    return {ok:false,chosen:other||null,why:other?`${OBJ[other].w} = ${OBJ[other].en}`:''};
+  }
   const sp=t.split(' '),art=sp.length>1?sp[0]:'',noun=sp.length>1?sp.slice(1).join(' '):t;
   const gender=O.g==='f'?'feminine':'masculine';
   if(plainW(noun)===plainW(O.w))return {ok:false,why:art?`${O.w} is ${gender}: ${want}`:`Don't forget the article: ${want}`};
@@ -279,7 +284,8 @@ function openWrite(reason){
   $('#write').classList.toggle('boom',reason==='destroy');
   $('#wr-title').textContent=reason==='destroy'?'💥 Você destruiu a carga!':'✍️ Escreva o nome';
   $('#wr-icon').textContent=OBJ[q.f].icon;
-  $('#wr-sub').textContent='('+OBJ[q.f].en+') — '+(reason==='destroy'?'escreva o nome para reconstruir, com o ou a':'com o ou a');
+  const WH=OBJC.WRITE_HINT||{destroy:'escreva o nome para reconstruir, com o ou a',write:'com o ou a'}; // the pack's (English: no article)
+  $('#wr-sub').textContent='('+OBJ[q.f].en+') — '+(reason==='destroy'?WH.destroy:WH.write);
   $('#qtext').innerHTML='<span style="color:var(--cy)">✍️</span>';$('#qhint').textContent='';$('#fb').innerHTML='';
   $('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');
   $('#write').classList.remove('hidden');renderWrite();
@@ -287,7 +293,7 @@ function openWrite(reason){
 function writeTiles(k){
   const pool=sess.poolFn().filter(x=>x!==k&&isObj(x));
   const nouns=shuffle([k,...shuffle(pool).slice(0,3)]);
-  return {arts:['o','a'],nouns:nouns.map(x=>OBJ[x].w)};
+  return {arts:HASART?[OBJART.m,OBJART.f]:[],nouns:nouns.map(x=>OBJ[x].w)};
 }
 function renderWrite(){
   const W_=G.write,area=$('#wr-area');$('#wr-res').classList.add('hidden');area.classList.remove('hidden');

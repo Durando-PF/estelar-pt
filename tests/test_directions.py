@@ -86,6 +86,48 @@ def main():
         st = page.inner_text("#s-settings")
         c.ok("Settings" in st and "Practice mode" in st and "Configurações" not in st, f"en settings not translated: {st[:200]}")
         c.ok(not errors, f"page errors (en tour): {errors}")
+
+    # L3: English Carga. pt keeps its articles, grading and voice; en writes the English word alone, speaks en-US.
+    with game_page() as (page, errors):
+        pt = page.evaluate("""[objName('v:carro'), JSON.stringify(gradeWrite('carro','v:carro')), JSON.stringify(gradeWrite('o carro','v:carro')),
+            SPEECH_LANG, REC.files.size > 0, writeTiles ? 1 : 0]""")
+        c.ok(pt[0] == "o carro" and '"ok":false' in pt[1] and pt[2] == '{"ok":true}', f"pt Carga changed: {pt}")
+        c.ok(pt[3] == "pt-BR" and pt[4], f"pt speech changed: {pt}")
+        page.evaluate("document.querySelector('[data-go=\"dash\"]').click()")
+        c.ok("Precisão por estrutura" in page.evaluate("document.querySelector('#dash').textContent")
+             and not page.evaluate("document.querySelector('#freebtn').classList.contains('hidden')"), "pt dashboard / Prática livre changed")
+        go(page, "?lang=en")
+        en = page.evaluate("""(() => { const P = window.ESTELAR_PACKS.en, O = P.objects.OBJECTS, bad = [];
+            for (const u of P.trail.UNITS) for (const st of u.steps) for (const f of (st.forms || [])) if (!O[f]) bad.push(st.id + ':' + f);
+            for (const w in O) if (!O[w].mean || !O[w].icon || O[w].g) bad.push('object ' + w);
+            const ids = P.trail.UNITS.flatMap(u => u.steps.map(s => s.id));
+            if (new Set(ids).size !== ids.length || ids.some(i => !i.startsWith('en-'))) bad.push('step ids');
+            return {bad, units: UNITS.map(u => u.game).join(','), lang: SPEECH_LANG, rec: REC.files.size,
+                    name: objName('v:car'), g: [gradeWrite('car','v:car').ok, gradeWrite('the car','v:car').ok, gradeWrite('house','v:car').ok,
+                    gradeWrite('house','v:car').why]} })()""")
+        c.ok(not en["bad"], f"en content problems: {en['bad']}")
+        c.ok(en["units"] == "objects,objects,objects", f"en trail should be the cargo units: {en['units']}")
+        c.ok(en["lang"] == "en-US" and en["rec"] == 0, f"en speech: {en}")
+        c.ok(en["name"] == "car" and en["g"][:3] == [True, True, False] and en["g"][3] == "house = a casa", f"en writing: {en}")
+        page.evaluate("startRun('step', 'en-c1-learn-1')")
+        page.wait_for_timeout(1200)
+        q = page.evaluate("({full: G.q.full, en: G.q.en, ans: G.q.ans, f: G.q.f, why: friendly(G.q)})")
+        word = q["f"][2:]
+        c.ok(q["ans"] == word and word in q["full"] and q["full"].endswith("!"), f"en order: {q}")
+        c.ok(page.evaluate(f"window.ESTELAR_PACKS.en.objects.OBJECTS[{word!r}].mean") in q["en"], f"en order translation: {q}")
+        c.ok("O que fazer" in q["why"], "en Por quê? should be the Portuguese explanation")
+        page.evaluate("openWrite('destroy')")
+        page.wait_for_timeout(100)
+        c.ok("write its name" in page.text_content("#wr-sub") and not page.query_selector("#wr-area .tile.art"),
+             "en writing screen: English line, no article tiles")
+        c.ok(page.evaluate("[...document.querySelectorAll('[data-place]')].map(b => b.textContent).join('|')").count("Coming soon") == 2,
+             "en hub: Shooter and Station coming soon, Cargo playable")
+        page.evaluate("document.querySelector('[data-go=\"dash\"]').click()")
+        dash = page.evaluate("document.querySelector('#dash').textContent")
+        c.ok("Accuracy by structure" not in dash and "nessa" not in dash and "car" in dash,
+             "en dashboard: cargo words only, no pt grammar table")
+        c.ok(page.evaluate("document.querySelector('#freebtn').classList.contains('hidden')"), "en: Prática livre (pt grammar) hidden")
+        c.ok(not errors, f"page errors (en Carga): {errors}")
     return c.done()
 
 
@@ -96,6 +138,8 @@ def tour(page):
         page.wait_for_timeout(100)
         page.evaluate("showScreen('hub')")
     for game in ["shooter", "objects"]:
+        if not page.evaluate(f"UNITS.some(u => u.game === '{game}')"):
+            continue  # en has no grammar units yet (L4)
         page.evaluate(f"openMap('{game}')")
         page.evaluate(f"""(()=>{{const u=UNITS.filter(u=>(u.game||'shooter')==='{game}');
             for(const x of u.slice(0,3)) for(const st of x.steps) openStep(st)}})()""")
@@ -119,14 +163,15 @@ PT_ENGINE = {"As três zonas de distância", "AQUI", "AÍ", "LÁ", "perto de voc
 
 
 def borrowed(page, text):
-    """True when the text is made of borrowed pt content (sentences, words, unit / step / place / rank names): those
-    parts come from the pt pack until the en pack has its own (L3-L5), so they are not interface text."""
+    """True when the text is made of content (sentences, words, unit / step / place / rank names) from either pack:
+    content is written in its pack's languages, so it is not interface text. (The pt shooter is still borrowed until L4.)"""
     if text in PT_ENGINE or text.lower().startswith("a energia"):  # pt shooter: energy-orb labels made in code (L4)
         return True
     return page.evaluate("""(t) => {
-      const C = window.ESTELAR_PACKS.pt, bits = new Set();
+      const bits = new Set();
       const add = v => { if (typeof v === 'string') { bits.add(v); v.split(/\{\w+\}/).forEach(x => bits.add(x)) } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { bits.add(k); add(x) }) };
-      ['shooter', 'objects', 'trail', 'hub'].forEach(k => add(C[k]));
+      for (const d of ['pt', 'en']) ['shooter', 'objects', 'trail', 'hub'].forEach(k => add((window.ESTELAR_PACKS[d] || {})[k]));
+      if (/\([a-z]{2}-[A-Z]{2}\)$/.test(t)) return true; // a device voice's name in the Voz menu
       const sorted = [...bits].filter(b => /\\p{L}/u.test(b)).sort((a, b) => b.length - a.length);
       let r = t.toLowerCase();
       for (const b of sorted) r = r.split(b.toLowerCase()).join(' ');

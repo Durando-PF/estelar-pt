@@ -42,6 +42,8 @@ function verbLine(q,p){
 }
 function friendly(q){
   if(q.type==='obj'){const O=OBJ[q.f];
+    if(OBJC.WHY){const f={icon:O.icon,ans:esc(cap(q.ans)),full:esc(q.full),order:esc(q.en),w:esc(O.w),mean:esc(O.en)}; // the pack's own explanation
+      return OBJC.WHY.replace(/\{(\w+)\}/g,(m,k)=>f[k]!=null?f[k]:m)}
     return `<h2>${O.icon} <span style="color:var(--ink)">${esc(cap(q.ans))}</span></h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>
       <p><b>${esc(O.w)}</b> = ${esc(O.en)}. It's ${O.g==='f'?'feminine':'masculine'}, so “the ${esc(O.en)}” is <b>${esc(q.ans)}</b>.</p><p>${OBJC.GENDER_TIP}</p>
       <p><b>What to do:</b> fly into it to collect it. You can shoot the other bubbles, but shooting this one destroys it.</p><p class="sum">${esc(q.ans)} · ${esc(O.en)}</p>`}

@@ -55,9 +55,13 @@ const TTS={ok:'speechSynthesis' in window,voices:[],voice:null,last:null,
 /* Voice ranking (2026-11-30): iPhones list joke voices (Eddy, Flo, Grandma / Vovó…, all "Eloquence") among the pt-BR
    ones, often before Luciana, so the old "first pt-BR voice" fallback could pick one. Never default to them; prefer
    a downloaded Premium / Enhanced (Aprimorada) voice, then natural / neural (Edge), then Google (Chrome, Android). */
+/* Speech language (L3): the pack's (js/direction.js): pt-BR for Estelar: Português, en-US for Estelar: English. */
+const SPEECH_META=(window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.meta)||{};
+const SPEECH_LANG=SPEECH_META.speech||'pt-BR',SPEECH_PRE=SPEECH_LANG.split('-')[0],SPEECH_REG=SPEECH_LANG.split('-')[1]||'';
+const SPEECH_FULL=new RegExp(SPEECH_PRE+'[-_]'+SPEECH_REG,'i'),SPEECH_START=new RegExp('^'+SPEECH_PRE,'i'),SPEECH_REGION=new RegExp(SPEECH_REG,'i');
 const JOKE_VOICE=/eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b|vov[óô]/i;
 function voiceScore(v){
-  const id=v.name+' '+(v.voiceURI||'');let s=/pt[-_]BR/i.test(v.lang)?100:0;
+  const id=v.name+' '+(v.voiceURI||'');let s=SPEECH_FULL.test(v.lang)?100:0;
   if(JOKE_VOICE.test(id))s-=80;
   if(/premium/i.test(id))s+=40;else if(/enhanced|aprimorad|natural|neural/i.test(id))s+=30;else if(/google/i.test(id))s+=15;
   if(/francisca/i.test(id))s+=5;else if(/luciana|felipe|thalita|antonio/i.test(id))s+=3;
@@ -65,20 +69,21 @@ function voiceScore(v){
 }
 function loadVoices(){
   const all=TTS.ok?speechSynthesis.getVoices():[];
-  TTS.voices=all.filter(v=>/^pt/i.test(v.lang)).map(v=>[v,voiceScore(v)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]); // best first
+  TTS.voices=all.filter(v=>SPEECH_START.test(v.lang)).map(v=>[v,voiceScore(v)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]); // best first
   TTS.voice=TTS.voices.find(v=>v.name===ST.voice)||TTS.voices[0]||null;
   const best=TTS.voices[0]?voiceScore(TTS.voices[0]):0;
   const sel=$('#o-voice');if(sel){sel.innerHTML=(REC.files.size?'<option value="@rec">Gravada — natural (recomendada)</option>':'')+(TTS.voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||(REC.files.size?'':'<option value="">— nenhuma voz em português —</option>'));if(recOn())sel.value='@rec';else if(TTS.voice)sel.value=TTS.voice.name}
-  const w=$('#voicewarn');if(w)w.textContent=recOn()?'':!TTS.ok?'This browser has no text-to-speech.':!TTS.voices.length?(IS_IOS?'No Portuguese voice found. On iPhone: Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil), download Luciana (Premium or Enhanced), then reload.':IS_TOUCH?'No Portuguese voice found. On Android: Settings → search "Text-to-speech" → Google engine → install voice data → Português (Brasil), then reload.':'No Portuguese voice found. Chrome/Edge usually include one ("Google português do Brasil" / "Microsoft Francisca"); on Windows add it under Settings → Time & language → Speech.'):!TTS.voices.some(v=>/BR/i.test(v.lang))?'Only European Portuguese voices found — pronunciation will not be Brazilian.':IS_IOS&&best<130?'Tip: for a much more natural voice, Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil) → download Luciana (Premium or Enhanced), then reload.':'';
+  const w=$('#voicewarn');if(w)w.textContent=recOn()?'':!TTS.ok?'This browser has no text-to-speech.':!TTS.voices.length?(IS_IOS?'No Portuguese voice found. On iPhone: Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil), download Luciana (Premium or Enhanced), then reload.':IS_TOUCH?'No Portuguese voice found. On Android: Settings → search "Text-to-speech" → Google engine → install voice data → Português (Brasil), then reload.':'No Portuguese voice found. Chrome/Edge usually include one ("Google português do Brasil" / "Microsoft Francisca"); on Windows add it under Settings → Time & language → Speech.'):!TTS.voices.some(v=>SPEECH_REGION.test(v.lang))?'Only European Portuguese voices found — pronunciation will not be Brazilian.':IS_IOS&&best<130?'Tip: for a much more natural voice, Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil) → download Luciana (Premium or Enhanced), then reload.':'';
 }
 /* Recorded voice (2026-11-30): every line the game can say is recorded once with a free, offline Piper voice
    (tools/make_voice.py → voice/<hash>.mp3; voice/index.js lists them). A line with a recording plays from one reused
    <audio> element; a line without one, a failed file, or Configurações → Voz set to a device voice (ST.rec 0) uses the
    device's voice as before. The comp questions' two halves are separate recordings with a pause between. */
-const TEST_LINE='Atire naquela nave! O inimigo está nessa estação.';
+const TEST_LINE=SPEECH_META.testLine||'Atire naquela nave! O inimigo está nessa estação.';
 const voiceKey=s=>s.replace(/…/g,'').normalize('NFC').replace(/\s+/g,' ').trim(); // same as tests/voice_lines.py
 const vHash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193)>>>0;return h.toString(16).padStart(8,'0')};
-const REC={files:new Set((window.ESTELAR_VOICE&&window.ESTELAR_VOICE.files)||[]),a:null,timer:0,unlocked:false};
+// the recordings are pt-BR lines: another direction has none yet (its lines use the device voice)
+const REC={files:new Set((SPEECH_LANG==='pt-BR'&&window.ESTELAR_VOICE&&window.ESTELAR_VOICE.files)||[]),a:null,timer:0,unlocked:false};
 const recOn=()=>REC.files.size>0&&ST.rec!==0;
 // → [{src,text}|{pause}], or null when a spoken line has no recording (then the whole list uses the device voice)
 function recPlan(list){
@@ -132,7 +137,7 @@ function ttsSpeak(list,tok){
   if(!TTS.ok)return;
   // cancel only when something is queued: on iPhone Safari a speak() straight after cancel() is sometimes dropped
   try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
-  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;
+  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:SPEECH_LANG;if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;
     u.onstart=()=>{if(tok===TTS.tok)TTS.started=true};speechSynthesis.speak(u)});
   queueHush(tok);
 }
@@ -144,14 +149,14 @@ function ttsSpeak(list,tok){
 const HUSH='o '.repeat(300);
 function queueHush(tok){
   if(!TTS.ok||G.state!=='play')return;
-  try{const u=new SpeechSynthesisUtterance(HUSH),t0=Date.now();u.volume=0;u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.__hush=1;
+  try{const u=new SpeechSynthesisUtterance(HUSH),t0=Date.now();u.volume=0;u.lang=TTS.voice?TTS.voice.lang:SPEECH_LANG;if(TTS.voice)u.voice=TTS.voice;u.__hush=1;
     u.onend=()=>{if(tok===TTS.tok&&G.state==='play'&&Date.now()-t0>2000)queueHush(tok)};speechSynthesis.speak(u)}catch(e){}
 }
 // Safari only lets a page speak after a speak() inside a tap: the tap that starts a run speaks its first question,
 // or (if that question isn't spoken) this silent utterance.
 function primeSpeech(){
   if(!TTS.ok||TTS.primed)return;TTS.primed=true;
-  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang=SPEECH_LANG;speechSynthesis.speak(u)}catch(e){}
 }
 function primeVoice(){primeSpeech();recUnlock()}
 /* ---------- Ouvir (listening only): never stuck ----------

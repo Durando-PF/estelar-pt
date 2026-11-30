@@ -349,7 +349,8 @@ function renderDash(){
   const conf=Object.entries(S.conf).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([k,S.daily[k]||{q:0,c:0,t:0}])}
   const maxQ=Math.max(1,...days.map(d=>d[1].q));
-  const rows=ALLFORMS.map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
+  // grammar forms this direction's trail teaches (pt: all of them; en has no grammar units yet, L4)
+  const rows=ALLFORMS.filter(f=>STEPS.some(st=>st.forms.includes(f))).map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
     const st=memLabel(f);
     return `<tr><td><b>${esc(f)}</b> <span style="color:#6f70a3">N${FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
   $('#dash').innerHTML=`<p id="bkline" class="${backupDue()?'bkdue':'sub'}">💾 Último backup: ${backupLine()}${backupDue()?' — exporte para não perder o progresso.':''}</p><div class="grid">
@@ -364,8 +365,8 @@ function renderDash(){
     <div><h3>Recordes</h3>${S.highs.length?`<table>${S.highs.map((h,i)=>`<tr><td class="n">${i+1}.</td><td class="n"><b>${h.score}</b></td><td class="n">${h.acc}%</td><td>${esc(h.mode)}</td><td class="n">${esc(h.date)}</td></tr>`).join('')}</table>`:'<p class="sub">Jogue uma rodada para registrar.</p>'}
      <h3>Dominadas</h3><p>${mastered.length?mastered.map(esc).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura fica dominada quando você acerta de novo numa revisão, um dia ou mais depois.</span>'}</p></div>
    </div>
-   <h3>Precisão por estrutura</h3>
-   <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Memória</th></tr>${rows}</table>
+   ${rows?`<h3>Precisão por estrutura</h3>
+   <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Memória</th></tr>${rows}</table>`:''}
    <h3>Palavras das cargas</h3>
    <table><tr><th>Objeto</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th>Nível de memória</th><th>Memória</th></tr>${Object.keys(OBJ).map(k=>{const r=S.forms[k]||{att:0,cor:0,box:0,hist:[]},a=r.att?Math.round(r.cor/r.att*100):0;
      const st=memLabel(k);
@@ -413,6 +414,8 @@ $('#o-voice').addEventListener('change',e=>{const v=e.target.value;if(v==='@rec'
 $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak([TEST_LINE]);ST.mode=m};
 $('#fsbtn').onclick=toggleFS;
 $('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pquit').onclick=quitRun;
+// Prática livre is the pt grammar's free practice: hidden where the trail has no grammar units (en until L4)
+if(!UNITS.some(u=>u.game==='shooter'))['#freebtn','#tomenu'].forEach(id=>$(id).classList.add('hidden'));
 $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());
 $('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',id)};
 

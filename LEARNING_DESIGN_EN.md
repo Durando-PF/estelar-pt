@@ -48,7 +48,7 @@ Chosen for the mistakes Portuguese speakers make most (transfer errors). ✅ = p
 
 | Level | Unit | Topic | Typical mistake it fixes | Main game |
 |---|---|---|---|---|
-| A1 | Carga 0–2 | everyday objects; writing them (*a / an*) | vocabulary, spelling | Carga |
+| A1 | Carga 1–3 | everyday objects; writing the word (spelling) ✅ | vocabulary, spelling | Carga |
 | A1 | 1 | a / an / no article | *The life is hard*, *I am engineer* | Atirador (gaps) |
 | A1 | 2 | in / on / at — places | *in the bus*, *at Brazil* | Atirador (gaps) |
 | A1 | 3 | in / on / at — time | *in Monday*, *on the morning* | Atirador (gaps) |
@@ -62,7 +62,8 @@ Chosen for the mistakes Portuguese speakers make most (transfer errors). ✅ = p
 | B1 | 11 | past simple vs present perfect | *I have seen him yesterday* | Atirador (gaps) |
 | later | | Estação orders in English | following spoken orders | Estação |
 
-**Release set (L6):** Carga 0–2 and units 1–5. Units 6–11 are content-only additions afterwards.
+**Release set (L6):** Carga 1–3 and units 1–5. Carga writes the English word alone (*car*, not *a car*): *a / an* is
+taught where it matters, in unit 1. Units 6–11 are content-only additions afterwards.
 
 ## Notes per topic
 

@@ -1,8 +1,8 @@
 /* Estelar: English — content pack for direction 'en' (Portuguese speakers learning English).
    Pure data → window.ESTELAR_PACKS.en. Plan: docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md; learning design: LEARNING_DESIGN_EN.md.
    The game speaks English; help (translations, "Por quê?", tips, technical messages) is in Brazilian Portuguese.
-   Parts not given here (shooter, objects, trail, hub) are borrowed from the pt pack by js/direction.js for now
-   (L3+ fills them in), so their names and sentences still show in Portuguese.
+   Parts: objects (content/objects-en.js), trail (trail-en.js), hub (hub-en.js) since L3. The shooter is still
+   borrowed from the pt pack by js/direction.js until L4 (the hub marks it "coming soon").
 
    ui (L2): the interface text, translated as it appears on screen (js/direction.js). Key = the exact original
    text of one text node (or a title / aria-label); {n} = a number, {s} = any text (itself translated when it
@@ -38,7 +38,7 @@ const ui={
  '👆 Toque onde a nave deve ir':'👆 Tap where the ship should go','👆 Arraste em qualquer lugar para mover':'👆 Drag anywhere to move',
  // ---- writing screen (Carga)
  '💥 Você destruiu a carga!':'💥 You destroyed the cargo!','✍️ Escreva o nome':'✍️ Write the name',
- '⌫ Apagar':'⌫ Delete','✔ Confirmar':'✔ Confirm','⌨ Digitar':'⌨ Type',
+ '⌫ Apagar':'⌫ Delete','▦ Usar blocos':'▦ Use tiles','o … / a …':'type the word…','✔ Confirmar':'✔ Confirm','⌨ Digitar':'⌨ Type',
  'Reconstruir e pegar ▸':'Rebuild and grab ▸','Pegar ▸':'Grab ▸','Watch the accent:':'Atenção ao acento:',
  // ---- phone
  'Gire o celular':'Turn your phone',
@@ -134,7 +134,19 @@ const ui={
  '{n} respostas · {n}% de acerto · {s} · {s} ({n} XP) · {n} ★':'{n} answers · {n}% right · {s} · {s} ({n} XP) · {n} ★',
  // ---- settings
  'Modo de prática':'Practice mode','Texto + áudio':'Text + audio','Só texto':'Text only','Só áudio (escuta)':'Audio only (listening)',
- 'Voz (pt-BR)':'Voice (pt-BR)','Gravada — natural (recomendada)':'Recorded — natural (recommended)',
+ 'Voz (pt-BR)':'Voice (en-US)','— nenhuma voz em português —':'— no English voice —',
+ // voice help (Portuguese), for English voices (js/game/audio.js picks en-US voices in this direction)
+ 'Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.':'Sem voz em inglês neste aparelho: o texto fica visível. Veja Settings → Voice.',
+ 'This browser has no text-to-speech.':'Este navegador não tem leitura em voz alta.',
+ 'No Portuguese voice found. On iPhone: Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil), download Luciana (Premium or Enhanced), then reload.':
+  'Nenhuma voz em inglês. No iPhone: Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Inglês (EUA), baixe uma voz (Premium ou Aprimorada) e recarregue.',
+ 'No Portuguese voice found. On Android: Settings → search "Text-to-speech" → Google engine → install voice data → Português (Brasil), then reload.':
+  'Nenhuma voz em inglês. No Android: Configurações → procure "Conversão de texto em voz" → mecanismo do Google → instalar dados de voz → English (United States) e recarregue.',
+ 'No Portuguese voice found. Chrome/Edge usually include one ("Google português do Brasil" / "Microsoft Francisca"); on Windows add it under Settings → Time & language → Speech.':
+  'Nenhuma voz em inglês. Chrome e Edge costumam ter uma ("Google US English" / "Microsoft Aria"); no Windows, adicione em Configurações → Hora e idioma → Fala.',
+ 'Only European Portuguese voices found — pronunciation will not be Brazilian.':'Só há vozes de inglês de fora dos EUA — a pronúncia não será americana.',
+ 'Tip: for a much more natural voice, Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil) → download Luciana (Premium or Enhanced), then reload.':
+  'Dica: para uma voz bem mais natural, Ajustes → Acessibilidade → Conteúdo Falado → Vozes → Inglês (EUA) → baixe uma voz Premium ou Aprimorada e recarregue.','Gravada — natural (recomendada)':'Recorded — natural (recommended)',
  'Velocidade da fala':'Speech speed','Testar':'Test','Ler a frase completa depois':'Read the full sentence afterwards',
  'Sim':'Yes','Não':'No','Velocidade do jogo':'Game speed','Pressão de tempo':'Time pressure',
  'Sem limite (recomendado no início)':'No limit (recommended at first)','Adaptativa — aperta quando você melhora':'Adaptive — tightens as you improve',
@@ -150,7 +162,6 @@ const ui={
 const uiKeep=[
  'Progresso não salvo neste navegador (armazenamento cheio ou bloqueado). Use Exportar progresso para guardar uma cópia.',
  'Gráficos leves ativados para o jogo ficar mais suave (Configurações → Gráficos).',
- 'Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.',
  '📱 Jogue pelo ícone (Compartilhar → Adicionar à Tela de Início): tela cheia, e o progresso fica guardado. Numa aba do Safari ele pode sumir após 7 dias sem abrir o jogo. Safari e o ícone têm progresso separado: use Exportar / Importar para levar.',
  '📱 Toque em ⛶ durante o jogo para tela cheia, ou instale: menu ⋮ → Adicionar à tela inicial.',
  'Seu progresso ainda não tem backup — Painel › Exportar progresso.',
@@ -186,8 +197,9 @@ const uiHtml={
  </div>`
 };
 
-P.en={
- meta:{dir:'en',title:'Estelar: English',htmlLang:'en',speech:'en-US',help:'pt-BR'},
+Object.assign(P.en=P.en||{},{ // objects / trail / hub: content/objects-en.js, trail-en.js, hub-en.js
+ meta:{dir:'en',title:'Estelar: English',htmlLang:'en',speech:'en-US',help:'pt-BR',
+  testLine:'Grab the car! The ship is over there.'}, // Configurações → Testar
  ui,uiKeep,uiHtml
-};
+});
 })();

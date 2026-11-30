@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-11-30 — L3: English Carga (first playable English, `?lang=en`)
+
+- Content: `content/objects-en.js` (68 everyday words, US English, Portuguese `mean` with its article, same emoji;
+  `ARTICLES:{}`, `WRITE_HINT`, Portuguese `WHY`), `content/trail-en.js` (Unit 1–3 cargo units, step ids `en-…`, English
+  step and rank names), `content/hub-en.js` (Cargo plays; Shooter and Station "coming soon").
+- Code, no change in pt: `objName` / `gradeWrite` / `writeTiles` read the pack's articles (none in en: the word alone,
+  a leading the / a / an accepted); write line and "Por quê?" from the pack when given; speech language from
+  `meta.speech` (voice list, scoring, utterances, Testar line); the pt recordings load only in pt-BR; the dashboard's
+  grammar table and Prática livre show only when the trail has grammar units.
+- `content/en.js`: Portuguese voice-help texts for English voices, write-screen strings.
+- Tests: `test_directions.py` L3 section (en content valid, an en run, grading, write screen, hub, dashboard; pt Carga,
+  speech and dashboard unchanged).
+- Not done: English recordings (Piper en-US, L6); the Brazilian friend's check of the Portuguese text (before L6).
+
 ## 2026-11-30 — Recorded voice: deep command-robot effect
 
 Owner asked for the voice to sound like a command robot. Six effect samples (light ship computer → military radio,

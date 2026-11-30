@@ -10,7 +10,14 @@ original text; in direction en, `js/direction.js` translates text as it appears 
 aria-label / placeholder. The help screen is one Portuguese block (`uiHtml`). Direction pt runs none of it, so the pt
 game is byte-for-byte as before (one code change: the summary message is wrapped in `<span>`s, same visible text).
 `window.__uiMiss` lists untranslated text; `test_directions.py` tours every screen in en and fails on anything that
-is not borrowed pt content. Not translated yet: the pt grammar's free-practice legend and "Por quê?" explanations
+is not borrowed pt content.
+**L3 built 2026-11-30:** English Carga. Content in `content/objects-en.js` (key = English word, `mean` = Portuguese
+with its article, `ARTICLES:{}`, `WRITE_HINT`, a Portuguese `WHY` template), `trail-en.js` (units `en-c1..3`, step ids
+`en-…`), `hub-en.js`. Code reads these instead of pt assumptions: `OBJART` / `objName` (no article in en), `gradeWrite`
+(word alone; a leading the / a / an is fine), `writeTiles` (no article tiles), the write line, `friendly` (pack `WHY`),
+speech language from `meta.speech` (voices, utterances, Testar line), recordings only in pt-BR. The dashboard's grammar
+table and Prática livre appear only when the trail has grammar units. English recordings (Piper en-US) wait for L6.
+Not translated yet: the pt grammar's free-practice legend and "Por quê?" explanations
 (replaced in L4), voice-setup warnings (L3, with the English voice), canvas zone labels (pt engine).
 
 ## The one question
