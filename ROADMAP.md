@@ -171,7 +171,7 @@ Jogar starts a sensible step for a new player, a player with due reviews and a m
 Picture art from the owner's sprite sheets on the hub and the current map (`art/`), layout and saves unchanged;
 vector drawings kept as fallbacks. H2 reuses the planets, node pedestals, ship and sector washes.
 
-### H2 — Unit screen ⏳ (slice 1 ✅ 2026-11-30; slice 2 next; before C1) — plan: `docs/plans/H2_UNIT_SCREEN_PLAN.md`
+### H2 — Unit screen ⏳ (slices 1–2 ✅ 2026-11-30; slice 3 optional; before C1) — plan: `docs/plans/H2_UNIT_SCREEN_PLAN.md`
 Replaces the free-planet map idea below (owner's mockup, 2026-11-30). The hub stays as it is; each game's
 trail shows **one unit at a time**: unit header (planet, title, level, stars, progress bar, ‹ › to change
 unit), steps going down the screen (✓ and stars on played steps, the next one glows, the ship beside it),

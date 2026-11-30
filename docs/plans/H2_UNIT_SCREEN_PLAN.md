@@ -1,6 +1,8 @@
 # H2 — Unit screen: plan (draft, 2026-11-30)
 
-Status: **slice 1 built 2026-11-30** (owner: "continue with slice 1"); slices 2–3 waiting. Replaces the old H2 "free-planet map"
+Status: **slices 1–2 built 2026-11-30**; slice 3 waiting. Slice 2 as built (owner OK'd from a sketch): header ◂ / game /
+⚙ only; no Jogar on the trail (the glowing step is next; Jogar stays on the hub); progress panel on the right in landscape,
+one slim line (rank, XP bar, ★, 🔁 count) in portrait; ‹ › at the unit card's sides; Prática livre moved into Painel. Replaces the old H2 "free-planet map"
 idea (ROADMAP H2) after the owner's mockup (2026-11-30): one unit at a time, steps going down the screen,
 a progress panel at the side. Moves ahead of C1 (owner, 2026-11-30).
 

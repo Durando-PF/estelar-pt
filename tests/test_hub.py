@@ -60,9 +60,11 @@ def main():
             c.ok(page.is_visible(f"#s-{go}"), f"{go} does not open from the hub")
             page.click(f"#s-{go} [data-back]")
             c.ok(page.is_visible("#s-hub"), f"Voltar from {go} does not return to the hub")
-        # Prática livre stays reachable (from a map), unchanged inside
-        page.click("[data-place=atirador]"); page.click("#freebtn")
-        c.ok(page.is_visible("#s-menu") and page.is_visible("[data-go=custom]") and page.is_visible("[data-go=weak]"), "Prática livre not reachable from a map")
+        # Prática livre stays reachable (H2 slice 2: from Painel), unchanged inside; Voltar goes Painel → hub (no loop)
+        page.click("#s-hub [data-go=dash]"); page.click("#freebtn")
+        c.ok(page.is_visible("#s-menu") and page.is_visible("[data-go=custom]") and page.is_visible("#s-menu [data-go=weak]"), "Prática livre not reachable from Painel")
+        page.click("#s-menu [data-back]"); c.ok(page.is_visible("#s-dash"), "Prática livre's Voltar should return to Painel")
+        page.click("#s-dash [data-back]"); c.ok(page.is_visible("#s-hub"), "Painel's Voltar should return to the hub")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 2. Jogar: one tap from opening to playing; it names the game; the run returns to its game's map.
@@ -101,9 +103,9 @@ def main():
         c.ok(not errors, f"JS errors: {errors}")
     with game_page() as (page, errors):   # a brand-new player on Atirador's map: Jogar starts grammar, not Unidade 0
         page.click("[data-place=atirador]")
-        c.ok("Unidade 1" in page.inner_text("#playinfo"), f"Atirador's Jogar should offer its own first step: {page.inner_text('#playinfo')}")
-        page.click("#playbtn")
-        c.ok(page.evaluate(f"{E}.sess.step.unit.game") == "shooter", "Atirador's Jogar started another game")
+        c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u1-aprender", "Atirador's trail should glow its own first step")
+        page.click("#path .node.cur"); page.click("#sc-go")
+        c.ok(page.evaluate(f"{E}.sess.step.unit.game") == "shooter", "Atirador's next step started another game")
         page.evaluate(f"{E}.quitRun()")
         c.ok(not errors, f"JS errors: {errors}")
 

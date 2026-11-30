@@ -152,7 +152,8 @@ function renderTrail(dir){
   $('#rankbar').style.width=(R.next?Math.round((S.player.xp-R.r.xp)/(R.next.xp-R.r.xp)*100):100)+'%';
   $('#rankxp').textContent=R.next?S.player.xp+' / '+R.next.xp+' XP → '+R.next.name:S.player.xp+' XP · patente máxima';
   const due=dueForms('objects').length+dueForms('shooter').length;
-  $('#revinfo').textContent=due?due+' para revisar':'em dia ✓';$('#revbtn').classList.toggle('main',due>0);
+  $('#revinfo').textContent=due?due+' para revisar':'em dia ✓';$('#revn').textContent=due||'✓';$('#revbtn').classList.toggle('main',due>0);
+  $('#revbtn').setAttribute('aria-label','Revisão de hoje: '+(due?due+' para revisar':'em dia'));
   // one game's trail (H3a): only its units; the header names the game
   if(!mapGame||!gameUnits(mapGame).length)mapGame=recommend().step.unit.game;
   const US=gameUnits(mapGame),SS=US.flatMap(u=>u.steps),pl=placeOf(mapGame);
@@ -160,7 +161,6 @@ function renderTrail(dir){
   $('#starsum').textContent=SS.reduce((a,st)=>a+starsOf(st),0)+' / '+SS.length*3;
   const rec=recommend(mapGame),low=ST.quality==='low';
   $('#revbtn').classList.toggle('reco',rec.kind==='review');
-  $('#playinfo').textContent=recText(rec);
   document.body.classList.toggle('lowfx',low);
   // which unit: the one already on screen; else the unit of the game's recommended step
   if(!US.some(u=>u.id===mapUnit))mapUnit=rec.step&&rec.step.unit.game===mapGame?rec.step.unit.id:US[0].id;
@@ -286,7 +286,6 @@ $('#sc-go').onclick=()=>{if(cardStep)startRun('step',cardStep.id)};
 // Jogar: one tap starts the recommendation
 // game (optional): a game's map plays that game's recommendation; the hub's Jogar plays the overall one
 function playRecommended(game){const r=recommend(game);sfx('ui');if(r.kind==='review')startRun('review',r.game);else startRun('step',r.step.id)}
-$('#playbtn').onclick=()=>playRecommended(mapGame);
 function fmtTime(s){s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'h '+m+'min':m+'min '+(s%60)+'s'}
 function renderMenu(){
   const u=S.unlocked,L=LEVELS[u-1];

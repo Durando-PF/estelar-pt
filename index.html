@@ -42,21 +42,26 @@
 
 <section class="screen hidden" id="s-trail">
   <div class="thead">
-    <button class="btn" data-back="hub" id="homebtn" aria-label="Início">◂ Início</button>
+    <button class="btn ibtn" data-back="hub" id="homebtn" aria-label="Início">◂</button>
     <h1 id="mapname">ESTELAR<span>//</span>PT</h1>
-    <div class="rank"><b id="rankname">Cadete</b><div class="meter"><i id="rankbar" style="width:0"></i></div><span id="rankxp"></span></div>
-    <div class="starsum" title="estrelas">★ <span id="starsum">0</span></div>
-    <button class="btn" id="revbtn" aria-label="Revisão de hoje">🔁 Revisão<small id="revinfo"></small></button>
-    <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Níveis, painel</small></button>
-    <button class="btn" data-go="settings" aria-label="Configurações">⚙</button>
-    <button class="btn main" id="playbtn">▶ Jogar<small id="playinfo"></small></button>
+    <button class="btn ibtn" data-go="settings" aria-label="Configurações">⚙</button>
   </div>
   <div id="tbody">
+    <aside id="tprog">
+      <h3 class="tp-h">Seu progresso</h3>
+      <div class="rank"><b id="rankname">Cadete</b><div class="meter"><i id="rankbar" style="width:0"></i></div><span id="rankxp"></span></div>
+      <div class="starsum" title="estrelas neste jogo">★ <span id="starsum">0</span></div>
+      <h3 class="tp-h">Revisão de hoje</h3>
+      <p id="revinfo"></p>
+      <button class="btn" id="revbtn" aria-label="Revisão de hoje">🔁<span class="rv-t"> Revisar</span><b id="revn"></b></button>
+    </aside>
     <div id="unitcard">
+      <button class="btn uarrow" id="uprev" aria-label="Unidade anterior">‹</button>
       <div id="upic" data-unit="" title="Abrir o próximo passo desta unidade"></div>
       <div class="u-txt"><b id="utitle"></b><span id="uname"></span>
         <div class="u-prog"><span id="ustars"></span><div class="meter"><i id="ubar" style="width:0"></i></div></div></div>
-      <div class="u-nav"><button class="btn uarrow" id="uprev" aria-label="Unidade anterior">‹</button><small id="ucount"></small><button class="btn uarrow" id="unext" aria-label="Próxima unidade">›</button></div>
+      <small id="ucount"></small>
+      <button class="btn uarrow" id="unext" aria-label="Próxima unidade">›</button>
     </div>
     <div id="map"><div id="path"></div><button class="btn" id="nextunit"></button></div>
   </div>
@@ -96,12 +101,11 @@
   <p class="sub">Demonstrativos, preposições e contrações — aprenda atirando no lugar certo. Tudo aqui também conta para o seu progresso.</p>
   <div class="menuwrap">
     <div class="col">
-      <button class="btn" data-back="trail">◂ Voltar para o mapa</button>
+      <button class="btn" data-back="dash">◂ Voltar ao painel</button>
       <button class="btn main" data-go="campaign">Jogar campanha<small id="campinfo">Nível 1</small></button>
       <button class="btn" data-go="levels">Escolher nível</button>
       <button class="btn" data-go="custom">Escolher estruturas</button>
       <button class="btn" data-go="weak">Treinar pontos fracos<small>As estruturas que você mais erra</small></button>
-      <button class="btn" data-go="dash">Painel de progresso</button>
       <button class="btn" data-go="settings">Configurações</button>
       <button class="btn" data-go="help">Como jogar</button>
       <div class="row"><button class="btn" data-act="export">Exportar progresso</button><button class="btn" data-act="import">Importar progresso</button></div>
@@ -143,7 +147,8 @@
   <div id="dash"></div>
   <div class="row" style="margin-top:18px">
     <button class="btn main" data-go="weak">Treinar pontos fracos</button>
-    <button class="btn" data-back>Voltar</button>
+    <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Níveis, estruturas</small></button>
+    <button class="btn" data-back="hub">Voltar</button>
     <button class="btn" data-act="export">Exportar progresso</button>
     <button class="btn" data-act="import">Importar progresso</button>
     <button class="btn" id="reset">Apagar progresso</button>

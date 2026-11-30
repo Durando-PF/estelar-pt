@@ -91,7 +91,8 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rank .meter{height:10px}
 .starsum{font-family:Orbitron,sans-serif;font-size:20px;color:var(--yl);white-space:nowrap}
 .thead .btn{min-height:48px;padding:9px 14px}
-#playbtn small{max-width:170px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.thead .ibtn{min-width:56px;text-align:center;font-size:24px;padding:6px 12px}
+.thead{flex-wrap:nowrap}.thead h1{overflow:hidden;text-overflow:ellipsis}
 #path{max-width:760px;margin:0 auto 30px}
 .unit-h{display:flex;justify-content:space-between;align-items:center;gap:12px;background:rgba(20,16,70,.65);border:1px solid var(--line);border-radius:12px;padding:10px 18px;margin:22px 0 6px}
 .unit-h b{font-family:Orbitron,sans-serif;font-size:16px;color:var(--cy);display:block}
@@ -121,18 +122,19 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stepbox .st{color:var(--yl);font-size:24px;letter-spacing:3px}
 .sumstars{font-size:64px;letter-spacing:8px;color:var(--yl);text-align:center;line-height:1.1}
 .sumstars .off{color:#3b3890}
-.portrait .thead h1{font-size:30px;width:100%}
+.portrait .thead h1{font-size:30px}
 .portrait .stepbox{margin-top:50px}
 /* ---- trail screen (H2): one unit at a time: unit card + steps going down ---- */
 #s-trail{display:flex;flex-direction:column;overflow:hidden}
 #tbody{flex:1;min-height:0;display:flex;gap:18px}
-#unitcard{flex:none;width:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:18px;border:2px solid #6b4fd8;background:linear-gradient(180deg,rgba(70,36,150,.5),rgba(20,16,70,.8));text-align:center}
-#upic{cursor:pointer;width:230px;height:170px}
+#unitcard{flex:none;width:300px;display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"pic pic pic" "txt txt txt" "prev count next";align-content:center;align-items:center;justify-items:center;gap:12px;padding:16px;border-radius:18px;border:2px solid #6b4fd8;background:linear-gradient(180deg,rgba(70,36,150,.5),rgba(20,16,70,.8));text-align:center}
+#upic{grid-area:pic;cursor:pointer;width:220px;height:160px}
+#uprev{grid-area:prev}#unext{grid-area:next}#ucount{grid-area:count;font-family:Orbitron,sans-serif;color:var(--dim);font-size:14px}
 .u-art{display:block;width:100%;height:100%}
 .u-art img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
 .u-art svg{display:none;width:100%;height:100%}
 .u-art.noimg img{display:none}.u-art.noimg svg{display:block}
-.u-txt{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0;width:100%}
+.u-txt{grid-area:txt;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0;width:100%}
 #utitle{font:700 17px Orbitron,sans-serif;color:var(--cy);letter-spacing:.04em}
 #uname{font-size:25px;font-weight:700;line-height:1.15}
 .u-prog{display:flex;align-items:center;gap:10px;width:100%;margin-top:4px}
@@ -163,13 +165,27 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lowfx #path.slide-l,.lowfx #path.slide-r{animation:none}
 @media (prefers-reduced-motion:reduce){#path.slide-l,#path.slide-r{animation:none}}
 .portrait #tbody{flex-direction:column;gap:12px}
-.portrait #unitcard{width:auto;display:grid;grid-template-columns:124px 1fr;gap:6px 14px;padding:12px 14px;text-align:left;align-items:center}
-.portrait #upic{width:124px;height:96px;grid-row:1/3}
-.portrait .u-txt{align-items:flex-start}
-.portrait #utitle{font-size:15px}
-.portrait #uname{font-size:21px}
-.portrait .u-nav{grid-column:2}
-.portrait .uarrow{min-height:48px}
+.portrait #unitcard{width:auto;grid-template-columns:auto 92px 1fr auto;grid-template-areas:"prev pic txt next";gap:0 10px;padding:8px 8px;text-align:left;justify-items:stretch}
+.portrait #upic{width:92px;height:76px}
+.portrait #ucount{display:none}
+.portrait .u-txt{align-items:flex-start;gap:3px}
+.portrait #utitle{font-size:14px}
+.portrait #uname{font-size:20px}
+.portrait .uarrow{min-width:44px;min-height:76px;padding:2px 6px}
+/* progress (H2 slice 2): a side panel in landscape; one slim line above the unit card in portrait */
+#tprog{order:3;flex:none;width:250px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(20,16,70,.6)}
+#tprog .tp-h{margin:4px 0 0;font:700 14px Orbitron,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+#tprog .rank{max-width:none}
+#revinfo{margin:0;font-size:17px}
+#revbtn{text-align:center}
+#revbtn #revn{display:none}
+.portrait #tprog{order:0;width:auto;flex-direction:row;align-items:center;gap:12px;padding:6px 6px 6px 12px;border:none;background:none}
+.portrait #tprog .tp-h,.portrait #revinfo,.portrait #rankxp,.portrait #revbtn .rv-t{display:none}
+.portrait #tprog .rank{flex:1;flex-direction:row;align-items:center;gap:10px;min-width:0}
+.portrait #tprog .rank .meter{flex:1}
+.portrait #revbtn{min-height:44px;padding:6px 12px}
+.portrait #revbtn #revn{display:inline;margin-left:6px;font-family:Orbitron,sans-serif}
+.portrait #tbody{gap:8px}
 #ship{position:absolute;width:40px;height:40px;cursor:pointer;transition:left .5s ease-in-out,top .5s ease-in-out;filter:drop-shadow(0 0 6px rgba(63,240,255,.7))}
 #ship svg{animation:shipbob 1.6s ease-in-out infinite}
 @keyframes shipbob{50%{transform:translateY(-4px)}}
@@ -177,7 +193,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 @keyframes twinkle{50%{opacity:.15}}
 .glow{transform-box:fill-box;transform-origin:center;animation:glow 2.4s ease-in-out infinite}
 @keyframes glow{50%{opacity:.35;transform:scale(1.08)}}
-.thead .btn.reco{box-shadow:0 0 0 3px rgba(255,210,63,.55);animation:rpulse 1.6s ease-in-out infinite}
+#revbtn.reco{box-shadow:0 0 0 3px rgba(255,210,63,.55);animation:rpulse 1.6s ease-in-out infinite}
 @keyframes rpulse{50%{box-shadow:0 0 0 6px rgba(255,210,63,.25),0 0 18px rgba(255,210,63,.5)}}
 .lowfx #ship svg,.lowfx .twinkle,.lowfx .node.cur .dot,.lowfx .glow,.lowfx .reco{animation:none!important}
 .lowfx #ship{transition:none}

@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-30 — H2 slice 2: decluttered trail header, progress panel
+
+- Owner on iPhone: the trail "still looks too cluttered". Header is now ◂ · game name · ⚙ (one row in portrait; was four).
+- Rank, XP, this game's stars and Revisão de hoje moved into a progress panel (`#tprog`): a column on the right in
+  landscape / desktop ("Seu progresso", "Revisão de hoje" + Revisar); one slim line above the unit card in portrait
+  (rank, XP bar, ★, 🔁 n / ✓). Revisar opens Revisão de hoje as before; it glows when Jogar would pick a review.
+- No Jogar on the trail any more: the glowing step is the recommendation (one tap opens it). Jogar stays on the hub.
+- ‹ › sit at the sides of the unit card (portrait card ≈ 90 px tall); landscape keeps them under the picture with n / N.
+- Prática livre moved into Painel (hub → Painel → Prática livre); Prática livre's Voltar returns to Painel, Painel's to
+  the hub (the menu's own Painel button removed: it would have made a Painel ↔ Prática livre loop).
+- Tests: trail / hub / mobile use the glowing step, Revisar and Painel instead of the map's Jogar and Prática livre
+  buttons; new check that Painel ↔ Prática livre ↔ hub never loops. trail, mobile, hub, memory, save PASS.
+
 ## 2026-11-30 — Split index.html into css/ and js/game/ (no gameplay change)
 
 - Styles moved to `css/game.css` (the one `url(art/…)` became `url(../art/…)`). The game script moved, unchanged

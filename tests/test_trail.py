@@ -44,7 +44,7 @@ def main():
         c.ok(page.is_visible("#s-hub") and not page.is_visible("#s-trail"), "the hub is not the home screen")
         page.click("[data-place=carga]")
         n_obj = page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'objects').length")
-        c.ok(page.is_visible("#playbtn") and "Unidade 0 · Aprender" in page.inner_text("#playbtn"), "Jogar does not show the suggested step")
+        c.ok(not page.locator("#s-trail #playbtn").count(), "the trail should have no Jogar (H2 slice 2: the glowing step is next; Jogar is on the hub)")
         c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "u0-aprender-1",
              "the suggested step (Unidade 0) is not focused on the trail")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u0" and page.locator("#path .node").count() == 7, "the Carga trail should open on Unidade 0")
@@ -300,7 +300,7 @@ def main():
         E = "window.__estelar"
         page.evaluate(f"""(() => {{ const E = {E}; for (const id of ['u1-aprender', 'u1-praticar']) E.completeStep(E.STEP[id], 9, 10);
           E.save.answered = 42; E.save.correct = 30; }})()""")
-        page.click("[data-place=atirador]"); page.click("#freebtn")   # H3a: Prática livre is on the maps
+        page.click("#s-hub [data-go=dash]"); page.click("#freebtn")   # H2 slice 2: Prática livre is in Painel
         with page.expect_download() as dl:
             page.click("#s-menu [data-act=export]")
         before = page.evaluate(f"JSON.stringify({E}.save)")   # after: exporting stamps meta.lastExport (N3)
@@ -316,7 +316,7 @@ def main():
         page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         c.ok(page.evaluate(f"{E}.save.answered") == 0, "wipe failed")
-        page.click("[data-place=atirador]"); page.click("#freebtn")   # H3a: Prática livre is on the maps
+        page.click("#s-hub [data-go=dash]"); page.click("#freebtn")   # H2 slice 2: Prática livre is in Painel
         page.set_input_files("#impfile", str(path))
         page.wait_for_selector("#s-import:not(.hidden)")
         c.ok("42 respostas" in page.inner_text("#im-body"), "import screen does not describe the file")
@@ -456,12 +456,12 @@ def main():
         c.ok(r["done"] == "u2-aprender", f"after finishing unit 1 the next unit should come, not an earlier one: {r}")
         c.ok(r["after5"] == r["u6first"], f"after finishing unit 5 the next unit should come before a 0-star step in unit 1: {r}")
         c.ok(r["wrapped"] == "u0-aprender-1", f"after the last unit the recommendation should wrap round to the start: {r}")
-        # Jogar starts the recommended step in one tap
+        # the trail's glowing step is the recommendation; tapping it and Começar starts it
         page.evaluate(SPEEDUP)
         page.evaluate(f"{E}.openMap('shooter')")
-        c.ok("Unidade 1 · Ouvir" in page.inner_text("#playinfo"), "Jogar label does not follow the recommendation")
-        page.click("#playbtn")
-        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u1-ouvir", "Jogar did not start the recommended step")
+        c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u1-ouvir", "the glowing step does not follow the recommendation")
+        page.click("#path .node.cur"); page.click("#sc-go")
+        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u1-ouvir", "the glowing step did not start the recommended step")
         page.evaluate(f"{E}.quitRun()")
         # due reviews: one short of the threshold -> step; at the threshold -> Revisão de hoje for that game
         def make_due(n):
@@ -475,11 +475,11 @@ def main():
         rv = page.evaluate(f"{E}.recommend()")
         c.ok(rv["kind"] == "review" and rv["game"] == "shooter" and rv["n"] == reco_due, f"{reco_due} due grammar forms should make Jogar a review: {rv}")
         page.evaluate(f"{E}.openMap('shooter')")
-        c.ok("Revisão" in page.inner_text("#playinfo") and page.evaluate("document.getElementById('revbtn').classList.contains('reco')"),
-             "the map does not show that Jogar starts the review")
-        page.click("#playbtn")
+        c.ok(page.evaluate("document.getElementById('revbtn').classList.contains('reco')") and str(reco_due) in page.inner_text("#revinfo"),
+             "the progress panel does not show that a review is due")
+        page.click("#revbtn"); page.click("[data-rev=shooter]")
         c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.mode") == "review" and page.evaluate(f"{E}.sess.arg") == "shooter",
-             "Jogar did not start Revisão de hoje")
+             "Revisar did not start Revisão de hoje")
         page.evaluate(f"{E}.quitRun()")
         # N6: the threshold is on the total due across both games; a tie goes to the game played most recently
         below = reco_due - 1
@@ -525,8 +525,8 @@ def main():
         c.ok(r["boxOnly"] == "u0-aprender-1", f"a box-mastered word without memory is not known (N2): {r}")
         c.ok(r["justGraduated"] == "u0-aprender-1", f"a word that only just graduated (1 day) is not known yet (N1): {r}")
         c.ok(r["both"] == "u2-aprender", f"known units 0 and 1 should both be skipped: {r}")
-        page.evaluate(f"{E}.showScreen('trail')")
-        c.ok("Unidade 2" in page.inner_text("#playinfo"), "Jogar label does not skip known units")
+        page.evaluate(f"{E}.showScreen('hub')"); page.click("[data-place=atirador]")
+        c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u2-aprender", "the glowing step does not skip known units")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 7. An existing v4 save keeps every star, XP and memory value: loading it, drawing the map and asking for the
