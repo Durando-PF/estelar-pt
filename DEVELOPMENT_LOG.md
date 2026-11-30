@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-11-30 — L4: English Shooter (engine `gaps`, Units 1–3)
+
+- Content: `content/shooter-en.js` (`engine:'gaps'`): 75 US-English gap sentences, each with a natural Portuguese
+  translation (`pt`) and a Portuguese explanation (`why`); topics `art` (a / an / the / no article, 29), `place`
+  (in / on / at, 26), `time` (in / on / at, 20) with a Portuguese gloss per word and a tip. Wrong options are the
+  usual Brazilian mistakes; sentences where a second answer is natural (US / UK, "in the concert") were left out.
+  `trail-en.js`: Units `en-u1..3` (Learn ×2, Practice, Listen, [Review], Boss) between the cargo units, planet looks.
+  `hub-en.js`: Shooter playable.
+- Code (pt unchanged, `GAPS` false there): `grammar.js` builds forms `<topic>:<word>` from the topics (label = the
+  word, `-` shown as —), `formLabel` / `explain` know them; `questions.js` `genGap` (pods = answer + the item's own
+  wrong options, topped up from the topic for 4-option steps; hint = the Portuguese translation, then the topic's
+  words); `panel.js` `gapWhy` (Portuguese Por quê?, marked `data-ui-final`); the level campaign / Prática livre stay
+  pt only; the dashboard names gap forms by their word.
+- Tests: `test_directions.py` L4 section (content rules: one gap, answer in the topic, options valid and unique,
+  `pt` / `why`, unique ids, ≥ 5 sentences per word; every step's questions well formed; Portuguese on screen and in
+  Por quê?; a wrong answer recorded on its form; dashboard; pt engine unchanged).
+- Not done: the Brazilian friend's check of the Portuguese (before L6); the owner's check of the English; English
+  recordings (L6).
+
 ## 2026-11-30 — L3: English Carga (first playable English, `?lang=en`)
 
 - Content: `content/objects-en.js` (68 everyday words, US English, Portuguese `mean` with its article, same emoji;

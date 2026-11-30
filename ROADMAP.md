@@ -252,7 +252,9 @@ speaks the player's own. Each direction has its own save; direction pt (the owne
   meanings), `trail-en.js` (3 cargo units, English step names), `hub-en.js` (Shooter / Station "coming soon"); the word
   is written alone (no article); speech in en-US (device voice; the pt recordings are pt only); Portuguese "Por quê?";
   dashboard and Prática livre show no pt grammar in en.
-- **L4** 🔜 gap-sentence engine + Atirador units 1–3.
+- **L4** ✅ English Shooter, engine `gaps` (`content/shooter-en.js`): written gap sentences, each with a Portuguese
+  translation (first hint) and Portuguese "Por quê?"; Units 1–3 (a / an / the / no article; in / on / at for places;
+  for time), 75 sentences; forms `<topic>:<word>`; Prática livre stays pt only.
   **L5** this / that zones, his / her. **L6** release: picker for new players, switch in Configurações, English voice.
 
 ## S — Shooter content expansion (mostly data) ⏳

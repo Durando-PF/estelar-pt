@@ -2,7 +2,8 @@
    Plain script sharing top-level names with the other js/game/ files; index.html loads them in order. */
 'use strict';
 /* ================= PANEL / HUD ================= */
-function hl(q,cls){return esc(q.parts[0])+`<b class="${cls||''}">${esc(q.parts[0]===''?cap(q.ans):q.ans)}</b>`+esc(q.parts[1])}
+function hl(q,cls){if(q.gap&&q.ans==='—')return `<b class="${cls||''}">—</b> `+esc(q.full); // no article: the sentence as said
+  return esc(q.parts[0])+`<b class="${cls||''}">${esc(q.parts[0]===''?cap(q.ans):q.ans)}</b>`+esc(q.parts[1])}
 /* ---------- friendly English explanation ---------- */
 const GNAME={m:'masculine',f:'feminine'};
 function splitWord(w){
@@ -47,6 +48,7 @@ function friendly(q){
     return `<h2>${O.icon} <span style="color:var(--ink)">${esc(cap(q.ans))}</span></h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>
       <p><b>${esc(O.w)}</b> = ${esc(O.en)}. It's ${O.g==='f'?'feminine':'masculine'}, so “the ${esc(O.en)}” is <b>${esc(q.ans)}</b>.</p><p>${OBJC.GENDER_TIP}</p>
       <p><b>What to do:</b> fly into it to collect it. You can shoot the other bubbles, but shooting this one destroys it.</p><p class="sum">${esc(q.ans)} · ${esc(O.en)}</p>`}
+  if(q.gap)return gapWhy(q);
   const a=q.ans,F=FORMS[a],out=[];
   out.push(`<h2>Por que <span style="color:var(--ink)">${esc(cap(a))}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`);
   if(q.type==='instr'){const v=q.full.split(' ')[0];if(ACTION[v])out.push(`<p><b>What to do:</b> ${ACTION[v]}</p>`)}
@@ -72,6 +74,19 @@ function friendly(q){
     if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>'<li>'+whyWrong(w,q)+'</li>').join('')}</ul>`);
   }
   const x=explain(a);out.push(`<p class="sum">${esc(x.eq)}${x.txt?` <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span>`:''}</p>`);
+  return out.join('');
+}
+/* engine 'gaps': the explanation is written in the item (why) and the topic (gloss per word, tip), in the player's
+   own language; marked data-ui-final so the on-screen translation leaves it alone. */
+function gapWhy(q){
+  const it=q.gap,T=CONTENT.TOPICS[FORMS[q.f].topic],G2=T.gloss||{},none=T.noneName||'—';
+  const nm=w=>w==='—'?none:w,gl=w=>G2[w==='—'?'-':w];
+  const others=q.scene.objs.map(o=>o.word).filter(w=>w!==q.ans);
+  const out=[`<div data-ui-final><h2>${esc(T.whyTitle||'Por quê?')} <span style="color:var(--ink)">${esc(nm(q.ans))}</span></h2>`,
+    `<p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`,`<p>${esc(it.why)}</p>`];
+  if(others.length&&Object.keys(G2).length)out.push(`<p><b>${esc(T.othersTitle||'E as outras?')}</b></p><ul>${others.map(w=>`<li><b>${esc(nm(w))}</b>${gl(w)?': '+esc(gl(w)):''}</li>`).join('')}</ul>`);
+  if(T.tip)out.push(`<p>${esc(T.tip)}</p>`);
+  out.push(`<p class="sum">${esc(nm(q.ans))} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(T.name)}</span></p></div>`);
   return out.join('');
 }
 function openExplain(){if(!canExplain())return;$('#exbody').innerHTML=friendly(G.q);$('#explain').classList.remove('hidden');G.explainOpen=true;sfx('ui');setTimeout(()=>$('#exclose').focus({preventScroll:true}),20)}

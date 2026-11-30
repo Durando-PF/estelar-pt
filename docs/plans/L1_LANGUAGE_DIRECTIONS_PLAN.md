@@ -17,6 +17,11 @@ with its article, `ARTICLES:{}`, `WRITE_HINT`, a Portuguese `WHY` template), `tr
 (word alone; a leading the / a / an is fine), `writeTiles` (no article tiles), the write line, `friendly` (pack `WHY`),
 speech language from `meta.speech` (voices, utterances, Testar line), recordings only in pt-BR. The dashboard's grammar
 table and Prática livre appear only when the trail has grammar units. English recordings (Piper en-US) wait for L6.
+**L4 built 2026-11-30:** the English Shooter, engine `gaps` (`content/shooter-en.js`, 75 sentences, Units 1–3).
+Changes from the plan: items carry their topic (`t`) and forms are `<topic>:<word>` (`place:in` and `time:in` are
+tracked apart); `-` = no article (shown —); questions stay `type:'comp'` with `q.gap` (the scene, speech and answer
+flow are reused); Prática livre / the level campaign stay pt only. Not done: `variant` answers for gaps (none needed
+yet: sentences with two natural answers were left out).
 Not translated yet: the pt grammar's free-practice legend and "Por quê?" explanations
 (replaced in L4), voice-setup warnings (L3, with the English voice), canvas zone labels (pt engine).
 

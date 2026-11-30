@@ -8,8 +8,13 @@ const {BASES,FAMS,ZONEFAM,PREP_EN,PREPGLOSS,LEVELS,NOUNS,FRAMES,NEUTRAL,PREPITEM
 const C=(p,b)=>!p?b:p==='em'?'n'+b:p==='de'?'d'+b:p==='por'?'pel'+b:null;
 const baseFor=(fam,g)=>Object.keys(BASES).find(b=>BASES[b].fam===fam&&BASES[b].g===g);
 
+/* engine 'gaps' (direction en, LEARNING_DESIGN_EN.md): written gap sentences instead of the pt generators.
+   A form is topic + answer word ('place:in', 'art:-'); its label is the word ('-' = no article, shown as —). */
+const GAPS=CONTENT.engine==='gaps';
+const GAPLABEL=w=>w==='-'?'—':w;
 const FORMS={};
-LEVELS.forEach(L=>L.batches.flat().forEach(f=>{
+if(GAPS)for(const tid in CONTENT.TOPICS){const T=CONTENT.TOPICS[tid];T.words.forEach(w=>{FORMS[tid+':'+w]={kind:'gap',topic:tid,w,label:GAPLABEL(w),lvl:T.lvl}})}
+else LEVELS.forEach(L=>L.batches.flat().forEach(f=>{
   if(['em','de','por','para'].includes(f)){FORMS[f]={kind:'prep',p:f,b:null,lvl:L.n};return}
   for(const p of ['','em','de','por'])for(const b in BASES)if(C(p,b)===f&&!FORMS[f])FORMS[f]={kind:'word',p,b,lvl:L.n};
 }));
@@ -24,13 +29,14 @@ const OBJ={};for(const w in OBJC.OBJECTS){const O=OBJC.OBJECTS[w];OBJ['v:'+w]={w
 const OBJART=OBJC.ARTICLES||{m:'o',f:'a'},HASART=Object.keys(OBJART).length>0;
 const isObj=k=>!!OBJ[k];
 const objName=k=>(HASART?(OBJ[k].g==='f'?OBJART.f:OBJART.m)+' ':'')+OBJ[k].w;
-const formLabel=k=>isObj(k)?objName(k):k;
+const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&FORMS[k].kind==='gap'?FORMS[k].label:k;
 const NEUTRALCOL='#c9c4ee';
 const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];
 
 function explain(f){
   const F=FORMS[f];
   if(!F) return {eq:cap(f),txt:''};
+  if(F.kind==='gap') return {eq:F.label,txt:CONTENT.TOPICS[F.topic].name};
   if(F.kind==='prep') return {eq:cap(f),txt:PREPGLOSS[f]};
   const B=BASES[F.b],fam=FAMS[B.fam];
   let m;

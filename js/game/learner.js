@@ -32,7 +32,7 @@ function campaignPool(){
 }
 function checkUnlock(){
   // new batch inside current level
-  if(S.unlocked<8){
+  if(S.unlocked<8&&!GAPS){ // the level campaign is the pt engine's (Prática livre); engine 'gaps' plays only the trail
     const before=sess&&sess.mode==='campaign'?sess.lastActive:null;
     const L=S.unlocked;
     if(levelForms(L).every(ready)){

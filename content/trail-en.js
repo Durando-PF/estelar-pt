@@ -2,7 +2,8 @@
    Same rules and shape as content/trail.js (read its header). Differences:
    - Step ids start with 'en-' (saved in the en save; never rename or reuse one).
    - Names and descriptions are game interface: English.
-   - L3: cargo units only. English grammar units (Atirador) arrive in L4 (LEARNING_DESIGN_EN.md). */
+   - Cargo units (en-c…) and grammar units (en-u…, game 'shooter'): their forms are '<topic>:<word>' from
+     content/shooter-en.js ('art:-' = no article). LEARNING_DESIGN_EN.md lists the units. */
 (function(){
 'use strict';
 const STEP_TYPES={
@@ -42,9 +43,31 @@ const UNITS=[
    {id:'en-c3-practice',type:'praticar',n:12},{id:'en-c3-listen',type:'ouvir'},
    {id:'en-c3-write',type:'escrever'},{id:'en-c3-boss',type:'chefe',write:0.3}]}
 ];
-const SECTORS=[{id:'en-s1',name:'First orbit',look:'orbit',units:['en-c1','en-c2','en-c3']}];
+const g=(t,w)=>w.map(x=>t+':'+x);
+UNITS.push(
+ {id:'en-u1',cefr:'A1',num:1,game:'shooter',title:'Unit 1',name:'a / an / no article',forms:g('art',['a','an','the','-']),steps:[
+   {id:'en-u1-learn-1',type:'aprender',forms:g('art',['a','an'])},
+   {id:'en-u1-learn-2',type:'aprender',forms:g('art',['the','-'])},
+   {id:'en-u1-practice',type:'praticar',n:12},{id:'en-u1-listen',type:'ouvir'},{id:'en-u1-boss',type:'chefe'}]},
+ {id:'en-u2',cefr:'A1',num:2,game:'shooter',title:'Unit 2',name:'in / on / at · places',forms:g('place',['in','on','at']),steps:[
+   {id:'en-u2-learn-1',type:'aprender',forms:g('place',['in','on'])},
+   {id:'en-u2-learn-2',type:'aprender',forms:g('place',['in','on','at'])},
+   {id:'en-u2-practice',type:'praticar',n:12},{id:'en-u2-listen',type:'ouvir'},
+   {id:'en-u2-review',type:'revisar'},{id:'en-u2-boss',type:'chefe'}]},
+ {id:'en-u3',cefr:'A1',num:3,game:'shooter',title:'Unit 3',name:'in / on / at · time',forms:g('time',['in','on','at']),steps:[
+   {id:'en-u3-learn-1',type:'aprender',forms:g('time',['in','on'])},
+   {id:'en-u3-learn-2',type:'aprender',forms:g('time',['in','on','at'])},
+   {id:'en-u3-practice',type:'praticar',n:12},{id:'en-u3-listen',type:'ouvir'},
+   {id:'en-u3-review',type:'revisar'},{id:'en-u3-boss',type:'chefe'}]}
+);
+const SECTORS=[{id:'en-s1',name:'First orbit',look:'orbit',units:['en-c1','en-u1','en-c2','en-u2','en-c3','en-u3']}];
+const LOOKS={
+ 'en-u1':{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
+ 'en-u2':{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a',img:'art/map/planet_purple_ringed.webp'},
+ 'en-u3':{color:'#ef5b6b',shade:'#b83a49',light:'#ffc0c7',img:'art/map/planet_mars.webp'}
+};
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};
-UNITS.forEach(u=>{if(u.game==='objects')u.look=STATION});
+UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id];else if(u.game==='objects')u.look=STATION});
 const P=window.ESTELAR_PACKS=window.ESTELAR_PACKS||{};
 (P.en=P.en||{}).trail={STEP_TYPES,STARS,XP,RANKS,UNITS,SECTORS,RECOMMEND};
 })();

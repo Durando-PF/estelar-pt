@@ -352,7 +352,7 @@ function renderDash(){
   // grammar forms this direction's trail teaches (pt: all of them; en has no grammar units yet, L4)
   const rows=ALLFORMS.filter(f=>STEPS.some(st=>st.forms.includes(f))).map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
     const st=memLabel(f);
-    return `<tr><td><b>${esc(f)}</b> <span style="color:#6f70a3">N${FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
+    return `<tr><td><b>${esc(formLabel(f))}</b> <span style="color:#6f70a3">N${FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
   $('#dash').innerHTML=`<p id="bkline" class="${backupDue()?'bkdue':'sub'}">💾 Último backup: ${backupLine()}${backupDue()?' — exporte para não perder o progresso.':''}</p><div class="grid">
     <div class="card"><div class="big">${fmtTime(S.time)}</div><div class="lab">tempo total de prática</div></div>
     <div class="card"><div class="big">${S.answered}</div><div class="lab">perguntas respondidas · ${acc}% de primeira</div></div>
@@ -415,7 +415,7 @@ $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak([TEST_LINE]);S
 $('#fsbtn').onclick=toggleFS;
 $('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pquit').onclick=quitRun;
 // Prática livre is the pt grammar's free practice: hidden where the trail has no grammar units (en until L4)
-if(!UNITS.some(u=>u.game==='shooter'))['#freebtn','#tomenu'].forEach(id=>$(id).classList.add('hidden'));
+if(GAPS||!UNITS.some(u=>u.game==='shooter'))['#freebtn','#tomenu'].forEach(id=>$(id).classList.add('hidden'));
 $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());
 $('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',id)};
 

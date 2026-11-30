@@ -34,13 +34,14 @@ translation and explanation is checked by the owner's Brazilian friend before re
 ## Gap item format (`engine:'gaps'`)
 
 ```js
-{id:'in-country-1', s:'I live {_} Brazil.', a:'in', opts:['on','at'],
- pt:'Eu moro no Brasil.', why:'Países e cidades: in. (on = em cima de uma superfície; at = um ponto exato.)'}
+{id:'place-in-country', s:'I live {_} Brazil.', a:'in', opts:['at','on'],
+ pt:'Eu moro no Brasil.', why:'Países e cidades: in. (at = um ponto exato; on = em cima de uma superfície.)'}
 ```
 
-The answer word (`in`) is the item the learner and memory track (`forms[k]`), so stars, review and the
-dashboard work as in direction pt. Optional fields: `var` (variant answers), `img` / `obj` (a scene hint),
-`lvl` (CEFR).
+Items live in `content/shooter-en.js`, grouped by topic (`art`, `place`, `time`). The learner and memory track
+topic + answer word (`place:in`, `art:-`; `-` = no article, shown as —), so stars, review and the dashboard work as
+in direction pt. At the start of a sentence the word after the gap is written in lower case (`'{_} life is hard.'`).
+A topic has its words, a Portuguese gloss per word ("E as outras?") and a tip. Later: `var` (variant answers).
 
 ## A1–B1 coverage map
 
@@ -49,9 +50,9 @@ Chosen for the mistakes Portuguese speakers make most (transfer errors). ✅ = p
 | Level | Unit | Topic | Typical mistake it fixes | Main game |
 |---|---|---|---|---|
 | A1 | Carga 1–3 | everyday objects; writing the word (spelling) ✅ | vocabulary, spelling | Carga |
-| A1 | 1 | a / an / no article | *The life is hard*, *I am engineer* | Atirador (gaps) |
-| A1 | 2 | in / on / at — places | *in the bus*, *at Brazil* | Atirador (gaps) |
-| A1 | 3 | in / on / at — time | *in Monday*, *on the morning* | Atirador (gaps) |
+| A1 | 1 | a / an / no article ✅ | *The life is hard*, *I am engineer* | Atirador (gaps) |
+| A1 | 2 | in / on / at — places ✅ | *in the bus*, *at Brazil* | Atirador (gaps) |
+| A1 | 3 | in / on / at — time ✅ | *in Monday*, *on the morning* | Atirador (gaps) |
 | A1 | 4 | this / that / these / those | *this ones*; near vs far | Atirador (zones) |
 | A1 | 5 | his / her / its / their | *My sister and his car* (*seu / sua* agrees with the thing) | Atirador (instructions) |
 | A1 | 6 | do / does / did — questions, negatives | *You like?*, *She don't* | Atirador (gaps) |

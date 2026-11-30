@@ -153,7 +153,33 @@ function genObj(f){
   return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,hinted:!!hint||!!(cf&&cf.hint==='easy'),
     scene:{act:'touch',zones:false,stream:true,objs:[],need:1}};
 }
+/* engine 'gaps': one written sentence with one gap ({_}); the pods hold the answer, the item's own wrong options
+   (the mistakes Portuguese speakers make) and, when the step wants more, the topic's other words.
+   en = the Portuguese translation; why = the Portuguese explanation (Por quê?). */
+function genGap(f){
+  const F=FORMS[f],T=CONTENT.TOPICS[F.topic],cf=CFG();let tier=tierOf(f);
+  if(cf&&cf.hint==='easy')tier=Math.min(tier,1);else if(cf&&cf.hint==='none')tier=2;
+  const nOpt=cf&&cf.opts?cf.opts-1:(tier===2?3:2);
+  const items=CONTENT.ITEMS.filter(i=>i.t===F.topic&&i.a===F.w);
+  const it=pick(items);
+  const parts=it.s.split('{_}');
+  let opts=it.opts.slice(0,nOpt);
+  for(const w of shuffle(T.words.slice()))if(opts.length<nOpt&&w!==F.w&&!opts.includes(w))opts.push(w);
+  const L=GAPLABEL,options=shuffle([F.w,...opts]);
+  const xs=options.length===2?[450,830]:options.length===3?[330,640,950]:[250,505,775,1030];
+  const objs=options.map((w,i)=>({kind:pick(['pod','pod','asteroid']),color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''&&w!=='-'?cap(w):L(w),word:L(w),isT:w===F.w,fit:L(w),desc:L(w),y:340+(i%2)*26}));
+  let hint=tier===0?it.pt:T.words.map(L).join(' · ');
+  if(cf&&cf.hint==='none')hint=null;
+  const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
+  const ans=L(F.w),full=cap((parts[0]+(F.w==='-'?'':F.w)+parts[1]).replace(/\s+/g,' ').trim());
+  return {type:'comp',gap:it,f,parts,ans,en:it.pt,note:it.note||it.why.split(/[.(]/)[0].trim(),key:'G:'+it.id,hint,hinted,full,
+    scene:{act:'shoot',zones:false,objs,need:1}};
+}
 function makeQuestion(f,pool,avoid){
+  if(GAPS&&!isObj(f)){let q;for(let i=0;i<8;i++){q=genGap(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
+    sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
+    {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true}
+    return q}
   if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();q.full=cap(q.parts[0]+q.ans+q.parts[1]);return q}
   const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;

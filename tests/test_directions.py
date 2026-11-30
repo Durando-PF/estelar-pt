@@ -98,7 +98,7 @@ def main():
              and not page.evaluate("document.querySelector('#freebtn').classList.contains('hidden')"), "pt dashboard / Prática livre changed")
         go(page, "?lang=en")
         en = page.evaluate("""(() => { const P = window.ESTELAR_PACKS.en, O = P.objects.OBJECTS, bad = [];
-            for (const u of P.trail.UNITS) for (const st of u.steps) for (const f of (st.forms || [])) if (!O[f]) bad.push(st.id + ':' + f);
+            for (const u of P.trail.UNITS.filter(u => u.game === 'objects')) for (const st of u.steps) for (const f of (st.forms || [])) if (!O[f]) bad.push(st.id + ':' + f);
             for (const w in O) if (!O[w].mean || !O[w].icon || O[w].g) bad.push('object ' + w);
             const ids = P.trail.UNITS.flatMap(u => u.steps.map(s => s.id));
             if (new Set(ids).size !== ids.length || ids.some(i => !i.startsWith('en-'))) bad.push('step ids');
@@ -106,7 +106,7 @@ def main():
                     name: objName('v:car'), g: [gradeWrite('car','v:car').ok, gradeWrite('the car','v:car').ok, gradeWrite('house','v:car').ok,
                     gradeWrite('house','v:car').why]} })()""")
         c.ok(not en["bad"], f"en content problems: {en['bad']}")
-        c.ok(en["units"] == "objects,objects,objects", f"en trail should be the cargo units: {en['units']}")
+        c.ok(en["units"].count("objects") == 3, f"en trail should have the three cargo units: {en['units']}")
         c.ok(en["lang"] == "en-US" and en["rec"] == 0, f"en speech: {en}")
         c.ok(en["name"] == "car" and en["g"][:3] == [True, True, False] and en["g"][3] == "house = a casa", f"en writing: {en}")
         page.evaluate("startRun('step', 'en-c1-learn-1')")
@@ -120,14 +120,62 @@ def main():
         page.wait_for_timeout(100)
         c.ok("write its name" in page.text_content("#wr-sub") and not page.query_selector("#wr-area .tile.art"),
              "en writing screen: English line, no article tiles")
-        c.ok(page.evaluate("[...document.querySelectorAll('[data-place]')].map(b => b.textContent).join('|')").count("Coming soon") == 2,
-             "en hub: Shooter and Station coming soon, Cargo playable")
+        c.ok(page.evaluate("[...document.querySelectorAll('[data-place]')].map(b => b.textContent).join('|')").count("Coming soon") == 1,
+             "en hub: Station coming soon, Shooter and Cargo playable")
         page.evaluate("document.querySelector('[data-go=\"dash\"]').click()")
         dash = page.evaluate("document.querySelector('#dash').textContent")
-        c.ok("Accuracy by structure" not in dash and "nessa" not in dash and "car" in dash,
-             "en dashboard: cargo words only, no pt grammar table")
+        c.ok("nessa" not in dash and "car" in dash, "en dashboard: its own words, no pt grammar")
         c.ok(page.evaluate("document.querySelector('#freebtn').classList.contains('hidden')"), "en: Prática livre (pt grammar) hidden")
         c.ok(not errors, f"page errors (en Carga): {errors}")
+
+    # L4: the English Shooter — engine 'gaps' (written gap sentences, Portuguese translation and Por quê?).
+    with game_page() as (page, errors):
+        pt = page.evaluate("[GAPS, ALLFORMS.length, ALLFORMS.includes('nessa'), typeof genGap]")
+        c.ok(pt[0] is False and pt[1] > 30 and pt[2], f"pt engine changed: {pt}")
+        go(page, "?lang=en")
+        bad = page.evaluate(r"""(() => { const C = window.ESTELAR_PACKS.en.shooter, bad = [], ids = new Set();
+            if (C.engine !== 'gaps') bad.push('engine');
+            for (const it of C.ITEMS) { const T = C.TOPICS[it.t], words = T ? T.words : [];
+              if (ids.has(it.id)) bad.push('duplicate id ' + it.id); ids.add(it.id);
+              if (!T) bad.push(it.id + ': topic');
+              if ((it.s.match(/\{_\}/g) || []).length !== 1) bad.push(it.id + ': one {_}');
+              if (!words.includes(it.a)) bad.push(it.id + ': answer not a topic word');
+              if (!it.opts.length || it.opts.includes(it.a) || new Set(it.opts).size !== it.opts.length || it.opts.some(w => !words.includes(w))) bad.push(it.id + ': opts');
+              if (!it.pt || !it.why || /[{}]/.test(it.pt + it.why)) bad.push(it.id + ': pt / why');
+              if (it.s.startsWith('{_}') && /^\{_\} [A-Z]/.test(it.s) && !/^\{_\} (I|English)/.test(it.s)) bad.push(it.id + ': lower-case after a leading gap');
+              if (/  /.test(it.s)) bad.push(it.id + ': spaces'); }
+            for (const t in C.TOPICS) for (const w of C.TOPICS[t].words) if (C.ITEMS.filter(i => i.t === t && i.a === w).length < 5) bad.push(t + ':' + w + ': fewer than 5 items');
+            for (const st of STEPS.filter(s => s.unit.game === 'shooter')) { if (!st.id.startsWith('en-u')) bad.push('step id ' + st.id);
+              for (const f of st.forms) if (!FORMS[f] || FORMS[f].kind !== 'gap') bad.push(st.id + ': ' + f); }
+            // every step makes good questions: one right pod, a finished sentence, the Portuguese on hand
+            for (const st of STEPS.filter(s => s.unit.game === 'shooter')) { startRun('step', st.id);
+              for (let i = 0; i < 30; i++) { const pool = sess.poolFn(), q = makeQuestion(pick(pool), pool, null), o = q.scene.objs;
+                if (!q.gap || o.filter(x => x.isT).length !== 1 || (st.opts && o.length !== Math.min(st.opts, C.TOPICS[q.gap.t].words.length))
+                    || /\s\s|\{_\}/.test(q.full) || q.full[0] !== q.full[0].toUpperCase() || q.en !== q.gap.pt || !q.note) bad.push(st.id + ': ' + JSON.stringify([q.key, q.full, o.length])) }
+              endRun() }
+            return bad })()""")
+        c.ok(not bad, f"en gap content / questions: {bad}")
+        c.ok(page.evaluate("[GAPS, typeof LEVELS[0].name, formLabel('art:-'), formLabel('place:in')]") == [True, "string", "—", "in"],
+             "en: gap forms and labels")
+        page.evaluate("startRun('step', 'en-u2-learn-1')")
+        page.wait_for_timeout(1200)
+        q = page.evaluate("({full: G.q.full, en: G.q.en, t: document.querySelector('#qtext').textContent, hint: document.querySelector('#qhint').textContent})")
+        c.ok(q["en"] and q["en"] in q["hint"] and q["full"] not in q["t"], f"en gap question on screen: {q}")
+        why = page.evaluate("friendly(G.q)")
+        c.ok("data-ui-final" in why and "E as outras?" in why and page.evaluate("G.q.gap.why") in why, "en Por quê? is the item's Portuguese")
+        # a wrong shot: the learner tracks the topic form and the confusion by word
+        f = page.evaluate("G.q.f")
+        page.evaluate("(()=>{const o=G.objs.find(o=>!o.isT&&o.fit); if(o) wrong(o,'shot')})()")
+        page.wait_for_timeout(300)
+        c.ok(page.evaluate(f"fs({f!r}).att") >= 1 and any(k.startswith(f + ">") for k in page.evaluate("Object.keys(S.conf)")),
+             f"en wrong answer recorded on {f}")
+        page.evaluate("endRun()")
+        page.wait_for_timeout(200)
+        page.evaluate("document.querySelector('[data-go=\"dash\"]').click()")
+        dash = page.evaluate("document.querySelector('#dash').textContent")
+        c.ok("art:" not in dash and "place:" not in dash and "N2" in dash, f"en dashboard shows gap words by label: {dash[:300]}")
+        c.ok(page.evaluate("document.querySelector('#freebtn').classList.contains('hidden')"), "en: Prática livre hidden")
+        c.ok(not errors, f"page errors (en Shooter): {errors}")
     return c.done()
 
 
@@ -139,7 +187,7 @@ def tour(page):
         page.evaluate("showScreen('hub')")
     for game in ["shooter", "objects"]:
         if not page.evaluate(f"UNITS.some(u => u.game === '{game}')"):
-            continue  # en has no grammar units yet (L4)
+            continue
         page.evaluate(f"openMap('{game}')")
         page.evaluate(f"""(()=>{{const u=UNITS.filter(u=>(u.game||'shooter')==='{game}');
             for(const x of u.slice(0,3)) for(const st of x.steps) openStep(st)}})()""")
@@ -169,7 +217,7 @@ def borrowed(page, text):
         return True
     return page.evaluate("""(t) => {
       const bits = new Set();
-      const add = v => { if (typeof v === 'string') { bits.add(v); v.split(/\{\w+\}/).forEach(x => bits.add(x)) } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { bits.add(k); add(x) }) };
+      const add = v => { if (typeof v === 'string') { bits.add(v); v.split(/\{\w+\}/).forEach(x => { bits.add(x); bits.add(x.trim()) }) } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { bits.add(k); add(x) }) };
       for (const d of ['pt', 'en']) ['shooter', 'objects', 'trail', 'hub'].forEach(k => add((window.ESTELAR_PACKS[d] || {})[k]));
       if (/\([a-z]{2}-[A-Z]{2}\)$/.test(t)) return true; // a device voice's name in the Voz menu
       const sorted = [...bits].filter(b => /\\p{L}/u.test(b)).sort((a, b) => b.length - a.length);
