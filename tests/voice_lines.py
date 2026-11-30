@@ -10,11 +10,16 @@ import unicodedata
 LINES_JS = r"""(minRuns) => {
   const out = new Set();
   const add = s => { s = voiceKey(String(s || '')); if (/\p{L}/u.test(s)) out.add(s); };  // punctuation alone is not spoken
-  const spoken = q => { if (!q) return; add(cap(q.parts[0] + q.ans + q.parts[1]));  // = q.full (set in makeQuestion)
+  const spoken = q => { if (!q) return; add(q.full || cap(q.parts[0] + q.ans + q.parts[1]));  // genGap sets full; else as makeQuestion
     if (q.type === 'comp') { add(q.parts[0]); add(q.parts[1]); }
     if (q.type === 'obj') add(objName(q.f)); };
   const pool = Object.keys(FORMS), gens = [];
-  for (const f of pool) { gens.push(() => genComp(f)); if (canInstr(f, pool)) gens.push(() => genInstr(f, pool)); }
+  const gaps = typeof GAPS !== 'undefined' && GAPS;  // engine 'gaps' (English Shooter): makeQuestion uses genGap only
+  for (const f of pool) { if (isObj(f)) continue;
+    if (gaps) {  // as makeQuestion: genScene for topics with a scene table (L5: dem / poss orders), else genGap
+      const T = CONTENT.TOPICS && FORMS[f] && CONTENT.TOPICS[FORMS[f].topic];
+      gens.push(T && T.scene && typeof genScene === 'function' ? () => genScene(f) : () => genGap(f)); continue; }
+    gens.push(() => genComp(f)); if (canInstr(f, pool)) gens.push(() => genInstr(f, pool)); }
   for (const f of Object.keys(OBJ)) gens.push(() => genObj(f));
   for (const g of gens) {
     let quiet = 0, n = 0;
@@ -44,4 +49,5 @@ def vhash(s):
 
 
 def spoken_lines(page, min_runs=400):
+    """Lines of the direction the page is open in (index.html = pt; index.html?lang=en = en)."""
     return page.evaluate(LINES_JS, min_runs)

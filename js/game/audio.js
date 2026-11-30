@@ -82,15 +82,16 @@ function loadVoices(){
 const TEST_LINE=SPEECH_META.testLine||'Atire naquela nave! O inimigo está nessa estação.';
 const voiceKey=s=>s.replace(/…/g,'').normalize('NFC').replace(/\s+/g,' ').trim(); // same as tests/voice_lines.py
 const vHash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193)>>>0;return h.toString(16).padStart(8,'0')};
-// the recordings are pt-BR lines: another direction has none yet (its lines use the device voice)
-const REC={files:new Set((SPEECH_LANG==='pt-BR'&&window.ESTELAR_VOICE&&window.ESTELAR_VOICE.files)||[]),a:null,timer:0,unlocked:false};
+// each direction's recordings: voice/index.js (pt-BR) and voice/en/index.js (en-US); the one matching SPEECH_LANG plays
+const RECV=[window.ESTELAR_VOICE,window.ESTELAR_VOICE_EN].find(v=>v&&(v.lang||'pt-BR')===SPEECH_LANG)||null;
+const REC={files:new Set((RECV&&RECV.files)||[]),base:(RECV&&RECV.base)||'voice/',a:null,timer:0,unlocked:false};
 const recOn=()=>REC.files.size>0&&ST.rec!==0;
 // → [{src,text}|{pause}], or null when a spoken line has no recording (then the whole list uses the device voice)
 function recPlan(list){
   const plan=[];
   for(const s of list){
     const k=voiceKey(s);
-    if(/\p{L}/u.test(k)){const h=vHash(k);if(!REC.files.has(h))return null;plan.push({src:'voice/'+h+'.mp3',text:k})}
+    if(/\p{L}/u.test(k)){const h=vHash(k);if(!REC.files.has(h))return null;plan.push({src:REC.base+h+'.mp3',text:k})}
     if(/…\s*$/.test(s))plan.push({pause:true});
   }
   return plan;
@@ -99,8 +100,8 @@ function recAudio(){if(!REC.a){REC.a=new Audio();REC.a.preload='auto'}return REC
 function recStop(){clearTimeout(REC.timer);const a=REC.a;if(a){a.onended=a.onerror=a.onplaying=null;try{a.pause()}catch(e){}}}
 // iPhone Safari plays audio only after a play() inside a tap: the first tap plays the line itself, or this silent clip
 function recUnlock(){
-  if(REC.unlocked||!REC.files.size||!window.ESTELAR_VOICE.silent)return;
-  const a=recAudio();a.src=window.ESTELAR_VOICE.silent;
+  if(REC.unlocked||!REC.files.size||!RECV.silent)return;
+  const a=recAudio();a.src=RECV.silent;
   try{const p=a.play();REC.unlocked=true;if(p&&p.catch)p.catch(()=>{REC.unlocked=false})}catch(e){}
 }
 function recPlay(plan,tok){

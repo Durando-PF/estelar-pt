@@ -5,12 +5,14 @@
 3. speak() plays the recording (not the device voice) and marks the voice as started (Ouvir safety net);
    comp questions play both halves with a pause; a line without a recording, ST.rec 0 (a device voice chosen),
    or a file that fails to load uses the device voice; stopVoice() stops it.
-4. Configurações → Voz: "Gravada" first and chosen by default; picking a device voice turns recordings off."""
+4. Configurações → Voz: "Gravada" first and chosen by default; picking a device voice turns recordings off.
+5. English direction (?lang=en): voice/en/ (Piper en_US-ryan): index = files, every English line recorded (run
+   `python tools/make_voice.py --lang en` after new English content), run questions covered, speak() plays voice/en/."""
 import pathlib
 import re
 import sys
 
-from helpers import ROOT, Checker, game_page
+from helpers import PAGE, ROOT, Checker, game_page
 from voice_lines import spoken_lines, vhash
 
 E = "window.__estelar"
@@ -97,6 +99,35 @@ def run(c):
         c.ok(page.evaluate(f"{E}.ST.rec === 0 && {E}.ST.voice === 'Luciana'"), "picking a device voice should turn recordings off")
         page.evaluate("(() => { const s = document.querySelector('#o-voice'); s.value = '@rec'; s.dispatchEvent(new Event('change')); })()")
         c.ok(page.evaluate(f"{E}.ST.rec === 1"), "picking Gravada should turn recordings back on")
+        c.ok(not [e for e in errors if "ERR_FILE_NOT_FOUND" not in e], f"JS errors: {errors}")
+    # 5. English direction
+    idx = (ROOT / "voice/en/index.js").read_text(encoding="utf-8")
+    listed = set(re.search(r'"files":\[(.*?)\]', idx).group(1).replace('"', "").split(","))
+    on_disk = {p.stem for p in (ROOT / "voice/en").glob("*.mp3")}
+    c.ok(listed == on_disk, f"voice/en/index.js and voice/en/*.mp3 differ: {len(listed ^ on_disk)} files")
+    with game_page() as (page, errors):
+        page.goto(PAGE + "?lang=en")
+        page.wait_for_function("window.__estelar !== undefined")
+        c.ok(page.evaluate("SPEECH_LANG") == "en-US" and page.evaluate("REC.base") == "voice/en/",
+             "English mode should use the English recordings")
+        lines = spoken_lines(page)
+        missing = [l for l in lines if vhash(l) not in listed]
+        c.ok(len(lines) > 300, f"expected 300+ English lines, found {len(lines)}")
+        c.ok(not missing, f"{len(missing)} English lines have no recording (run python tools/make_voice.py --lang en): {missing[:5]}")
+        page.evaluate(FAKE)
+        page.evaluate(f"{E}.startRun('level', 1)")
+        bad = page.evaluate(f"""(() => {{ const E = {E}, pool = Object.keys(E.FORMS), bad = [];
+          for (const f of [...pool, ...Object.keys(E.OBJ)]) for (let i = 0; i < 40; i++) {{
+            const q = E.makeQuestion(f, pool, null);
+            const halves = q.type === 'comp' ? (q.parts[0].trim() ? [q.parts[0].trim() + ' …', q.parts[1].trim()] : ['…', q.parts[1].trim()]) : [];
+            for (const list of [[q.full], halves]) if (list.length && !E.recPlan(list)) bad.push(list.join(' | '));
+          }}
+          return [...new Set(bad)]; }})()""")
+        c.ok(not bad, f"English run questions without a recording: {bad[:5]}")
+        page.evaluate(f"{E}.quitRun(); window.__plays = []; window.__spoken = []; {E}.ST.mode = 'both'; {E}.ST.rec = 1; speak([TEST_LINE])")
+        page.evaluate(WAIT)
+        plays, spoken, test = page.evaluate("[window.__plays, window.__spoken, TEST_LINE]")
+        c.ok(plays == [f"voice/en/{vhash(test)}.mp3"] and not spoken, f"the English Testar line should play its recording: {plays} / {spoken}")
         c.ok(not [e for e in errors if "ERR_FILE_NOT_FOUND" not in e], f"JS errors: {errors}")
     return c.done()
 

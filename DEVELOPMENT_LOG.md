@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-30 — Recorded voice for English (Piper Ryan + robot effect)
+
+Owner picked **en_US-ryan-medium** from four English samples (Ryan, Joe, Lessac, Alan UK), all with the `comando`
+effect so both languages sound like the same ship's robot.
+- `tools/make_voice.py --lang en` opens `index.html?lang=en`, checks the pack speaks en-US, lists its lines and
+  records them into `voice/en/` (`window.ESTELAR_VOICE_EN`, 486 lines, 1.7 MB). Each `index.js` now also says its
+  `lang` and `base` folder. `--lang pt` (default) is unchanged.
+- `tests/voice_lines.py` knows engine `gaps` (English Shooter): `genGap` per form, its own `q.full`, the halves.
+- `audio.js`: `RECV` = the voice index whose `lang` matches `SPEECH_LANG`; `REC.base` is its folder. (Coordinated with
+  the L-direction session, which owns `SPEECH_LANG`.)
+- `test_voice.py` part 5: English index = files, every English line recorded, run questions covered, Testar plays
+  `voice/en/`. **After adding English content run `python tools/make_voice.py --lang en`.**
+
 ## 2026-11-30 — L4: English Shooter (engine `gaps`, Units 1–3)
 
 - Content: `content/shooter-en.js` (`engine:'gaps'`): 75 US-English gap sentences, each with a natural Portuguese
