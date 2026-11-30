@@ -885,13 +885,7 @@ function makeQuestion(f,pool,avoid){
 
 /* ================= AUDIO ================= */
 const AU={ctx:null};
-// iPhone: one steady audio mode. With Safari's default ('auto') the phone switches audio around each spoken sentence
-// (the game's sound is lowered, then restored), and on the owner's iPhone the screen froze ~0.32 s as each sentence
-// ended (stutter probe, 2026-11-29). 'playback' = media audio for the whole visit. Side effects: the game is heard
-// with the ringer switch on silent (the in-game volumes still apply), and other apps' music pauses.
-function audioMode(){try{if(navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback'}catch(e){}}
 function audioInit(){
-  audioMode();
   if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
   try{
     const c=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=c;
@@ -957,6 +951,18 @@ function speak(list){
   try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
   list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;
     u.onstart=()=>{if(tok===TTS.tok)TTS.started=true};speechSynthesis.speak(u)});
+  queueHush(tok);
+}
+/* Keep-alive (2026-11-29): on the owner's iPhone the screen froze ~0.32 s as a spoken sentence ended, and never with
+   Só texto (stutter probe). ('playback' audio mode didn't help and was undone.) So during a run, each spoken sentence
+   is followed by a silent one (volume 0, ~1 min) that keeps the voice busy until the next speak(), which cancels it,
+   as do pause, quit and the end of the run. If it ends by itself it is queued again, unless it ended within 2 s
+   (the phone skipped it), so it can never loop. */
+const HUSH='o '.repeat(300);
+function queueHush(tok){
+  if(!TTS.ok||G.state!=='play')return;
+  try{const u=new SpeechSynthesisUtterance(HUSH),t0=Date.now();u.volume=0;u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.__hush=1;
+    u.onend=()=>{if(tok===TTS.tok&&G.state==='play'&&Date.now()-t0>2000)queueHush(tok)};speechSynthesis.speak(u)}catch(e){}
 }
 // Safari only lets a page speak after a speak() inside a tap: the tap that starts a run speaks its first question,
 // or (if that question isn't spoken) this silent utterance.
@@ -2232,7 +2238,7 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},runGame,get ST(){return ST},TTS,revealText,isVariant,renderPanel};
+  PLACES,openMap,get mapGame(){return mapGame},runGame,get ST(){return ST},TTS,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};
 }
 </script>
 </body>

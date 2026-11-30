@@ -123,6 +123,43 @@ def run(c):
         c.ok(not errors, f"JS errors: {errors}")
         b.close()
 
+    # 5. keep-alive: each spoken sentence in a run is followed by a silent one; the next sentence, pause and quit
+    #    cancel it; it re-queues only if it lasted > 2 s; none outside a run or in Só texto
+    with game_page() as (page, errors):
+        page.evaluate(FAKE, "start")
+        page.evaluate("window.__cancels = 0; speechSynthesis.cancel = () => { window.__cancels++; }")
+        page.evaluate("() => { Object.defineProperty(speechSynthesis, 'speaking', {get: () => window.__spoken.length > 0, configurable: true}); }")
+        page.evaluate(START, "u0-praticar")
+        sp = page.evaluate("window.__spoken")
+        c.ok(len(sp) >= 2 and sp[-1]["vol"] == 0 and sp[-2]["vol"] != 0, f"a spoken sentence should be followed by a silent one: {sp}")
+        page.evaluate("window.__lastHush = null; (() => { const real = speechSynthesis.speak; speechSynthesis.speak = u => { if (u.__hush) window.__lastHush = u; real(u); }; })()")
+        n0 = page.evaluate("window.__cancels")
+        page.evaluate(f"{E}.replay()")
+        c.ok(page.evaluate("window.__cancels") > n0 and page.evaluate("window.__spoken.slice(-1)[0].vol") == 0, "the next sentence should cancel the silent one and queue a new one")
+        # ended at once (phone skipped it): no new one; ended after > 2 s: a new one
+        k = page.evaluate("window.__spoken.length")
+        page.evaluate("window.__lastHush.onend()")
+        c.ok(page.evaluate("window.__spoken.length") == k, "a silent sentence that ended at once must not be queued again (no loop)")
+        page.evaluate("(() => { const u = window.__lastHush, real = Date.now; Date.now = () => real() + 3000; u.onend(); Date.now = real; })()")
+        c.ok(page.evaluate("window.__spoken.length") == k + 1 and page.evaluate("window.__spoken.slice(-1)[0].vol") == 0, "a silent sentence that ran out should be queued again")
+        n1 = page.evaluate("window.__cancels")
+        page.evaluate(f"{E}.pauseGame()")
+        c.ok(page.evaluate("window.__cancels") > n1, "pause should stop the silent sentence")
+        k = page.evaluate("window.__spoken.length")
+        page.evaluate("window.__lastHush.onend()")
+        c.ok(page.evaluate("window.__spoken.length") == k, "no silent sentence while paused")
+        page.evaluate(f"{E}.resumeGame(); {E}.quitRun()")
+        k = page.evaluate("window.__spoken.length")
+        c.ok(page.evaluate("window.__spoken.length") == k, "nothing should be spoken after quitting")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    with game_page() as (page, errors):   # Só texto: nothing spoken, so no silent sentence either (only the one primer)
+        page.evaluate(FAKE, "start")
+        page.evaluate(f"{E}.ST.mode = 'text'")
+        page.evaluate(START, "u0-praticar")
+        c.ok(len(page.evaluate("window.__spoken")) == 1, f"Só texto should queue no keep-alive: {page.evaluate('window.__spoken')}")
+        c.ok(not errors, f"JS errors: {errors}")
+
     # 4. este <-> esse
     with game_page() as (page, errors):
         v = page.evaluate(f"""(() => {{ const V = {E}.isVariant, Q = (ans, type, noun) => ({{ans, type: type || 'comp', noun: noun || null}});

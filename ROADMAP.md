@@ -135,8 +135,8 @@ Suspect: starting the voice. Owner's test: Só texto, Zerar, 2 min, Copiar; the 
 2026-11-29 report: 8 × ~0.32 s in 37 min, none at the voice's start, no script / save / finger; owner: "when more
 bubbles are coming in". Probe now records new bubbles, first-time pictures, voice timing per freeze; next report decides the fix.
 Second report: not pictures, not new bubbles; every freeze came 3.1–3.9 s after the voice started (≈ when it ends).
-Suspect: iOS audio switching after speech. Trying (owner's call): `navigator.audioSession.type='playback'`;
-next: owner's 5-min report (`terminou` = when the voice ended).
+Só texto test: no freezes, so the voice ending is the cause. 'playback' didn't help (undone). Trying: a silent
+keep-alive sentence after each spoken one (`queueHush`); next: owner's 5-min report with the voice on.
 (Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space
 around the portrait map is left for H2.)
 

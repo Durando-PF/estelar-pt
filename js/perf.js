@@ -10,7 +10,7 @@
    Also, per slow frame (2026-11-29): objects on screen and new ones since the frame before (and how long since the
    last new one), pictures drawn for the first time, canvases created, how long since the voice last started (and
    whether it is still speaking), when it last finished, how long since the game phase changed. The header shows the
-   audio session type (iPhone: 'playback' since the 2026-11-29 fix).
+   audio session type. The game's silent keep-alive utterance (`__hush`) is timed separately ("silêncio terminou").
    Frames over 50 ms are kept (the worst 12 shown); also the last 6 taps (where, what the browser reported under the
    finger, whether a step card opened) and the last 5 JavaScript errors. "Copiar" copies a text report. */
 (function(){
@@ -23,7 +23,7 @@ if(!on)return;
 const now=()=>performance.now();
 const cur={js:0,save:0,saveKB:0,saves:0,str:0,speak:0,cancel:0,resize:0,vv:0,ptr:0,dom:0,cw:0,scr:0,tstart:0,
   newObj:0,first:0,newCv:0}; // new game objects (bubbles…), pictures drawn for the first time, canvases created
-let lastNewObj=-1e9,lastVoice=-1e9,lastVoiceEnd=-1e9,lastPhaseAt=-1e9,lastPhase=null;
+let lastNewObj=-1e9,lastVoice=-1e9,lastVoiceEnd=-1e9,lastHushEnd=-1e9,lastPhaseAt=-1e9,lastPhase=null;
 let lastDown=-1e9,lastDownOn='-';
 const zero=()=>{for(const k in cur)cur[k]=0};
 const P={frames:0,over50:0,over100:0,worst:[],gaps:[],start:now(),errors:[],taps:[]};
@@ -35,7 +35,7 @@ const si=Storage.prototype.setItem;
 Storage.prototype.setItem=function(k,v){const t=now();try{return si.apply(this,arguments)}finally{cur.save+=now()-t;cur.saves++;cur.saveKB+=String(v).length/1024}};
 if(window.speechSynthesis){
   const ss=window.speechSynthesis,sp=ss.speak.bind(ss),ca=ss.cancel.bind(ss);
-  try{ss.speak=function(u){const t=now();try{if(u&&u.addEventListener){u.addEventListener('start',()=>{lastVoice=now()});u.addEventListener('end',()=>{lastVoiceEnd=now()})}return sp(u)}finally{cur.speak+=now()-t}};
+  try{ss.speak=function(u){const t=now();try{if(u&&u.addEventListener){if(u.__hush)u.addEventListener('end',()=>{lastHushEnd=now()});else{u.addEventListener('start',()=>{lastVoice=now()});u.addEventListener('end',()=>{lastVoiceEnd=now()})}}return sp(u)}finally{cur.speak+=now()-t}};
       ss.cancel=function(){const t=now();try{return ca()}finally{cur.cancel+=now()-t}}}catch(e){}
 }
 // pictures: a canvas created (the game makes one per emoji, once), and the first time any picture is drawn
@@ -89,7 +89,7 @@ function tick(t){
         scr:cur.scr,ts:cur.tstart,down:Math.round(t-gap-lastDown),on:lastDownOn,
         playing:document.documentElement.classList.contains('playing'),
         objs:alive,newObj:cur.newObj,sinceNew:Math.round(t-gap-lastNewObj),first:cur.first,newCv:cur.newCv,
-        sinceVoice:Math.round(t-gap-lastVoice),sinceVoiceEnd:Math.round(t-gap-lastVoiceEnd),talking:!!(window.speechSynthesis&&speechSynthesis.speaking),sincePhase:Math.round(t-gap-lastPhaseAt)};
+        sinceVoice:Math.round(t-gap-lastVoice),sinceVoiceEnd:Math.round(t-gap-lastVoiceEnd),sinceHushEnd:Math.round(t-gap-lastHushEnd),talking:!!(window.speechSynthesis&&speechSynthesis.speaking),sincePhase:Math.round(t-gap-lastPhaseAt)};
       P.worst.push(h);P.worst.sort((a,b)=>b.gap-a.gap);if(P.worst.length>12)P.worst.length=12;
     }
   }
@@ -102,7 +102,7 @@ let box=null,list=null;
 function med(a){if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return s[Math.floor(s.length/2)]}
 // toque = ms between the last finger-down and the start of the slow frame (where: stage / bar / ui)
 function line(h){return `${h.gap}ms @${h.at}s · js ${h.js} · save ${h.save}${h.saves?' ('+h.saveKB+'KB)':''} · fala ${h.speak} · vp ${h.vv} · canvas ${h.cw} · dedo ${h.ptr} · dom ${h.dom} · resp ${h.ans} · part ${h.parts} · scroll ${h.scr} · toque ${h.down<60000?h.down+'ms '+h.on:'-'}${h.ts?' (novo)':''} · ${h.phase}${h.sincePhase<60000?' há '+h.sincePhase+'ms':''}${h.playing?'':' · sem modo jogo'}`+
-  (h.objs==null?'':`\n   bolhas ${h.objs} · novas ${h.newObj} (última ${h.sinceNew<60000?h.sinceNew+'ms antes':'-'}) · 1ª imagem ${h.first} · canvas novo ${h.newCv} · voz ${h.sinceVoice<60000?'começou '+h.sinceVoice+'ms antes':'-'}${h.sinceVoiceEnd!=null&&h.sinceVoiceEnd<60000?' · terminou '+h.sinceVoiceEnd+'ms antes':''}${h.talking?' (falando)':''}`)}
+  (h.objs==null?'':`\n   bolhas ${h.objs} · novas ${h.newObj} (última ${h.sinceNew<60000?h.sinceNew+'ms antes':'-'}) · 1ª imagem ${h.first} · canvas novo ${h.newCv} · voz ${h.sinceVoice<60000?'começou '+h.sinceVoice+'ms antes':'-'}${h.sinceVoiceEnd!=null&&h.sinceVoiceEnd<60000?' · terminou '+h.sinceVoiceEnd+'ms antes':''}${h.sinceHushEnd!=null&&h.sinceHushEnd<60000?' · silêncio terminou '+h.sinceHushEnd+'ms antes':''}${h.talking?' (falando)':''}`)}
 function report(){
   const E=window.__estelar,S=E&&E.save;let kb=0;try{kb=Math.round((localStorage.getItem((window.EstelarSave||{}).KEY)||'').length/1024)}catch(e){}
   const st=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);

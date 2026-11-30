@@ -128,8 +128,8 @@ def main():
         c.ok(all(n.values()), f"switched off: nothing wrapped or shown after reopening: {n}")
         c.ok(not errors, f"JS errors: {errors}")
         b.close()
-    # 5. iPhone audio: the first tap sets one steady audio mode (navigator.audioSession, Safari 16.4+), the probe shows
-    #    it, and a voice that ends is timed ("terminou")
+    # 5. iPhone audio: the game leaves the audio mode alone ('playback' was tried 2026-11-29 and undone), the probe
+    #    shows it, and a voice that ends is timed ("terminou")
     with sync_playwright() as p:
         b = p.chromium.launch()
         ctx = b.new_context(viewport={"width": 1280, "height": 720})
@@ -140,7 +140,7 @@ def main():
         page.wait_for_function("window.__estelar !== undefined && window.__perf && window.__perf.frames > 10")
         c.ok(page.evaluate("navigator.audioSession.type") == "auto", "audio mode changed before any tap")
         page.mouse.click(640, 200)
-        c.ok(page.evaluate("navigator.audioSession.type") == "playback", "the first tap did not set the audio mode to playback")
+        c.ok(page.evaluate("navigator.audioSession.type") == "auto", "the game should no longer change the audio mode")
         page.evaluate("""() => new Promise(res => { const u = new SpeechSynthesisUtterance('oi');
           speechSynthesis.speak(u);
           u.dispatchEvent(new Event('start')); u.dispatchEvent(new Event('end'));
@@ -150,7 +150,7 @@ def main():
         h = max(w, key=lambda x: x["gap"]) if w else {}
         c.ok(h.get("sinceVoiceEnd", 1e9) < 1000, f"voice end not timed: {h}")
         r = page.evaluate("window.__perf.report()")
-        c.ok("sessão de áudio playback" in r and "terminou" in r, f"report misses the audio session / voice end: {r[:600]}")
+        c.ok("sessão de áudio auto" in r and "terminou" in r, f"report misses the audio session / voice end: {r[:600]}")
         c.ok(not errors, f"JS errors: {errors}")
         b.close()
     return c.done()

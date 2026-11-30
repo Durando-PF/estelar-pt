@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-11-29 — Try 2: silent keep-alive after each spoken sentence (undo 'playback')
+
+**Evidence:** with the voice on, 9 in-play freezes (~0.32 s) in ~5 min, each as a spoken order ended. With
+**Só texto** (owner's test, ~2 min of play): **none** in play. `audioSession.type='playback'` (try 1) didn't help
+(owner: "blip still there"), so it is **undone**: the silent switch and other apps' music behave as before.
+
+**Done** (owner chose option A; unproven on the iPhone)
+- `queueHush` (index.html, `SPEECH`): during a run, each spoken sentence is followed by a silent utterance (volume 0,
+  ~1 min), so the iPhone's voice never finishes mid-run. The next sentence cancels it (as before, `speak()` cancels
+  whatever is queued), as do pause, quit and the end of the run. If it runs out it is queued again, unless it ended
+  within 2 s (phone skipped it: no loop). Not in menus, not in Só texto.
+- Risk: cancel() straight before speak() is the case that can drop a sentence on iPhone Safari; if that happens, the
+  Ouvir safety net (text after ~2 s) still shows the order.
+- Probe: the silent sentence is timed separately ("silêncio terminou …ms antes"), so the voice timings stay readable.
+
+**Tests:** `test_listen.py` (silent sentence after a spoken one; replaced by the next; no re-queue after an instant
+end; re-queue after > 2 s; stopped by pause; none in Só texto). `test_perf.py` (audio mode left alone). ALL PASS.
+
+**Next (owner):** voice on (Texto + áudio), close and reopen the app, Zerar, Carga ~5 min, Copiar (still in the game),
+paste. Fixed if the ~0.32 s in-play freezes are gone.
+
 ## 2026-11-29 — Try: one steady iPhone audio mode (freeze when the voice ends)
 
 Owner: "try the fix" (instead of the Só texto test first). **Unproven on the iPhone; this is the experiment.**
