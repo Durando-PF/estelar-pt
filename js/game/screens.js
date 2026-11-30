@@ -409,8 +409,8 @@ function renderSettings(){
 function outs(){$('#v-rate').textContent=(+ST.rate).toFixed(2)+'×';$('#v-gs').textContent=(+ST.gs).toFixed(2)+'×';$('#v-mix').textContent=Math.round(ST.mix*100)+'% instruções';$('#v-sfx').textContent=Math.round(ST.sfx*100)+'%';$('#v-music').textContent=Math.round(ST.music*100)+'%'}
 const bind=(id,key,conv)=>{const e=$('#o-'+id);const h=()=>{ST[key]=conv(e.value);outs();setVols();save();if(key==='quality')fit()};e.addEventListener('input',h);e.addEventListener('change',h)};
 bind('mode','mode',String);bind('rate','rate',Number);bind('readfull','readFull',v=>+v);bind('gs','gs',Number);bind('timed','timed',String);bind('mix','mix',Number);bind('len','len',Number);bind('adv','adv',String);bind('sfx','sfx',Number);bind('music','music',Number);bind('q','quality',String);bind('touch','touch',String);
-$('#o-voice').addEventListener('change',e=>{ST.voice=e.target.value;loadVoices();save()});
-$('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak(['Atire naquela nave! O inimigo está nessa estação.']);ST.mode=m};
+$('#o-voice').addEventListener('change',e=>{const v=e.target.value;if(v==='@rec')ST.rec=1;else{ST.rec=0;ST.voice=v}loadVoices();save()});
+$('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak([TEST_LINE]);ST.mode=m};
 $('#fsbtn').onclick=toggleFS;
 $('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pquit').onclick=quitRun;
 $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());
@@ -424,4 +424,4 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};

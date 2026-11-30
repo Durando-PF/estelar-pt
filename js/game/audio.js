@@ -64,18 +64,72 @@ function voiceScore(v){
   return s;
 }
 function loadVoices(){
-  if(!TTS.ok)return;
-  const all=speechSynthesis.getVoices();
+  const all=TTS.ok?speechSynthesis.getVoices():[];
   TTS.voices=all.filter(v=>/^pt/i.test(v.lang)).map(v=>[v,voiceScore(v)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]); // best first
   TTS.voice=TTS.voices.find(v=>v.name===ST.voice)||TTS.voices[0]||null;
   const best=TTS.voices[0]?voiceScore(TTS.voices[0]):0;
-  const sel=$('#o-voice');if(sel){sel.innerHTML=TTS.voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">— nenhuma voz em português —</option>';if(TTS.voice)sel.value=TTS.voice.name}
-  const w=$('#voicewarn');if(w)w.textContent=!TTS.ok?'This browser has no text-to-speech.':!TTS.voices.length?(IS_IOS?'No Portuguese voice found. On iPhone: Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil), download Luciana (Premium or Enhanced), then reload.':IS_TOUCH?'No Portuguese voice found. On Android: Settings → search "Text-to-speech" → Google engine → install voice data → Português (Brasil), then reload.':'No Portuguese voice found. Chrome/Edge usually include one ("Google português do Brasil" / "Microsoft Francisca"); on Windows add it under Settings → Time & language → Speech.'):!TTS.voices.some(v=>/BR/i.test(v.lang))?'Only European Portuguese voices found — pronunciation will not be Brazilian.':IS_IOS&&best<130?'Tip: for a much more natural voice, Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil) → download Luciana (Premium or Enhanced), then reload.':'';
+  const sel=$('#o-voice');if(sel){sel.innerHTML=(REC.files.size?'<option value="@rec">Gravada — natural (recomendada)</option>':'')+(TTS.voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||(REC.files.size?'':'<option value="">— nenhuma voz em português —</option>'));if(recOn())sel.value='@rec';else if(TTS.voice)sel.value=TTS.voice.name}
+  const w=$('#voicewarn');if(w)w.textContent=recOn()?'':!TTS.ok?'This browser has no text-to-speech.':!TTS.voices.length?(IS_IOS?'No Portuguese voice found. On iPhone: Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil), download Luciana (Premium or Enhanced), then reload.':IS_TOUCH?'No Portuguese voice found. On Android: Settings → search "Text-to-speech" → Google engine → install voice data → Português (Brasil), then reload.':'No Portuguese voice found. Chrome/Edge usually include one ("Google português do Brasil" / "Microsoft Francisca"); on Windows add it under Settings → Time & language → Speech.'):!TTS.voices.some(v=>/BR/i.test(v.lang))?'Only European Portuguese voices found — pronunciation will not be Brazilian.':IS_IOS&&best<130?'Tip: for a much more natural voice, Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil) → download Luciana (Premium or Enhanced), then reload.':'';
 }
-if(TTS.ok){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+/* Recorded voice (2026-11-30): every line the game can say is recorded once with a free, offline Piper voice
+   (tools/make_voice.py → voice/<hash>.mp3; voice/index.js lists them). A line with a recording plays from one reused
+   <audio> element; a line without one, a failed file, or Configurações → Voz set to a device voice (ST.rec 0) uses the
+   device's voice as before. The comp questions' two halves are separate recordings with a pause between. */
+const TEST_LINE='Atire naquela nave! O inimigo está nessa estação.';
+const voiceKey=s=>s.replace(/…/g,'').normalize('NFC').replace(/\s+/g,' ').trim(); // same as tests/voice_lines.py
+const vHash=s=>{let h=0x811c9dc5;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),0x01000193)>>>0;return h.toString(16).padStart(8,'0')};
+const REC={files:new Set((window.ESTELAR_VOICE&&window.ESTELAR_VOICE.files)||[]),a:null,timer:0,unlocked:false};
+const recOn=()=>REC.files.size>0&&ST.rec!==0;
+// → [{src,text}|{pause}], or null when a spoken line has no recording (then the whole list uses the device voice)
+function recPlan(list){
+  const plan=[];
+  for(const s of list){
+    const k=voiceKey(s);
+    if(/\p{L}/u.test(k)){const h=vHash(k);if(!REC.files.has(h))return null;plan.push({src:'voice/'+h+'.mp3',text:k})}
+    if(/…\s*$/.test(s))plan.push({pause:true});
+  }
+  return plan;
+}
+function recAudio(){if(!REC.a){REC.a=new Audio();REC.a.preload='auto'}return REC.a}
+function recStop(){clearTimeout(REC.timer);const a=REC.a;if(a){a.onended=a.onerror=a.onplaying=null;try{a.pause()}catch(e){}}}
+// iPhone Safari plays audio only after a play() inside a tap: the first tap plays the line itself, or this silent clip
+function recUnlock(){
+  if(REC.unlocked||!REC.files.size||!window.ESTELAR_VOICE.silent)return;
+  const a=recAudio();a.src=window.ESTELAR_VOICE.silent;
+  try{const p=a.play();REC.unlocked=true;if(p&&p.catch)p.catch(()=>{REC.unlocked=false})}catch(e){}
+}
+function recPlay(plan,tok){
+  const a=recAudio();let i=0;
+  if(plan[0]&&plan[0].pause)recUnlock();
+  const fallback=from=>{if(tok!==TTS.tok)return;recStop();const rest=plan.slice(from).filter(x=>!x.pause).map(x=>x.text);if(rest.length)ttsSpeak(rest,tok)};
+  const next=()=>{
+    if(tok!==TTS.tok)return;const at=i,it=plan[i++];if(!it)return;
+    if(it.pause){REC.timer=setTimeout(next,450/ST.rate);return}
+    a.onplaying=()=>{REC.unlocked=true;if(tok===TTS.tok)TTS.started=true};
+    a.onended=()=>{REC.timer=setTimeout(next,120)};
+    a.onerror=()=>fallback(at); // missing / unreadable file: say the rest with the device voice
+    a.src=it.src;a.defaultPlaybackRate=a.playbackRate=+ST.rate||1;
+    try{const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')fallback(at)})}catch(e){fallback(at)}
+  };
+  next();
+}
+// after REC: loadVoices reads it
+loadVoices();if(TTS.ok)speechSynthesis.onvoiceschanged=loadVoices;
+function stopVoice(){TTS.tok++;recStop();if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}}
 function speak(list){
-  if(!TTS.ok||MODE()==='text')return;
+  if(MODE()==='text')return;
+  const plan=recOn()?recPlan(list):null;
+  if(!plan&&!TTS.ok)return;
   TTS.last=list;TTS.started=false;TTS.spoke=true;const tok=++TTS.tok;
+  recStop();
+  if(plan){
+    if(TTS.ok)try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}
+    recPlay(plan,tok);return;
+  }
+  ttsSpeak(list,tok);
+}
+function ttsSpeak(list,tok){
+  if(!TTS.ok)return;
   // cancel only when something is queued: on iPhone Safari a speak() straight after cancel() is sometimes dropped
   try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
   list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;
@@ -99,6 +153,7 @@ function primeSpeech(){
   if(!TTS.ok||TTS.primed)return;TTS.primed=true;
   try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}
 }
+function primeVoice(){primeSpeech();recUnlock()}
 /* ---------- Ouvir (listening only): never stuck ----------
    textHidden: the question's text is hidden because the step is listening-only. If the voice hasn't started
    ~2 s after speaking (speech blocked), the text appears with a note. "Mostrar texto" (T / LB / button) shows it

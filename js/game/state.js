@@ -82,7 +82,7 @@ function startRun(mode,arg){
   if(ouvirTip){S.meta.ouvirTold=1;save()}
   G.state='play';G.objs=[];G.stream=null;G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
   showScreen(null);$('#hud').classList.remove('hidden');updHud();
-  TTS.spoke=false;nextQuestion();if(TTS.spoke)TTS.primed=true;else primeSpeech();updRotate();showHint();
+  TTS.spoke=false;nextQuestion();if(TTS.spoke)TTS.primed=true;else primeVoice();updRotate();showHint();
 }
 function weakest(){
   const tried=ALLFORMS.filter(f=>fs(f).att>0);
@@ -349,7 +349,7 @@ function showWhy(){$('#whyk').textContent=lastPad?'X':'E';$('#skipk').textConten
 function advance(){if(G.explainOpen)return;if(G.phase==='resolved'&&ST.adv==='space'&&G.pt>0.35){G.phase='leave';G.pt=0;G.warp=1.6;$('#cont').classList.add('hidden')}}
 function endRun(){
   G.stream=null;
-  G.state='summary';$('#hud').classList.add('hidden');TTS.ok&&speechSynthesis.cancel();
+  G.state='summary';$('#hud').classList.add('hidden');stopVoice();
   const acc=sess.answered?Math.round(sess.correct/sess.answered*100):0;
   const avg=sess.rts.length?(sess.rts.reduce((a,b)=>a+b,0)/sess.rts.length).toFixed(1):'—';
   S.highs.push({score:sess.score,acc,date:today(),mode:sess.label()});S.highs.sort((a,b)=>b.score-a.score);S.highs=S.highs.slice(0,10);
@@ -382,8 +382,8 @@ function endRun(){
    ${foot}`;
   showScreen('summary');
 }
-function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');TTS.ok&&speechSynthesis.cancel()}
+function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');stopVoice()}
 function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}
-function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;TTS.ok&&speechSynthesis.cancel();save();const g=runGame();if(g)openMap(g);else showScreen('menu')}
+function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;stopVoice();save();const g=runGame();if(g)openMap(g);else showScreen('menu')}
 // The game a trail run belongs to (a step's unit, or a Revisão's game); null for Prática livre runs.
 const runGame=()=>!sess?null:sess.step?sess.step.unit.game:sess.mode==='review'?sess.arg:null;

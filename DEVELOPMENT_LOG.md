@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-11-30 — Recorded voice: every line, free offline Piper voice
+
+Owner: the device voice still sounded robotic and not Brazilian after the voice-picker fix; chose Piper (free,
+offline) over Azure. Owner heard samples of three pt-BR Piper voices (faber, cadu, jeff); built with **faber**
+(switching = `python tools/make_voice.py --voices <folder> --voice pt_BR-cadu-medium`).
+- `tools/make_voice.py` (dev tool; `pip install piper-tts lameenc`): lists every spoken line from the running game
+  (`tests/voice_lines.py`: the real generators over every form until nothing new, plus comp halves, the cargo word,
+  Testar), records the new ones with Piper, MP3 32 kbps mono → `voice/<hash>.mp3` (FNV-1a of the normalized line),
+  `voice/index.js`, `voice/lines.tsv`; removes files for lines no longer said. Now 1,445 lines, 9.6 MB.
+- `speak()` (audio.js): if every line in the list has a recording, play them from one reused `<audio>` (comp halves
+  with a ~0.45 s pause; speed = Velocidade da fala), else the device voice as before. A file that fails to load or a
+  blocked play() falls back to the device voice. `onplaying` marks the voice started (Ouvir safety net unchanged).
+  The first tap of a run plays the line or a silent clip (`recUnlock`) so iPhone Safari allows later playback.
+  `stopVoice()` replaces the three `speechSynthesis.cancel()` calls (end, pause, quit).
+- Configurações → Voz: "Gravada — natural (recomendada)" first and on by default (`ST.rec`, new setting, default 1;
+  settings merge defaults, so no save change); picking a device voice sets `rec` 0.
+- `queueHush` runs only with the device voice, so recorded lines don't keep music / SFX ducked.
+- Tests: new `test_voice.py`; `test_listen.py` sets `rec` 0 (it tests the device-voice path).
+- Not verified on a real iPhone yet (playback in the first tap, and whether the old freeze when speech ends also
+  happens when a recording ends; the `?perf` probe would show it). Note: `test_listen`'s "starts hidden" check can
+  lose a 300 ms race with the ~250-370 ms arrive phase (also before this change: 2 of 6 starts); raised to 800 ms.
+
 ## 2026-11-30 — H2 slice 3: "Unidade completa!", the astronaut, a real Revisar pad
 
 - A run that plays a unit's last unplayed step: the summary opens with a gold "🎉 Unidade completa!" banner (unit, name,

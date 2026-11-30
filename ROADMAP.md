@@ -293,7 +293,8 @@ These replace D (Comms) as a separate game.
 - **Native wrapper** for the App Store (Mac + Apple developer fee).
 - **Smart review, next steps** (spaced intervals done in A3): distinct-sentence tracking, a fitted model
   (e.g. FSRS), mastery formula (LEARNING_DESIGN.md), decision time separate from flying time.
-- Recorded Brazilian voice for all lines (see DEVELOPMENT_LOG.md, voice options).
+- ~~Recorded Brazilian voice for all lines~~ ✅ 2026-11-30 with a free offline Piper voice (`tools/make_voice.py`).
+  Later maybe: a better voice (Azure neural or a real speaker) — same files, just re-recorded.
 - Fran's ship-repair idea (fix a sentence / translate / say how you feel) → B or a producing layer.
 - B2 content.
 

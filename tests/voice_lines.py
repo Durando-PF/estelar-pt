@@ -1,0 +1,47 @@
+"""Every line the game can say aloud, read from the running game (shared by tools/make_voice.py and test_voice.py).
+
+Lines come from the real generators (genComp / genInstr / genObj) run over every form until no new line shows up,
+plus the comp questions' two halves (spoken with a pause between), the cargo word after writing, and the Testar line.
+Keys are normalized the same way as `voiceKey` in js/game/audio.js; file names use the same FNV-1a hash (`vHash`)."""
+import struct
+import unicodedata
+
+# minRuns: per generator and form, keep sampling until this many calls in a row add nothing new
+LINES_JS = r"""(minRuns) => {
+  const out = new Set();
+  const add = s => { s = voiceKey(String(s || '')); if (/\p{L}/u.test(s)) out.add(s); };  // punctuation alone is not spoken
+  const spoken = q => { if (!q) return; add(cap(q.parts[0] + q.ans + q.parts[1]));  // = q.full (set in makeQuestion)
+    if (q.type === 'comp') { add(q.parts[0]); add(q.parts[1]); }
+    if (q.type === 'obj') add(objName(q.f)); };
+  const pool = Object.keys(FORMS), gens = [];
+  for (const f of pool) { gens.push(() => genComp(f)); if (canInstr(f, pool)) gens.push(() => genInstr(f, pool)); }
+  for (const f of Object.keys(OBJ)) gens.push(() => genObj(f));
+  for (const g of gens) {
+    let quiet = 0, n = 0;
+    while ((n < minRuns || quiet < minRuns) && n < 60000) {
+      const before = out.size; let q = null;
+      try { q = g(); } catch (e) { break; }
+      spoken(q); n++; quiet = out.size === before ? quiet + 1 : 0;
+    }
+  }
+  add(TEST_LINE);
+  return [...out].sort();
+}"""
+
+
+def norm(s):
+    """Same as voiceKey in audio.js: drop the pause marks, NFC, one space, trimmed."""
+    return " ".join(unicodedata.normalize("NFC", s.replace("…", "")).split())
+
+
+def vhash(s):
+    """Same as vHash in audio.js: FNV-1a 32-bit over UTF-16 code units, 8 hex digits."""
+    b = s.encode("utf-16-le")
+    h = 0x811C9DC5
+    for u in struct.unpack(f"<{len(b) // 2}H", b):
+        h = ((h ^ u) * 0x01000193) & 0xFFFFFFFF
+    return f"{h:08x}"
+
+
+def spoken_lines(page, min_runs=400):
+    return page.evaluate(LINES_JS, min_runs)

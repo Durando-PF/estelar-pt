@@ -16,7 +16,7 @@ E = "window.__estelar"
 # fake speech: mode 'never' = blocked (onstart never fires), 'start' = a working voice
 FAKE = """(mode) => { const E = window.__estelar; window.__spoken = [];
   if (!E.TTS.voices.length) E.TTS.voices.push({name: 'Teste', lang: 'pt-BR'});
-  E.TTS.silenceMs = 300; E.ST.adv = 'auto'; E.ST.readFull = 0;
+  E.TTS.silenceMs = 800; /* > the ~250-370 ms arrive phase (300 raced it under load) */ E.ST.adv = 'auto'; E.ST.readFull = 0; E.ST.rec = 0;  // device voice (recordings: test_voice.py)
   speechSynthesis.cancel = () => {};
   speechSynthesis.speak = u => { window.__spoken.push({text: u.text, vol: u.volume});
     if (mode === 'start') setTimeout(() => u.onstart && u.onstart(), 30); }; }"""

@@ -4,7 +4,7 @@
 /* ================= STORAGE ================= */
 // Versioning, migration and backups live in js/save.js (window.EstelarSave).
 const SV=window.EstelarSave,SKEY=SV.KEY;
-const DEF_SETTINGS={mode:'both',voice:'',rate:0.9,readFull:1,adv:'space',gs:1,timed:'off',mix:0.4,len:20,sfx:0.7,music:0.3,quality:'high',touch:'drag'};
+const DEF_SETTINGS={mode:'both',voice:'',rec:1,rate:0.9,readFull:1,adv:'space',gs:1,timed:'off',mix:0.4,len:20,sfx:0.7,music:0.3,quality:'high',touch:'drag'};
 const freshState=()=>SV.fresh(DEF_SETTINGS);
 const LOADED=(()=>{try{return SV.load(localStorage,DEF_SETTINGS)}catch(e){return SV.load({getItem(){throw e}},DEF_SETTINGS)}})();
 let S=LOADED.state;
