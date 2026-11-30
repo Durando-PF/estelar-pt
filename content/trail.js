@@ -34,7 +34,7 @@ const STEP_TYPES={
  aprender:{name:'Aprender',icon:'📖',n:8,hint:'easy',opts:3,bubbles:8,mode:null,pool:'step',desc:'Primeiro contato, com dicas.',img:'art/map/node_aprender.webp'},
  praticar:{name:'Praticar',icon:'🎯',n:10,hint:'auto',opts:null,mode:null,pool:'step',desc:'Prática normal; as dicas diminuem quando você acerta.',img:'art/map/node_praticar.webp'},
  ouvir:{name:'Ouvir',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Só áudio: ouça e responda. O texto aparece depois.',img:'art/map/node_ouvir.webp'},
- revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.',img:'art/map/node_revisar.webp',imgIcon:true},
+ revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.',img:'art/map/node_revisar.webp'},
  escrever:{name:'Escrever',icon:'✍️',n:8,hint:'auto',opts:3,mode:null,pool:'step',write:1,desc:'Escreva o nome de cada objeto (com o ou a), depois pegue-o.',img:'art/map/node_escrever.webp'},
  chefe:{name:'Chefe',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'Sem dicas, quatro opções. O teste da unidade.',img:'art/map/node_chefe.webp'}
 };

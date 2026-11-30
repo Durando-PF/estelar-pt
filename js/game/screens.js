@@ -103,7 +103,8 @@ const HUB=window.EstelarHub||null,PLACES=(window.ESTELAR_CONTENT&&window.ESTELAR
 const placeOf=game=>HUB?HUB.placeFor(PLACES,game):null;
 const gameTag=game=>{const p=placeOf(game);return p?p.name+' · ':''};
 let mapGame=null; // the game whose map is open (each place opens the map showing only its game's units)
-function openMap(game){if(game&&game!==mapGame)mapUnit=null;mapGame=game||mapGame;showScreen('trail')}
+function openMap(game){if(game&&game!==mapGame&&!UNITS.some(u=>u.id===mapUnit&&u.game===game))mapUnit=null; // keep a unit of this game (a run's)
+  mapGame=game||mapGame;showScreen('trail')}
 const recText=rec=>rec.kind==='review'?'Revisão · '+rec.n+' '+(rec.game==='objects'?'palavras':'estruturas'):rec.step.unit.title+' · '+rec.step.name;
 const recGame=rec=>rec.kind==='review'?rec.game:rec.step.unit.game;
 function renderHub(){
@@ -123,6 +124,12 @@ function renderHub(){
    unit (a preview, never a lock). Nothing is locked. Drawn once per unit view; only the ship and the glow move. */
 const ROW=150,PATH_W=360,PATH_MID=180,PATH_TOP=84; // ROW: a step's picture + label never touch the next one
 let mapUnit=null; // the unit on screen (this session only, never saved)
+let unitCelebrate=null; // H2 slice 3: a unit a run just completed; its trail card celebrates once (session only)
+// "Unidade completa!": a banner with a short star burst (no burst in Leves / reduced motion: CSS)
+function celebrateHTML(u){
+  const got=u.steps.reduce((a,st)=>a+starsOf(st),0),burst=[...Array(10)].map((_,i)=>`<i style="--a:${i*36}deg;--d:${(i%3)*60}ms">★</i>`).join('');
+  return `<div class="unitdone" role="status"><img class="ud-mascot" src="art/map/mascot_cheer.webp" alt="" onerror="this.remove()"><span class="ud-burst" aria-hidden="true">${burst}</span><b>🎉 Unidade completa!</b><span>${esc(u.title)} · ${esc(u.name)} · ★ ${got} / ${u.steps.length*3}</span></div>`;
+}
 function mapRand(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)/2147483646}}
 // a unit's step positions (dot centres) in the 360-px step column
 function unitLayout(u){
@@ -172,11 +179,14 @@ function renderTrail(dir){
   $('#uname').textContent=u.name;
   $('#ustars').textContent='★ '+got+' / '+u.steps.length*3;
   $('#ubar').style.width=Math.round(played/u.steps.length*100)+'%';
+  const complete=played===u.steps.length,party=complete&&unitCelebrate===u.id;if(party)unitCelebrate=null;
+  $('#unitcard').classList.toggle('complete',complete);$('#unitcard').classList.toggle('party',party);
+  $('#utitle').textContent+=complete?' · ✓':'';
   $('#ucount').textContent=(ui+1)+' / '+US.length;
   $('#uprev').disabled=ui===0;$('#unext').disabled=ui===US.length-1;
   const nx=US[ui+1],nb=$('#nextunit');nb.classList.toggle('hidden',!nx);
   nb.innerHTML=nx?`<small>PRÓXIMA · ${esc(nx.title.toUpperCase())}${nx.cefr?' · '+nx.cefr:''}</small><span>${esc(nx.name)}</span><i>›</i>`:'';
-  nb.setAttribute('aria-label',nx?'Próxima unidade: '+nx.title+', '+nx.name:'');
+  nb.setAttribute('aria-label',nx?'Próxima unidade: '+nx.title+', '+nx.name:'');nb.classList.toggle('hl',complete);
   // the step column: a few stars, the route (bright where played), a glow under the next step
   const W=PATH_W,H=L.H,g=[],rnd_=mapRand(7+ui*13);
   for(let i=0;i<16;i++){const r=rnd_()<.2?1.8:1;g.push(`<circle cx="${(rnd_()*W).toFixed(0)}" cy="${(rnd_()*H).toFixed(0)}" r="${r}" fill="#fff" opacity="${(.3+rnd_()*.5).toFixed(2)}"${!low&&i%5===0?' class="twinkle"':''}/>`)}
@@ -194,6 +204,8 @@ function renderTrail(dir){
     const ok=dn?'<em class="ok">✓</em>':'';
     html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(dn?' (feito)':'')+(st===cur?' (próximo)':''))}">${st.img?`<span class="dot pic${st.imgIcon?' ico':''}"><img src="${esc(st.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"><i>${st.icon}</i>${ok}</span>`:`<span class="dot">${st.icon}${ok}</span>`}<span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
   }
+  // the astronaut floats beside the first steps (thumbs up; cheering once the unit is finished); a missing picture just goes
+  html.push(`<img class="mascot${complete?' cheer':''}" src="art/map/mascot_${complete?'cheer':'idle'}.webp" alt="" onerror="this.remove()" style="top:${PATH_TOP+Math.round(ROW*0.9)}px">`);
   html.push(`<div id="ship"><img src="art/map/ship.webp" alt="" onerror="this.parentNode.classList.add('noimg')"><svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,2 36,34 20,28 4,34" fill="#3ff0ff"/><polygon points="20,2 20,28 4,34" fill="#1fb3c4"/><polygon points="14,31 20,40 26,31" fill="#ff4fd8"/><circle cx="20" cy="17" r="4" fill="#fff"/></svg></div>`);
   const path=$('#path');path.style.height=H+'px';
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
@@ -412,4 +424,4 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},starsOf,runGame,get ST(){return ST},TTS,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};

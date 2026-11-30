@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-11-30 — H2 slice 3: "Unidade completa!", the astronaut, a real Revisar pad
+
+- A run that plays a unit's last unplayed step: the summary opens with a gold "🎉 Unidade completa!" banner (unit, name,
+  stars) and a short star burst + the rank-up sound; its next button reads "Próxima unidade: Unidade N ▸". Back on the
+  trail the unit card pops once (`unitCelebrate`, session only); a finished unit's card stays gold with "· ✓" and its
+  Próxima card is highlighted. Replaying a step of an unfinished unit never celebrates. Burst / pop off in Leves and
+  reduced motion. No save change.
+- Fix (slice 1): a run started from the hub's Jogar returned to the game's recommended unit instead of the unit just
+  played (`openMap` reset the unit when the map had not been opened yet); it now keeps a unit of that game.
+- Revisar node looked broken (owner, iPhone): a flat 🔁 emoji lying on an empty octagon pad. Now its own picture from the
+  owner's generator (review arrows standing on the octagon pedestal, `art/map/node_revisar.webp`, 400 px); `imgIcon` dropped.
+- The astronaut mascot (owner's pictures, originals in `assets/mascot`): `mascot_idle` (thumbs up) floats left of a unit's
+  first steps with a gentle bob; on a finished unit it is `mascot_cheer`; the cheering one also sits on the "Unidade
+  completa!" banner. Decoration only (no pointer events); a missing picture just disappears; bob off in Leves / reduced
+  motion. test_trail 4c covers the celebration; art, trail, mobile, hub PASS.
+
 ## 2026-11-30 — H2 slice 2: decluttered trail header, progress panel
 
 - Owner on iPhone: the trail "still looks too cluttered". Header is now ◂ · game name · ⚙ (one row in portrait; was four).

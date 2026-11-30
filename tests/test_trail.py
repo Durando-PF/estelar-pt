@@ -294,6 +294,32 @@ def main():
         c.ok(page.evaluate("getComputedStyle(document.getElementById('path')).animationName") == "none", "Leves should turn off the unit slide")
         c.ok(not errors, f"JS errors: {errors}")
 
+    # 4c. Finishing a unit (H2 slice 3): the run that plays a unit's last unplayed step says "Unidade completa!" on the
+    #     summary (next button names the next unit) and the trail's card celebrates once; Leves / reduced motion: no burst.
+    with game_page() as (page, errors):
+        E = "window.__estelar"
+        page.evaluate(f"(() => {{ const E = {E}; for (const st of E.STEP['u1-aprender'].unit.steps) if (st.id !== 'u1-chefe') E.completeStep(st, 9, 10); }})()")
+        page.evaluate(SPEEDUP)
+        page.evaluate(f"{E}.startRun('step', 'u1-praticar')")   # replaying a played step: no celebration
+        page.evaluate(PLAY_STEP, 12)
+        c.ok(page.locator("#sumbody .unitdone").count() == 0, "replaying a step of an unfinished unit should not celebrate")
+        page.evaluate(f"{E}.startRun('step', 'u1-chefe')")
+        res = page.evaluate(PLAY_STEP, 12)
+        c.ok(res["state"] == "summary" and page.is_visible("#sumbody .unitdone") and "Unidade completa" in page.inner_text("#sumbody"),
+             "finishing a unit's last step should say Unidade completa! on the summary")
+        c.ok(page.inner_text("#next").startswith("Próxima unidade"), f"the next button should name the next unit: {page.inner_text('#next')}")
+        page.click("#totrail")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u1" and page.evaluate("document.getElementById('unitcard').classList.contains('party')")
+             and page.evaluate("document.getElementById('unitcard').classList.contains('complete')"), "the trail card should celebrate the finished unit")
+        c.ok("✓" in page.inner_text("#utitle") and page.evaluate("document.getElementById('nextunit').classList.contains('hl')"),
+             "a finished unit should show a tick and point at Proxima")
+        page.evaluate(f"{E}.showScreen('hub')"); page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u1')")
+        c.ok(not page.evaluate("document.getElementById('unitcard').classList.contains('party')")
+             and page.evaluate("document.getElementById('unitcard').classList.contains('complete')"), "the celebration should happen once; the card stays gold")
+        page.evaluate(f"(() => {{ {E}.ST.quality = 'low'; document.getElementById('sumbody').innerHTML = {E}.celebrateHTML({E}.STEP['u1-chefe'].unit); {E}.showScreen('summary'); }})()")
+        c.ok(not page.is_visible(".ud-burst"), "Leves should hide the star burst")
+        c.ok(not errors, f"JS errors: {errors}")
+
     # 5. Export -> import round trip; bad files are refused; old-format files are upgraded.
     tmp = pathlib.Path(tempfile.mkdtemp())
     with game_page() as (page, errors):

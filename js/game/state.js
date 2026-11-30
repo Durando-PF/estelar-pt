@@ -359,14 +359,17 @@ function endRun(){
   const st=sess.step;let top='',foot=`<p class="sub">Nível de campanha: ${S.unlocked} — ${esc(LEVELS[S.unlocked-1].name)} · ${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP${sess.xp?' (+'+sess.xp+')':''}</p>`;
   let nxt=null;
   if(st){
+    const wasOpen=st.unit.steps.some(x=>!stepDone(x));
     const res=completeStep(st,sess.correct,sess.answered);
+    // H2 slice 3: this run played the unit's last unplayed step → "Unidade completa!" here and once on the trail
+    const unitDone=wasOpen&&st.unit.steps.every(x=>stepDone(x));if(unitDone){unitCelebrate=st.unit.id;setTimeout(()=>sfx('unlock'),350)}
     {const SS=gameUnits(st.unit.game).flatMap(u=>u.steps);nxt=SS[SS.indexOf(st)+1]||null} // the next step of the same game
     const sts=[0,1,2].map(i=>i<res.stars?'★':'<span class="off">★</span>').join('');
     let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para vencer o chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
-    top=`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — ${msg}${res.best>res.stars?' Melhor: '+'★'.repeat(res.best):''}</p>`;
+    top=(unitDone?celebrateHTML(st.unit):'')+`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — ${msg}${res.best>res.stars?' Melhor: '+'★'.repeat(res.best):''}</p>`;
     foot=`<p class="sub">${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP <b style="color:var(--ok)">+${sess.xp}</b></p>`;
   }
-  $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent='Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
+  $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent=nxt.unit!==st.unit?'Próxima unidade: '+nxt.unit.title+' ▸':'Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
   $('#again').textContent=st?'Repetir':'Jogar de novo';
   {const pl=placeOf(runGame()||mapGame);$('#totrail').textContent=pl?'Mapa · '+pl.name:'Mapa'}
   $('#again').classList.toggle('main',!nxt);

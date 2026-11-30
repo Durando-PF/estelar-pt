@@ -344,3 +344,25 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 .portrait #dash table,.portrait #sumbody table{display:block;overflow-x:auto}
 .portrait .pausebox{margin-top:60px}
 .portrait .exbox{width:auto;margin:0 14px;max-height:90%}
+/* H2 slice 3: a finished unit: gold card; "Unidade completa!" banner + star burst once (summary and trail) */
+#unitcard.complete{border-color:var(--yl);box-shadow:0 0 0 1px rgba(255,210,63,.35) inset}
+#unitcard.party{animation:upop .6s ease-out}
+@keyframes upop{30%{transform:scale(1.04);box-shadow:0 0 30px rgba(255,210,63,.6)}}
+#nextunit.hl{border-color:var(--yl);box-shadow:0 0 0 3px rgba(255,210,63,.35)}
+#nextunit.hl i{color:var(--yl)}
+.unitdone{position:relative;text-align:center;margin:0 auto 10px;padding:12px 18px;max-width:560px;border-radius:16px;border:2px solid var(--yl);background:linear-gradient(180deg,rgba(255,210,63,.18),rgba(20,16,70,.6))}
+.unitdone b{display:block;font:800 30px Orbitron,sans-serif;color:var(--yl)}
+.unitdone>span:last-child{font-size:18px}
+.ud-burst{position:absolute;left:50%;top:50%;pointer-events:none}
+.ud-burst i{position:absolute;font-style:normal;color:var(--yl);font-size:22px;opacity:0;animation:uburst .9s ease-out var(--d) 1 both}
+@keyframes uburst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(-150px) scale(1.2)}}
+.lowfx .ud-burst{display:none}.lowfx #unitcard.party{animation:none}
+@media (prefers-reduced-motion:reduce){.ud-burst{display:none}#unitcard.party{animation:none}}
+/* the astronaut (H2 slice 3): floats left of the steps; cheers on a finished unit and on the Unidade completa! banner */
+#path .mascot{position:absolute;left:-46px;width:118px;height:auto;pointer-events:none;animation:mbob 3.2s ease-in-out infinite;filter:drop-shadow(0 0 10px rgba(180,120,255,.35))}
+#path .mascot.cheer{width:128px}
+@keyframes mbob{50%{transform:translateY(-8px) rotate(-3deg)}}
+.unitdone .ud-mascot{position:absolute;left:-18px;top:50%;width:92px;margin-top:-56px;pointer-events:none}
+.unitdone{padding-left:84px}
+.lowfx #path .mascot{animation:none;filter:none}
+@media (prefers-reduced-motion:reduce){#path .mascot{animation:none}}
