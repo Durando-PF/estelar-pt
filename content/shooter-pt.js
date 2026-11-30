@@ -36,7 +36,7 @@ const LEVELS=[
 const NOUNS={
  nave:{g:'f',pl:'naves',en:'ship',enp:'ships',in:'on',k:'ship'},
  'estação':{g:'f',pl:'estações',en:'station',enp:'stations',in:'on',k:'station'},
- base:{g:'f',pl:'bases',en:'base',enp:'bases',in:'at',k:'station'},
+ base:{g:'f',pl:'bases',en:'base',enp:'bases',in:'at',k:'base'},
  caixa:{g:'f',pl:'caixas',en:'box',enp:'boxes',in:'in',k:'box'},
  'cápsula':{g:'f',pl:'cápsulas',en:'capsule',enp:'capsules',in:'in',k:'box'},
  sonda:{g:'f',pl:'sondas',en:'probe',enp:'probes',in:'on',k:'sat'},

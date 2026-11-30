@@ -28,6 +28,7 @@ const ui={
  'Ouça e voe até o que pedirem':'Listen and fly to what they ask for',
  'Ouça e atire na palavra que falta':'Listen and shoot the missing word',
  '🎯 Complete a frase: atire na palavra':'🎯 Complete the sentence: shoot the word',
+ '🎯 Atire no alvo':'🎯 Shoot the target','🚀 Voe até o alvo':'🚀 Fly to the target','🚀 Voe até a energia':'🚀 Fly to the energy',
  'Ouça e faça o que pedirem':'Listen and do what they say',
  '✍️ Escreva o nome do objeto':"✍️ Write the object's name",
  '⏱ Tempo esgotado':"⏱ Time's up",

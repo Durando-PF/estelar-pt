@@ -108,6 +108,11 @@ function renderPanel(kind){
     else qt.innerHTML=esc(cap(q.full));
     qh.textContent=q.hint?'('+q.hint+')':'';
     // fill the gap: say what to do, so the sentence's own verb is never taken as the order
+    // instruction: what the order makes you do (shoot / fly to it), so the action is clear before you act; the
+    // choice (which object) is still yours. Not in steps without hints (Chefe).
+    {const cf=CFG();if(!hideText&&q.type==='instr'&&!(cf&&cf.hint==='none')){
+      const cue=q.scene.act==='shoot'?'🎯 Atire no alvo':q.scene.objs.some(o=>o.kind==='orb'&&o.isT)?'🚀 Voe até a energia':'🚀 Voe até o alvo';
+      qh.innerHTML='<span class="qtag" style="color:var(--cy)">'+cue+'</span>'+(q.hint?' <span>'+esc('('+q.hint+')')+'</span>':'')}}
     if(!hideText&&q.type==='comp')qh.innerHTML='<span class="qtag" style="color:var(--cy)">🎯 Complete a frase: atire na palavra</span>'+(q.hint?' <span>'+esc('('+q.hint+')')+'</span>':'');
     if(hideText&&q.type==='comp'){qt.innerHTML='<span style="color:var(--cy)">Ouça a frase</span> <span style="font-size:20px;color:var(--dim)">— complete a lacuna · '+again+'</span>'}
     if(hideText&&sess&&sess.ouvirTip&&sess.qi===1)qh.innerHTML='<span style="color:var(--ink)">'+(q.type==='obj'?'Ouça e voe até o que pedirem':q.type==='comp'?'Ouça e atire na palavra que falta':'Ouça e faça o que pedirem')+'</span>';

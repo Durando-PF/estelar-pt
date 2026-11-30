@@ -101,7 +101,9 @@ function genDem(f,pool){
       else mk(nn,z,false,null,bz);
     }
   }
-  return {type:'instr',noun:nounOut,zone,f,parts,ans:f,en,note,key,hint:null,scene:{act,zones:true,objs,need:1}};
+  // zone labels in the target's gender: essa / esta / aquela for a feminine noun, isso / isto / aquilo for neutral
+  const zl=[['la','LÁ'],['ai','AÍ'],['aqui','AQUI']].map(([z,n])=>[z,n+' · '+baseFor(ZONEFAM[z],B.g)]);
+  return {type:'instr',noun:nounOut,zone,f,parts,ans:f,en,note,key,hint:null,scene:{act,zones:true,zl,objs,need:1}};
 }
 function genColor(f){
   const F=FORMS[f],B=BASES[F.b],pl=!!B.pl;

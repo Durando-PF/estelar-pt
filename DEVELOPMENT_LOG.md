@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-30 — Shooter consistency, part 2: zone labels, action cue, base picture
+
+Owner approved the plan after the Unit 1 review.
+- Zone labels follow the target's gender (`genDem` sets `scene.zl` with `baseFor`): Unit 1 shows LÁ · aquela,
+  AÍ · essa, AQUI · esta (was always aquele / esse / este).
+- Panel: instruction questions show the action under the order: 🎯 Atire no alvo / 🚀 Voe até o alvo / 🚀 Voe até a
+  energia (en translated). Not in Chefe (hint 'none'), not while Ouvir hides the text. The choice of object stays
+  the player's.
+- *base* has its own drawing (kind `base`: dome on a platform with legs and lights); it was drawn as the station.
+  Other shared pictures (lua, cápsula, cometa, foguete, sonda) only appeared in gap questions, which now show pods.
+- New `tests/test_consistency.py` (also covers the earlier gap fixes); in run_all.
+- Not done: play-screen art in the painted style of the map (needs new pictures; plan separately).
+
 ## 2026-11-30 — L6: release — course picker, Configurações → Curso, backups per course
 
 - `js/direction.js`: `ESTELAR_PICK` (no `?lang`, no stored choice, no save in either direction) and `ESTELAR_SETDIR`

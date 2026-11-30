@@ -94,6 +94,13 @@ function drawObj(o,t){
       ctx.beginPath();ctx.arc(0,0,13,0,6.28);fillA(c,0.35*a);glow(c,2,a);
       ctx.rotate(o.ang*0.6);ctx.beginPath();for(let i=0;i<4;i++){const an=i*1.5708;ctx.moveTo(Math.cos(an)*13,Math.sin(an)*13);ctx.lineTo(Math.cos(an)*40,Math.sin(an)*40)}glow(c,2,a*0.8);
       ctx.beginPath();for(let i=0;i<4;i++){const an=i*1.5708+0.785;ctx.rect(Math.cos(an)*30-4,Math.sin(an)*30-4,8,8)}fillA(c,0.8*a);break;
+    case 'base':{ // landing base: dome on a platform with legs and landing lights (not the round station)
+      ctx.beginPath();ctx.arc(0,-2,24,Math.PI,0);ctx.closePath();fillA(c,0.16*a);glow(c,2.5,a);
+      ctx.beginPath();ctx.arc(0,-2,14,Math.PI,0);glow(c,1,a*0.5);
+      ctx.beginPath();ctx.rect(-44,-2,88,12);fillA(c,0.22*a);glow(c,2.2,a);
+      ctx.beginPath();ctx.moveTo(-34,10);ctx.lineTo(-42,28);ctx.moveTo(34,10);ctx.lineTo(42,28);ctx.moveTo(-48,28);ctx.lineTo(-36,28);ctx.moveTo(36,28);ctx.lineTo(48,28);glow(c,1.8,a*0.9);
+      const bl=0.5+0.5*Math.sin(t*4);ctx.beginPath();ctx.arc(-38,4,3,0,6.28);ctx.arc(38,4,3,0,6.28);fillA('#ffd93d',(0.4+0.6*bl)*a);
+      ctx.beginPath();ctx.moveTo(0,-26);ctx.lineTo(0,-38);glow(c,1.5,a);ctx.beginPath();ctx.arc(0,-40,3,0,6.28);fillA(c,a);break;}
     case 'box':case 'container':{
       const w=o.kind==='box'?28:42,h=o.kind==='box'?28:20;
       ctx.beginPath();ctx.rect(-w,-h,w*2,h*2);fillA(c,0.14*a);glow(c,2.5,a);

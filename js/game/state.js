@@ -48,7 +48,7 @@ function streamOrder(q){ // a new order: bubbles already on screen may now be ta
 function bounce(o){ // a bubble touched the ship by accident: it bounces off the shield, nothing is counted
   o.ghost=true;o.flash=0.2;o.x0+=o.x<G.player.x?-60:60;sfx('ping');
 }
-const BASER={bubble:42,ship:34,asteroid:34,station:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
+const BASER={bubble:42,ship:34,asteroid:34,station:44,base:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
 const HQ=()=>ST.quality!=='low';
 
 const hasVoice=()=>TTS.ok&&TTS.voices.length>0;
