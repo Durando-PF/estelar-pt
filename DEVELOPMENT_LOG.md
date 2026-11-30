@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-11-29 — Freeze when the voice ends: fixed (owner confirmed); state for the next agent
+
+**Result:** with the silent keep-alive (`queueHush`, commit 4ff1fe5) the owner's iPhone report showed no in-play
+freezes (~70 s of play with the voice on; old rate ~1 per 30 s), and the owner says "it's working fine now".
+Closed. Kept: `queueHush`, and the probe fields (bolhas / novas / 1ª imagem / voz / terminou / silêncio).
+`audioSession 'playback'` stays removed.
+
+**Small open item (not urgent):** one ~0.33 s freeze in every report ~2.3 s after a run starts (phase `arrive`,
+before play mode, no voice yet). Not looked into.
+
+**State for the next agent:** `main` = this commit; ALL PASS. Done today: Ouvir safety net (silence → text, touch
+hint, first-time line, Mostrar texto), este ↔ esse variant (E12), probe fields, keep-alive. Nothing half-done, no
+question to the owner open. Next on ROADMAP: **C1 — Estação prototype** (plan first, owner approves). Note for C1–C2:
+E12 now treats este / esse as interchangeable, so Estação should contrast este / esse vs aquele, not este vs esse.
+
 ## 2026-11-29 — Try 2: silent keep-alive after each spoken sentence (undo 'playback')
 
 **Evidence:** with the voice on, 9 in-play freezes (~0.32 s) in ~5 min, each as a spoken order ended. With
