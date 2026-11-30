@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-11-30 — test_perf fix on slower PCs; C1 plan drafted
+
+- **test_perf.py** failed every run on the owner's Windows PC (first local run from Claude Code): the page's
+  first frames after loading were ~120–130 ms, as slow as the test's own slow frame, so the test checked the wrong
+  frame. Now it clears `window.__perf.worst` right before each frame it makes. Test-only; no game code changed.
+  5/5 runs pass; full suite ALL PASS.
+- **C1 plan drafted:** `docs/plans/C1_ESTACAO_PLAN.md`. Waiting for the owner's OK and three answers (crewmate
+  name, round length, memory left alone in C1). Nothing built yet.
+
 ## 2026-11-30 — Project docs moved into the repo (work moves to Claude Code)
 
 **Why:** the owner wants to work in Claude Code from the repo, so every session should find the rules and lead

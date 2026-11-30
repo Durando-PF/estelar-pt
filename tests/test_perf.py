@@ -35,7 +35,9 @@ def main():
         page.goto(PAGE + "?perf")
         page.wait_for_function("window.__estelar !== undefined && window.__perf && window.__perf.frames > 30")
         c.ok(page.is_visible("text=Copiar") and page.is_visible("text=Zerar"), "with ?perf the overlay should show")
-        # a long game-script frame (the game loop runs inside the wrapped requestAnimationFrame)
+        # a long game-script frame (the game loop runs inside the wrapped requestAnimationFrame).
+        # Forget slow frames from page load first: on a slow PC they can be as long as the test frame.
+        page.evaluate("window.__perf.worst = []")
         page.evaluate("""() => new Promise(res => requestAnimationFrame(() => { const t = performance.now(); while (performance.now() - t < 140) {} res(); }))""")
         page.wait_for_timeout(300)
         w = page.evaluate("window.__perf.worst")
@@ -141,6 +143,7 @@ def main():
         c.ok(page.evaluate("navigator.audioSession.type") == "auto", "audio mode changed before any tap")
         page.mouse.click(640, 200)
         c.ok(page.evaluate("navigator.audioSession.type") == "auto", "the game should no longer change the audio mode")
+        page.evaluate("window.__perf.worst = []")  # only the frame below, not slow frames from page load
         page.evaluate("""() => new Promise(res => { const u = new SpeechSynthesisUtterance('oi');
           speechSynthesis.speak(u);
           u.dispatchEvent(new Event('start')); u.dispatchEvent(new Event('end'));
