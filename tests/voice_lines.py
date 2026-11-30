@@ -16,9 +16,11 @@ LINES_JS = r"""(minRuns) => {
   const pool = Object.keys(FORMS), gens = [];
   const gaps = typeof GAPS !== 'undefined' && GAPS;  // engine 'gaps' (English Shooter): makeQuestion uses genGap only
   for (const f of pool) { if (isObj(f)) continue;
-    if (gaps) {  // as makeQuestion: genScene for topics with a scene table (L5: dem / poss orders), else genGap
+    if (gaps) {  // as makeQuestion: genGap, and also genScene for topics with a scene table (L5: dem / poss orders)
       const T = CONTENT.TOPICS && FORMS[f] && CONTENT.TOPICS[FORMS[f].topic];
-      gens.push(T && T.scene && typeof genScene === 'function' ? () => genScene(f) : () => genGap(f)); continue; }
+      gens.push(() => genGap(f));
+      if (T && T.scene && typeof genScene === 'function') gens.push(() => genScene(f));
+      continue; }
     gens.push(() => genComp(f)); if (canInstr(f, pool)) gens.push(() => genInstr(f, pool)); }
   for (const f of Object.keys(OBJ)) gens.push(() => genObj(f));
   for (const g of gens) {
