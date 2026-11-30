@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-11-30 — Recorded voice: deep command-robot effect
+
+Owner asked for the voice to sound like a command robot. Six effect samples (light ship computer → military radio,
+then deeper variants); owner picked **"robo-2a-grave-timbre"**: same pitch and speed as Piper, light 30 Hz ring
+modulation + an 11 ms metallic comb (feedback 0.45), band 160–3400 Hz, soft saturation. Pitch-lowered variants were
+offered and not chosen (they soften the consonants that tell nessa / naquela apart). Now `tools/make_voice.py
+--effect comando` (the default; `none` = plain Piper; needs numpy + scipy); the voice name in `voice/index.js` is
+`pt_BR-faber-medium+comando`, so changing voice or effect re-records everything. All 1,445 lines re-recorded (~6 min),
+still 9.6 MB. Game code unchanged. Owner to check on the iPhone.
+
 ## 2026-11-30 — L2: interface text for direction en (Estelar: English)
 
 - `content/en.js` `ui`: the interface text, original → translation (game interface → English; English help →
