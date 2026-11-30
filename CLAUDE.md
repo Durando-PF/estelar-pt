@@ -55,7 +55,8 @@ saves; protect the owner's progress and keep the save rules (hard constraint 6).
 
 The game is published with GitHub Pages from `Durando-PF/estelar-pt` (branch `main`, root) at
 **https://patrickcharlesflynn.com/estelar-pt/**. Anything pushed to `main` goes live within
-a minute, so run the tests before pushing. The personal website (`Durando-PF/Durando-PF.github.io`)
+a minute, so run the tests before pushing. Pages lets browsers reuse files for 10 minutes; `js/fresh.js` reloads an open
+game once when index.html or one of its scripts / styles changed, so phones get a push right away. The personal website (`Durando-PF/Durando-PF.github.io`)
 links to it from its Game tab (`game.html`). Players' progress lives in their browser's
 localStorage for this address; the save-compatibility rules above protect it.
 
@@ -86,6 +87,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `js/hub.js` | hub markup (pure): places, Jogar, Painel / Configurações icons, landscape drawings `ART` → `window.EstelarHub`; index.html wires the clicks |
 | `js/memory.js` | spaced repetition: `review` (interval rules; hinted right answers don't count), `known` (the one "known" rule), `factor` (how often an item appears), `seed` → `window.EstelarMemory` |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
+| `js/fresh.js` | after a push: once the page has loaded, asks the server (conditional requests) whether index.html or any same-site `<script>` / stylesheet changed and reloads once (never during a run, never from disk, at most once a minute) → `window.EstelarFresh`. Load it last; new script tags are covered automatically |
 | `js/perf.js` | stutter probe (dev tool): does nothing unless the address has `?perf` or the hidden switch is on (5 taps on the Configurações title; for the Home Screen app); then times frames and shows the worst ones, the last taps and JavaScript errors (Copiar = text report) → `window.__perf` |
 | `voice/` | recorded voice (generated, don't edit): `<hash>.mp3` per spoken line, `index.js` (`window.ESTELAR_VOICE`: which lines have one), `lines.tsv` (hash → text, for people). Made by `tools/make_voice.py` (free offline Piper voice `pt_BR-faber-medium`); **after adding or changing content, run it** (`test_voice.py` fails until you do) |
 | `art/` | picture art (WebP): `art/hub/` (places, pedestals, logo, icons, hangar), `art/map/` (step nodes, planets, ship). Named from the content files (`img`); a missing picture falls back to the vector drawing |
@@ -133,6 +135,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_objects.py` — cargo units: bubble stream, destroy → write, grading, keyboard/controller/touch writing.
 - `test_memory.py` — spaced repetition rules (fake clock), hinted answers don't count, "known" = one real review, Dominado toast follows memory, item frequency, Revisão de hoje, dashboard.
 - `test_hub.py` — hub (H3a): home screen, places from data in order, Estação "em breve" starts nothing, each place opens only its game's map, Início / Esc / B back, Painel and Configurações, one-tap Jogar names the game, runs return to their game's map, step cards name their game, a new place in the data shows, keyboard / controller / touch, iPhone fit, animations off in Leves and reduced motion, v4 saves untouched.
+- `test_fresh.py` — fresh files after a push: nothing from disk; over http (fake host) covers index.html + own scripts / styles (not fonts), no reload when nothing changed, one reload when a file changed, not twice a minute, never during a run.
 - `test_voice.py` — every line the game can say has a recording (`tests/voice_lines.py` lists them from the real generators), recordings play (comp halves with a pause), fall back to the device voice (no recording, failed file, device voice chosen), stop, and the Voz menu offers Gravada first.
 - `test_listen.py` — Ouvir can't get you stuck: a voice that never starts shows the text with a note, the run's first tap speaks or primes speech, touch / keyboard / controller hints, the first-time line, Mostrar texto (button, T, LB) counts like a hint; este ↔ esse is a `variant` (right for the run, no memory change), aquele still wrong.
 - `test_art.py` — every picture named in the content / code exists and loads; missing pictures fall back to the vector drawing or text; node pictures leave the step hit boxes unchanged; Leves turns off the glows.

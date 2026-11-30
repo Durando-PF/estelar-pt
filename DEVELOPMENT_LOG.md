@@ -16,6 +16,17 @@ Newest first.
   "seguir o dedo", which also fails 1 run in 3 on the last commit without these changes (timing; not L2).
 - Not translated yet: the pt grammar legend in Prática livre and its "Por quê?" explanations (L4), voice warnings (L3).
 
+## 2026-11-30 — Fresh files after a push (`js/fresh.js`)
+
+Owner's phone kept showing the old game (no "Gravada" voice) right after the recorded-voice push: GitHub Pages sends
+`Cache-Control: max-age=600`, so browsers reuse each file for up to 10 minutes, and a phone could even mix old and
+new files. Now `js/fresh.js` (loaded last) runs ~0.3 s after load: for index.html and every same-site script /
+stylesheet it compares the cached copy's ETag (`fetch` `force-cache`) with the server's (`no-cache`, a conditional
+request: tiny 304 when unchanged, and it refreshes the cache). Any change → `location.reload()` once. Never during a
+run (`G.state === 'play'`; the next start is fresh anyway), never from disk, at most once a minute (sessionStorage).
+No version number to bump; new `<script>` tags are covered automatically. Browsers that ignore fetch cache modes
+just never reload (same as before). Test: `test_fresh.py`. Not yet seen on the owner's iPhone.
+
 ## 2026-11-30 — L0 + L1: two directions (Estelar: English), plumbing only
 
 Owner: wants a mode for Portuguese speakers learning English too, before Estação. Decisions: US English, same
