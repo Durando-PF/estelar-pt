@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-11-30 — Fix: a mouse click on an off-centre map step could be lost
+
+- **Bug:** pressing a step focuses it before the click lands; the focus handler (`moveShip`) scrolled the map to
+  centre that step, and when the scroll was instant the mouse-up landed on a different node, so nothing opened.
+  `test_hub.py` section 3 failed every run on the owner's PC (also on the code before the art pass).
+- **Fix:** a pointer press on a step sets `mapPress`; focus from that press moves the ship but doesn't scroll the
+  map (`moveShip(id, instant, noScroll)`). Keyboard / controller focus still scrolls the map to the step.
+- Full suite ALL PASS; `test_hub.py` 3/3 runs pass.
+
 ## 2026-11-30 — V1 art pass: hub and map use picture art
 
 **Why:** the owner supplied painted sprite sheets (hub, map, nodes, planets, panels). A small pass now, layout
@@ -22,7 +31,7 @@ unchanged, so H2 (free-planet map) can reuse the pictures. No save change, no ga
 - New `tests/test_art.py`: every referenced picture exists and loads; fallbacks; hit boxes; Leves.
 
 **Known issue (pre-existing, not from this pass):** `test_hub.py` section 3 failed on the unchanged code too
-(a lost map click); fixed in the following commit.
+(a lost map click); fixed in the next entry.
 
 ## 2026-11-30 — test_perf fix on slower PCs; C1 plan drafted
 

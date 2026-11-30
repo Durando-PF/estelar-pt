@@ -2092,7 +2092,7 @@ function renderTrail(){
   const path=$('#path');path.style.width=W+'px';
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
   mapLayout=L;moveShip(cur?cur.id:null,true);
-  $$('#path [data-step]').forEach(b=>{b.onclick=()=>{if(!mapDragged)openStep(STEP[b.dataset.step])};b.addEventListener('focus',()=>moveShip(b.dataset.step))});
+  $$('#path [data-step]').forEach(b=>{b.onclick=()=>{if(!mapDragged)openStep(STEP[b.dataset.step])};b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip(b.dataset.step,false,mapPress))});
   $$('#path [data-unit]').forEach(el=>{el.onclick=()=>{if(!mapDragged)openUnit(el.dataset.unit)}});
   $('#ship').onclick=()=>{if(!mapDragged&&shipAt)openStep(STEP[shipAt])};
 }
@@ -2100,6 +2100,9 @@ function renderTrail(){
 function openUnit(id){const u=UNITS.find(x=>x.id===id);if(u)openStep(u.steps.find(st=>!stepDone(st))||u.steps[0])}
 let shipAt=null; // the step the ship marker sits on (tapping the ship opens it)
 let mapLayout=null,mapDragged=false;
+// a mouse / finger press on a step focuses it before the click lands: the map must not scroll under the pointer then
+// (an instant scroll moved another node under it and the click was lost); keyboard / controller focus still scrolls
+let mapPress=false;addEventListener('pointerup',()=>setTimeout(()=>{mapPress=false},0),true);addEventListener('pointercancel',()=>{mapPress=false},true);
 // Touch tap tolerance on the map: a short touch tap within 24 px of a step circle opens that step (resolved from the
 // finger's position against the buttons' on-screen boxes), and the button's own click is then ignored so a step never
 // opens twice. Swipes (> 10 px) and long presses don't count; controls outside the map keep their normal behaviour;
@@ -2132,11 +2135,12 @@ document.addEventListener('click',e=>{const g=mapGhost;if(!g)return;mapGhost=nul
   if(now()<g.until&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<=12){e.stopPropagation();e.preventDefault()}},true);
 const REDUCED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
 // the ship flies to the focused step and the map follows it
-function moveShip(id,instant){
+function moveShip(id,instant,noScroll){
   const N=id&&mapLayout&&mapLayout.nodes[id],sh=$('#ship');if(!N||!sh)return;shipAt=id;
   if(instant)sh.style.transition='none';
   sh.style.left=(N.x-26)+'px';sh.style.top=(N.y-(STEP[id].boss?36:32)-62)+'px';
   if(instant){sh.offsetWidth;sh.style.transition=''}
+  if(noScroll)return;
   const m=$('#map');m.scrollTo({left:Math.max(0,N.x-m.clientWidth/2),behavior:instant||ST.quality==='low'||REDUCED()?'auto':'smooth'});
 }
 (()=>{ // mouse: wheel scrolls sideways, drag pans (touch scrolls natively)
