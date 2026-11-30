@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-11-30 — Recorded voice: female AI voices (Kokoro Dora + Heart)
+
+Owner didn't like the robot voices and asked for an AI female voice in both languages. Piper has no Brazilian female
+voice, so samples came from **Kokoro** (free, offline, `kokoro-onnx`; model files from its GitHub releases): Dora (the
+one pt-BR female) and Heart / Bella / Nova (US), each plain and with a light "AI" shimmer. Owner picked **Dora + Heart,
+with the shimmer**. `tools/make_voice.py` now has `--engine kokoro` (default; `--models <folder>` with
+kokoro-v1.0.onnx + voices-v1.0.bin) and effect `ia` (default: slow 8 ms chorus 35 %, faint 5.5 ms comb 20 %, low cut
+110 Hz); Piper and `comando` stay available. Kokoro speed 0.95 (as in the samples; Velocidade da fala applies on top).
+Both languages re-recorded from a clean copy of e74c6b2 (about 85 min on the CPU, English in parallel), then moved onto
+51c7979 (171 Portuguese lines it no longer says removed): 1,274 pt lines (8.3 MB), 740 en (3.8 MB). Game code unchanged.
+
 ## 2026-11-30 — Shooter consistency, part 2: zone labels, action cue, base picture
 
 Owner approved the plan after the Unit 1 review.
