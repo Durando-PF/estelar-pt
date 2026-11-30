@@ -45,6 +45,11 @@ def main():
         page.click("[data-place=carga]")
         n_obj = page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'objects').length")
         c.ok(not page.locator("#s-trail #playbtn").count(), "the trail should have no Jogar (H2 slice 2: the glowing step is next; Jogar is on the hub)")
+        # the map focuses its suggested step a moment after it opens (setTimeout in showScreen): wait for it, don't race it
+        try:
+            page.wait_for_function("document.activeElement && document.activeElement.dataset.step", timeout=2000)
+        except Exception:
+            pass
         c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "u0-aprender-1",
              "the suggested step (Unidade 0) is not focused on the trail")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u0" and page.locator("#path .node").count() == 7, "the Carga trail should open on Unidade 0")
