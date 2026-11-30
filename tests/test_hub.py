@@ -14,7 +14,12 @@ KEY = "estelar_pt_v1"
 E = "window.__estelar"
 SPEEDUP = "(() => { const st = window.__estelar.ST; st.adv = 'auto'; st.gs = 3; st.readFull = 0; })()"
 # units drawn on the open map, by game
-MAP_GAMES = f"[...new Set([...document.querySelectorAll('#path .unit-hit')].map(e => {E}.UNITS.find(u => u.id === e.dataset.unit).game))]"
+# H2: one unit at a time; walk the open game's units and collect the games of every step shown
+MAP_GAMES = f"""(() => {{ const E = {E}, g = new Set(); E.showUnit(E.UNITS.find(u => u.id === E.mapUnit).id);
+  while (E.stepUnit(-1)); do {{ document.querySelectorAll('#path [data-step]').forEach(b => g.add(E.STEP[b.dataset.step].unit.game)); }} while (E.stepUnit(1));
+  return [...g]; }})()"""
+MAP_STEPS = f"""(() => {{ const E = {E}; let n = 0; while (E.stepUnit(-1));
+  do {{ n += document.querySelectorAll('#path [data-step]').length; }} while (E.stepUnit(1)); return n; }})()"""
 
 
 def main():
@@ -40,7 +45,7 @@ def main():
         page.click("[data-place=atirador]")
         c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"Atirador's map shows other games: {page.evaluate(MAP_GAMES)}")
         c.ok("ATIRADOR" in page.inner_text("#mapname"), f"the map header does not name the game: {page.inner_text('#mapname')}")
-        c.ok(page.locator("#path [data-step]").count() == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').length"),
+        c.ok(page.evaluate(MAP_STEPS) == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').length"),
              "Atirador's map should show every grammar step")
         # Início goes back; Escape on the map does too
         page.click("#homebtn")
@@ -108,7 +113,7 @@ def main():
             p = page.evaluate(f"window.ESTELAR_CONTENT.hub.PLACES.find(p => p.id === '{place}')")
             page.click("#homebtn") if page.is_visible("#s-trail") else None
             page.click(f"[data-place={place}]")
-            page.evaluate(f"(() => {{ const m = document.getElementById('map'), b = document.querySelector('#path [data-step=\"{step}\"]'); m.scrollLeft = Math.max(0, b.offsetLeft - 300); }})()")
+            page.evaluate(f"window.__estelar.showUnit(window.__estelar.STEP['{step}'].unit.id)")
             page.click(f"#path [data-step={step}]")
             g = page.inner_text("#sc-game")
             c.ok(page.is_visible("#s-step") and p["name"] in g and p["rule"] in g and p["icon"] in g, f"the {step} card does not name its game: {g}")

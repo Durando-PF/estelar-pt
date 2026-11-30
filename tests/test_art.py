@@ -40,14 +40,19 @@ def main():
         c.ok(page.is_visible("[data-place=atirador] svg"), "a missing hub picture should show the vector drawing")
         c.ok("ESTELAR" in page.inner_text(".hub-logo"), "a missing logo should show the title text")
 
-        # 4. The map draws node, planet, ship and sector pictures, all loaded.
+        # 4. The trail draws node, planet and ship pictures, all loaded.
         page.evaluate(f"{E}.openMap('shooter')")
-        page.wait_for_function("[...document.querySelectorAll('#path img')].every(i => i.complete)")
-        bad = page.evaluate("[...document.querySelectorAll('#path img')].filter(i => !i.naturalWidth).map(i => i.getAttribute('src'))")
+        page.wait_for_function("[...document.querySelectorAll('#path img, #upic img')].every(i => i.complete)")
+        bad = page.evaluate("[...document.querySelectorAll('#path img, #upic img')].filter(i => !i.naturalWidth).map(i => i.getAttribute('src'))")
         c.ok(not bad, f"map pictures failed to load: {bad}")
         n = page.evaluate("document.querySelectorAll('#path [data-step]').length")
         c.ok(page.locator("#path [data-step] .dot.pic").count() == n, "every step should show its node picture")
-        c.ok(page.locator("#path svg image").count() > 5, "planets and sector backgrounds should be pictures")
+        c.ok(page.is_visible("#upic img") and not page.is_visible("#upic svg"), "the unit card should show its planet picture (H2)")
+        # a missing planet picture shows the vector planet
+        page.evaluate("document.querySelector('#upic img').src = 'art/map/nao_existe.webp'")
+        page.wait_for_selector("#upic .u-art.noimg", timeout=3000)
+        c.ok(page.is_visible("#upic svg"), "a missing planet picture should show the vector planet")
+        page.evaluate(f"(() => {{ {E}.showScreen('hub'); {E}.openMap('shooter'); }})()")
         c.ok(page.is_visible("#ship img"), "the ship should be a picture")
 
         # 5. Node pictures leave the step buttons' hit boxes as they were (pictures ignore the pointer).

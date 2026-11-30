@@ -42,12 +42,15 @@ each built around one way of using language. Details: GAME_DESIGN.md. Coverage: 
 This replaces the trail-of-locked-units direction (A) and the old minigame list (C Navigation, D Comms,
 E Cargo run, F Battle replay).
 
-## Order (updated 2026-11-29)
+## Order (updated 2026-11-30)
 
-**M2 → H1 → M3 (audit fixes) → H3a (choose your game) → C1 (Estação prototype) → H2 (map, per game) →
+**M2 → H1 → M3 (audit fixes) → H3a (choose your game) → V1 (art pass) → H2 (unit screen) → C1 (Estação prototype) →
 H3b (Estação on the hub) → H4 (streamline) → S (shooter content) → C2–C7 (Estação rungs) → R → T → AL**,
 then B (Shooter+).
 
+- H2 moved ahead of C1 and changed shape (owner, 2026-11-30, from a mockup): instead of a free-planet map, one
+  unit at a time with its steps going down the screen and a progress panel at the side. Plan:
+  `docs/plans/H2_UNIT_SCREEN_PLAN.md`. H4 still comes after C1.
 - H3a moved ahead of C1 (owner, 2026-11-29): in play-testing, the mixed trail made it unclear which game a
   step starts (Atirador and Carga side by side, nothing saying which is which). C1 also needs a door into the
   game. This reverses the 2026-11-28 "C1 before H2–H4" order for this one thin slice only; H2 and H4 still
@@ -140,7 +143,7 @@ sentence after each spoken one (`queueHush`); owner confirmed. Small open item: 
 (Checked on the iPhone, not needed: the status bar doesn't cover the portrait header. The empty space
 around the portrait map is left for H2.)
 
-## H — Hub + free-planet map (4 slices)
+## H — Hub + unit screen (4 slices)
 
 No save-format change is expected in H1–H4: locks, the recommendation and the layout are all derived from
 data that is already saved (`trail.steps`, `forms`, memory, the log). If a slice turns out to need a saved
@@ -168,8 +171,17 @@ Jogar starts a sensible step for a new player, a player with due reviews and a m
 Picture art from the owner's sprite sheets on the hub and the current map (`art/`), layout and saves unchanged;
 vector drawings kept as fallbacks. H2 reuses the planets, node pedestals, ship and sector washes.
 
-### H2 — Free-planet map ⏳ (after C1; one map per game)
-Rework A4's layout, keep its art.
+### H2 — Unit screen ⏳ (slice 1 ✅ 2026-11-30; slice 2 next; before C1) — plan: `docs/plans/H2_UNIT_SCREEN_PLAN.md`
+Replaces the free-planet map idea below (owner's mockup, 2026-11-30). The hub stays as it is; each game's
+trail shows **one unit at a time**: unit header (planet, title, level, stars, progress bar, ‹ › to change
+unit), steps going down the screen (✓ and stars on played steps, the next one glows, the ship beside it),
+a "Próxima" card for the next unit (never a lock). Slice 2: a progress panel (rank, XP, stars, Revisão de
+hoje) in landscape. Slice 3 (optional): "Unidade completa!" and a mascot. No shop, gems, energy or chests.
+No save change. Keyboard, controller, touch (swipe changes unit); Leves / reduced motion; iPhone fit.
+Acceptance: in the plan.
+
+Old H2 idea (dropped 2026-11-30, kept for the record):
+- Rework A4's layout, keep its art.
 - No lane, no beacons on a path. Planets placed by level: A1 close to home, A2 further, B1 at the frontier
   (the existing sector looks mark the bands). Each planet shows its name, level badge and total stars.
   Each game has its own map (H3a): Carga's stations are no longer mixed in with the grammar planets.

@@ -1,4 +1,4 @@
-"""Trail tests (milestones A, H1, H3a): each game's map (opened from the hub), step runs, stars, XP, rank, everything open, the recommendation
+"""Trail tests (milestones A, H1, H3a, H2): each game's trail, one unit at a time (opened from the hub), step runs, stars, XP, rank, everything open, the recommendation
 (Jogar), step settings, keyboard and gamepad navigation, export / import, v4 saves kept intact."""
 import json
 import pathlib
@@ -25,6 +25,12 @@ PLAY_STEP = """async (maxQ) => {
   return {state: E.G.state, qs: seen.map(q => ({type: q.type, hint: q.hint, n: q.scene.objs.length}))};
 }"""
 
+# H2: the trail shows one unit at a time; walk every unit of the open game (‹ › / stepUnit) and collect what each shows
+WALK = """(sel) => { const E = window.__estelar, out = [];
+  E.showUnit(E.UNITS.find(u => u.game === E.mapGame).id);
+  do { out.push(...[...document.querySelectorAll(sel)].map(b => b.dataset.step)); } while (E.stepUnit(1));
+  return out; }"""
+
 SPEEDUP = "(() => { const st = window.__estelar.ST; st.adv = 'auto'; st.gs = 3; st.readFull = 0; })()"
 
 
@@ -38,20 +44,26 @@ def main():
         c.ok(page.is_visible("#s-hub") and not page.is_visible("#s-trail"), "the hub is not the home screen")
         page.click("[data-place=carga]")
         n_obj = page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'objects').length")
-        c.ok(page.locator("#path .node").count() == n_obj, "the Carga map should show every Carga step and nothing else")
-        c.ok(page.locator("#path .node.lock").count() == 0 and page.locator("#fog").count() == 0 and "🔒" not in page.inner_text("#path"),
-             "a new player sees locked steps or fog")
-        c.ok("bloqueado" not in page.inner_text("#path"), "a step is labelled bloqueado")
         c.ok(page.is_visible("#playbtn") and "Unidade 0 · Aprender" in page.inner_text("#playbtn"), "Jogar does not show the suggested step")
         c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "u0-aprender-1",
              "the suggested step (Unidade 0) is not focused on the trail")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u0" and page.locator("#path .node").count() == 7, "the Carga trail should open on Unidade 0")
+        c.ok(page.locator("#path .node.lock").count() == 0 and page.locator("#fog").count() == 0 and "🔒" not in page.inner_text("#s-trail"),
+             "a new player sees locked steps or fog")
+        c.ok("bloqueado" not in page.inner_text("#s-trail"), "a step is labelled bloqueado")
+        walked = page.evaluate(WALK, "#path [data-step]")
+        c.ok(sorted(walked) == sorted(page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'objects').map(s => s.id)")),
+             f"the Carga trail's units should hold every Carga step and nothing else: {len(walked)} vs {n_obj}")
         c.ok("Cadete" in page.inner_text("#rankname"), "rank not shown")
         tops = page.evaluate("[...document.querySelectorAll('.thead > *')].map(e => e.getBoundingClientRect().bottom)")
         c.ok(max(tops) < 110, f"trail header wraps onto a second row on desktop: {tops}")
         page.click("#homebtn")
         page.click("[data-place=atirador]")
-        c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').length"),
-             "the Atirador map should show every grammar step and nothing else")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u1", "a new player's Atirador trail should open on Unidade 1")
+        walked = page.evaluate(WALK, "#path [data-step]")
+        c.ok(sorted(walked) == sorted(page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').map(s => s.id)")),
+             "the Atirador trail's units should hold every grammar step and nothing else")
+        page.evaluate(f"{E}.showUnit('u1')")
         tops = page.evaluate("[...document.querySelectorAll('.thead > *')].map(e => e.getBoundingClientRect().bottom)")
         c.ok(max(tops) < 110, f"Atirador's map header wraps onto a second row on desktop: {tops}")
         settings_before = page.evaluate(f"JSON.stringify({E}.save.settings)")
@@ -142,7 +154,7 @@ def main():
         c.ok(r["ranks"] == ["Cadete", "Cadete", "Aspirante", "Piloto", "Comandante", "Comandante"], f"ranks wrong: {r['ranks']}")
         # any step can be started straight away, even a late boss; the summary then offers the next step on the path
         page.evaluate(SPEEDUP)
-        page.evaluate(f"{E}.openMap('shooter')")
+        page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u8')")
         page.click("[data-step=u8-chefe]")
         c.ok(page.is_visible("#s-step") and "Unidade 8 · Chefe" in page.inner_text("#sc-title"), "a late boss cannot be opened")
         page.evaluate(f"{E}.startRun('step', 'u4-chefe')")
@@ -167,13 +179,14 @@ def main():
         page.wait_for_timeout(700)
         sh = page.evaluate("""(() => { const s = document.getElementById('ship').getBoundingClientRect(), n = document.activeElement.getBoundingClientRect(),
           m = document.getElementById('map').getBoundingClientRect();
-          return {near: Math.abs((s.left + s.right) / 2 - (n.left + n.right) / 2) < 6 && s.bottom <= n.top + 12, inView: n.left >= m.left && n.right <= m.right}; })()""")
+          return {near: Math.abs((s.top + s.bottom) / 2 - (n.top + 32)) < 30 && Math.abs((s.left + s.right) / 2 - (n.left + n.right) / 2) < 120,
+                  inView: n.top >= m.top && n.top + 64 <= m.bottom}; })()""")
         c.ok(sh["near"] and sh["inView"], f"ship does not follow the focused step: {sh}")
-        x0 = page.evaluate("document.getElementById('map').scrollLeft")
-        page.mouse.move(640, 400)
-        page.mouse.wheel(0, 600)
-        page.wait_for_timeout(200)
-        c.ok(page.evaluate("document.getElementById('map').scrollLeft") > x0 + 100, "the mouse wheel does not scroll the map sideways")
+        y0 = page.evaluate("document.getElementById('map').scrollTop")
+        page.mouse.move(800, 400)
+        page.mouse.wheel(0, 300)
+        page.wait_for_timeout(300)
+        c.ok(page.evaluate("document.getElementById('map').scrollTop") > y0 + 100, "the mouse wheel does not scroll the steps")
         c.ok(page.locator("#fog").count() == 0, "the hex fog is still drawn")
         page.keyboard.press("ArrowUp")
         page.keyboard.press("Enter")
@@ -204,6 +217,81 @@ def main():
         page.wait_for_function("document.activeElement && document.activeElement.id === 'sc-go'")
         tap(0)
         c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u0-aprender-1", "controller cannot start a step")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 4b. The unit screen (H2): one unit at a time; ‹ › / ← → / PageUp PageDown / LB RB / a sideways swipe / Próxima change
+    #     unit; disabled at the ends; the card shows stars and progress; a vertical scroll never changes unit.
+    with game_page() as (page, errors):
+        E = "window.__estelar"
+        page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['c2-aprender-1'], 10, 10); E.completeStep(E.STEP['c2-aprender-2'], 6, 10); }})()")
+        page.evaluate(f"{E}.openMap('objects')")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2", "the trail should open on the unit played most recently (the recommendation)")
+        page.evaluate(f"{E}.showUnit('u0')")
+        page.wait_for_function("document.activeElement && document.activeElement.dataset.step === 'u0-aprender-1'")
+        c.ok(page.evaluate("document.getElementById('uprev').disabled") and not page.evaluate("document.getElementById('unext').disabled"),
+             "‹ should be off on the first unit, › on")
+        c.ok("PRÓXIMA" in page.inner_text("#nextunit") and "Carga 2".upper() in page.inner_text("#nextunit").upper(), "Próxima should name the next unit")
+        page.keyboard.press("ArrowRight")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2" and page.evaluate("document.activeElement.dataset.step") == "c2-aprender-3",
+             f"ArrowRight should show the next unit with its next step focused: {page.evaluate(f'{E}.mapUnit')}")
+        c.ok(page.locator("#path .node.done").count() == 2 and page.locator("#path .node.done .ok").count() == 2, "played steps need ✓")
+        c.ok(page.inner_text("#ustars").replace(" ", "") == "★" + str(page.evaluate(f"{E}.starsOf({E}.STEP['c2-aprender-1']) + {E}.starsOf({E}.STEP['c2-aprender-2'])")) + "/" + str(8 * 3),
+             f"unit stars wrong: {page.inner_text('#ustars')}")
+        c.ok(page.evaluate("document.getElementById('ubar').style.width") == "25%", f"progress bar should be 2 of 8 steps: {page.evaluate('document.getElementById(\'ubar\').style.width')}")
+        page.keyboard.press("ArrowLeft")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u0", "ArrowLeft should go back a unit")
+        page.keyboard.press("ArrowLeft")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u0", "ArrowLeft on the first unit should stay")
+        page.keyboard.press("PageDown"); page.keyboard.press("PageDown")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c3" and page.evaluate("document.getElementById('unext').disabled")
+             and page.is_hidden("#nextunit"), "PageDown should reach the last unit; › and Próxima off there")
+        page.click("#uprev")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2", "‹ should go back a unit")
+        page.click("#nextunit")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c3", "Próxima should show the next unit")
+        # the unit's picture opens its next step; a step card's Voltar returns to the same unit
+        page.click("#upic")
+        c.ok(page.is_visible("#s-step") and "Carga 3" in page.inner_text("#sc-title"), "the unit picture should open the unit's next step")
+        page.keyboard.press("Escape")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c3", "back from a step card should keep the unit")
+        # controller: RB / LB and D-pad ← → change unit; D-pad ↓ still walks the steps
+        page.evaluate("""(() => { window.__pad = {b: new Array(17).fill(false)};
+          navigator.getGamepads = () => [{connected: true, axes: [0, 0], buttons: window.__pad.b.map(p => ({pressed: p}))}]; })()""")
+        def tap(i):
+            page.evaluate(f"window.__pad.b[{i}] = true"); page.wait_for_timeout(120)
+            page.evaluate(f"window.__pad.b[{i}] = false"); page.wait_for_timeout(450)
+        tap(4)
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2", "LB should go back a unit")
+        tap(5)
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c3", "RB should go forward a unit")
+        tap(14)
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2", "D-pad left should go back a unit")
+        first = page.evaluate("document.activeElement.dataset.step")
+        tap(13)
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2" and page.evaluate("document.activeElement.dataset.step") != first,
+             "D-pad down should walk the steps, not change unit")
+        # touch: a sideways swipe changes unit; a vertical one doesn't
+        def swipe(dx, dy):
+            page.evaluate(f"""(() => {{ const el = document.getElementById('tbody'), r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+              el.dispatchEvent(new PointerEvent('pointerdown', {{pointerType: 'touch', pointerId: 7, clientX: x, clientY: y, bubbles: true}}));
+              el.dispatchEvent(new PointerEvent('pointerup', {{pointerType: 'touch', pointerId: 7, clientX: x + {dx}, clientY: y + {dy}, bubbles: true}})); }})()""")
+        swipe(-120, 10)
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c3", "a swipe left should show the next unit")
+        swipe(120, -10)
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2", "a swipe right should show the previous unit")
+        swipe(30, 200)
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c2", "a vertical swipe should not change unit")
+        # a run returns to its own unit; the hub opens a game on its recommended unit
+        page.evaluate(SPEEDUP)
+        page.evaluate(f"{E}.startRun('step', 'c3-praticar')"); page.evaluate(f"{E}.quitRun()")
+        page.evaluate(f"{E}.openMap('objects')")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "c3", "after a run the trail should show that run's unit")
+        page.evaluate(f"{E}.showScreen('hub')"); page.click("[data-place=carga]")
+        c.ok(page.evaluate(f"{E}.mapUnit") == page.evaluate(f"{E}.recommend('objects').step.unit.id"),
+             "the hub should open a game on its recommended unit")
+        # Leves: no slide between units
+        page.evaluate(f"(() => {{ {E}.ST.quality = 'low'; {E}.stepUnit(1); }})()")
+        c.ok(page.evaluate("getComputedStyle(document.getElementById('path')).animationName") == "none", "Leves should turn off the unit slide")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 5. Export -> import round trip; bad files are refused; old-format files are upgraded.
@@ -299,8 +387,8 @@ def main():
     with game_page() as (page, errors):
         E = "window.__estelar"
         def centre(sel):
-            return page.evaluate(f"""(() => {{ const el = document.querySelector('{sel}'), m = document.getElementById('map');
-              m.scrollLeft = Math.max(0, el.offsetLeft - m.clientWidth / 2); const r = el.getBoundingClientRect();
+            return page.evaluate(f"""(() => {{ const el = document.querySelector('{sel}');
+              const r = el.getBoundingClientRect();
               return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()""")
         def opened():
             page.wait_for_timeout(150)
@@ -308,26 +396,27 @@ def main():
         def back():
             page.evaluate(f"{E}.openMap('objects')"); page.wait_for_timeout(100)
         back()
-        pt = centre('.unit-hit[data-unit="u0"]'); page.mouse.click(pt["x"], pt["y"])
+        pt = centre('#upic'); page.mouse.click(pt["x"], pt["y"])
         c.ok(opened() and "Aprender" in opened() and page.evaluate("document.getElementById('sc-title').textContent.startsWith(window.__estelar.STEP['u0-aprender-1'].unit.title)"),
              f"clicking the Carga perdida satellite should open its first step: {opened()}")
         back()
         page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['u0-aprender-1'], 9, 10); E.completeStep(E.STEP['u0-aprender-2'], 9, 10); }})()")
         back()
-        pt = centre('.unit-h[data-unit="u0"]'); page.mouse.click(pt["x"], pt["y"])
+        pt = centre('#upic'); page.mouse.click(pt["x"], pt["y"])
         want = page.evaluate(f"{E}.STEP['u0-aprender-3'].name")
         c.ok(opened() and opened().endswith(want) and page.evaluate("window.__estelar.G.state") != "play",
-             f"clicking the label card should open the unit's next unplayed step ({want}) without starting it: {opened()}")
+             f"clicking the unit picture should open the unit's next unplayed step ({want}) without starting it: {opened()}")
         back()
-        pt = centre('.unit-hit[data-unit="c2"]'); page.mouse.click(pt["x"], pt["y"])
+        page.evaluate(f"{E}.showUnit('c2')"); pt = centre('#upic'); page.mouse.click(pt["x"], pt["y"])
         c.ok(opened() and "Carga 2" in opened(), f"the Carga 2 picture should open a Carga 2 step: {opened()}")
         back()
         ship = page.evaluate(f"(() => {{ const r = document.getElementById('ship').getBoundingClientRect(); return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()")
         page.mouse.click(ship["x"], ship["y"])
         c.ok(opened() is not None, "clicking the ship marker should open the step it sits on")
         back()
-        covered = page.evaluate("""(() => { const m = document.getElementById('map'), out = [];
-          for (const b of document.querySelectorAll('#path [data-step]')) { m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2);
+        covered = page.evaluate("""(() => { const out = [];
+          const m = document.getElementById('map');
+          for (const b of document.querySelectorAll('#path [data-step]')) { m.scrollTop = Math.max(0, document.getElementById('path').offsetTop + b.offsetTop + b.offsetHeight / 2 - m.clientHeight / 2);
             const r = b.getBoundingClientRect(), el = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.3);
             if (!el || !b.contains(el)) out.push(b.dataset.step); }
           return out; })()""")
@@ -452,11 +541,11 @@ def main():
         before = json.loads(v4)
         page.evaluate(f"{E}.showScreen('hub')")
         page.evaluate(f"{E}.openMap('objects')")
-        done = page.evaluate("document.querySelectorAll('#path .node.done').length")
+        done = len(page.evaluate(WALK, "#path .node.done"))
         page.evaluate(f"{E}.recommend()")
         page.evaluate(f"{E}.showScreen('levels')")
         page.evaluate(f"{E}.openMap('shooter')")
-        done += page.evaluate("document.querySelectorAll('#path .node.done').length")
+        done += len(page.evaluate(WALK, "#path .node.done"))
         after = page.evaluate(f"{E}.save")
         c.ok(after["trail"] == before["trail"], "trail stars changed")
         c.ok(after["player"] == before["player"], "XP changed")

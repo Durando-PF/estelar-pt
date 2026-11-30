@@ -54,16 +54,17 @@ def main():
             # a game's map (Carga: a new player's next step is there) fits the narrow screen
             page.tap("[data-place=carga]")
             c.ok(page.is_visible("#s-trail"), f"{name} portrait: tapping Carga did not open its map")
-            # the space map scrolls sideways inside its own frame: the frame fits the screen, the current
-            # step is fully in view, and no step is cut off at the top or bottom
+            # H2: one unit at a time; the steps scroll up and down inside their own frame: the frame and the unit
+            # card fit the screen, the current step is fully in view, and no step is cut off at the sides
             fit = page.evaluate("""(() => { const b = document.getElementById('box').getBoundingClientRect(), m = document.getElementById('map').getBoundingClientRect();
               const cur = document.querySelector('.node.cur').getBoundingClientRect();
-              const cut = [...document.querySelectorAll('.node')].filter(n => { const r = n.getBoundingClientRect(); return r.top < m.top - 1 || r.bottom > m.bottom + 1; }).length;
-              return {frame: m.left >= b.left - 1 && m.right <= b.right + 1 && m.bottom <= b.bottom + 1,
-                      cur: cur.left >= m.left - 1 && cur.right <= m.right + 1, cut}; })()""")
+              const cut = [...document.querySelectorAll('.node')].filter(n => { const r = n.getBoundingClientRect(); return r.left < m.left - 1 || r.right > m.right + 1; }).length;
+              const u = document.getElementById('unitcard').getBoundingClientRect();
+              return {frame: m.left >= b.left - 1 && m.right <= b.right + 1 && m.bottom <= b.bottom + 1 && u.top >= b.top - 1 && u.right <= b.right + 1,
+                      cur: cur.top >= m.top - 1 && cur.bottom <= m.bottom + 1 && cur.left >= m.left - 1 && cur.right <= m.right + 1, cut}; })()""")
             c.ok(fit["frame"], f"{name} portrait: the map does not fit the screen")
             c.ok(fit["cur"], f"{name} portrait: the current step is not in view")
-            c.ok(fit["cut"] == 0, f"{name} portrait: {fit['cut']} steps cut off at the top or bottom of the map")
+            c.ok(fit["cut"] == 0, f"{name} portrait: {fit['cut']} steps cut off at the sides of the trail")
             c.ok(page.evaluate("document.getElementById('s-trail').scrollWidth <= document.getElementById('s-trail').clientWidth + 1"),
                  f"{name} portrait: trail scrolls sideways")
             # tap the first step: its card opens; Voltar goes back
@@ -225,8 +226,9 @@ def main():
             page.wait_for_function("window.__estelar !== undefined")
             page.wait_for_timeout(300)
             def centre(step):
+                page.evaluate(f"window.__estelar.showUnit(window.__estelar.STEP['{step}'].unit.id)")
                 return page.evaluate(f"""(() => {{ const m = document.getElementById('map'), b = document.querySelector('[data-step="{step}"]');
-                  m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2); const r = b.getBoundingClientRect();
+                  m.scrollTop = Math.max(0, document.getElementById('path').offsetTop + b.offsetTop + b.offsetHeight / 2 - m.clientHeight / 2); const r = b.getBoundingClientRect();
                   return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()""")
             def bug_tap(pt, dx=0, pid=11):   # a touch whose reported target is the map background, at a step's position
                 page.dispatch_event("#path", "pointerdown", {"pointerType": "touch", "pointerId": pid, "clientX": pt["x"], "clientY": pt["y"], "bubbles": True})
@@ -263,8 +265,8 @@ def main():
             c.ok(page.evaluate("!!window.__estelar.sess") and not card(), f"{tag}: Jogar should still start the recommended run (portrait: paused on 'Gire o celular')")
             # a finger tap on the Carga perdida satellite opens the unit's next step (owner's tap, screenshot 2026-11-29)
             page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.openMap('objects')"); page.wait_for_timeout(900)
-            pt = page.evaluate("""(() => { const el = document.querySelector('.unit-hit[data-unit="u0"]'), m = document.getElementById('map');
-              m.scrollLeft = Math.max(0, el.offsetLeft - m.clientWidth / 2); const r = el.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
+            page.evaluate("window.__estelar.showUnit('u0')")
+            pt = page.evaluate("""(() => { const r = document.getElementById('upic').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
             page.touchscreen.tap(pt["x"], pt["y"]); page.wait_for_timeout(400)
             c.ok(card() and page.evaluate("window.__estelar.G.state") != "play", f"{tag}: tapping the Carga perdida satellite should open its step card")
             c.ok(not errors, f"{tag}: JS errors: {errors}")

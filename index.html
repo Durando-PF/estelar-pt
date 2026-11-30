@@ -139,25 +139,53 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .sumstars .off{color:#3b3890}
 .portrait .thead h1{font-size:30px;width:100%}
 .portrait .stepbox{margin-top:50px}
-/* ---- space map (trail home screen) ---- */
+/* ---- trail screen (H2): one unit at a time: unit card + steps going down ---- */
 #s-trail{display:flex;flex-direction:column;overflow:hidden}
-#map{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;position:relative;border-radius:18px;background:#090820;border:1px solid var(--line);display:grid;align-content:center;scrollbar-color:#3b3890 transparent;cursor:grab;touch-action:pan-x}
-#map.drag{cursor:grabbing}
-#path{position:relative;height:520px;max-width:none;margin:0}
+#tbody{flex:1;min-height:0;display:flex;gap:18px}
+#unitcard{flex:none;width:340px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;border-radius:18px;border:2px solid #6b4fd8;background:linear-gradient(180deg,rgba(70,36,150,.5),rgba(20,16,70,.8));text-align:center}
+#upic{cursor:pointer;width:230px;height:170px}
+.u-art{display:block;width:100%;height:100%}
+.u-art img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.u-art svg{display:none;width:100%;height:100%}
+.u-art.noimg img{display:none}.u-art.noimg svg{display:block}
+.u-txt{display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0;width:100%}
+#utitle{font:700 17px Orbitron,sans-serif;color:var(--cy);letter-spacing:.04em}
+#uname{font-size:25px;font-weight:700;line-height:1.15}
+.u-prog{display:flex;align-items:center;gap:10px;width:100%;margin-top:4px}
+#ustars{font-family:Orbitron,sans-serif;color:var(--yl);font-size:16px;white-space:nowrap}
+.u-prog .meter{flex:1;height:12px;border-radius:6px}
+.u-nav{display:flex;align-items:center;gap:14px}
+.u-nav small{font-family:Orbitron,sans-serif;color:var(--dim);font-size:14px;min-width:56px;text-align:center}
+.uarrow{min-width:58px;min-height:52px;font-size:30px;line-height:1;padding:2px 12px;text-align:center}
+.uarrow:disabled{opacity:.28;cursor:default}
+#map{flex:1;min-width:0;min-height:0;overflow-x:hidden;overflow-y:auto;position:relative;border-radius:18px;border:1px solid var(--line);scrollbar-color:#3b3890 transparent;touch-action:pan-y;
+  background:radial-gradient(1.2px 1.2px at 30px 40px,#fff9,transparent),radial-gradient(1px 1px at 150px 120px,#fff7,transparent),radial-gradient(1.6px 1.6px at 90px 200px,#fffb,transparent),radial-gradient(1px 1px at 200px 30px,#fff6,transparent),#090820;background-size:240px 240px}
+#path{position:relative;width:360px;margin:0 auto}
 #path>svg{position:absolute;left:0;top:0;pointer-events:none}
+#path.slide-l{animation:uslideL .22s ease-out}#path.slide-r{animation:uslideR .22s ease-out}
+@keyframes uslideL{from{transform:translateX(70px);opacity:0}}
+@keyframes uslideR{from{transform:translateX(-70px);opacity:0}}
 #path .node{flex-direction:column;gap:4px;width:120px;align-items:center;transform:none!important}
-#path .node .dot{width:64px;height:64px;font-size:28px}
+#path .node .dot{width:64px;height:64px;font-size:28px;position:relative}
 #path .node.boss .dot{width:72px;height:72px;margin:-4px 0}
 #path .node .lab{text-align:center;align-items:center;max-width:120px;font-size:16px}
 #path .node .lab small{font-size:13px}
 #path .node .st{font-size:16px;letter-spacing:1px}
-#path .unit-h{position:absolute;width:180px;margin:0;padding:6px 10px;display:block;text-align:center;background:rgba(14,12,46,.88);border-radius:12px}
-#path .unit-h b{font-size:12px}
-#path .unit-h span{display:block;font-size:14px;line-height:1.25}
-#path .unit-h .us{font-size:13px;margin-top:2px}
-.sector-name{position:absolute;top:10px;font:700 15px Orbitron,sans-serif;letter-spacing:.06em;color:rgba(233,231,255,.55);text-transform:uppercase;pointer-events:none;white-space:nowrap}
-#path .unit-hit{position:absolute;width:120px;height:120px;border-radius:50%;cursor:pointer}
-#path .unit-h{cursor:pointer}
+#path .node .ok{position:absolute;right:-16px;top:-8px;width:28px;height:28px;border-radius:50%;background:#2fbf4a;color:#fff;font:800 17px/28px 'Exo 2',sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 3px #0c3a18;z-index:1;pointer-events:none}
+#nextunit{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:calc(100% - 40px);max-width:520px;margin:4px auto 22px;border-color:#6b4fd8;background:rgba(20,16,70,.85);padding:12px 18px}
+#nextunit small{font:700 13px Orbitron,sans-serif;color:var(--dim);letter-spacing:.04em}
+#nextunit span{font-size:20px}
+#nextunit i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-size:30px;color:var(--cy)}
+.lowfx #path.slide-l,.lowfx #path.slide-r{animation:none}
+@media (prefers-reduced-motion:reduce){#path.slide-l,#path.slide-r{animation:none}}
+.portrait #tbody{flex-direction:column;gap:12px}
+.portrait #unitcard{width:auto;display:grid;grid-template-columns:124px 1fr;gap:6px 14px;padding:12px 14px;text-align:left;align-items:center}
+.portrait #upic{width:124px;height:96px;grid-row:1/3}
+.portrait .u-txt{align-items:flex-start}
+.portrait #utitle{font-size:15px}
+.portrait #uname{font-size:21px}
+.portrait .u-nav{grid-column:2}
+.portrait .uarrow{min-height:48px}
 #ship{position:absolute;width:40px;height:40px;cursor:pointer;transition:left .5s ease-in-out,top .5s ease-in-out;filter:drop-shadow(0 0 6px rgba(63,240,255,.7))}
 #ship svg{animation:shipbob 1.6s ease-in-out infinite}
 @keyframes shipbob{50%{transform:translateY(-4px)}}
@@ -231,7 +259,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .portrait .pl-txt{align-items:flex-start}
 /* hub art pass: pictures from art/hub/ (a missing picture → .noimg shows the vector / text fallback) */
 #s-hub{background:linear-gradient(180deg,rgba(7,5,33,.55),rgba(4,3,12,.8) 80%),url(art/hub/bg_hangar.webp) center 30%/cover no-repeat,#070521}
-.hub-logo img{display:block;height:64px;width:auto}
+.hub-logo img{display:block;height:96px;width:auto}
 .hub-logo .hub-logo-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .hub-logo.noimg img{display:none}.hub-logo.noimg .hub-logo-t{position:static;width:auto;height:auto;overflow:visible;clip:auto}
 .hub-ico.art{background:rgba(20,16,70,.75);border:2px solid var(--line);border-radius:14px}
@@ -246,7 +274,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .place.acc-cyan{border-color:rgba(63,240,255,.55);box-shadow:inset 0 -3px 0 rgba(63,240,255,.6)}
 .place.acc-gold{border-color:rgba(255,190,60,.6);box-shadow:inset 0 -3px 0 rgba(255,190,60,.7)}
 .place.acc-gold .pl-txt b{color:#ffd23f}
-.portrait .hub-logo img{height:46px}
+.portrait .hub-logo img{height:64px}
 .portrait .pl-pic{width:110px;height:90px}
 .portrait .pl-pic .pl-ped{left:3px;width:104px}
 .portrait .pl-pic .pl-hero{bottom:33px;max-width:90px;max-height:70px;width:90px;margin-left:-45px}
@@ -353,7 +381,15 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
     <button class="btn" data-go="settings" aria-label="Configurações">⚙</button>
     <button class="btn main" id="playbtn">▶ Jogar<small id="playinfo"></small></button>
   </div>
-  <div id="map"><div id="path"></div></div>
+  <div id="tbody">
+    <div id="unitcard">
+      <div id="upic" data-unit="" title="Abrir o próximo passo desta unidade"></div>
+      <div class="u-txt"><b id="utitle"></b><span id="uname"></span>
+        <div class="u-prog"><span id="ustars"></span><div class="meter"><i id="ubar" style="width:0"></i></div></div></div>
+      <div class="u-nav"><button class="btn uarrow" id="uprev" aria-label="Unidade anterior">‹</button><small id="ucount"></small><button class="btn uarrow" id="unext" aria-label="Próxima unidade">›</button></div>
+    </div>
+    <div id="map"><div id="path"></div><button class="btn" id="nextunit"></button></div>
+  </div>
 </section>
 
 <section class="screen hidden" id="s-step">
@@ -1066,6 +1102,8 @@ addEventListener('keydown',e=>{
     else if(k==='Enter'){if(G.phase==='retry')skipRetry();else advance()}
     else if(k===' ')advance();
   } else if(G.state==='paused'&&(k==='Escape'||k==='p'||k==='P'))resumeGame();
+  else if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(k)&&visScreen()&&visScreen().id==='s-trail'){
+    e.preventDefault();stepUnit(k==='ArrowLeft'||k==='PageUp'?-1:1)}
   else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&visScreen()&&['s-hub','s-trail','s-step','s-import','s-menu','s-summary'].includes(visScreen().id)){
     e.preventDefault();menuNav(visScreen(),k==='ArrowUp'||k==='ArrowLeft'?-1:1,0)}
   else if(k==='Escape'){const b=visScreen()&&visScreen().querySelector('[data-back]');if(b)b.click()}
@@ -1134,14 +1172,16 @@ function pollPad(dt){
     const scr=visScreen();if(!scr)return;
     pad.navT-=dt;
     let dir=0;if(ay<-0.5)dir=-1;else if(ay>0.5)dir=1;let hz=0;if(ax<-0.5)hz=-1;else if(ax>0.5)hz=1;
+    if(scr.id==='s-trail'){if(pressed(4))stepUnit(-1);if(pressed(5))stepUnit(1);
+      if(hz&&!dir){if(pad.navT<=0){pad.navT=0.35;stepUnit(hz)}hz=0}} // LB / RB / D-pad ← → change unit
     if((dir||hz)&&pad.navT<=0){pad.navT=0.2;menuNav(scr,dir,hz)}
-    if(!dir&&!hz)pad.navT=0;
+    if(!dir&&!hz&&!(scr.id==='s-trail'&&Math.abs(ax)>0.5))pad.navT=0;
     if(pressed(0)){const a=document.activeElement;if(a&&scr.contains(a)){if(a.tagName==='SELECT'){a.selectedIndex=(a.selectedIndex+1)%a.options.length;a.dispatchEvent(new Event('change'))}else a.click()}else menuNav(scr,1,0)}
     if(pressed(1)){const b=scr.querySelector('[data-back]');if(b)b.click();else if(G.state==='paused')resumeGame()}
   }
 }
 function menuNav(scr,dir,hz){
-  const els=[...scr.querySelectorAll('button,input,select')].filter(e=>e.offsetParent!==null);
+  const els=[...scr.querySelectorAll('button,input,select')].filter(e=>e.offsetParent!==null&&!e.disabled);
   if(!els.length)return;const a=document.activeElement;let i=els.indexOf(a);
   if(i>=0&&hz){
     if(a.type==='range'){const st=+a.step||0.1;a.value=clamp(+a.value+hz*st,+a.min,+a.max);a.dispatchEvent(new Event('input'));return}
@@ -1214,7 +1254,7 @@ function isVariant(q,o){
 function startRun(mode,arg){
   let poolFn,label,cfg=null,step=null;
   if(mode==='step'){
-    step=STEP[arg];const p=stepPool(step);poolFn=()=>p;label=()=>gameTag(step.unit.game)+step.unit.title+' · '+step.name;
+    step=STEP[arg];mapUnit=step.unit.id;const p=stepPool(step);poolFn=()=>p;label=()=>gameTag(step.unit.game)+step.unit.title+' · '+step.name;
     cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0,bubbles:step.bubbles||null};
     if(cfg.mode==='audio'&&!hasVoice()){cfg.mode=null;setTimeout(()=>toast('Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.'),300)}
   }
@@ -1979,7 +2019,7 @@ const HUB=window.EstelarHub||null,PLACES=(window.ESTELAR_CONTENT&&window.ESTELAR
 const placeOf=game=>HUB?HUB.placeFor(PLACES,game):null;
 const gameTag=game=>{const p=placeOf(game);return p?p.name+' · ':''};
 let mapGame=null; // the game whose map is open (each place opens the map showing only its game's units)
-function openMap(game){mapGame=game||mapGame;showScreen('trail')}
+function openMap(game){if(game&&game!==mapGame)mapUnit=null;mapGame=game||mapGame;showScreen('trail')}
 const recText=rec=>rec.kind==='review'?'Revisão · '+rec.n+' '+(rec.game==='objects'?'palavras':'estruturas'):rec.step.unit.title+' · '+rec.step.name;
 const recGame=rec=>rec.kind==='review'?rec.game:rec.step.unit.game;
 function renderHub(){
@@ -1991,33 +2031,26 @@ function renderHub(){
   $('#hubplay').onclick=()=>playRecommended();
   $$('#s-hub [data-place]').forEach(b=>b.onclick=()=>{const p=PLACES.find(x=>x.id===b.dataset.place);if(!p)return;sfx('ui');
     if(!HUB.playable(p)||!gameUnits(p.game).length){toast(p.soonText||p.name+': em breve.');return}
-    openMap(p.game)});
+    mapUnit=null;openMap(p.game)});
 }
-/* ---------- trail screen ---------- */
-/* The trail is drawn as a long space map: sectors, a planet (or cargo station) per unit, the steps as
-   beacons along a hyperspace lane, a mothership on each boss, a glow on the recommended planet, and
-   your ship on the focused step. Nothing is locked. All of it is drawn once per visit; only the ship and a few stars move. */
-const MAP_H=520,MAP_MID=255,STEP_DX=114;
+/* ---------- trail screen (H2: one unit at a time) ---------- */
+/* Each game's trail shows one unit: a card (planet, title, level, stars, progress bar, ‹ ›) and the unit's steps going
+   down the screen in a gentle zigzag, the next one glowing with your ship beside it, then a Próxima card for the next
+   unit (a preview, never a lock). Nothing is locked. Drawn once per unit view; only the ship and the glow move. */
+const ROW=150,PATH_W=360,PATH_MID=180,PATH_TOP=84; // ROW: a step's picture + label never touch the next one
+let mapUnit=null; // the unit on screen (this session only, never saved)
 function mapRand(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)/2147483646}}
-function trailLayout(US){
-  US=US||UNITS;let x=120,k=0;const L={units:{},nodes:{},route:[]};
-  for(const u of US){
-    const y=MAP_MID+Math.sin(k*0.62)*105;L.units[u.id]={x,y};L.route.push([x,y]);
-    x+=150;
-    for(const st of u.steps){k++;const ny=MAP_MID+Math.sin(k*0.62)*115;L.nodes[st.id]={x,y:ny};L.route.push([x,ny]);x+=STEP_DX}
-    x+=62;k++;
-  }
-  L.W=x+40;
-  L.sectors=(TRAILC.SECTORS||[]).map(sc=>({sc,us:US.filter(u=>sc.units.includes(u.id))})).filter(o=>o.us.length).map(({sc,us})=>{
-    const x0=Math.min(...us.map(u=>L.units[u.id].x))-95,last=us[us.length-1];
-    const x1=L.nodes[last.steps[last.steps.length-1].id].x+80;return {...sc,x0,x1}});
-  return L;
+// a unit's step positions (dot centres) in the 360-px step column
+function unitLayout(u){
+  const L={nodes:{},route:[]};
+  u.steps.forEach((st,i)=>{const x=PATH_MID+Math.round(Math.sin(i*1.05)*90),y=PATH_TOP+i*ROW;L.nodes[st.id]={x,y};L.route.push([x,y])});
+  L.H=PATH_TOP+(u.steps.length-1)*ROW+90;return L;
 }
-// a unit's picture (look.img) over its hidden vector drawing; the drawing shows if the picture fails to load
-function planetSVG(u,x,y){
-  const L=u.look;if(!L||!L.img)return planetVector(u,x,y);
-  const w=L.ring||u.game==='objects'?156:120,h=120;
-  return `<g><g style="display:none">${planetVector(u,x,y)}</g><image href="${esc(L.img)}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" onerror="this.previousElementSibling.style.display=''"/></g>`;
+// a unit's picture (look.img) with its vector drawing as the fallback (shows if the picture is missing or fails)
+function planetPic(u){
+  const vec=`<svg viewBox="0 0 160 120" aria-hidden="true">${planetVector(u,80,60)}</svg>`,L=u.look;
+  if(!L||!L.img)return `<span class="u-art noimg">${vec}</span>`;
+  return `<span class="u-art"><img src="${esc(L.img)}" alt="" onerror="this.parentNode.classList.add('noimg')">${vec}</span>`;
 }
 function planetVector(u,x,y){
   const o='';
@@ -2027,79 +2060,89 @@ function planetVector(u,x,y){
   const front=L.ring?`<path d="M${x-72} ${y+3} A72 15 0 0 0 ${x+72} ${y+3}" fill="none" stroke="${L.ring}" stroke-width="6"/>`:'';
   return `<g${o}>${ring}<circle cx="${x}" cy="${y}" r="46" fill="${L.color}"/><path d="M${x} ${y-46} A46 46 0 0 1 ${x} ${y+46} A32 46 0 0 0 ${x} ${y-46} Z" fill="${L.shade}"/><circle cx="${x-15}" cy="${y-15}" r="10" fill="${L.light}"/><circle cx="${x+14}" cy="${y+18}" r="6" fill="${L.shade}"/><circle cx="${x-20}" cy="${y+20}" r="3.5" fill="${L.shade}"/>${front}</g>`;
 }
-function renderTrail(){
+// the step that glows in a unit: the game's recommended step when it is in this unit, else the unit's first unplayed step
+function focalStep(u,rec){return rec.step&&rec.step.unit===u?rec.step:u.steps.find(st=>!stepDone(st))||null}
+function renderTrail(dir){
   const R=rankOf(S.player.xp);
   $('#rankname').textContent=R.r.name;
   $('#rankbar').style.width=(R.next?Math.round((S.player.xp-R.r.xp)/(R.next.xp-R.r.xp)*100):100)+'%';
   $('#rankxp').textContent=R.next?S.player.xp+' / '+R.next.xp+' XP → '+R.next.name:S.player.xp+' XP · patente máxima';
   const due=dueForms('objects').length+dueForms('shooter').length;
   $('#revinfo').textContent=due?due+' para revisar':'em dia ✓';$('#revbtn').classList.toggle('main',due>0);
-  // one game's map (H3a): only its units; the header names the game
+  // one game's trail (H3a): only its units; the header names the game
   if(!mapGame||!gameUnits(mapGame).length)mapGame=recommend().step.unit.game;
   const US=gameUnits(mapGame),SS=US.flatMap(u=>u.steps),pl=placeOf(mapGame);
   $('#mapname').innerHTML=pl?`${esc(pl.icon||'')} ${esc(pl.name.toUpperCase())}`:'ESTELAR<span>//</span>PT';$('#mapname').title=pl?pl.rule||'':'';
   $('#starsum').textContent=SS.reduce((a,st)=>a+starsOf(st),0)+' / '+SS.length*3;
-  const rec=recommend(mapGame),cur=rec.step,L=trailLayout(US),rnd_=mapRand(7),low=ST.quality==='low';
+  const rec=recommend(mapGame),low=ST.quality==='low';
   $('#revbtn').classList.toggle('reco',rec.kind==='review');
   $('#playinfo').textContent=recText(rec);
   document.body.classList.toggle('lowfx',low);
-  const H=MAP_H,W=L.W,g=[];
-  // sectors: soft regions with their own scenery
-  const tint={orbit:'#16306a',belt:'#2c2462',nebula:'#46205f',frontier:'#4a2222'};
-  g.push(`<defs><linearGradient id="scfade"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="scmask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#scfade)"/></mask></defs>`);
-  for(const sc of L.sectors)if(sc.img){const x0=sc.x0-40,x1=sc.x1+40,TW=920,t=[];
-    for(let x=x0,i=0;x<x1;x+=TW,i++)t.push(i%2?`<image href="${esc(sc.img)}" x="${-x-TW}" y="0" width="${TW}" height="${H}" preserveAspectRatio="none" transform="scale(-1 1)"/>`:`<image href="${esc(sc.img)}" x="${x}" y="0" width="${TW}" height="${H}" preserveAspectRatio="none"/>`);
-    g.push(`<g mask="url(#scmask)" opacity=".55"><rect x="${x0}" y="0" width="${x1-x0}" height="${H}" fill="none"/>${t.join('')}</g>`)}
-  for(const sc of L.sectors){const cx=(sc.x0+sc.x1)/2,rx=(sc.x1-sc.x0)/2+40;
-    g.push(`<ellipse cx="${cx}" cy="${H/2}" rx="${rx}" ry="${H/2+30}" fill="${tint[sc.look]||'#1c1a4a'}" opacity=".55"/>`);
-    for(let i=0;i<(sc.x1-sc.x0)/90;i++){const x=sc.x0+rnd_()*(sc.x1-sc.x0),y=30+rnd_()*(H-60);
-      if(sc.look==='belt'&&sc.rocks){const r=14+rnd_()*22;g.push(`<image href="art/map/asteroid_${1+Math.floor(rnd_()*3)}.webp" x="${(x-r).toFixed(0)}" y="${(y-r).toFixed(0)}" width="${(2*r).toFixed(0)}" height="${(2*r).toFixed(0)}"/>`)}
-      else if(sc.look==='belt'){const r=5+rnd_()*11;g.push(`<polygon points="${x-r},${y} ${x-r/2},${y-r} ${x+r},${y-r*.7} ${x+r*1.1},${y+r*.4} ${x},${y+r}" fill="#a87b58"/><polygon points="${x},${y+r} ${x+r*1.1},${y+r*.4} ${x+r*.2},${y+r*.2}" fill="#7d5a40"/>`)}
-      else if(sc.look==='nebula')g.push(`<ellipse cx="${x}" cy="${y}" rx="${40+rnd_()*50}" ry="${16+rnd_()*18}" fill="#9a49b8" opacity=".35"/>`);
-      else if(sc.look==='frontier')g.push(`<circle cx="${x}" cy="${y}" r="${2+rnd_()*3}" fill="#ff9d6b" opacity=".6"/>`);
-      else if(rnd_()<.4)g.push(`<circle cx="${x}" cy="${y}" r="${6+rnd_()*8}" fill="#8a93c9"/><circle cx="${x-2}" cy="${y-2}" r="${2+rnd_()*2}" fill="#c7cdee"/>`);
-    }
-  }
-  // stars
-  for(let i=0;i<W/22;i++){const x=rnd_()*W,y=rnd_()*H,r=rnd_()<.15?1.8:1;g.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="#fff" opacity="${(.35+rnd_()*.5).toFixed(2)}"${!low&&i%9===0?' class="twinkle"':''}/>`)}
-  // the lane: a grey space road with white dashes (art pass)
-  const pts=L.route.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0));
-  g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1c1a36" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>`);
-  g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#4d4a6e" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>`);
-  g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-dasharray="12 10" stroke-linejoin="round"/>`);
-  // planets / stations, and a mothership under each boss
-  if(rec.kind==='step'){const P=L.units[cur.unit.id],c=cur.unit.look&&cur.unit.look.light||'#9fe8ff';
-    g.push(`<circle class="glow" cx="${P.x}" cy="${P.y}" r="70" fill="${c}" opacity=".16"/><circle class="glow" cx="${P.x}" cy="${P.y}" r="60" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>`)}
-  for(const u of US){const P=L.units[u.id];g.push(planetSVG(u,P.x,P.y))}
-  for(const st of SS)if(st.boss&&!st.img){const N=L.nodes[st.id];g.push(`<ellipse cx="${N.x}" cy="${N.y+12}" rx="62" ry="18" fill="#ff4fd8"/><ellipse cx="${N.x}" cy="${N.y+17}" rx="48" ry="9" fill="#c0259e"/>${[-44,-22,22,44].map(d=>`<circle cx="${N.x+d}" cy="${N.y+15}" r="3.5" fill="#fff6a8"/>`).join('')}`)}
-  // unit tags and step beacons (real buttons, in path order, so keyboard / controller / screen readers walk the path)
+  // which unit: the one already on screen; else the unit of the game's recommended step
+  if(!US.some(u=>u.id===mapUnit))mapUnit=rec.step&&rec.step.unit.game===mapGame?rec.step.unit.id:US[0].id;
+  const ui=US.findIndex(u=>u.id===mapUnit),u=US[ui],cur=focalStep(u,rec),L=unitLayout(u);
+  // the unit card
+  const got=u.steps.reduce((a,st)=>a+starsOf(st),0),played=u.steps.filter(st=>stepDone(st)).length;
+  $('#upic').innerHTML=planetPic(u);$('#upic').dataset.unit=u.id;
+  $('#utitle').textContent=u.title.toUpperCase()+(u.cefr?' · '+u.cefr:'');
+  $('#uname').textContent=u.name;
+  $('#ustars').textContent='★ '+got+' / '+u.steps.length*3;
+  $('#ubar').style.width=Math.round(played/u.steps.length*100)+'%';
+  $('#ucount').textContent=(ui+1)+' / '+US.length;
+  $('#uprev').disabled=ui===0;$('#unext').disabled=ui===US.length-1;
+  const nx=US[ui+1],nb=$('#nextunit');nb.classList.toggle('hidden',!nx);
+  nb.innerHTML=nx?`<small>PRÓXIMA · ${esc(nx.title.toUpperCase())}${nx.cefr?' · '+nx.cefr:''}</small><span>${esc(nx.name)}</span><i>›</i>`:'';
+  nb.setAttribute('aria-label',nx?'Próxima unidade: '+nx.title+', '+nx.name:'');
+  // the step column: a few stars, the route (bright where played), a glow under the next step
+  const W=PATH_W,H=L.H,g=[],rnd_=mapRand(7+ui*13);
+  for(let i=0;i<16;i++){const r=rnd_()<.2?1.8:1;g.push(`<circle cx="${(rnd_()*W).toFixed(0)}" cy="${(rnd_()*H).toFixed(0)}" r="${r}" fill="#fff" opacity="${(.3+rnd_()*.5).toFixed(2)}"${!low&&i%5===0?' class="twinkle"':''}/>`)}
+  const pts=L.route.map(p=>p.join(' ')).join(' ');
+  g.push(`<polyline points="${pts}" fill="none" stroke="#1c1a36" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>`);
+  g.push(`<polyline points="${pts}" fill="none" stroke="#3b3890" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
+  u.steps.forEach((st,i)=>{const a=L.route[i],b=L.route[i+1];if(b&&stepDone(st))g.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#3ff0ff" stroke-width="6" stroke-linecap="round" opacity=".85"/>`)});
+  if(cur){const N=L.nodes[cur.id];g.push(`<circle class="glow" cx="${N.x}" cy="${N.y}" r="54" fill="#9fe8ff" opacity=".14"/>`)}
+  // the steps: real buttons in path order, so keyboard / controller / screen readers walk the path
   const html=[];
-  for(const u of US){
-    const P=L.units[u.id],got=u.steps.reduce((a,st)=>a+starsOf(st),0);
-    const top=P.y>MAP_MID?P.y-46-76:P.y+60;
-    // the unit's picture and label card open its next step (players tap the satellite / planet, not only the circles)
-    html.push(`<div class="unit-hit" data-unit="${u.id}" style="left:${P.x-60}px;top:${P.y-60}px"></div>`);
-    html.push(`<div class="unit-h" data-unit="${u.id}" style="left:${P.x-90}px;top:${top}px"><b>${esc(u.title.toUpperCase())}${u.cefr?' · '+u.cefr:''}</b><span>${esc(u.name)}</span><div class="us">★ ${got}/${u.steps.length*3}</div></div>`);
-    for(const st of u.steps){
-      const N=L.nodes[st.id],dn=stepDone(st),r=srec(st);
-      const cls=['node','open',dn?'done':'',st===cur?'cur':'',st.boss?'boss':''].join(' ');
-      const stars=dn?'★'.repeat(r.stars)+'<span style="color:#3b3890">'+'★'.repeat(3-r.stars)+'</span>':'';
-      html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(st===cur?' (recomendado)':''))}">${st.img?`<span class="dot pic${st.imgIcon?' ico':''}"><img src="${esc(st.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"><i>${st.icon}</i></span>`:`<span class="dot">${st.icon}</span>`}<span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
-    }
+  for(const st of u.steps){
+    const N=L.nodes[st.id],dn=stepDone(st),r=srec(st);
+    const cls=['node','open',dn?'done':'',st===cur?'cur':'',st.boss?'boss':''].join(' ');
+    const stars=dn?'★'.repeat(r.stars)+'<span style="color:#3b3890">'+'★'.repeat(3-r.stars)+'</span>':'';
+    const ok=dn?'<em class="ok">✓</em>':'';
+    html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(dn?' (feito)':'')+(st===cur?' (próximo)':''))}">${st.img?`<span class="dot pic${st.imgIcon?' ico':''}"><img src="${esc(st.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"><i>${st.icon}</i>${ok}</span>`:`<span class="dot">${st.icon}${ok}</span>`}<span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
   }
-  for(const sc of L.sectors)html.push(`<div class="sector-name" style="left:${sc.x0+30}px">${esc(sc.name)}</div>`);
   html.push(`<div id="ship"><img src="art/map/ship.webp" alt="" onerror="this.parentNode.classList.add('noimg')"><svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,2 36,34 20,28 4,34" fill="#3ff0ff"/><polygon points="20,2 20,28 4,34" fill="#1fb3c4"/><polygon points="14,31 20,40 26,31" fill="#ff4fd8"/><circle cx="20" cy="17" r="4" fill="#fff"/></svg></div>`);
-  const path=$('#path');path.style.width=W+'px';
+  const path=$('#path');path.style.height=H+'px';
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
-  mapLayout=L;moveShip(cur?cur.id:null,true);
-  $$('#path [data-step]').forEach(b=>{b.onclick=()=>{if(!mapDragged)openStep(STEP[b.dataset.step])};b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip(b.dataset.step,false,mapPress))});
-  $$('#path [data-unit]').forEach(el=>{el.onclick=()=>{if(!mapDragged)openUnit(el.dataset.unit)}});
-  $('#ship').onclick=()=>{if(!mapDragged&&shipAt)openStep(STEP[shipAt])};
+  path.classList.remove('slide-l','slide-r');
+  if(dir&&!low&&!REDUCED()){path.offsetWidth;path.classList.add(dir>0?'slide-l':'slide-r')}
+  mapLayout=L;$('#map').scrollTop=0;moveShip((cur||u.steps[u.steps.length-1]).id,true);
+  $$('#path [data-step]').forEach(b=>{b.onclick=()=>openStep(STEP[b.dataset.step]);b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip(b.dataset.step,false,mapPress))});
+  $('#ship').onclick=()=>{if(shipAt)openStep(STEP[shipAt])};
 }
+// change the unit on screen: d = -1 / +1 (‹ ›, ← →, LB / RB, a sideways swipe, Próxima); false at either end
+function showUnit(id,dir){
+  mapUnit=id;renderTrail(dir);
+  if(!IS_TOUCH){const f=$('#path .node.cur')||$('#path [data-step]');if(f)f.focus({preventScroll:true})}
+}
+function stepUnit(d){
+  if($('#s-trail').classList.contains('hidden'))return false;
+  const US=gameUnits(mapGame),i=US.findIndex(u=>u.id===mapUnit),j=i+d;
+  if(i<0||j<0||j>=US.length)return false;
+  sfx('ui');showUnit(US[j].id,d);return true;
+}
+$('#uprev').onclick=()=>stepUnit(-1);$('#unext').onclick=()=>stepUnit(1);$('#nextunit').onclick=()=>stepUnit(1);
+$('#upic').onclick=()=>{if(mapUnit)openUnit(mapUnit)};
+// touch: a sideways swipe on the trail changes unit (the step column only scrolls up and down)
+(()=>{let sw=null;const el=$('#tbody');
+  el.addEventListener('pointerdown',e=>{sw=e.pointerType==='mouse'?null:{x:e.clientX,y:e.clientY,id:e.pointerId}});
+  el.addEventListener('pointercancel',()=>{sw=null});
+  el.addEventListener('pointerup',e=>{const d=sw;sw=null;if(!d||e.pointerId!==d.id)return;
+    const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(dy))stepUnit(dx<0?1:-1)});
+})();
 // A unit's next step: the first one not played yet, else its first step.
 function openUnit(id){const u=UNITS.find(x=>x.id===id);if(u)openStep(u.steps.find(st=>!stepDone(st))||u.steps[0])}
 let shipAt=null; // the step the ship marker sits on (tapping the ship opens it)
-let mapLayout=null,mapDragged=false;
+let mapLayout=null;
 // a mouse / finger press on a step focuses it before the click lands: the map must not scroll under the pointer then
 // (an instant scroll moved another node under it and the click was lost); keyboard / controller focus still scrolls
 let mapPress=false;addEventListener('pointerup',()=>setTimeout(()=>{mapPress=false},0),true);addEventListener('pointercancel',()=>{mapPress=false},true);
@@ -2134,22 +2177,15 @@ document.addEventListener('pointerup',e=>{
 document.addEventListener('click',e=>{const g=mapGhost;if(!g)return;mapGhost=null;
   if(now()<g.until&&Math.hypot(e.clientX-g.x,e.clientY-g.y)<=12){e.stopPropagation();e.preventDefault()}},true);
 const REDUCED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
-// the ship flies to the focused step and the map follows it
+// the ship flies beside the focused step and the step column scrolls to keep it in view
 function moveShip(id,instant,noScroll){
   const N=id&&mapLayout&&mapLayout.nodes[id],sh=$('#ship');if(!N||!sh)return;shipAt=id;
   if(instant)sh.style.transition='none';
-  sh.style.left=(N.x-26)+'px';sh.style.top=(N.y-(STEP[id].boss?36:32)-62)+'px';
+  sh.style.left=(N.x<=PATH_MID?N.x+42:N.x-42-52)+'px';sh.style.top=(N.y-26)+'px';
   if(instant){sh.offsetWidth;sh.style.transition=''}
   if(noScroll)return;
-  const m=$('#map');m.scrollTo({left:Math.max(0,N.x-m.clientWidth/2),behavior:instant||ST.quality==='low'||REDUCED()?'auto':'smooth'});
+  const m=$('#map');m.scrollTo({top:Math.max(0,$('#path').offsetTop+N.y-m.clientHeight/2),behavior:instant||ST.quality==='low'||REDUCED()?'auto':'smooth'});
 }
-(()=>{ // mouse: wheel scrolls sideways, drag pans (touch scrolls natively)
-  const m=$('#map');let d=null;
-  m.addEventListener('wheel',e=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){m.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
-  m.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;d={x:e.clientX,l:m.scrollLeft,moved:false};mapDragged=false});
-  addEventListener('pointermove',e=>{if(!d)return;const dx=e.clientX-d.x;if(Math.abs(dx)>6){d.moved=true;mapDragged=true;m.classList.add('drag')}if(d.moved)m.scrollLeft=d.l-dx/STG.s});
-  addEventListener('pointerup',()=>{if(d&&d.moved)setTimeout(()=>{mapDragged=false},0);d=null;m.classList.remove('drag')});
-})();
 let cardStep=null;
 function openStep(st){
   sfx('ui');
@@ -2293,7 +2329,7 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},runGame,get ST(){return ST},TTS,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},starsOf,runGame,get ST(){return ST},TTS,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};
 }
 </script>
 </body>

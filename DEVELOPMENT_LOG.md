@@ -2,6 +2,36 @@
 
 Newest first.
 
+## 2026-11-30 — Voice picker: no iPhone joke voices, prefer Premium / Enhanced
+
+Owner: the voice on mobile is "so bad". Likely cause: iPhones list joke voices (Eddy, Flo, Vovó…, all `eloquence`
+in `voiceURI`) among pt-BR, often before Luciana; the old fallback took the first pt-BR voice, and the name checks
+(Francisca Natural, Google) never match on iPhone. Now `voiceScore` ranks voices: pt-BR first, joke voices last,
+then Premium > Enhanced / Aprimorada / Natural / Neural > Google, small bonus for Francisca / Luciana / Felipe. The
+menu lists best first; a voice the player chose is kept. On iPhone with no Premium / Enhanced voice, the settings
+note says how to download Luciana. Not verified on a real iPhone yet. Test: `test_listen.py` part 0.
+Still open (not done): the silent keep-alive (`queueHush`) may keep music / SFX ducked all run on iPhone; recorded
+neural voice (ROADMAP Later) is the real fix.
+
+## 2026-11-30 — H2 slice 1: the unit screen; new logo, u6 / u8 planets, Aprender pedestal
+
+- Each game's trail now shows **one unit at a time** (owner's mockup; plan `docs/plans/H2_UNIT_SCREEN_PLAN.md`), instead of
+  the sideways space map. Unit card: planet picture (vector fallback), title + level, name, stars, progress bar (played /
+  steps), ‹ n / N ›. Steps go down the screen in a zigzag (`unitLayout`, 150 px a row so pictures and labels never touch),
+  route bright where played, ✓ badge + stars on played steps, the next step glows with the ship beside it. A Próxima card
+  shows the next unit (no lock). Landscape / desktop: card on the left, steps scroll on the right; portrait: card on top.
+- Which unit: the game's recommended step's unit; after a run, the run's unit; else the one last viewed (session only,
+  `mapUnit`, never saved). Change unit: ‹ ›, ← → / PageUp / PageDown, LB / RB / D-pad ← →, a sideways touch swipe
+  (> 50 px, mostly sideways), Próxima. ↑ ↓ / D-pad ↑ ↓ still walk the steps; menu navigation now skips disabled buttons.
+  Slide between units off in Leves / reduced motion. Removed: the lane, sectors, sideways scroll / wheel / drag,
+  `.unit-hit` / `.unit-h`. Header unchanged (slice 2 moves rank / Revisão into a side panel). No save change.
+- Pictures from the owner's zip (`assets/zip_logo`): new ESTELAR//PT emblem logo (hub logo 96 px tall, 64 portrait), u6
+  green ringed and u8 pink planets (600 px), Aprender node on the grey octagon pedestal (matches the others). Asteroid and
+  orbital station kept in assets (not used now).
+- Tests rewritten for one unit at a time (`test_trail` new section 4b: unit switching by every input, ends, ✓, stars,
+  progress, swipe, run returns to its unit, Leves; `test_mobile`, `test_hub`, `test_art` walk units / use the unit card).
+  test_trail, test_mobile, test_hub, test_art PASS; full suite to run before pushing.
+
 ## 2026-11-30 — Sharp pictures: unit planets, asteroids, home icons
 
 - From the owner's zip (74 pictures, unpacked to `Documents/Estelar/assets/zip_in`): planets u1 Earth, u2 purple with
