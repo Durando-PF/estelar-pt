@@ -67,6 +67,9 @@ def main() -> int:
         page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}") if m.type == "error" and "ERR_FAILED" not in m.text else None)
         page.goto(PAGE)
         page.wait_for_function("window.__estelar !== undefined")
+        # a brand-new browser gets the course picker (L6); choosing Portuguese opens the hub
+        if page.is_visible("#s-lang"):
+            page.click("#s-lang [data-dir=pt]")
         if not page.is_visible("#s-hub"):
             errors.append("hub (home screen) is not visible after load")
         result = page.evaluate(CHECK_JS, PER_FORM)

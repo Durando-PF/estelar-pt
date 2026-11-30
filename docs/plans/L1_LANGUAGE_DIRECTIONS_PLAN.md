@@ -27,6 +27,11 @@ yet: sentences with two natural answers were left out).
 pack's zone labels; plural words need two targets) and `owners` (one row, name tags drawn under each object; *its* is
 gaps only). Unit 6 (do / does) is gaps only. Gap pods now hold only the item's own wrong options (padding from the
 topic could add a second right answer, e.g. *Do you want the apple?*).
+**L6 built 2026-11-30:** the picker shows only when there is no choice and no save in either direction (so the
+owner never sees it); it is a game screen (`#s-lang`, written in both languages, keyboard / controller / touch).
+Configurações → Curso saves `estelar_dir` and reloads; `?lang=` still works but is not remembered. Export files carry
+`dir`; import refuses the other course's file (older files count as pt). Open: the friend's check of the Portuguese,
+a per-course Home Screen name (manifest).
 Not translated yet: the pt grammar's free-practice legend and "Por quê?" explanations
 (replaced in L4), voice-setup warnings (L3, with the English voice), canvas zone labels (pt engine).
 

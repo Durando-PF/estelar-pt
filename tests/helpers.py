@@ -22,11 +22,11 @@ def game_page(storage=None):
                 if m.type == "error" and "ERR_FAILED" not in m.text else None)
         if storage is not None:
             page.goto(PAGE)
-            page.evaluate("(items) => { localStorage.clear(); for (const k in items) localStorage.setItem(k, items[k]); }", storage)
+            page.evaluate("(items) => { localStorage.clear(); localStorage.setItem('estelar_dir', 'pt'); for (const k in items) localStorage.setItem(k, items[k]); }", storage)
             page.reload()
         else:
             page.goto(PAGE)
-            page.evaluate("localStorage.clear()")
+            page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')")
             page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         try:

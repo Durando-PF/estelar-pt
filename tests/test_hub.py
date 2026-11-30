@@ -176,7 +176,7 @@ def main():
             page.route("http*://**", lambda r: r.abort())
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
-            page.goto(PAGE); page.evaluate("localStorage.clear()"); page.reload()
+            page.goto(PAGE); page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')"); page.reload()
             page.wait_for_function("window.__estelar !== undefined")
             tag = f"{vp['width']}x{vp['height']}"
             fit = page.evaluate("""(() => { const b = document.getElementById('box').getBoundingClientRect(), s = document.getElementById('s-hub');

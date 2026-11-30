@@ -110,7 +110,7 @@ def main():
         page.route("http*://**", lambda r: r.abort())
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
-        page.goto(PAGE); page.evaluate("localStorage.clear()"); page.reload()
+        page.goto(PAGE); page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')"); page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         page.evaluate("window.__estelar.save.answered = 7; window.__estelar.showScreen('settings')")
         snap = "JSON.stringify(Object.keys(localStorage).filter(k => k !== 'estelar_perf').sort().map(k => [k, localStorage.getItem(k)]))"

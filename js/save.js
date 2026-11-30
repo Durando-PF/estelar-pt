@@ -101,10 +101,12 @@ function upgrade(s,defSettings){
 
 // Export file: {app, format, exported, save}. Import accepts that, or a bare save object.
 const APP='estelar-pt';
-function exportText(s){return JSON.stringify({app:APP,format:1,exported:new Date().toISOString(),save:s})}
+// dir (L6): the course the save belongs to ('pt' | 'en'); files without one are pt (made before L6).
+const DIR=window.ESTELAR_DIR||'pt';
+function exportText(s){return JSON.stringify({app:APP,format:1,dir:DIR,exported:new Date().toISOString(),save:s})}
 function parseImport(text,defSettings){
   let o;try{o=JSON.parse(text)}catch(e){return {error:'unreadable'}}
-  if(o&&typeof o==='object'&&o.app===APP&&o.save)o=o.save;
+  if(o&&typeof o==='object'&&o.app===APP&&o.save){if((o.dir||'pt')!==DIR)return {error:'otherdir',dir:o.dir||'pt'};o=o.save}
   else if(!(o&&typeof o==='object'&&typeof o.v==='number'&&o.forms))return {error:'unreadable'};
   return upgrade(o,defSettings);
 }

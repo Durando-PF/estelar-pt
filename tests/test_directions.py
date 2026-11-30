@@ -198,6 +198,58 @@ def main():
         c.ok("art:" not in dash and "place:" not in dash and "N2" in dash, f"en dashboard shows gap words by label: {dash[:300]}")
         c.ok(page.evaluate("document.querySelector('#freebtn').classList.contains('hidden')"), "en: Prática livre hidden")
         c.ok(not errors, f"page errors (en Shooter): {errors}")
+
+    # L6: release. A brand-new player picks a course once; a save means no question; Configurações → Curso switches
+    # (both saves kept); a backup file only imports into its own course.
+    with game_page() as (page, errors):
+        page.evaluate("localStorage.clear()")
+        page.reload(); page.wait_for_function("window.__estelar !== undefined")
+        c.ok(page.is_visible("#s-lang") and not page.is_visible("#s-hub"), "new player: the course picker should show first")
+        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.dir") in ("pt", "en")
+             or page.wait_for_function("document.activeElement && document.activeElement.dataset.dir", timeout=2000),
+             "picker: a course button should have keyboard / controller focus")
+        page.click("#s-lang [data-dir=pt]")
+        c.ok(page.is_visible("#s-hub") and page.evaluate("localStorage.getItem('estelar_dir')") == "pt"
+             and state(page)["dir"] == "pt", "picker: Learn Portuguese should open the pt hub")
+        page.reload(); page.wait_for_function("window.__estelar !== undefined")
+        c.ok(page.is_visible("#s-hub"), "a chosen course is not asked again")
+        page.evaluate("localStorage.clear()")
+        page.reload(); page.wait_for_function("window.__estelar !== undefined")
+        with page.expect_navigation():
+            page.click("#s-lang [data-dir=en]")
+        page.wait_for_function("window.__estelar !== undefined")
+        c.ok(state(page)["dir"] == "en" and page.is_visible("#s-hub") and page.evaluate("localStorage.getItem('estelar_dir')") == "en",
+             "picker: Aprender inglês should reload into the en game")
+        # an existing pt save and no stored choice (the owner today): pt, no picker
+        page.evaluate(f"localStorage.clear(); localStorage.setItem('{PT}', JSON.stringify(window.__estelar.SV.fresh({{}})))")
+        page.reload(); page.wait_for_function("window.__estelar !== undefined")
+        c.ok(state(page)["dir"] == "pt" and page.is_visible("#s-hub") and not page.is_visible("#s-lang"),
+             "an existing save should open pt with no picker")
+        # Configurações → Curso: pt → en → pt; the pt save is untouched
+        page.evaluate("window.__estelar.save.player.xp = 321; save()")
+        pt_raw = page.evaluate(f"localStorage.getItem('{PT}')")
+        c.ok(page.evaluate("document.querySelector('#o-dir').value") == "pt", "settings: course shows pt")
+        with page.expect_navigation():
+            page.evaluate("(()=>{const e=document.querySelector('#o-dir');e.value='en';e.dispatchEvent(new Event('change'))})()")
+        page.wait_for_function("window.__estelar !== undefined")
+        c.ok(state(page)["dir"] == "en" and page.evaluate("document.querySelector('#o-dir').value") == "en", "settings: switched to en")
+        page.evaluate("document.querySelector('[data-go=\"settings\"]').click()")
+        c.ok("Course" in page.inner_text("#s-settings"), "en settings: the course row is translated")
+        # export / import keep to their course
+        en_file = page.evaluate("window.__estelar.SV.exportText(window.__estelar.save)")
+        pt_file = '{"app":"estelar-pt","format":1,"save":' + pt_raw + '}'
+        c.ok('"dir":"en"' in en_file, "en export should name its course")
+        c.ok(page.evaluate("(t) => window.__estelar.importText(t)", pt_file) is False, "en: a pt backup must not import")
+        c.ok(page.evaluate("(t) => window.__estelar.importText(t)", en_file) is True, "en: its own backup imports")
+        page.evaluate("showScreen('hub')")
+        with page.expect_navigation():
+            page.evaluate("(()=>{const e=document.querySelector('#o-dir');e.value='pt';e.dispatchEvent(new Event('change'))})()")
+        page.wait_for_function("window.__estelar !== undefined")
+        c.ok(state(page)["dir"] == "pt" and state(page)["xp"] == 321 and page.evaluate(f"localStorage.getItem('{PT}')") == pt_raw,
+             "switching back: the pt save is exactly as it was")
+        c.ok(page.evaluate("(t) => window.__estelar.importText(t)", en_file) is False, "pt: an en backup must not import")
+        c.ok(page.evaluate("(t) => window.__estelar.importText(t)", pt_file) is True, "pt: a pre-L6 backup (no course) still imports")
+        c.ok(not errors, f"page errors (L6): {errors}")
     return c.done()
 
 

@@ -5,9 +5,9 @@
      window.ESTELAR_DIR      'pt' | 'en'
      window.ESTELAR_CONTENT  the pack the game reads (pt: unchanged; en: the en pack, missing parts borrowed from pt)
      window.ESTELAR_PACKS.pt the original content, for tests and tools
-   Choice: ?lang=pt|en in the address (dev flag until release, L6), else the saved choice (localStorage
-   'estelar_dir', written from L6 on), else 'pt'. Unknown values → 'pt'. The owner's game is always 'pt'
-   unless asked otherwise. Each direction has its own save key (js/save.js), so they never touch each other. */
+   Choice: ?lang=pt|en in the address (not remembered), else the saved choice (localStorage 'estelar_dir': the
+   first-launch picker or Configurações → Curso), else 'pt'. Unknown values → 'pt'. A new player with no save in
+   either direction is asked once (ESTELAR_PICK → #s-lang); an existing save means pt with no question. Each direction has its own save key (js/save.js), so they never touch each other. */
 (function(){
 'use strict';
 const PACKS=window.ESTELAR_PACKS=window.ESTELAR_PACKS||{};
@@ -16,10 +16,20 @@ pt.meta=pt.meta||{dir:'pt',title:'Estelar: Português',htmlLang:'pt-BR',speech:'
 PACKS.pt=pt;
 
 const DIRS=['pt','en'];
-let want=null;
+let want=null,stored=null;
 try{want=new URLSearchParams(location.search).get('lang')}catch(e){}
-if(!DIRS.includes(want)){want=null;try{want=localStorage.getItem('estelar_dir')}catch(e){}}
+try{stored=localStorage.getItem('estelar_dir')}catch(e){}
+if(!DIRS.includes(want))want=DIRS.includes(stored)?stored:null;
 const dir=DIRS.includes(want)&&PACKS[want]?want:'pt';
+// L6: a brand-new player (no choice, no ?lang, no save in either direction) picks a course once (#s-lang).
+// Anyone with a save keeps playing as before: the owner's pt save means pt, no question.
+let anySave=true;
+try{anySave=DIRS.some(d=>localStorage.getItem('estelar_'+d+'_v1')!=null)}catch(e){}
+window.ESTELAR_PICK=!want&&!anySave;
+// switching course: remember it, drop any ?lang, reload (both saves are kept, each under its own key)
+window.ESTELAR_SETDIR=d=>{if(!DIRS.includes(d))return;try{localStorage.setItem('estelar_dir',d)}catch(e){}
+  if(d===dir&&!/[?&]lang=/.test(location.search)){return false}
+  location.replace(location.pathname+location.hash);return true};
 
 window.ESTELAR_DIR=dir;
 window.ESTELAR_CONTENT=dir==='pt'?pt:Object.assign({},pt,PACKS[dir]);
@@ -85,6 +95,7 @@ if(UI){
   };
   // whole blocks of help that read better rewritten than translated piece by piece: {selector: html}
   const H=window.ESTELAR_CONTENT.uiHtml||{};
+  {const L=document.querySelector('#s-lang');if(L)L.setAttribute('data-ui-final','')} // the course picker is written in both languages
   for(const sel in H){const el=document.querySelector(sel);if(el){el.innerHTML=H[sel];el.setAttribute('data-ui-final','')}}
   walk(document.body);
   new MutationObserver(list=>{for(const r of list){

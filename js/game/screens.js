@@ -380,7 +380,7 @@ function exportProgress(){
   const prev=S.meta.lastExport;S.meta.lastExport=Date.now();save(); // optional field: old saves simply have none
   try{
     const blob=new Blob([SV.exportText(S)],{type:'application/json'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='estelar-progresso-'+today()+'.json';
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(window.ESTELAR_DIR==='en'?'estelar-english-progress-':'estelar-progresso-')+today()+'.json';
     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
     toast('Progresso exportado: '+a.download);
   }catch(e){S.meta.lastExport=prev;save();toast('Não foi possível exportar neste navegador.')}
@@ -389,6 +389,7 @@ let pendingImport=null;
 const profLine=x=>`${x.answered} respostas · ${x.answered?Math.round(x.correct/x.answered*100):0}% de acerto · ${fmtTime(x.time)} · ${esc(rankOf(x.player.xp).r.name)} (${x.player.xp} XP) · ${Object.values(x.trail.steps).reduce((a,r)=>a+r.stars,0)} ★`;
 function importText(text){
   const res=SV.parseImport(text,DEF_SETTINGS);
+  if(res.error==='otherdir'){pendingImport=null;toast('Este arquivo é do outro curso. Mude o curso em Configurações e importe de novo.');return false}
   if(res.error){pendingImport=null;toast(res.error==='newer'?'Este arquivo é de uma versão mais nova do jogo. Atualize a página e tente de novo.':'Este arquivo não é um progresso do Estelar.');return false}
   pendingImport=res.state;
   $('#im-body').innerHTML=`<p><b>Do arquivo:</b> ${profLine(res.state)}</p><p><b>Neste navegador agora:</b> ${profLine(S)}</p><p style="color:var(--dim)">O progresso deste navegador será substituído pelo do arquivo. Uma cópia do atual fica guardada no navegador.</p>`;
@@ -421,7 +422,11 @@ $('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',i
 
 if(IS_TOUCH)$('#cont').textContent='Toque para continuar ▸';
 if(!CAN_FS)$('#tb-fs').style.display='none';
-fit();showScreen('hub');requestAnimationFrame(loop);
+// L6: course picker (new players only, js/direction.js) and Configurações → Curso; both saves are kept
+document.querySelectorAll('#s-lang [data-dir]').forEach(b=>b.onclick=()=>{sfx('ui');if(!window.ESTELAR_SETDIR(b.dataset.dir))showScreen('hub')});
+$('#o-dir').value=window.ESTELAR_DIR||'pt';
+$('#o-dir').addEventListener('change',e=>{if(e.target.value!==(window.ESTELAR_DIR||'pt'))window.ESTELAR_SETDIR(e.target.value)});
+fit();showScreen(window.ESTELAR_PICK?'lang':'hub');requestAnimationFrame(loop);
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},

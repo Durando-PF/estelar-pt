@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-30 — L6: release — course picker, Configurações → Curso, backups per course
+
+- `js/direction.js`: `ESTELAR_PICK` (no `?lang`, no stored choice, no save in either direction) and `ESTELAR_SETDIR`
+  (remember the course, drop `?lang`, reload). `?lang` is no longer the only way in, and it is not remembered.
+- `index.html`: course picker `#s-lang` (both languages: "Learn Portuguese · I speak English" / "Aprender inglês ·
+  Eu falo português"); Configurações gets **Curso** (English → Português / Português → English).
+- `js/save.js`: export files carry `dir`; `parseImport` refuses a file from the other course (`otherdir`, a toast);
+  files from before L6 count as pt. Export file name per course.
+- Tests: `helpers.py` and the tests that clear storage set `estelar_dir = pt` first (an existing player: no picker);
+  `test_directions.py` L6 section (picker, focus, both buttons, no picker with a save, switch and back with the pt save
+  byte-identical, import per course).
+- Not done: the friend's check of the Portuguese; a Home Screen name per course.
+
 ## 2026-11-30 — L5: English Shooter Units 4–6 (`?lang=en`)
 
 - Content (`content/shooter-en.js`): topics `dem` (this / that / these / those, 20 sentences), `poss` (his / her /

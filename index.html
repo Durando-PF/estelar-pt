@@ -88,6 +88,18 @@
   </div>
 </section>
 
+<section class="screen hidden" id="s-lang"><!-- L6: first launch, no save: choose a course (written in both languages) -->
+  <div class="stepbox" style="text-align:center">
+    <h2>Estelar</h2>
+    <p class="sub">Choose your course · Escolha o seu curso</p>
+    <div class="col" style="margin-top:14px">
+      <button class="btn main" data-dir="pt">Learn Portuguese<small>I speak English</small></button>
+      <button class="btn main" data-dir="en">Aprender inglês<small>Eu falo português</small></button>
+    </div>
+    <p class="sub" style="margin-top:12px">You can switch later in Configurações · Dá para trocar depois em Settings</p>
+  </div>
+</section>
+
 <section class="screen hidden" id="s-import">
   <div class="stepbox" style="border-color:var(--yl)">
     <h2>Importar progresso?</h2>
@@ -158,6 +170,8 @@
 <section class="screen hidden" id="s-settings">
   <h2 id="settitle">Configurações</h2>
   <div class="set">
+    <label for="o-dir">Curso</label>
+    <select id="o-dir"><option value="pt">English → Português</option><option value="en">Português → English</option></select>
     <label for="o-mode">Modo de prática</label>
     <select id="o-mode"><option value="both">Texto + áudio</option><option value="text">Só texto</option><option value="audio">Só áudio (escuta)</option></select>
     <label for="o-voice">Voz (pt-BR)</label>

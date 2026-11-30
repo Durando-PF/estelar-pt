@@ -135,7 +135,7 @@ def run(c):
         page = ctx.new_page(); errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("http*://**", lambda r: r.abort())
-        page.goto(PAGE); page.evaluate("localStorage.clear()"); page.reload()
+        page.goto(PAGE); page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')"); page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         page.evaluate(FAKE, "start")
         page.evaluate(START, "u0-ouvir")

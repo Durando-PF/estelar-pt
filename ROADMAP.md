@@ -258,7 +258,11 @@ speaks the player's own. Each direction has its own save; direction pt (the owne
 - **L5** ✅ Units 4–6 (`content/shooter-en.js`): this / that / these / those (gap sentences + orders in two zones,
   near = this / these, far = that / those), his / her / its / their (gap sentences + orders to fly to a crew member's
   ship, name tags), do / does / don't / doesn't (gap sentences); 135 sentences in all.
-  **L6** release: picker for new players, switch in Configurações, English voice.
+- **L6** ✅ release (code): first-launch course picker for new players (a save means no question), Configurações →
+  Curso, backups carry their course, English recordings (Piper Ryan, by the voice session), README / CLAUDE.md.
+  Still open: the Brazilian friend's check of the Portuguese text (before telling Brazilian players about it); a
+  Home Screen name per course (the manifest says Estelar: Português; one manifest per course would need a second
+  file).
 
 ## S — Shooter content expansion (mostly data) ⏳
 New planets, mostly new rows in content files:

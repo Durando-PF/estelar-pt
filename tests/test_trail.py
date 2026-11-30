@@ -343,7 +343,7 @@ def main():
         c.ok(data.get("app") == "estelar-pt" and data["save"]["v"] == 4, "export file format wrong")
         c.ok(data["save"]["meta"].get("lastExport"), "the exported file should carry its own backup date")
         # wipe, then import the file
-        page.evaluate("localStorage.clear()")
+        page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')")
         page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         c.ok(page.evaluate(f"{E}.save.answered") == 0, "wipe failed")

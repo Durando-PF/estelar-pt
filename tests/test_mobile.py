@@ -19,7 +19,7 @@ def phone(p, w, h, dpr):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto(PAGE)
-    page.evaluate("localStorage.clear()")
+    page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')")
     page.reload()
     page.wait_for_function("window.__estelar !== undefined")
     return ctx, page, errors

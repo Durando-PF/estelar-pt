@@ -133,6 +133,8 @@ const ui={
  'Do arquivo:':'From the file:','Neste navegador agora:':'In this browser now:',
  '{n} respostas · {n}% de acerto · {s} · {s} ({n} XP) · {n} ★':'{n} answers · {n}% right · {s} · {s} ({n} XP) · {n} ★',
  // ---- settings
+ 'Curso':'Course','English → Português':'English → Português','Português → English':'Português → English', // L6: course names stay as they are
+ 'Este arquivo é do outro curso. Mude o curso em Configurações e importe de novo.':'This file is from the other course. Switch the course in Settings and import again.',
  'Modo de prática':'Practice mode','Texto + áudio':'Text + audio','Só texto':'Text only','Só áudio (escuta)':'Audio only (listening)',
  'Voz (pt-BR)':'Voice (en-US)','— nenhuma voz em português —':'— no English voice —',
  // voice help (Portuguese), for English voices (js/game/audio.js picks en-US voices in this direction)
