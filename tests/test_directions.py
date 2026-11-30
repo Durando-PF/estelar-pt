@@ -66,7 +66,74 @@ def main():
         keys = page.evaluate("Object.keys(localStorage)")
         c.ok(not [k for k in keys if "_backup_" in k], f"unexpected backups: {keys}")
         c.ok(not errors, f"page errors: {errors}")
+
+    # L2: interface text. pt is never touched; en translates every interface text it shows.
+    with game_page() as (page, errors):
+        c.ok(page.evaluate("window.__uiMiss === undefined && !document.querySelector('[data-ui-final]')"),
+             "direction pt should run no translation")
+        c.ok("Two kinds of mission" in page.inner_text("#s-help") or "Two kinds of mission" in page.content(),
+             "pt help text changed")
+        go(page, "?lang=en")
+        misses = tour(page)
+        c.ok(page.evaluate("document.querySelector('#s-help h3').textContent") == "Dois tipos de missão",
+             "en help should be the Portuguese help block")
+        left = [m for m in misses if not borrowed(page, m)]
+        c.ok(not left, f"en interface text without a translation: {left}")
+        page.evaluate("showScreen('hub')")
+        hub = page.evaluate("document.querySelector('#s-hub').textContent")
+        c.ok("Choose your game" in hub and "PLAY" in hub, f"en hub not translated: {hub[:200]}")
+        page.evaluate("document.querySelector('[data-go=\"settings\"]').click()")
+        st = page.inner_text("#s-settings")
+        c.ok("Settings" in st and "Practice mode" in st and "Configurações" not in st, f"en settings not translated: {st[:200]}")
+        c.ok(not errors, f"page errors (en tour): {errors}")
     return c.done()
+
+
+def tour(page):
+    """Visit every screen (and a run of each game) in the current direction; return the untranslated texts seen."""
+    for g in ["dash", "settings", "help", "menu", "levels", "custom"]:
+        page.evaluate(f"(()=>{{const b=document.querySelector('[data-go=\"{g}\"]'); if(b) b.click(); else showScreen('{g}')}})()")
+        page.wait_for_timeout(100)
+        page.evaluate("showScreen('hub')")
+    for game in ["shooter", "objects"]:
+        page.evaluate(f"openMap('{game}')")
+        page.evaluate(f"""(()=>{{const u=UNITS.filter(u=>(u.game||'shooter')==='{game}');
+            for(const x of u.slice(0,3)) for(const st of x.steps) openStep(st)}})()""")
+        page.evaluate(f"(()=>{{const u=UNITS.find(u=>(u.game||'shooter')==='{game}'); startRun('step', u.steps[0].id)}})()")
+        page.wait_for_timeout(1200)
+        page.evaluate("endRun()")
+        page.wait_for_timeout(200)
+    page.evaluate("showScreen('review')")
+    page.evaluate("showScreen('pause')")
+    page.wait_for_timeout(200)
+    return page.evaluate("[...window.__uiMiss]")
+
+
+# The pt grammar's own legend in Prática livre (zones and contractions) is part of the borrowed pt shooter;
+# direction en replaces it with its own engine (L4).
+PT_ENGINE = {"As três zonas de distância", "AQUI", "AÍ", "LÁ", "perto de você →", "um pouco à frente →", "longe →",
+             "(this, right here)", "(that, near you)", "(that, over there)", "Contrações:", "+ essa =",
+             ". In everyday Brazilian speech",
+             "often blur; the game keeps the classic aqui / aí / lá split so every target has one right answer.",
+             "Demonstrativos, preposições e contrações — aprenda atirando no lugar certo. Tudo aqui também conta para o seu progresso."}
+
+
+def borrowed(page, text):
+    """True when the text is made of borrowed pt content (sentences, words, unit / step / place / rank names): those
+    parts come from the pt pack until the en pack has its own (L3-L5), so they are not interface text."""
+    if text in PT_ENGINE or text.lower().startswith("a energia"):  # pt shooter: energy-orb labels made in code (L4)
+        return True
+    return page.evaluate("""(t) => {
+      const C = window.ESTELAR_PACKS.pt, bits = new Set();
+      const add = v => { if (typeof v === 'string') { bits.add(v); v.split(/\{\w+\}/).forEach(x => bits.add(x)) } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, x]) => { bits.add(k); add(x) }) };
+      ['shooter', 'objects', 'trail', 'hub'].forEach(k => add(C[k]));
+      const sorted = [...bits].filter(b => /\\p{L}/u.test(b)).sort((a, b) => b.length - a.length);
+      let r = t.toLowerCase();
+      for (const b of sorted) r = r.split(b.toLowerCase()).join(' ');
+      // what is left: separators, numbers, articles, the step's "(next)" mark — nothing that reads as interface text
+      r = r.replace(/[\\d\\s·—,:()!.?…★✓›‹+\\/=→-]+/g, ' ').replace(/\\b(o|a|os|as|unidade|carga|nível|a1|a2|b1)\\b/g, ' ');
+      return !/\\p{L}{2}/u.test(r.replace(/\\p{Extended_Pictographic}/gu, ''));
+    }""", text)
 
 
 if __name__ == "__main__":

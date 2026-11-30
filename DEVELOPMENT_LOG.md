@@ -2,6 +2,20 @@
 
 Newest first.
 
+## 2026-11-30 — L2: interface text for direction en (Estelar: English)
+
+- `content/en.js` `ui`: the interface text, original → translation (game interface → English; English help →
+  Portuguese), `{n}` / `{s}` patterns (a `{s}` part is translated too); `uiKeep` (Portuguese technical help, kept);
+  `uiHtml` (the help screen rewritten in Portuguese).
+- `js/direction.js`: in direction en, translates text nodes and title / aria-label / placeholder as they appear
+  (first pass + MutationObserver); `window.__uiMiss` lists text with no entry. Direction pt runs none of it.
+- Changed from the plan: no `T('key')` calls in the code, so the pt game is untouched (one change: the step summary
+  message sits in its own `<span>`s, same visible text).
+- Tests: `test_directions.py` tours every screen and a run of each game in en and fails on interface text with no
+  entry (borrowed pt content is allowed until L3–L5); pt runs no translation. ALL PASS except `test_mobile.py`
+  "seguir o dedo", which also fails 1 run in 3 on the last commit without these changes (timing; not L2).
+- Not translated yet: the pt grammar legend in Prática livre and its "Por quê?" explanations (L4), voice warnings (L3).
+
 ## 2026-11-30 — L0 + L1: two directions (Estelar: English), plumbing only
 
 Owner: wants a mode for Portuguese speakers learning English too, before Estação. Decisions: US English, same

@@ -244,8 +244,11 @@ speaks the player's own. Each direction has its own save; direction pt (the owne
   before C1); `LEARNING_DESIGN_EN.md`.
 - **L1** ✅ direction plumbing: `content/en.js`, `js/direction.js` (`?lang=en`; else saved `estelar_dir`; else pt),
   separate save key `estelar_en_v1`, title per direction; the en pack borrows the pt parts it lacks for now.
-- **L2** 🔜 interface text into tables (`T('key')`), pt text exactly as today.
-- **L3** English Carga (first playable English). **L4** gap-sentence engine + Atirador units 1–3.
+- **L2** ✅ interface text: `content/en.js` `ui` table (original text → translation, `{n}` / `{s}` patterns) applied on
+  screen by `js/direction.js` (text nodes + title / aria-label, a MutationObserver); help rewritten in Portuguese
+  (`uiHtml`). Direction pt runs none of it. Left for later: the pt grammar's legend and explanations (L4), voice
+  texts (L3).
+- **L3** 🔜 English Carga (first playable English). **L4** gap-sentence engine + Atirador units 1–3.
   **L5** this / that zones, his / her. **L6** release: picker for new players, switch in Configurações, English voice.
 
 ## S — Shooter content expansion (mostly data) ⏳

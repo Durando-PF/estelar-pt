@@ -137,7 +137,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_listen.py` — Ouvir can't get you stuck: a voice that never starts shows the text with a note, the run's first tap speaks or primes speech, touch / keyboard / controller hints, the first-time line, Mostrar texto (button, T, LB) counts like a hint; este ↔ esse is a `variant` (right for the run, no memory change), aquele still wrong.
 - `test_art.py` — every picture named in the content / code exists and loads; missing pictures fall back to the vector drawing or text; node pictures leave the step hit boxes unchanged; Leves turns off the glows.
 - `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames, saves, new bubbles, first-time pictures and voice timing are attributed and the game still plays; the hidden switch turns it on and off; tap trace and errors in the report.
-- `test_directions.py` — directions (L1): default pt with its old key; `?lang=en` uses its own save and never changes the pt save; both kept when switching; unknown values fall back to pt; saved choice honoured, `?lang` wins.
+- `test_directions.py` — directions (L1): default pt with its old key; `?lang=en` uses its own save and never changes the pt save; both kept when switching; unknown values fall back to pt; saved choice honoured, `?lang` wins. L2: every screen in en has its interface text translated (borrowed pt content allowed); pt runs no translation.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
 and add a fixture of the previous version to `test_save.py`.

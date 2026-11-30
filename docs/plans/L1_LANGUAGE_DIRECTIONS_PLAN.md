@@ -3,7 +3,15 @@
 Status: **approved 2026-11-30** (owner decisions at the end of this file). **L0 and L1 built 2026-11-30**; L2 next.
 L1 as built: the pt content files stay where they are (no `content/pt/` move); `content/en.js` registers
 `ESTELAR_PACKS.en`, `js/direction.js` picks the direction and borrows any part the en pack lacks from pt, so
-`?lang=en` plays on its own save before any English content exists. The `ui.js` per pack arrives in L2.
+`?lang=en` plays on its own save before any English content exists.
+**L2 built 2026-11-30, changed from the plan:** no `T('key')` calls in the code. The code and index.html keep their
+original text; in direction en, `js/direction.js` translates text as it appears on screen from the pack's `ui` table
+(key = the exact original text; `{n}` number / `{s}` text patterns, nested) with a MutationObserver, plus title /
+aria-label / placeholder. The help screen is one Portuguese block (`uiHtml`). Direction pt runs none of it, so the pt
+game is byte-for-byte as before (one code change: the summary message is wrapped in `<span>`s, same visible text).
+`window.__uiMiss` lists untranslated text; `test_directions.py` tours every screen in en and fails on anything that
+is not borrowed pt content. Not translated yet: the pt grammar's free-practice legend and "Por quê?" explanations
+(replaced in L4), voice-setup warnings (L3, with the English voice), canvas zone labels (pt engine).
 
 ## The one question
 

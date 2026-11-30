@@ -366,7 +366,7 @@ function endRun(){
     {const SS=gameUnits(st.unit.game).flatMap(u=>u.steps);nxt=SS[SS.indexOf(st)+1]||null} // the next step of the same game
     const sts=[0,1,2].map(i=>i<res.stars?'★':'<span class="off">★</span>').join('');
     let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para vencer o chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
-    top=(unitDone?celebrateHTML(st.unit):'')+`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — ${msg}${res.best>res.stars?' Melhor: '+'★'.repeat(res.best):''}</p>`;
+    top=(unitDone?celebrateHTML(st.unit):'')+`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — <span>${msg}</span>${res.best>res.stars?' <span>Melhor: '+'★'.repeat(res.best)+'</span>':''}</p>`; // spans: each message is its own text (L2 translation)
     foot=`<p class="sub">${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP <b style="color:var(--ok)">+${sess.xp}</b></p>`;
   }
   $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent=nxt.unit!==st.unit?'Próxima unidade: '+nxt.unit.title+' ▸':'Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
