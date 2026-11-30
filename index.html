@@ -177,7 +177,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #path .node.boss .dot.pic img{width:118px;margin-left:-59px;bottom:8px}
 #path .node .dot.pic i{display:none;font-style:normal;position:relative;top:-4px}
 #path .node .dot.pic.ico i{display:block}
-#path .node .dot.pic.ico img{width:84px;margin-left:-42px;bottom:2px}
+#path .node .dot.pic.ico img{width:82px;margin-left:-41px;bottom:2px}
 #path .node .dot.pic.noimg{background:#141046;border:3px solid var(--cy);border-radius:50%}
 #path .node .dot.pic.noimg img{display:none}#path .node .dot.pic.noimg i{display:block}
 #path .node.done .dot.pic img{filter:drop-shadow(0 0 6px rgba(255,210,63,.75))}
@@ -2053,7 +2053,7 @@ function renderTrail(){
   for(const sc of L.sectors){const cx=(sc.x0+sc.x1)/2,rx=(sc.x1-sc.x0)/2+40;
     g.push(`<ellipse cx="${cx}" cy="${H/2}" rx="${rx}" ry="${H/2+30}" fill="${tint[sc.look]||'#1c1a4a'}" opacity=".55"/>`);
     for(let i=0;i<(sc.x1-sc.x0)/90;i++){const x=sc.x0+rnd_()*(sc.x1-sc.x0),y=30+rnd_()*(H-60);
-      if(sc.look==='belt'&&sc.img){const r=14+rnd_()*22;g.push(`<image href="art/map/asteroid_${1+Math.floor(rnd_()*3)}.webp" x="${(x-r).toFixed(0)}" y="${(y-r).toFixed(0)}" width="${(2*r).toFixed(0)}" height="${(2*r).toFixed(0)}"/>`)}
+      if(sc.look==='belt'&&sc.rocks){const r=14+rnd_()*22;g.push(`<image href="art/map/asteroid_${1+Math.floor(rnd_()*3)}.webp" x="${(x-r).toFixed(0)}" y="${(y-r).toFixed(0)}" width="${(2*r).toFixed(0)}" height="${(2*r).toFixed(0)}"/>`)}
       else if(sc.look==='belt'){const r=5+rnd_()*11;g.push(`<polygon points="${x-r},${y} ${x-r/2},${y-r} ${x+r},${y-r*.7} ${x+r*1.1},${y+r*.4} ${x},${y+r}" fill="#a87b58"/><polygon points="${x},${y+r} ${x+r*1.1},${y+r*.4} ${x+r*.2},${y+r*.2}" fill="#7d5a40"/>`)}
       else if(sc.look==='nebula')g.push(`<ellipse cx="${x}" cy="${y}" rx="${40+rnd_()*50}" ry="${16+rnd_()*18}" fill="#9a49b8" opacity=".35"/>`);
       else if(sc.look==='frontier')g.push(`<circle cx="${x}" cy="${y}" r="${2+rnd_()*3}" fill="#ff9d6b" opacity=".6"/>`);

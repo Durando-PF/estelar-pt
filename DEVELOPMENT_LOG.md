@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-30 — Art quality quick fix (owner: pictures blurrier than the sheets)
+
+- **Cause:** the source sheets are screenshot-sized, so each picture is only 60–200 px wide; the map drew some of
+  them larger than that, and an iPhone screen needs ~3× the pixels. Worst case: the sector washes (~200 px wide)
+  stretched across 920 px tiles, the blurry blue behind the steps.
+- **Fix:** sector washes removed (the map is back to its drawn background; `SECTORS[*].img` stays supported but
+  only for pictures ~1800 px wide or more; the belt keeps its asteroid pictures via `rocks:true`). Every picture
+  re-saved as lossless WebP (~740 KB total, was ~250 KB). The Revisar pad is drawn at its real size (82 px).
+- **Still soft on iPhone:** planets and step nodes are 125–220 px, below the ~300 px a sharp iPhone needs. The real
+  fix is bigger source pictures (one item per file, 512–1024 px, transparent); same names, no code change.
+- The new gameplay sheet (ship states, lane labels, effects…) has the same limit; it is cut into
+  `Documents/Estelar/assets/gameplay` (outside the repo) but not used until there are bigger versions.
+
 ## 2026-11-30 — Fix: a mouse click on an off-centre map step could be lost
 
 - **Bug:** pressing a step focuses it before the click lands; the focus handler (`moveShip`) scrolled the map to

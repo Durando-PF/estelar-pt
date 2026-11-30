@@ -26,7 +26,8 @@
    exactly one sector. A unit's look: {color, shade, light, ring} for a planet (grammar units); cargo units
    (game 'objects') are drawn as space stations. look on a sector: 'orbit' | 'belt' | 'nebula' | 'frontier'.
    Pictures (art pass): img on a step type (its map node; imgIcon: also draw the step's icon on it), on a unit's look (its planet / station) and on a
-   sector (a soft background wash). Missing or unknown pictures fall back to the vector drawing. */
+   sector (an optional background wash, stretched across the section: only use one ~1800 px wide or more; rocks:true draws
+   asteroid pictures in the belt). Missing or unknown pictures fall back to the vector drawing. */
 (function(){
 'use strict';
 const STEP_TYPES={
@@ -96,10 +97,10 @@ const UNITS=[
  {id:'u8',cefr:'A2',level:8,name:'Tudo junto',steps:std('u8')}
 ];
 const SECTORS=[
- {id:'s1',name:'Órbita inicial',look:'orbit',img:'art/map/bg_orbit.webp',units:['u0','u1','u2']},
- {id:'s2',name:'Cinturão de asteroides',look:'belt',img:'art/map/bg_belt.webp',units:['c2','u3','u4']},
- {id:'s3',name:'Nebulosa',look:'nebula',img:'art/map/bg_nebula.webp',units:['c3','u5','u6']},
- {id:'s4',name:'Fronteira',look:'frontier',img:'art/map/bg_frontier.webp',units:['u7','u8']}
+ {id:'s1',name:'Órbita inicial',look:'orbit',units:['u0','u1','u2']},
+ {id:'s2',name:'Cinturão de asteroides',look:'belt',rocks:true,units:['c2','u3','u4']},
+ {id:'s3',name:'Nebulosa',look:'nebula',units:['c3','u5','u6']},
+ {id:'s4',name:'Fronteira',look:'frontier',units:['u7','u8']}
 ];
 const LOOKS={
  u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
