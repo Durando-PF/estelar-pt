@@ -24,16 +24,18 @@
      boss  true: the unit's boss (no hints); gives stars and XP like any step, opens nothing
    Map (home screen): SECTORS group units into regions of the space map, in path order; every unit is in
    exactly one sector. A unit's look: {color, shade, light, ring} for a planet (grammar units); cargo units
-   (game 'objects') are drawn as space stations. look on a sector: 'orbit' | 'belt' | 'nebula' | 'frontier'. */
+   (game 'objects') are drawn as space stations. look on a sector: 'orbit' | 'belt' | 'nebula' | 'frontier'.
+   Pictures (art pass): img on a step type (its map node; imgIcon: also draw the step's icon on it), on a unit's look (its planet / station) and on a
+   sector (a soft background wash). Missing or unknown pictures fall back to the vector drawing. */
 (function(){
 'use strict';
 const STEP_TYPES={
- aprender:{name:'Aprender',icon:'📖',n:8,hint:'easy',opts:3,bubbles:8,mode:null,pool:'step',desc:'Primeiro contato, com dicas.'},
- praticar:{name:'Praticar',icon:'🎯',n:10,hint:'auto',opts:null,mode:null,pool:'step',desc:'Prática normal; as dicas diminuem quando você acerta.'},
- ouvir:{name:'Ouvir',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Só áudio: ouça e responda. O texto aparece depois.'},
- revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.'},
- escrever:{name:'Escrever',icon:'✍️',n:8,hint:'auto',opts:3,mode:null,pool:'step',write:1,desc:'Escreva o nome de cada objeto (com o ou a), depois pegue-o.'},
- chefe:{name:'Chefe',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'Sem dicas, quatro opções. O teste da unidade.'}
+ aprender:{name:'Aprender',icon:'📖',n:8,hint:'easy',opts:3,bubbles:8,mode:null,pool:'step',desc:'Primeiro contato, com dicas.',img:'art/map/node_aprender.webp'},
+ praticar:{name:'Praticar',icon:'🎯',n:10,hint:'auto',opts:null,mode:null,pool:'step',desc:'Prática normal; as dicas diminuem quando você acerta.',img:'art/map/node_praticar.webp'},
+ ouvir:{name:'Ouvir',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Só áudio: ouça e responda. O texto aparece depois.',img:'art/map/node_ouvir.webp'},
+ revisar:{name:'Revisar',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Suas palavras mais fracas, também de unidades anteriores.',img:'art/map/node_revisar.webp',imgIcon:true},
+ escrever:{name:'Escrever',icon:'✍️',n:8,hint:'auto',opts:3,mode:null,pool:'step',write:1,desc:'Escreva o nome de cada objeto (com o ou a), depois pegue-o.',img:'art/map/node_escrever.webp'},
+ chefe:{name:'Chefe',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'Sem dicas, quatro opções. O teste da unidade.',img:'art/map/node_chefe.webp'}
 };
 const STARS=[70,85,95];            // first-try accuracy (%) for 1, 2, 3 stars
 // What Jogar starts (index.html recommend()):
@@ -94,22 +96,24 @@ const UNITS=[
  {id:'u8',cefr:'A2',level:8,name:'Tudo junto',steps:std('u8')}
 ];
 const SECTORS=[
- {id:'s1',name:'Órbita inicial',look:'orbit',units:['u0','u1','u2']},
- {id:'s2',name:'Cinturão de asteroides',look:'belt',units:['c2','u3','u4']},
- {id:'s3',name:'Nebulosa',look:'nebula',units:['c3','u5','u6']},
- {id:'s4',name:'Fronteira',look:'frontier',units:['u7','u8']}
+ {id:'s1',name:'Órbita inicial',look:'orbit',img:'art/map/bg_orbit.webp',units:['u0','u1','u2']},
+ {id:'s2',name:'Cinturão de asteroides',look:'belt',img:'art/map/bg_belt.webp',units:['c2','u3','u4']},
+ {id:'s3',name:'Nebulosa',look:'nebula',img:'art/map/bg_nebula.webp',units:['c3','u5','u6']},
+ {id:'s4',name:'Fronteira',look:'frontier',img:'art/map/bg_frontier.webp',units:['u7','u8']}
 ];
 const LOOKS={
- u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0'},
- u2:{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a'},
- u3:{color:'#ef5b6b',shade:'#b83a49',light:'#ffc0c7'},
- u4:{color:'#f2c14e',shade:'#c39223',light:'#fff0bf',ring:'#9fe8ff'},
- u5:{color:'#4aa3f0',shade:'#2a73b8',light:'#c4e3ff'},
- u6:{color:'#8fd14f',shade:'#5f9c2a',light:'#dcf5bf',ring:'#ffb3ef'},
- u7:{color:'#e0603a',shade:'#a83f20',light:'#ffc3a8'},
- u8:{color:'#9b6cff',shade:'#6a42c9',light:'#dccbff',ring:'#ffd23f'}
+ u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
+ u2:{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a',img:'art/map/planet_ringed_orange.webp'},
+ u3:{color:'#ef5b6b',shade:'#b83a49',light:'#ffc0c7',img:'art/map/planet_mars.webp'},
+ u4:{color:'#f2c14e',shade:'#c39223',light:'#fff0bf',ring:'#9fe8ff',img:'art/map/planet_ice_ringed.webp'},
+ u5:{color:'#4aa3f0',shade:'#2a73b8',light:'#c4e3ff',img:'art/map/planet_purple.webp'},
+ u6:{color:'#8fd14f',shade:'#5f9c2a',light:'#dcf5bf',ring:'#ffb3ef',img:'art/map/planet_green_ringed.webp'},
+ u7:{color:'#e0603a',shade:'#a83f20',light:'#ffc3a8',img:'art/map/planet_lava.webp'},
+ u8:{color:'#9b6cff',shade:'#6a42c9',light:'#dccbff',ring:'#ffd23f',img:'art/map/planet_pink.webp'}
 };
-UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id]});
+// cargo units (game 'objects') are drawn as the cargo satellite
+const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};
+UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id];else if(u.game==='objects')u.look=STATION});
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
 window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS,SECTORS,RECOMMEND};
 })();

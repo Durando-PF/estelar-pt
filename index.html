@@ -171,6 +171,24 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .lowfx #ship{transition:none}
 @media (prefers-reduced-motion:reduce){#ship svg,.twinkle,.node.cur .dot,.glow,.reco{animation:none!important}#ship,.node .dot{transition:none}}
 .portrait #path .node .lab{font-size:15px}
+/* map art pass: node, ship pictures (art/map/); a missing picture → .noimg shows the old circle / vector ship */
+#path .node .dot.pic{background:none;border:none;border-radius:12px;position:relative;overflow:visible}
+#path .node .dot.pic img{position:absolute;left:50%;bottom:4px;width:100px;margin-left:-50px;pointer-events:none}
+#path .node.boss .dot.pic img{width:118px;margin-left:-59px;bottom:8px}
+#path .node .dot.pic i{display:none;font-style:normal;position:relative;top:-4px}
+#path .node .dot.pic.ico i{display:block}
+#path .node .dot.pic.ico img{width:84px;margin-left:-42px;bottom:2px}
+#path .node .dot.pic.noimg{background:#141046;border:3px solid var(--cy);border-radius:50%}
+#path .node .dot.pic.noimg img{display:none}#path .node .dot.pic.noimg i{display:block}
+#path .node.done .dot.pic img{filter:drop-shadow(0 0 6px rgba(255,210,63,.75))}
+#path .node.cur .dot.pic img{filter:drop-shadow(0 0 10px rgba(63,240,255,.95))}
+#path .node:hover .dot.pic,#path .node:focus-visible .dot.pic{box-shadow:none;outline:3px solid rgba(63,240,255,.7);outline-offset:8px}
+.lowfx #path .node .dot.pic img{filter:none!important}
+#ship{width:52px;height:40px}
+#ship img{display:block;width:52px;height:auto;animation:shipbob 1.6s ease-in-out infinite;pointer-events:none}
+#ship svg{display:none}#ship.noimg img{display:none}#ship.noimg svg{display:block}
+.lowfx #ship img{animation:none!important}
+@media (prefers-reduced-motion:reduce){#ship img{animation:none!important}}
 /* ---- hub (home screen, H3a): one place per game (content/hub.js, js/hub.js) ---- */
 #s-hub{display:flex;flex-direction:column;gap:14px;background:radial-gradient(ellipse 520px 300px at 18% 20%,rgba(255,63,210,.14),transparent 70%),radial-gradient(ellipse 640px 300px at 50% 108%,rgba(63,240,255,.16),transparent 70%),linear-gradient(180deg,#070521,#04030c 75%)}
 .hub-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -211,6 +229,27 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .portrait .place{flex:none;flex-direction:row;text-align:left;padding:12px 16px;gap:14px}
 .portrait .place .pl-art svg{width:100px;height:85px}
 .portrait .pl-txt{align-items:flex-start}
+/* hub art pass: pictures from art/hub/ (a missing picture → .noimg shows the vector / text fallback) */
+#s-hub{background:linear-gradient(180deg,rgba(7,5,33,.55),rgba(4,3,12,.8) 80%),url(art/hub/bg_hangar.webp) center 30%/cover no-repeat,#070521}
+.hub-logo img{display:block;height:64px;width:auto}
+.hub-logo .hub-logo-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hub-logo.noimg img{display:none}.hub-logo.noimg .hub-logo-t{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+.hub-ico.art{background:none;border:none;border-radius:14px}
+.hub-ico.art img{width:56px;height:56px;display:block}.hub-ico.art svg{display:none}
+.hub-ico.art.noimg{background:#141046;border:2px solid var(--line)}.hub-ico.art.noimg img{display:none}.hub-ico.art.noimg svg{display:block}
+.hub-ico.art:focus-visible{outline:3px solid var(--cy);outline-offset:2px}
+.pl-pic{position:relative;display:block;width:220px;height:180px;flex:none}
+.pl-pic>svg{display:none!important}
+.pl-pic .pl-ped{position:absolute;left:5px;bottom:0;width:210px;height:auto}
+.pl-pic .pl-hero{position:absolute;left:50%;bottom:66px;max-width:180px;max-height:140px;margin-left:-90px;width:180px;height:auto;object-fit:contain;object-position:bottom}
+.pl-pic.noimg>svg{display:block!important}.pl-pic.noimg img{display:none}
+.place.acc-cyan{border-color:rgba(63,240,255,.55);box-shadow:inset 0 -3px 0 rgba(63,240,255,.6)}
+.place.acc-gold{border-color:rgba(255,190,60,.6);box-shadow:inset 0 -3px 0 rgba(255,190,60,.7)}
+.place.acc-gold .pl-txt b{color:#ffd23f}
+.portrait .hub-logo img{height:46px}
+.portrait .pl-pic{width:110px;height:90px}
+.portrait .pl-pic .pl-ped{left:3px;width:104px}
+.portrait .pl-pic .pl-hero{bottom:33px;max-width:90px;max-height:70px;width:90px;margin-left:-45px}
 /* map header names its game; step card names its game */
 .scgame{font-size:16px;color:var(--dim);margin-bottom:6px}.scgame b{color:var(--cy);font:700 16px Orbitron,sans-serif}
 /* ---- write screen (Unidade 0: write the object's name) ---- */
@@ -1974,7 +2013,13 @@ function trailLayout(US){
     const x1=L.nodes[last.steps[last.steps.length-1].id].x+80;return {...sc,x0,x1}});
   return L;
 }
+// a unit's picture (look.img) over its hidden vector drawing; the drawing shows if the picture fails to load
 function planetSVG(u,x,y){
+  const L=u.look;if(!L||!L.img)return planetVector(u,x,y);
+  const w=L.ring||u.game==='objects'?156:120,h=120;
+  return `<g><g style="display:none">${planetVector(u,x,y)}</g><image href="${esc(L.img)}" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet" onerror="this.previousElementSibling.style.display=''"/></g>`;
+}
+function planetVector(u,x,y){
   const o='';
   if(u.game==='objects')return `<g transform="translate(${x-46} ${y-30})"${o}><rect x="2" y="26" width="30" height="16" rx="2" fill="#3d7bd9"/><rect x="60" y="26" width="30" height="16" rx="2" fill="#3d7bd9"/><rect x="30" y="32" width="32" height="5" fill="#c6d4ee"/><polygon points="34,12 58,12 68,32 58,52 34,52 24,32" fill="#dfe6f5"/><polygon points="34,12 58,12 63,22 29,22" fill="#ffffff"/><circle cx="46" cy="34" r="8" fill="#ff9d3c"/><rect x="44" y="0" width="4" height="12" fill="#c6d4ee"/><circle cx="46" cy="1" r="3.5" fill="#ffd23f"/></g>`;
   const L=u.look||{color:'#7a7ab8',shade:'#55558a',light:'#c8c8ee'};
@@ -2001,10 +2046,15 @@ function renderTrail(){
   const H=MAP_H,W=L.W,g=[];
   // sectors: soft regions with their own scenery
   const tint={orbit:'#16306a',belt:'#2c2462',nebula:'#46205f',frontier:'#4a2222'};
+  g.push(`<defs><linearGradient id="scfade"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="scmask" maskContentUnits="objectBoundingBox"><rect width="1" height="1" fill="url(#scfade)"/></mask></defs>`);
+  for(const sc of L.sectors)if(sc.img){const x0=sc.x0-40,x1=sc.x1+40,TW=920,t=[];
+    for(let x=x0,i=0;x<x1;x+=TW,i++)t.push(i%2?`<image href="${esc(sc.img)}" x="${-x-TW}" y="0" width="${TW}" height="${H}" preserveAspectRatio="none" transform="scale(-1 1)"/>`:`<image href="${esc(sc.img)}" x="${x}" y="0" width="${TW}" height="${H}" preserveAspectRatio="none"/>`);
+    g.push(`<g mask="url(#scmask)" opacity=".55"><rect x="${x0}" y="0" width="${x1-x0}" height="${H}" fill="none"/>${t.join('')}</g>`)}
   for(const sc of L.sectors){const cx=(sc.x0+sc.x1)/2,rx=(sc.x1-sc.x0)/2+40;
     g.push(`<ellipse cx="${cx}" cy="${H/2}" rx="${rx}" ry="${H/2+30}" fill="${tint[sc.look]||'#1c1a4a'}" opacity=".55"/>`);
     for(let i=0;i<(sc.x1-sc.x0)/90;i++){const x=sc.x0+rnd_()*(sc.x1-sc.x0),y=30+rnd_()*(H-60);
-      if(sc.look==='belt'){const r=5+rnd_()*11;g.push(`<polygon points="${x-r},${y} ${x-r/2},${y-r} ${x+r},${y-r*.7} ${x+r*1.1},${y+r*.4} ${x},${y+r}" fill="#a87b58"/><polygon points="${x},${y+r} ${x+r*1.1},${y+r*.4} ${x+r*.2},${y+r*.2}" fill="#7d5a40"/>`)}
+      if(sc.look==='belt'&&sc.img){const r=14+rnd_()*22;g.push(`<image href="art/map/asteroid_${1+Math.floor(rnd_()*3)}.webp" x="${(x-r).toFixed(0)}" y="${(y-r).toFixed(0)}" width="${(2*r).toFixed(0)}" height="${(2*r).toFixed(0)}"/>`)}
+      else if(sc.look==='belt'){const r=5+rnd_()*11;g.push(`<polygon points="${x-r},${y} ${x-r/2},${y-r} ${x+r},${y-r*.7} ${x+r*1.1},${y+r*.4} ${x},${y+r}" fill="#a87b58"/><polygon points="${x},${y+r} ${x+r*1.1},${y+r*.4} ${x+r*.2},${y+r*.2}" fill="#7d5a40"/>`)}
       else if(sc.look==='nebula')g.push(`<ellipse cx="${x}" cy="${y}" rx="${40+rnd_()*50}" ry="${16+rnd_()*18}" fill="#9a49b8" opacity=".35"/>`);
       else if(sc.look==='frontier')g.push(`<circle cx="${x}" cy="${y}" r="${2+rnd_()*3}" fill="#ff9d6b" opacity=".6"/>`);
       else if(rnd_()<.4)g.push(`<circle cx="${x}" cy="${y}" r="${6+rnd_()*8}" fill="#8a93c9"/><circle cx="${x-2}" cy="${y-2}" r="${2+rnd_()*2}" fill="#c7cdee"/>`);
@@ -2012,15 +2062,16 @@ function renderTrail(){
   }
   // stars
   for(let i=0;i<W/22;i++){const x=rnd_()*W,y=rnd_()*H,r=rnd_()<.15?1.8:1;g.push(`<circle cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="${r}" fill="#fff" opacity="${(.35+rnd_()*.5).toFixed(2)}"${!low&&i%9===0?' class="twinkle"':''}/>`)}
-  // the lane: done part gold, the rest white dashes
+  // the lane: a grey space road with white dashes (art pass)
   const pts=L.route.map(p=>p[0].toFixed(0)+' '+p[1].toFixed(0));
-  g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#ffe08a" stroke-opacity=".18" stroke-width="16" stroke-linejoin="round"/>`);
+  g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#1c1a36" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>`);
+  g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#4d4a6e" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>`);
   g.push(`<polyline points="${pts.join(' ')}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-dasharray="12 10" stroke-linejoin="round"/>`);
   // planets / stations, and a mothership under each boss
-  if(rec.kind==='step'){const P=L.units[cur.unit.id],c=cur.unit.look?cur.unit.look.light:'#9fe8ff';
+  if(rec.kind==='step'){const P=L.units[cur.unit.id],c=cur.unit.look&&cur.unit.look.light||'#9fe8ff';
     g.push(`<circle class="glow" cx="${P.x}" cy="${P.y}" r="70" fill="${c}" opacity=".16"/><circle class="glow" cx="${P.x}" cy="${P.y}" r="60" fill="none" stroke="${c}" stroke-width="3" opacity=".7"/>`)}
   for(const u of US){const P=L.units[u.id];g.push(planetSVG(u,P.x,P.y))}
-  for(const st of SS)if(st.boss){const N=L.nodes[st.id];g.push(`<ellipse cx="${N.x}" cy="${N.y+12}" rx="62" ry="18" fill="#ff4fd8"/><ellipse cx="${N.x}" cy="${N.y+17}" rx="48" ry="9" fill="#c0259e"/>${[-44,-22,22,44].map(d=>`<circle cx="${N.x+d}" cy="${N.y+15}" r="3.5" fill="#fff6a8"/>`).join('')}`)}
+  for(const st of SS)if(st.boss&&!st.img){const N=L.nodes[st.id];g.push(`<ellipse cx="${N.x}" cy="${N.y+12}" rx="62" ry="18" fill="#ff4fd8"/><ellipse cx="${N.x}" cy="${N.y+17}" rx="48" ry="9" fill="#c0259e"/>${[-44,-22,22,44].map(d=>`<circle cx="${N.x+d}" cy="${N.y+15}" r="3.5" fill="#fff6a8"/>`).join('')}`)}
   // unit tags and step beacons (real buttons, in path order, so keyboard / controller / screen readers walk the path)
   const html=[];
   for(const u of US){
@@ -2033,11 +2084,11 @@ function renderTrail(){
       const N=L.nodes[st.id],dn=stepDone(st),r=srec(st);
       const cls=['node','open',dn?'done':'',st===cur?'cur':'',st.boss?'boss':''].join(' ');
       const stars=dn?'★'.repeat(r.stars)+'<span style="color:#3b3890">'+'★'.repeat(3-r.stars)+'</span>':'';
-      html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(st===cur?' (recomendado)':''))}"><span class="dot">${st.icon}</span><span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
+      html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(st===cur?' (recomendado)':''))}">${st.img?`<span class="dot pic${st.imgIcon?' ico':''}"><img src="${esc(st.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"><i>${st.icon}</i></span>`:`<span class="dot">${st.icon}</span>`}<span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
     }
   }
   for(const sc of L.sectors)html.push(`<div class="sector-name" style="left:${sc.x0+30}px">${esc(sc.name)}</div>`);
-  html.push(`<div id="ship"><svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,2 36,34 20,28 4,34" fill="#3ff0ff"/><polygon points="20,2 20,28 4,34" fill="#1fb3c4"/><polygon points="14,31 20,40 26,31" fill="#ff4fd8"/><circle cx="20" cy="17" r="4" fill="#fff"/></svg></div>`);
+  html.push(`<div id="ship"><img src="art/map/ship.webp" alt="" onerror="this.parentNode.classList.add('noimg')"><svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,2 36,34 20,28 4,34" fill="#3ff0ff"/><polygon points="20,2 20,28 4,34" fill="#1fb3c4"/><polygon points="14,31 20,40 26,31" fill="#ff4fd8"/><circle cx="20" cy="17" r="4" fill="#fff"/></svg></div>`);
   const path=$('#path');path.style.width=W+'px';
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
   mapLayout=L;moveShip(cur?cur.id:null,true);
@@ -2084,7 +2135,7 @@ const REDUCED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: red
 function moveShip(id,instant){
   const N=id&&mapLayout&&mapLayout.nodes[id],sh=$('#ship');if(!N||!sh)return;shipAt=id;
   if(instant)sh.style.transition='none';
-  sh.style.left=(N.x-20)+'px';sh.style.top=(N.y-(STEP[id].boss?36:32)-40)+'px';
+  sh.style.left=(N.x-26)+'px';sh.style.top=(N.y-(STEP[id].boss?36:32)-62)+'px';
   if(instant){sh.offsetWidth;sh.style.transition=''}
   const m=$('#map');m.scrollTo({left:Math.max(0,N.x-m.clientWidth/2),behavior:instant||ST.quality==='low'||REDUCED()?'auto':'smooth'});
 }

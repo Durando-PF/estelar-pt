@@ -83,6 +83,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `js/memory.js` | spaced repetition: `review` (interval rules; hinted right answers don't count), `known` (the one "known" rule), `factor` (how often an item appears), `seed` → `window.EstelarMemory` |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
 | `js/perf.js` | stutter probe (dev tool): does nothing unless the address has `?perf` or the hidden switch is on (5 taps on the Configurações title; for the Home Screen app); then times frames and shows the worst ones, the last taps and JavaScript errors (Copiar = text report) → `window.__perf` |
+| `art/` | picture art (WebP): `art/hub/` (places, pedestals, logo, icons, hangar), `art/map/` (step nodes, planets, ship, sector washes). Named from the content files (`img`); a missing picture falls back to the vector drawing |
 | `manifest.webmanifest`, `icons/` | Add-to-Home-Screen app (full screen, landscape) |
 | `tests/` | Playwright tests; `python tests/run_all.py` |
 
@@ -123,6 +124,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_memory.py` — spaced repetition rules (fake clock), hinted answers don't count, "known" = one real review, Dominado toast follows memory, item frequency, Revisão de hoje, dashboard.
 - `test_hub.py` — hub (H3a): home screen, places from data in order, Estação "em breve" starts nothing, each place opens only its game's map, Início / Esc / B back, Painel and Configurações, one-tap Jogar names the game, runs return to their game's map, step cards name their game, a new place in the data shows, keyboard / controller / touch, iPhone fit, animations off in Leves and reduced motion, v4 saves untouched.
 - `test_listen.py` — Ouvir can't get you stuck: a voice that never starts shows the text with a note, the run's first tap speaks or primes speech, touch / keyboard / controller hints, the first-time line, Mostrar texto (button, T, LB) counts like a hint; este ↔ esse is a `variant` (right for the run, no memory change), aquele still wrong.
+- `test_art.py` — every picture named in the content / code exists and loads; missing pictures fall back to the vector drawing or text; node pictures leave the step hit boxes unchanged; Leves turns off the glows.
 - `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames, saves, new bubbles, first-time pictures and voice timing are attributed and the game still plays; the hidden switch turns it on and off; tap trace and errors in the report.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,

@@ -6,14 +6,16 @@
      'objects' = cargo units). Tapping the place opens the map showing only that game's units, and every
      step card and run of that game names the place (icon, name, rule).
    - status: 'soon' = not playable yet: tapping says so (soonText) and starts nothing. Omit when playable.
-   - art: drawing for landscape, one of js/hub.js ART ('ship' | 'cargo' | 'station'); anything else, or none,
-     draws a plain planet. Adding a place needs only a row here. */
+   - art: vector drawing, one of js/hub.js ART ('ship' | 'cargo' | 'station'); anything else, or none,
+     draws a plain planet. Shown when there is no img, or the img fails to load.
+   - img: optional picture (art/hub/…) standing on a pedestal; accent: optional card colour 'cyan' | 'gold'.
+   Adding a place needs only a row here. */
 (function(){
 'use strict';
 const PLACES=[
- {id:'atirador',game:'shooter',icon:'🎯',name:'Atirador',rule:'Gramática: atire na palavra certa.',art:'ship'},
- {id:'carga',game:'objects',icon:'📦',name:'Carga',rule:'Palavras: voe até o objeto que pedirem.',art:'cargo'},
- {id:'estacao',game:null,status:'soon',icon:'🛰️',name:'Estação',rule:'Siga as ordens da tripulação.',art:'station',
+ {id:'atirador',game:'shooter',icon:'🎯',name:'Atirador',rule:'Gramática: atire na palavra certa.',art:'ship',img:'art/hub/rocket.webp',accent:'cyan'},
+ {id:'carga',game:'objects',icon:'📦',name:'Carga',rule:'Palavras: voe até o objeto que pedirem.',art:'cargo',img:'art/hub/cargo.webp',accent:'gold'},
+ {id:'estacao',game:null,status:'soon',icon:'🛰️',name:'Estação',rule:'Siga as ordens da tripulação.',art:'station',img:'art/hub/station.webp',
   soonText:'Estação: em breve — ainda em construção.'}
 ];
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};

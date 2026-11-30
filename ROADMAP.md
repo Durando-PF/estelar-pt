@@ -164,6 +164,10 @@ Acceptance: a fresh save can start any step; an existing v4 save keeps every sta
 Jogar starts a sensible step for a new player, a player with due reviews and a mid-unit player;
 `test_trail.py` gating tests replaced by "everything open" + recommendation tests; all tests pass.
 
+### V1 — Art pass ✅ (2026-11-30)
+Picture art from the owner's sprite sheets on the hub and the current map (`art/`), layout and saves unchanged;
+vector drawings kept as fallbacks. H2 reuses the planets, node pedestals, ship and sector washes.
+
 ### H2 — Free-planet map ⏳ (after C1; one map per game)
 Rework A4's layout, keep its art.
 - No lane, no beacons on a path. Planets placed by level: A1 close to home, A2 further, B1 at the frontier

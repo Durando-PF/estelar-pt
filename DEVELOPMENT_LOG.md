@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-11-30 — V1 art pass: hub and map use picture art
+
+**Why:** the owner supplied painted sprite sheets (hub, map, nodes, planets, panels). A small pass now, layout
+unchanged, so H2 (free-planet map) can reuse the pictures. No save change, no gameplay change.
+
+**Done:**
+- `art/` (32 WebP files, ~250 KB): `art/hub/` (rocket, cargo satellite, ringed planet, pedestals, logo, Painel /
+  Configurações icons, hangar backdrop), `art/map/` (a node per step type, 8 planets + the cargo station, ship,
+  four sector washes, asteroids). Cut from the owner's sheets; the Aprender node's baked-in stars were replaced
+  with a plain pedestal front, and the Ouvir node's headband gap made transparent.
+- Hub: places stand on pedestals (`img`, `accent` in `content/hub.js`; the recommended game's pedestal is lit),
+  picture logo and icon buttons, hangar backdrop. Portrait list keeps the same pictures, smaller.
+- Map: planets / stations from `look.img`, node pictures from `STEP_TYPES[*].img` (Revisar draws its 🔁 on a pad,
+  `imgIcon`), the boss picture replaces the drawn mothership, sector washes (`SECTORS[*].img`, mirrored tiles faded
+  at the edges), asteroid sprites in the belt, the lane drawn as a grey road, picture ship.
+- Every picture falls back to the old vector drawing / text if it can't load (`.noimg`). Node pictures ignore the
+  pointer, so the step buttons' hit boxes are unchanged. Leves: no node glows, no ship bob.
+- New `tests/test_art.py`: every referenced picture exists and loads; fallbacks; hit boxes; Leves.
+
+**Known issue (pre-existing, not from this pass):** `test_hub.py` section 3 failed on the unchanged code too
+(a lost map click); fixed in the following commit.
+
 ## 2026-11-30 — test_perf fix on slower PCs; C1 plan drafted
 
 - **test_perf.py** failed every run on the owner's Windows PC (first local run from Claude Code): the page's

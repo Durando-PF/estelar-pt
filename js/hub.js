@@ -52,17 +52,24 @@ const ICON_SET='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stro
 // info: {stars:{<game>:[got,max]}, play:'what Jogar starts' (text), playPlace: place or null}
 function html(places,info){
   info=info||{};const stars=info.stars||{};
+  const pp=info.playPlace;
+  // picture on a pedestal (the recommended game's pedestal is lit); the vector drawing stays as the fallback
+  // and shows on its own when there is no img, or the img fails to load (onerror adds .noimg)
+  const art=p=>p.img?`<span class="pl-art pl-pic">${ART[p.art]||ART.planet}`+
+    `<img class="pl-ped" src="art/hub/${pp&&pp.id===p.id?'pedestal_active':'pedestal'}.webp" alt="" onerror="this.parentNode.classList.add('noimg')">`+
+    `<img class="pl-hero hub-float" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"></span>`
+    :`<span class="pl-art">${ART[p.art]||ART.planet}</span>`;
   const card=p=>{
     const soon=!playable(p),st=p.game&&stars[p.game];
     const meta=soon?'<span class="pl-soon">Em breve</span>':st&&st[1]?`<span class="pl-stars">★ ${st[0]} / ${st[1]}</span>`:'';
-    return `<button class="place${soon?' soon':''}" data-place="${esc(p.id)}" aria-label="${esc(p.name+': '+(soon?'em breve':p.rule))}">`+
-      `<span class="pl-art" aria-hidden="true">${ART[p.art]||ART.planet}</span>`+
+    return `<button class="place${soon?' soon':''}${p.accent?' acc-'+esc(p.accent):''}" data-place="${esc(p.id)}" aria-label="${esc(p.name+': '+(soon?'em breve':p.rule))}">`+
+      art(p).replace('<span class="pl-art','<span aria-hidden="true" class="pl-art')+
       `<span class="pl-txt"><b>${p.icon?esc(p.icon)+' ':''}${esc(p.name)}</b><span class="pl-rule">${esc(p.rule||'')}</span>${meta}</span></button>`;
   };
-  const pp=info.playPlace;
-  return `<div class="hub-top"><h1>ESTELAR<span>//</span>PT</h1>`+
-    `<div class="hub-icons"><button class="btn hub-ico" data-go="dash" aria-label="Painel de progresso">${ICON_DASH}</button>`+
-    `<button class="btn hub-ico" data-go="settings" aria-label="Configurações">${ICON_SET}</button></div></div>`+
+  const fb=`onerror="this.parentNode.classList.add('noimg')"`; // picture missing → the text / vector icon shows
+  return `<div class="hub-top"><h1 class="hub-logo"><img src="art/hub/logo.webp" alt="" ${fb}><span class="hub-logo-t">ESTELAR<span>//</span>PT</span></h1>`+
+    `<div class="hub-icons"><button class="btn hub-ico art" data-go="dash" aria-label="Painel de progresso"><img src="art/hub/ico_stats.webp" alt="" ${fb}>${ICON_DASH}</button>`+
+    `<button class="btn hub-ico art" data-go="settings" aria-label="Configurações"><img src="art/hub/ico_settings.webp" alt="" ${fb}>${ICON_SET}</button></div></div>`+
     `<div class="hub-play"><button class="btn main" id="hubplay">▶ JOGAR<small id="hubinfo">${pp?esc((pp.icon?pp.icon+' ':'')+pp.name)+' · ':''}${esc(info.play||'')}</small></button></div>`+
     `<div class="hub-label">Escolha o jogo</div>`+
     `<div class="hub-places">${(places||[]).map(card).join('')}</div>`;
