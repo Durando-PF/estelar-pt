@@ -427,9 +427,11 @@ document.querySelectorAll('#s-lang [data-dir]').forEach(b=>b.onclick=()=>{sfx('u
 $('#o-dir').value=window.ESTELAR_DIR||'pt';
 $('#o-dir').addEventListener('change',e=>{if(e.target.value!==(window.ESTELAR_DIR||'pt'))window.ESTELAR_SETDIR(e.target.value)});
 fit();showScreen(window.ESTELAR_PICK?'lang':'hub');requestAnimationFrame(loop);
+setTimeout(loadPlayArt,600); // play-screen pictures load in the background; objects use the vector drawing until then
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame};
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
+  PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx}};

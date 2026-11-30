@@ -16,7 +16,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 HERE = pathlib.Path(__file__).resolve().parent
-TESTS = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py", "test_mobile.py", "test_trail.py", "test_objects.py", "test_memory.py", "test_perf.py", "test_hub.py", "test_listen.py", "test_voice.py", "test_fresh.py", "test_art.py", "test_directions.py", "test_consistency.py"]
+TESTS = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py", "test_mobile.py", "test_trail.py", "test_objects.py", "test_memory.py", "test_perf.py", "test_hub.py", "test_listen.py", "test_voice.py", "test_fresh.py", "test_art.py", "test_directions.py", "test_consistency.py", "test_play_art.py"]
 # started first, slowest first (2026-11-30, 4 at a time: trail 350 s, hub 226 s, listen 224 s, directions 103 s)
 SLOW = ["test_trail.py", "test_hub.py", "test_listen.py", "test_directions.py", "test_memory.py", "test_mobile.py", "test_voice.py"]
 DEFAULT_JOBS = 4 # some tests check timing (focus delays, speech); more at once can make them flaky on slow machines

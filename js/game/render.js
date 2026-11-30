@@ -77,10 +77,60 @@ function glow(col,w,a){ // stroke current path with fake glow
 }
 function fillA(col,a){ctx.globalAlpha=a;ctx.fillStyle=col;ctx.fill();ctx.globalAlpha=1}
 function poly(pts){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath()}
+/* ---------- PLAY PICTURES: painted pictures for play objects (art/play/, made by tools/make_play_art.py) ----------
+   PLAYART: the picture for each object kind; a noun's own `img` in the content wins. Pictures load in the background
+   (loadPlayArt) and an object keeps its vector drawing until its picture has loaded (or for good, if it fails).
+   Each picture is baked once into a small canvas per colour (colour words: tint + glow; Leves: smaller, thin outline
+   instead of the glow), so a frame does one drawImage per object and never a filter or shadow. Hit radii stay BASER. */
+const PA='art/play/',AM='art/map/';
+const PLAYART={ship:PA+'enemy_ship.webp',asteroid:[AM+'asteroid_1.webp',AM+'asteroid_2.webp',AM+'asteroid_3.webp'],station:PA+'space_station.webp',
+  base:PA+'landing_base.webp',box:PA+'crate.webp',container:PA+'crate_large.webp',sat:PA+'satellite.webp',ring:PA+'ring.webp',portal:PA+'portal.webp',
+  nebula:PA+'nebula.webp',planet:[AM+'planet_mars.webp',AM+'planet_earth.webp',AM+'planet_ice.webp',AM+'planet_lava.webp',AM+'planet_purple_ringed.webp'],
+  anomaly:PA+'anomaly.webp',orb:PA+'orb.webp',pod:PA+'pod.webp',crystal:PA+'crystal.webp',fuel:PA+'fuel.webp',player:AM+'ship.webp'};
+const PICFIT={ship:2.5,asteroid:2.3,station:2.3,base:2.4,box:2.2,container:2.6,sat:2.9,ring:2.2,portal:2.2,nebula:2.3,planet:2.4,anomaly:2.3,orb:2.6,pod:2.2}; // longer side ÷ BASER
+const PICS={};
+const TINTS=new Set(Object.values(COLORS||{}).map(c=>c.hex)); // colour-word colours; other colours (neutral, energy) show the picture as painted
+function pic(src){let p=PICS[src];if(!p){const img=new Image();p=PICS[src]={img,ok:false,bad:false,spr:{}};img.onload=()=>{p.ok=img.naturalWidth>0};img.onerror=()=>{p.bad=true};img.src=src}return p}
+function loadPlayArt(){for(const v of Object.values(PLAYART))[].concat(v).forEach(pic);for(const n of Object.values(NOUNS||{}))if(n&&n.img)pic(n.img)}
+function picSrc(o){
+  if(o.pic)return o.pic;const N=o.noun&&NOUNS&&NOUNS[o.noun],v=PLAYART[o.kind];
+  return o.pic=N&&N.img?N.img:Array.isArray(v)?v[Math.floor(rnd()*v.length)]:v;
+}
+function sprite(p,col,flash){ // baked once per picture × colour × quality; c.box = the picture's longer side inside it
+  const lo=!HQ(),key=(col||'-')+(lo?'L':'H')+(flash?'f':'');if(p.spr[key])return p.spr[key];
+  const img=p.img,B=lo?96:192,pad=col?(lo?4:22):2,s=B/Math.max(img.naturalWidth,img.naturalHeight),w=Math.round(img.naturalWidth*s),h=Math.round(img.naturalHeight*s);
+  const c=document.createElement('canvas');c.width=w+pad*2;c.height=h+pad*2;c.box=B;const x=c.getContext('2d');
+  let src=img;
+  if(col){
+    const mk=()=>{const t=document.createElement('canvas');t.width=w;t.height=h;const y=t.getContext('2d');y.drawImage(img,0,0,w,h);return [t,y]};
+    const [t,y]=mk(); // tint: the 'color' blend keeps the painting's light and shade, then cut back to the picture's shape
+    y.globalCompositeOperation='color';y.globalAlpha=0.6;y.fillStyle=col;y.fillRect(0,0,w,h);
+    y.globalCompositeOperation='destination-in';y.globalAlpha=1;y.drawImage(img,0,0,w,h);src=t;
+    const [o,z]=mk();z.globalCompositeOperation='source-in';z.fillStyle=col;z.fillRect(0,0,w,h); // silhouette in the colour
+    if(lo){for(let i=0;i<8;i++){const an=i*0.785;x.drawImage(o,pad+Math.cos(an)*2.5,pad+Math.sin(an)*2.5)}} // thin outline
+    else{x.shadowColor=col;x.shadowBlur=20;x.drawImage(o,pad,pad);x.drawImage(o,pad,pad);x.shadowBlur=0} // soft glow
+  }
+  x.drawImage(src,pad,pad,w,h);
+  if(flash){x.globalCompositeOperation='source-atop';x.globalAlpha=0.7;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
+  return p.spr[key]=c;
+}
+function prepPics(objs){for(const o of objs){if(o.kind==='bubble')continue;const p=pic(picSrc(o));if(p.ok)sprite(p,TINTS.has(o.color)?o.color:null,false)}} // bake before the objects fly in
+function drawPic(o,t,a,fl){ // inside drawObj's transform; false = no picture yet, draw the vector
+  const src=picSrc(o),p=pic(src);if(!p.ok)return false;
+  const c=sprite(p,TINTS.has(o.color)?o.color:null,fl),k=BASER[o.kind]*(PICFIT[o.kind]||2.2)/c.box;
+  if(o.kind==='asteroid'&&src.indexOf('asteroid_')>=0)ctx.rotate(o.ang); // rocks tumble; the comet keeps its tail
+  else if(o.kind==='sat')ctx.rotate(Math.sin(o.ang)*0.2);
+  else if(o.kind==='anomaly'){ctx.rotate(Math.sin(t*1.5)*0.15);const s=1+Math.sin(t*5)*0.05;ctx.scale(s,s)}
+  else if(o.kind==='orb'){const s=1+Math.sin(t*6+o.bob)*0.12;ctx.scale(s,s)}
+  ctx.globalAlpha=a;ctx.drawImage(c,-c.width*k/2,-c.height*k/2,c.width*k,c.height*k);
+  if(o.cargo){const q=pic(PLAYART[o.cargo]);if(q.ok){const s=sprite(q,null,false),kk=30/s.box;ctx.drawImage(s,-s.width*kk/2,-s.height*kk/2-4,s.width*kk,s.height*kk)}}
+  ctx.globalAlpha=1;return true;
+}
 function drawObj(o,t){
   const a=o.dim?0.3:o.alpha;
   ctx.save();ctx.translate(o.x,o.y+Math.sin(o.bob)*3);ctx.scale(o.sc,o.sc);
-  const c=o.flash>0&&Math.floor(o.flash*12)%2?'#fff':o.color;
+  const fl=o.flash>0&&Math.floor(o.flash*12)%2,c=fl?'#fff':o.color;
+  if(o.kind!=='bubble'&&drawPic(o,t,a,fl)){ctx.restore();return}
   switch(o.kind){
     case 'ship':
       poly([[0,30],[12,10],[34,-2],[28,-22],[10,-12],[0,-28],[-10,-12],[-28,-22],[-34,-2],[-12,10]]);fillA(c,0.18*a);glow(c,2.5,a);
@@ -166,6 +216,8 @@ function drawPlayer(t){
   const P=G.player;ctx.save();ctx.translate(P.x,P.y);ctx.rotate((P.tilt||0)*0.12);
   const fl=14+Math.random()*10;
   ctx.beginPath();ctx.moveTo(-8,18);ctx.lineTo(0,18+fl);ctx.lineTo(8,18);glow('#ff3fd2',3);
+  const sp=pic(PLAYART.player);
+  if(sp.ok){const s=sprite(sp,null,false),k=64/s.box;ctx.drawImage(s,-s.width*k/2,-s.height*k/2-4,s.width*k,s.height*k);ctx.restore();return} // the trail's painted ship
   poly([[0,-30],[9,-8],[26,10],[26,20],[8,14],[0,20],[-8,14],[-26,20],[-26,10],[-9,-8]]);fillA('#3ff0ff',0.18);glow('#3ff0ff',2.6);
   ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(4,-4);ctx.lineTo(-4,-4);ctx.closePath();fillA('#fff',0.9);
   ctx.restore();

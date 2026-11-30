@@ -135,6 +135,7 @@ function buildObjs(q){
     if(o.kind==='asteroid'){o.verts=[];const n=10;for(let k=0;k<n;k++)o.verts.push(0.75+rnd()*0.3)}
     G.objs.push(o);
   });
+  prepPics(G.objs); // painted pictures: bake this question's sprites now, not mid-flight
 }
 /* ---------- was a miss a Portuguese choice, or just aim / a collision? ----------
    Pure function so it can be tested. Returns 'language' | 'action' | 'aim'.

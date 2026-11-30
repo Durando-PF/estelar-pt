@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-11-30 — Play screen in the painted style (pictures instead of neon lines)
+
+Owner: the play screen looked like a different game from the painted hub and trail. Plan approved (all objects at
+once, colour style "tint + glow"); the owner made the six missing pictures (portal, tunnel, nebula, anomaly, comet,
+landing base).
+- `art/play/` (19 WebP, ~300 KB, made by the new dev tool `tools/make_play_art.py` from `../assets`, Pillow) plus the
+  map's asteroids, planets and ship. `render.js` PLAY PICTURES: `PLAYART` (picture per kind), `PICFIT` (size ÷ hit
+  radius), `pic` / `loadPlayArt` (background load 0.6 s after start), `sprite` (baked once per picture × colour ×
+  quality), `prepPics` (from `buildObjs`, before the objects fly in), `drawPic`. A noun's own picture is `img` in
+  `NOUNS` (foguete, cometa, cápsula, sonda, túnel, lua).
+- Colour words: the picture is tinted ('color' blend, keeps light and shade) with a soft glow baked in; Leves: smaller
+  sprites (96 px) and a thin outline instead of the glow. Neutral and energy objects keep their painted colours.
+- Per frame: one drawImage per object, no shadow or filter. Hit radii (`BASER`, `o.r`) unchanged. Until a picture
+  loads, or if it fails, the old vector drawing shows (kept unchanged). The player ship is the trail's ship.
+- New `tests/test_play_art.py` (in run_all); `window.__estelar` exposes PLAYART, PICS, BASER, pic, picSrc, sprite,
+  loadPlayArt, drawObj, ctx.
+- Not done: Carga's cargo bubbles (emoji in a bubble) and the effects (shots, explosions) are still drawn.
+
 ## 2026-11-30 — Recorded voice: female AI voices (Kokoro Dora + Heart)
 
 Owner didn't like the robot voices and asked for an AI female voice in both languages. Piper has no Brazilian female

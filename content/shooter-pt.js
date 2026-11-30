@@ -33,26 +33,27 @@ const LEVELS=[
  {n:8,name:'Misturado — tudo junto',batches:[]}
 ];
 
+// k = how it looks in play (object kind); img = its own play picture (else the kind's picture, PLAYART in js/game/render.js)
 const NOUNS={
  nave:{g:'f',pl:'naves',en:'ship',enp:'ships',in:'on',k:'ship'},
  'estação':{g:'f',pl:'estações',en:'station',enp:'stations',in:'on',k:'station'},
  base:{g:'f',pl:'bases',en:'base',enp:'bases',in:'at',k:'base'},
  caixa:{g:'f',pl:'caixas',en:'box',enp:'boxes',in:'in',k:'box'},
- 'cápsula':{g:'f',pl:'cápsulas',en:'capsule',enp:'capsules',in:'in',k:'box'},
- sonda:{g:'f',pl:'sondas',en:'probe',enp:'probes',in:'on',k:'sat'},
- lua:{g:'f',pl:'luas',en:'moon',enp:'moons',in:'on',k:'planet'},
+ 'cápsula':{g:'f',pl:'cápsulas',en:'capsule',enp:'capsules',in:'in',k:'box',img:'art/play/crate_tech.webp'},
+ sonda:{g:'f',pl:'sondas',en:'probe',enp:'probes',in:'on',k:'sat',img:'art/play/probe.webp'},
+ lua:{g:'f',pl:'luas',en:'moon',enp:'moons',in:'on',k:'planet',img:'art/map/planet_moon.webp'},
  nebulosa:{g:'f',pl:'nebulosas',en:'nebula',enp:'nebulae',in:'in',k:'nebula'},
  ajuda:{g:'f',pl:null,en:'help'},
  'informação':{g:'f',pl:'informações',en:'information',enp:'information'},
  asteroide:{g:'m',pl:'asteroides',en:'asteroid',enp:'asteroids',in:'on',k:'asteroid'},
  planeta:{g:'m',pl:'planetas',en:'planet',enp:'planets',in:'on',k:'planet'},
  'satélite':{g:'m',pl:'satélites',en:'satellite',enp:'satellites',in:'on',k:'sat'},
- foguete:{g:'m',pl:'foguetes',en:'rocket',enp:'rockets',in:'in',k:'ship'},
- cometa:{g:'m',pl:'cometas',en:'comet',enp:'comets',in:'on',k:'asteroid'},
+ foguete:{g:'m',pl:'foguetes',en:'rocket',enp:'rockets',in:'in',k:'ship',img:'art/play/rocket.webp'},
+ cometa:{g:'m',pl:'cometas',en:'comet',enp:'comets',in:'on',k:'asteroid',img:'art/play/comet.webp'},
  'contêiner':{g:'m',pl:'contêineres',en:'container',enp:'containers',in:'in',k:'container'},
  anel:{g:'m',pl:'anéis',en:'ring',enp:'rings',in:'in',k:'ring'},
  portal:{g:'m',pl:'portais',en:'portal',enp:'portals',in:'in',k:'portal'},
- 'túnel':{g:'m',pl:'túneis',en:'tunnel',enp:'tunnels',in:'in',k:'portal'},
+ 'túnel':{g:'m',pl:'túneis',en:'tunnel',enp:'tunnels',in:'in',k:'portal',img:'art/play/tunnel.webp'},
  mapa:{g:'m',pl:'mapas',en:'map',enp:'maps',in:'on'},
  aviso:{g:'m',pl:'avisos',en:'warning',enp:'warnings'},
  objeto:{g:'m',pl:'objetos',en:'object',enp:'objects'}
