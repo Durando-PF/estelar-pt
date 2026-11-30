@@ -120,6 +120,19 @@ whose past-tense stories must agree (the "Investigação" idea), shared with Tes
 **Layers across games** (not separate games): listening (radio orders, audio-only rounds) and producing
 (building or typing your own sentence; the Escrever screen is the seed). These replace Comms.
 
+**Comando (parked idea, way down the line, 2026-11-30).** Turn-based tactics on a small grid of space
+sectors (Advance Wars-like in genre only: our own units, art and names). You command each unit in Portuguese
+with word tiles (*[Vá para] [aquela] [estação]*, *[Ataque] [a nave] [atrás do asteroide]*), and the unit does
+exactly what you said, not what you meant. Grammar: imperatives, demonstratives and aqui / aí / ali / lá
+measured from your HQ or the speaking officer, place prepositions, two-step orders, then *se* standing orders
+(B1). Second layer: spoken enemy radio intercepts are intel (*"Vamos atacar a base do norte"* tells you where
+to defend; past tense reveals hidden units), so understanding Portuguese is the strategic edge. Faster input
+first: tap the target, pick which of 3 phrasings describes it; tiles later. Malformed orders count as language
+errors; a well-formed order that is bad tactics only loses the battle. Maps about 6×8, 3 units a side, 6–8
+turns, about 3 minutes. Pairs with Estação: there you *follow* orders, here you *give* them (it grows out of
+Estação's word-tile layer). First prototype question: is giving orders with tiles on one tiny map fun for
+3 minutes, and does it feel like strategy, not a quiz?
+
 **Mercado (parked idea, 2026-11-30; absorbs "Restaurante Espacial").** A small trading post on a station:
 goo-alien customers ask for things (*"Quero três cristais azuis"*, *"Dois sanduíches sem queijo e um
 suco"*) and you put the right items, in the right number, on the counter. Grammar: numbers, colour / gender /

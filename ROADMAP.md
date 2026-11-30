@@ -332,6 +332,9 @@ These replace D (Comms) as a separate game.
 - Fran's ship-repair idea (fix a sentence / translate / say how you feel) → B or a producing layer.
 - B2 content.
 
+**Parked game idea (way down the line, after the current modes are improved):** Comando, turn-based
+tactics where you command units in Portuguese with word tiles and enemy radio intercepts are intel. See
+GAME_DESIGN.md → Comando. No milestone yet.
 **Deferred games:** Desarme (bomb manual: conditions and subjunctive, two phones, no server), Diplomacia
 (negotiation: subjunctive and conditional), Ritmo (verb endings on the beat), a typing mode for the shooter.
 **Shelved:** side missions (owner's choice, 2026-11-27); online co-op (needs a backend).
