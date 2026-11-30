@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-11-30 — Sharp pictures: map steps, ship, home rocket and cargo satellite
+
+- The owner generated single pictures at 1254 px with real transparency (kept in `Documents/Estelar/assets/hires`).
+  Cleaned (the generator's faint haze removed), trimmed and sized ~4× their on-screen size: step nodes Aprender,
+  Praticar, Ouvir, Escrever, Chefe (400–472 px), map ship (208 px), home rocket (540 px), cargo satellite on the
+  home screen (600 px) and the map station (480 px). WebP quality 90. Same file names, no code change for these.
+- The new ship is taller: drawn 46 px wide and lifted 16 px so it no longer covers the step below it.
+- Still from the old sheets: Revisar pad, planets, pedestals, logo, icons, hangar. Full suite ALL PASS.
+
 ## 2026-11-30 — Art quality quick fix (owner: pictures blurrier than the sheets)
 
 - **Cause:** the source sheets are screenshot-sized, so each picture is only 60–200 px wide; the map drew some of
