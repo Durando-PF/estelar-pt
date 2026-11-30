@@ -81,6 +81,8 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `content/objects-pt.js` | Unidade 0 everyday objects (word, gender, English, emoji) and order templates → `window.ESTELAR_CONTENT.objects` |
 | `content/trail.js` | trail units, steps, step types, stars, XP, ranks (pure data) → `window.ESTELAR_CONTENT.trail`. Never rename a step id (saved in progress). |
 | `content/hub.js` | hub places, one per game (id, `game`, icon, name, one-line rule, `status:'soon'`, art) → `window.ESTELAR_CONTENT.hub`. A new place needs only a row. |
+| `content/en.js` | direction `en` pack (Estelar: English, Portuguese speakers learning English) → `window.ESTELAR_PACKS.en`. Parts it lacks are borrowed from pt. Plan: `docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md`; design: `LEARNING_DESIGN_EN.md` |
+| `js/direction.js` | picks the direction (`?lang=pt\|en`, else localStorage `estelar_dir`, else `pt`) → `window.ESTELAR_DIR`, `window.ESTELAR_CONTENT`; loads before `js/save.js`, whose key is per direction (`estelar_pt_v1` / `estelar_en_v1`) |
 | `js/hub.js` | hub markup (pure): places, Jogar, Painel / Configurações icons, landscape drawings `ART` → `window.EstelarHub`; index.html wires the clicks |
 | `js/memory.js` | spaced repetition: `review` (interval rules; hinted right answers don't count), `known` (the one "known" rule), `factor` (how often an item appears), `seed` → `window.EstelarMemory` |
 | `js/save.js` | versioned save, migrations, backups, attempt log → `window.EstelarSave` |
@@ -135,6 +137,7 @@ Run `python tests/run_all.py` (must print ALL PASS). Setup once:
 - `test_listen.py` — Ouvir can't get you stuck: a voice that never starts shows the text with a note, the run's first tap speaks or primes speech, touch / keyboard / controller hints, the first-time line, Mostrar texto (button, T, LB) counts like a hint; este ↔ esse is a `variant` (right for the run, no memory change), aquele still wrong.
 - `test_art.py` — every picture named in the content / code exists and loads; missing pictures fall back to the vector drawing or text; node pictures leave the step hit boxes unchanged; Leves turns off the glows.
 - `test_perf.py` — the `?perf` probe: inert without it; with it, slow frames, saves, new bubbles, first-time pictures and voice timing are attributed and the game still plays; the hidden switch turns it on and off; tap trace and errors in the report.
+- `test_directions.py` — directions (L1): default pt with its old key; `?lang=en` uses its own save and never changes the pt save; both kept when switching; unknown values fall back to pt; saved choice honoured, `?lang` wins.
 
 When changing the save format: bump `CURRENT` in `js/save.js`, add a `MIGRATIONS` step,
 and add a fixture of the previous version to `test_save.py`.

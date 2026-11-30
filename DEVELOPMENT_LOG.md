@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-11-30 — L0 + L1: two directions (Estelar: English), plumbing only
+
+Owner: wants a mode for Portuguese speakers learning English too, before Estação. Decisions: US English, same
+address and code, title per direction (Estelar: Português / Estelar: English), the owner's Brazilian friend checks
+the Portuguese text, L goes before C1. Plan `docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md`, design `LEARNING_DESIGN_EN.md`.
+- `js/direction.js` (after the content files, before `js/save.js`): `window.ESTELAR_DIR` from `?lang=pt|en`, else
+  localStorage `estelar_dir` (nothing writes it yet; L6), else `pt`. Keeps the original content as
+  `ESTELAR_PACKS.pt`; for en, `ESTELAR_CONTENT` = the en pack with missing parts borrowed from pt.
+- `content/en.js`: the en pack (only its facts for now: title, html lang, speech / help languages).
+- `js/save.js`: `KEY` is `estelar_en_v1` in direction en; pt keeps `estelar_pt_v1`. No save-format change.
+- Direction pt is unchanged: same files, title, key and text. Changed from the plan: the pt content files stay where
+  they are (no `content/pt/` move) — less churn, same result.
+- Tests: new `test_directions.py` (default pt; ?lang=en uses its own fresh save and leaves the pt save byte-identical;
+  returning keeps both; unknown values fall back to pt; saved choice honoured, ?lang wins). ALL PASS.
+- Not play-tested by hand. With `?lang=en` the game is still the Portuguese game (borrowed content) on a separate
+  save; English content arrives in L3–L5. Known gap for L6: Exportar / Importar doesn't record the direction, so a pt
+  file imported while playing en would land in the en save.
+
 ## 2026-11-30 — Recorded voice: every line, free offline Piper voice
 
 Owner: the device voice still sounded robotic and not Brazilian after the voice-picker fix; chose Piper (free,

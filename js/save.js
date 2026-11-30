@@ -24,7 +24,9 @@
    r:'variant' = este <-> esse swapped (E12, 2026-11-29): right for the run, no memory change, ch = the word chosen. */
 (function(){
 'use strict';
-const KEY='estelar_pt_v1';      // key kept from v1 so old saves are found
+// key kept from v1 so old saves are found. Direction 'en' (js/direction.js) has its own save under its own key,
+// so the Portuguese save is never read or written while playing English.
+const KEY=window.ESTELAR_DIR==='en'?'estelar_en_v1':'estelar_pt_v1';
 const CURRENT=4;
 const LOG_MAX=3000;
 

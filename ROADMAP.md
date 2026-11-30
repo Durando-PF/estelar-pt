@@ -44,9 +44,12 @@ E Cargo run, F Battle replay).
 
 ## Order (updated 2026-11-30)
 
-**M2 → H1 → M3 (audit fixes) → H3a (choose your game) → V1 (art pass) → H2 (unit screen) → C1 (Estação prototype) →
-H3b (Estação on the hub) → H4 (streamline) → S (shooter content) → C2–C7 (Estação rungs) → R → T → AL**,
-then B (Shooter+).
+**M2 → H1 → M3 (audit fixes) → H3a (choose your game) → V1 (art pass) → H2 (unit screen) → L (two directions:
+Estelar: English) → C1 (Estação prototype) → H3b (Estação on the hub) → H4 (streamline) → S (shooter content) →
+C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
+
+- L added and put before C1 (owner, 2026-11-30): a second direction for Portuguese speakers learning English, same
+  address and code. Plan: `docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md`; learning design: `LEARNING_DESIGN_EN.md`.
 
 - H2 moved ahead of C1 and changed shape (owner, 2026-11-30, from a mockup): instead of a free-planet map, one
   unit at a time with its steps going down the screen and a progress panel at the side. Plan:
@@ -232,6 +235,18 @@ all screens work with the three input types and fit a portrait phone; all tests 
 - Prática livre trimmed: campaign and level select are hidden (the map replaces them); custom structures
   and weak points stay. Code kept; no save change.
 Acceptance: no setting's saved value changes; a player who used campaign still has all stats; all tests pass.
+
+## L — Two directions: Estelar: Português / Estelar: English 🔜
+
+Plan and slices: `docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md`. The game speaks the language being learned; help
+speaks the player's own. Each direction has its own save; direction pt (the owner's game) never changes.
+- **L0** ✅ owner decisions (US English, same address, title per direction, a Brazilian friend checks the Portuguese,
+  before C1); `LEARNING_DESIGN_EN.md`.
+- **L1** ✅ direction plumbing: `content/en.js`, `js/direction.js` (`?lang=en`; else saved `estelar_dir`; else pt),
+  separate save key `estelar_en_v1`, title per direction; the en pack borrows the pt parts it lacks for now.
+- **L2** 🔜 interface text into tables (`T('key')`), pt text exactly as today.
+- **L3** English Carga (first playable English). **L4** gap-sentence engine + Atirador units 1–3.
+  **L5** this / that zones, his / her. **L6** release: picker for new players, switch in Configurações, English voice.
 
 ## S — Shooter content expansion (mostly data) ⏳
 New planets, mostly new rows in content files:
