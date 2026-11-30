@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-11-30 — Sharp pictures: Estação station, hangar, home pedestals, Revisar pad
+
+- From the owner's new 1254–1672 px pictures (`assets/hires`): home Estação = the space station (540 px), home
+  pedestals plain / lit (630 px), hangar backdrop (1672 px, quality 85), Revisar step = the octagon pad (400 px,
+  drawn 100 px wide like the other steps, 🔁 on top). Full suite ALL PASS.
+
 ## 2026-11-30 — Sharp pictures: map steps, ship, home rocket and cargo satellite
 
 - The owner generated single pictures at 1254 px with real transparency (kept in `Documents/Estelar/assets/hires`).
