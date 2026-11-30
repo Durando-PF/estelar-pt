@@ -104,10 +104,10 @@ const SECTORS=[
 ];
 const LOOKS={
  u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
- u2:{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a',img:'art/map/planet_ringed_orange.webp'},
+ u2:{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a',img:'art/map/planet_purple_ringed.webp'},
  u3:{color:'#ef5b6b',shade:'#b83a49',light:'#ffc0c7',img:'art/map/planet_mars.webp'},
- u4:{color:'#f2c14e',shade:'#c39223',light:'#fff0bf',ring:'#9fe8ff',img:'art/map/planet_ice_ringed.webp'},
- u5:{color:'#4aa3f0',shade:'#2a73b8',light:'#c4e3ff',img:'art/map/planet_purple.webp'},
+ u4:{color:'#f2c14e',shade:'#c39223',light:'#fff0bf',img:'art/map/planet_ice.webp'},
+ u5:{color:'#4aa3f0',shade:'#2a73b8',light:'#c4e3ff',img:'art/map/planet_moon.webp'},
  u6:{color:'#8fd14f',shade:'#5f9c2a',light:'#dcf5bf',ring:'#ffb3ef',img:'art/map/planet_green_ringed.webp'},
  u7:{color:'#e0603a',shade:'#a83f20',light:'#ffc3a8',img:'art/map/planet_lava.webp'},
  u8:{color:'#9b6cff',shade:'#6a42c9',light:'#dccbff',ring:'#ffd23f',img:'art/map/planet_pink.webp'}

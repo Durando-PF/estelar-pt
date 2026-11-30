@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-11-30 — Sharp pictures: unit planets, asteroids, home icons
+
+- From the owner's zip (74 pictures, unpacked to `Documents/Estelar/assets/zip_in`): planets u1 Earth, u2 purple with
+  gold ring (`planet_purple_ringed`), u3 desert (`planet_mars`), u4 ice (`planet_ice`, no ring now), u5 moon
+  (`planet_moon`), u7 lava; 480–624 px. Belt asteroids (288/216/144 px). Painel / Configurações icons (bar chart, gear)
+  on a dark rounded button (40 px icon in the 56 px button). Old files removed.
+- Still old: u6 green ringed and u8 pink planets, the logo. Full suite ALL PASS.
+
 ## 2026-11-30 — Sharp pictures: Estação station, hangar, home pedestals, Revisar pad
 
 - From the owner's new 1254–1672 px pictures (`assets/hires`): home Estação = the space station (540 px), home
