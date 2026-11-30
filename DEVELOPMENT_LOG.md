@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-11-30 — Split index.html into css/ and js/game/ (no gameplay change)
+
+- Styles moved to `css/game.css` (the one `url(art/…)` became `url(../art/…)`). The game script moved, unchanged
+  line for line, into 11 plain scripts in `js/game/` by section, loaded in order by `index.html`: util, grammar,
+  learner, trail, questions, audio, input, state, panel, render, screens. `index.html` is now markup only (~300 lines).
+- The old single `{ 'use strict'; … }` block is gone, so the game's top-level names are now shared globals. Checked:
+  none of the ~300 names collides with a browser global, and the other scripts (`js/*.js`, `content/*.js`) keep
+  theirs inside their own wrappers. Rule (CLAUDE.md): while loading, a file may only call names from earlier files.
+- Still opens by double-clicking `index.html`; no build step. `test_art.py` now also scans `css/` and `js/game/`.
+- Tests: ALL PASS (the two `test_objects.py` Carga-map checks that failed earlier were fixed by a2177f3).
+
 ## 2026-11-30 — Voice picker: no iPhone joke voices, prefer Premium / Enhanced
 
 Owner: the voice on mobile is "so bad". Likely cause: iPhones list joke voices (Eddy, Flo, Vovó…, all `eloquence`

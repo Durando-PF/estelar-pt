@@ -28,6 +28,30 @@ QH = "document.querySelector('#qhint').innerText"
 
 
 def run(c):
+    # 0. Voice choice (2026-11-30): never default to an iPhone joke voice; prefer Premium / Enhanced; a chosen voice stays
+    with game_page() as (page, errors):
+        pick = """(names) => { const E = window.__estelar;
+          speechSynthesis.getVoices = () => names.map(([name, lang, uri]) => ({name, lang, voiceURI: uri || name}));
+          E.loadVoices(); return [E.TTS.voice && E.TTS.voice.name, E.TTS.voices.map(v => v.name)]; }"""
+        ios = [["Eddy (Português (Brasil))", "pt-BR", "com.apple.eloquence.pt-BR.Eddy"],
+               ["Flo (Português (Brasil))", "pt-BR", "com.apple.eloquence.pt-BR.Flo"],
+               ["Vovó (Português (Brasil))", "pt-BR", "com.apple.eloquence.pt-BR.Grandma"],
+               ["Joana", "pt-PT", "com.apple.voice.compact.pt-PT.Joana"],
+               ["Luciana", "pt-BR", "com.apple.voice.compact.pt-BR.Luciana"]]
+        c.ok(page.evaluate(pick, ios)[0] == "Luciana", f"iPhone: should skip joke voices: {page.evaluate(pick, ios)}")
+        prem = ios + [["Luciana (Premium)", "pt-BR", "com.apple.voice.premium.pt-BR.Luciana"]]
+        c.ok(page.evaluate(pick, prem)[0] == "Luciana (Premium)", f"iPhone: should prefer Premium: {page.evaluate(pick, prem)}")
+        pc = [["Microsoft Daniel - Portuguese (Brazil)", "pt-BR"], ["Google português do Brasil", "pt-BR"],
+              ["Microsoft Francisca Online (Natural) - Portuguese (Brazil)", "pt-BR"]]
+        c.ok(page.evaluate(pick, pc)[0].startswith("Microsoft Francisca"), f"Edge: Francisca Natural first: {page.evaluate(pick, pc)}")
+        c.ok(page.evaluate(pick, pc[:2])[0].startswith("Google"), f"Chrome: Google voice first: {page.evaluate(pick, pc[:2])}")
+        names = page.evaluate(pick, prem)[1]
+        c.ok(names[0] == "Luciana (Premium)" and names[-1] == "Joana" and names.index("Eddy (Português (Brasil))") > names.index("Luciana"),
+             f"menu order should be best first: {names}")
+        page.evaluate(f"{E}.ST.voice = 'Flo (Português (Brasil))'")
+        c.ok(page.evaluate(pick, prem)[0] == "Flo (Português (Brasil))", "a voice the player chose should be kept")
+        c.ok(not errors, f"JS errors: {errors}")
+
     # 1. Silence detection + priming
     with game_page() as (page, errors):
         page.evaluate(FAKE, "never")

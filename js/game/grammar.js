@@ -1,0 +1,45 @@
+/* Estelar: Português — game script, part: GRAMMAR DATA: reads the content tables; contraction function C, derived FORMS.
+   Plain script sharing top-level names with the other js/game/ files; index.html loads them in order. */
+'use strict';
+/* ================= GRAMMAR DATA ================= */
+const CONTENT=window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.shooter;
+if(!CONTENT){document.body.innerHTML='<p style="color:#fff;font:20px sans-serif;padding:40px">Could not load content/shooter-pt.js — keep the content folder next to index.html.</p>';throw new Error('content missing')}
+const {BASES,FAMS,ZONEFAM,PREP_EN,PREPGLOSS,LEVELS,NOUNS,FRAMES,NEUTRAL,PREPITEMS,COLORS,INSTR_DEM,INSTR_NEU,CARGO,SHOOTNOUNS,INSTR_ART,FAMTIP,PREPTIP,ACTION}=CONTENT; // content/shooter-pt.js
+const C=(p,b)=>!p?b:p==='em'?'n'+b:p==='de'?'d'+b:p==='por'?'pel'+b:null;
+const baseFor=(fam,g)=>Object.keys(BASES).find(b=>BASES[b].fam===fam&&BASES[b].g===g);
+
+const FORMS={};
+LEVELS.forEach(L=>L.batches.flat().forEach(f=>{
+  if(['em','de','por','para'].includes(f)){FORMS[f]={kind:'prep',p:f,b:null,lvl:L.n};return}
+  for(const p of ['','em','de','por'])for(const b in BASES)if(C(p,b)===f&&!FORMS[f])FORMS[f]={kind:'word',p,b,lvl:L.n};
+}));
+const ALLFORMS=Object.keys(FORMS);
+const levelForms=n=>n===8?ALLFORMS.slice():LEVELS[n-1].batches.flat();
+
+/* Everyday objects (Unidade 0): keys 'v:<word>' share the learner (boxes, weights, confusions) with grammar forms. */
+const OBJC=(window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.objects)||{OBJECTS:{},ORDERS:[{t:'Pegue {X}!',en:'Grab the {n}!'}],GENDER_TIP:''};
+const OBJ={};for(const w in OBJC.OBJECTS)OBJ['v:'+w]={w,...OBJC.OBJECTS[w]};
+const isObj=k=>!!OBJ[k];
+const objName=k=>(OBJ[k].g==='f'?'a ':'o ')+OBJ[k].w;
+const formLabel=k=>isObj(k)?objName(k):k;
+const NEUTRALCOL='#c9c4ee';
+const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];
+
+function explain(f){
+  const F=FORMS[f];
+  if(!F) return {eq:cap(f),txt:''};
+  if(F.kind==='prep') return {eq:cap(f),txt:PREPGLOSS[f]};
+  const B=BASES[F.b],fam=FAMS[B.fam];
+  let m;
+  if(B.fam==='art') m='the ('+(B.g==='m'?'masc.':'fem.')+(B.pl?' plural':'')+')';
+  else m=fam.en+' ('+(B.g==='n'?'thing / idea, no noun':(B.g==='m'?'masc.':'fem.'))+', '+fam.desc+')';
+  if(!F.p) return {eq:cap(f),txt:m+' — no preposition'};
+  return {eq:cap(f)+' = '+F.p+' + '+F.b,txt:PREP_EN[F.p]+' + '+m};
+}
+// any label (may be a bare article like "o")
+function explainLabel(w){
+  if(FORMS[w]) return explain(w);
+  if(BASES[w]){const B=BASES[w];return {eq:cap(w),txt:B.fam==='art'?'the — no preposition':FAMS[B.fam].en+' — no preposition'}}
+  for(const p of ['em','de','por'])for(const b in BASES)if(C(p,b)===w){return {eq:cap(w)+' = '+p+' + '+b,txt:PREP_EN[p]}}
+  return {eq:cap(w),txt:''};
+}

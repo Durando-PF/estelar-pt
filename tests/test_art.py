@@ -14,7 +14,8 @@ def main():
     c = Checker("art")
 
     # 1. Every art/ path named in the content files and the hub / map code exists.
-    src = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("content/hub.js", "content/trail.js", "js/hub.js", "index.html"))
+    files = ["content/hub.js", "content/trail.js", "js/hub.js", "index.html", "css/game.css", *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "js/game").glob("*.js"))]
+    src = "".join((ROOT / f).read_text(encoding="utf-8") for f in files)
     paths = set(re.findall(r"art/[A-Za-z0-9_/]+\.webp", src))
     paths |= {f"art/map/asteroid_{i}.webp" for i in (1, 2, 3)}
     c.ok(len(paths) >= 25, f"expected the art pass pictures to be referenced, found {len(paths)}")

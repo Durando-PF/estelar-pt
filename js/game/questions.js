@@ -1,0 +1,171 @@
+/* Estelar: Português — game script, part: QUESTION GENERATION: genComp, genDem / genColor / genPara, genObj, makeQuestion.
+   Plain script sharing top-level names with the other js/game/ files; index.html loads them in order. */
+'use strict';
+/* ================= QUESTION GENERATION ================= */
+const tierOf=f=>{const b=fs(f).box;return b<2?0:b<4?1:2};
+function distractors(f,bad,nounCtx,n){
+  const F=FORMS[f],fam=BASES[F.b].fam;
+  const others=Object.keys(BASES).filter(b=>BASES[b].fam===fam&&b!==F.b);
+  const A=bad.filter(q=>q!==F.p).map(q=>C(q,F.b));
+  const Bv=nounCtx?others.map(b=>C(F.p,b)):[];
+  const D=nounCtx?others.flatMap(b=>bad.filter(q=>q!==F.p).map(q=>C(q,b))):[];
+  const Cn=!nounCtx?['isso','isto','aquilo'].filter(b=>b!==F.b).map(b=>C(F.p,b)):[];
+  let order=[...shuffle(A),...shuffle(Bv),...shuffle(D),...shuffle(Cn)];
+  // words the learner confuses with this one go first
+  const conf=order.filter(w=>S.conf[f+'>'+w]).sort((a,b)=>S.conf[f+'>'+b]-S.conf[f+'>'+a]);
+  order=[...conf,...order];
+  const out=[];for(const w of order)if(w&&w!==f&&!out.includes(w))out.push(w);
+  // keep a mix: at most 2 from the same bucket when possible
+  return out.slice(0,n);
+}
+function hintFor(f,tier){
+  const F=FORMS[f];
+  if(F.kind==='prep')return null;
+  const B=BASES[F.b];
+  if(tier===0)return F.p?F.p+' + '+F.b:F.b;
+  if(tier===1)return '? + '+F.b;
+  return FAMS[B.fam].list;
+}
+function genComp(f){
+  const F=FORMS[f],cf=CFG();let tier=tierOf(f);
+  if(cf&&cf.hint==='easy')tier=Math.min(tier,1);else if(cf&&cf.hint==='none')tier=2;
+  const nOpt=cf&&cf.opts?cf.opts-1:(tier===2?3:2);
+  let parts,en,note,key,opts,hint,extra={};
+  if(F.kind==='prep'){
+    const it=pick(PREPITEMS.filter(i=>i.a===f));
+    parts=it.t.split('___');en=it.en;key='P:'+it.t;extra.gl=it.gl;note=f+' = '+PREPGLOSS[f];
+    opts=shuffle(['em','de','por','para'].filter(x=>x!==f)).slice(0,nOpt);
+    hint=tier===0?it.gl:'em · de · por · para';
+  } else if(BASES[F.b].g==='n'){
+    const it=pick(NEUTRAL.filter(i=>i.a===f));
+    parts=it.t.split('___');en=it.en;key='N:'+it.t;note=it.note||'isso / isto / aquilo stand alone — no noun after them';
+    opts=distractors(f,it.bad,false,nOpt);hint=hintFor(f,tier);
+  } else {
+    const B=BASES[F.b],pl=!!B.pl;
+    const frames=FRAMES.filter(fr=>fr.p===F.p&&!(pl&&fr.noPl)&&fr.nouns.some(n=>NOUNS[n].g===B.g&&(!pl||NOUNS[n].pl)));
+    const fr=pick(frames);
+    const noun=pick(fr.nouns.filter(n=>NOUNS[n].g===B.g&&(!pl||NOUNS[n].pl)));
+    const N=NOUNS[noun],word=pl?N.pl:noun,fam=FAMS[B.fam];extra={noun,pl};
+    parts=fr.t.replace('{N}',word).split('{X}');
+    en=cap(fr.en.replace('{in}',N.in||'in').replace('{D}',fam.en).replace('{n}',(pl?N.enp:N.en)+fam.suf));
+    key=fr.id+':'+noun+':'+f;note=fr.note;
+    opts=distractors(f,fr.bad,true,nOpt);hint=hintFor(f,tier);
+  }
+  if(cf&&cf.hint==='none')hint=null;
+  const options=shuffle([f,...opts]);
+  const xs=options.length===3?[330,640,950]:[250,505,775,1030];
+  const objs=options.map((w,i)=>({kind:pick(['pod','pod','asteroid']),color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''?cap(w):w,word:w,isT:w===f,fit:w,desc:cap(w),y:340+(i%2)*26}));
+  // hinted: the hint shows the answer's parts / gloss (tier 0), or the step gives hints (Aprender). Such a right
+  // answer updates stats but doesn't count toward memory (js/memory.js).
+  const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
+  return {...extra,type:'comp',f,parts,ans:f,en,note,key,hint,hinted,scene:{act:'shoot',zones:false,objs,need:1}};
+}
+function zonesAvail(pool){const z=new Set();pool.forEach(x=>{const F=FORMS[x];if(F.b&&BASES[F.b].fam!=='art')z.add(FAMS[BASES[F.b].fam].zone)});return z}
+function canInstr(f,pool){const F=FORMS[f];if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
+
+
+function genDem(f,pool){
+  const F=FORMS[f],B=BASES[F.b],fam=B.fam,zone=FAMS[fam].zone,avail=zonesAvail(pool);avail.add(zone);
+  const neutral=B.g==='n';
+  const objs=[];let parts,en,note,key,act,nounOut=null;
+  if(neutral){
+    const T=INSTR_NEU[F.p];if(!T)return null;act=T.act;
+    parts=T.t.split('{X}');en=T.en.replace('{D}',FAMS[fam].en+FAMS[fam].suf);note=T.note;key='IN:'+f;
+    for(const z of avail){
+      const fz=ZONEFAM[z],w=C(F.p,baseFor(fz,'n'));
+      const o={kind:'anomaly',color:NEUTRALCOL,zone:z,isT:z===zone,fit:w,desc:baseFor(fz,'n')+' ('+(z==='ai'?'aí':z==='la'?'lá':'aqui')+')',hit:T.act==='shoot'};
+      objs.push(o);if(T.orb)objs.push({kind:'orb',color:'#7dffb0',parent:o,zone:z,isT:z===zone,fit:w,desc:'a energia '+C('de',baseFor(fz,'n')),touch:true});
+    }
+  } else {
+    const T=pick(INSTR_DEM[F.p]);act=T.act;
+    const noun=pick(T.nouns[B.g]);const N=NOUNS[noun];nounOut=noun;
+    let t=T.t,e=T.en;
+    let cargo=null;if(T.cargo){cargo=pick(Object.keys(CARGO));t=t.replace('{C}',cargo);e=e.replace('{c}',CARGO[cargo].en)}
+    parts=t.replace('{N}',noun).split('{X}');
+    en=e.replace('{D}',FAMS[fam].en).replace('{n}',N.en+FAMS[fam].suf);note=T.note;key='ID:'+f+':'+T.t+':'+noun;
+    const zl=z=>' ('+(z==='ai'?'aí':z==='la'?'lá':'aqui')+')';
+    const mk=(nn,z,isT,fit,bz)=>{const NN=NOUNS[nn];const o={kind:NN.k,noun:nn,color:NEUTRALCOL,zone:z,isT,fit,desc:bz+' '+nn+zl(z),cargo:T.cargo?CARGO[cargo].icon:null,touch:T.act==='touch'&&!T.orb};objs.push(o);
+      if(T.orb)objs.push({kind:'orb',color:'#7dffb0',parent:o,zone:z,isT,fit,desc:'a energia '+C('de',bz)+' '+nn+zl(z),touch:true});};
+    for(const z of avail){
+      const bz=baseFor(ZONEFAM[z],B.g);
+      mk(noun,z,z===zone,C(F.p,bz),bz);
+    }
+    // extra objects with a different noun, so the noun matters too
+    const extraPool=(T.act==='shoot'?SHOOTNOUNS:T.orb?['nave','estação','satélite']:T.cargo?['nave','asteroide']:['estação','base','planeta']).filter(n=>n!==noun&&NOUNS[n].k!==N.k);
+    const nExtra=avail.size===1?2:1;
+    for(let i=0;i<nExtra&&extraPool.length;i++){
+      const nn=extraPool.splice(Math.floor(rnd()*extraPool.length),1)[0];
+      const z=pick([...avail]);const bz=baseFor(ZONEFAM[z],NOUNS[nn].g);
+      if(T.cargo){objs.push({kind:NOUNS[nn].k,noun:nn,color:NEUTRALCOL,zone:z,isT:false,fit:null,desc:bz+' '+nn+zl(z),touch:true})}
+      else mk(nn,z,false,null,bz);
+    }
+  }
+  return {type:'instr',noun:nounOut,zone,f,parts,ans:f,en,note,key,hint:null,scene:{act,zones:true,objs,need:1}};
+}
+function genColor(f){
+  const F=FORMS[f],B=BASES[F.b],pl=!!B.pl;
+  const T=pick(INSTR_ART[F.p]);
+  const noun=pick(T.nouns[B.g]);const N=NOUNS[noun];
+  const cols=shuffle(Object.keys(COLORS)),c=cols[0];
+  const word=pl?N.pl:noun;
+  let cargo=null,K='';if(T.cargo){cargo=pick(Object.keys(CARGO));K=cargo==='cristal'?(pl?'os cristais':'o cristal'):'o combustível'}
+  const t=T.t.replace('{N}',word).replace('{A}',adj(c,B.g,pl)).replace('{K}',K);
+  const parts=t.split('{X}');
+  const en=T.en.replace('{c}',COLORS[c].en).replace('{n}',pl?N.enp:N.en).replace('{k}',cargo?(cargo==='cristal'&&pl?'crystals':CARGO[cargo].en):'');
+  const objs=[];const need=pl?2:1;
+  const kindOf=nn=>nn==='objeto'?pick(['ship','asteroid','sat','box']):NOUNS[nn].k;
+  const add=(nn,col,isT,desc)=>{const o={kind:kindOf(nn),noun:nn,color:COLORS[col].hex,isT,fit:null,desc,cargo:cargo?CARGO[cargo].icon:null,touch:T.act==='touch'&&!T.orb,hit:true};objs.push(o);
+    if(T.orb)objs.push({kind:'orb',color:'#7dffb0',parent:o,isT,fit:null,desc:'a energia '+desc.replace(/^o /,'do ').replace(/^a /,'da '),touch:true})};
+  const art=B.g==='m'?'o':'a';
+  for(let i=0;i<need;i++)add(noun,c,true,art+' '+noun+' '+adj(c,B.g,0));
+  // same noun, other colours
+  cols.slice(1,pl?3:4).forEach(col=>add(noun,col,false,art+' '+noun+' '+adj(col,B.g,0)));
+  // other noun in the target colour (noun must matter)
+  const pool=Object.values(T.nouns).flat().filter(n=>n!==noun&&!(noun==='objeto'||n==='objeto'));
+  if(noun!=='objeto'&&pool.length){const nn=pick(pool);add(nn,c,false,(NOUNS[nn].g==='m'?'o ':'a ')+nn+' '+adj(c,NOUNS[nn].g,0))}
+  // por scenes get a station of the same colour (confuse "passar por" vs "ir para")
+  if(F.p==='por'){objs.push({kind:'station',noun:'estação',color:COLORS[c].hex,isT:false,fit:'para',desc:'a estação '+adj(c,'f',0)+' (that would be "vá para")',touch:true,hit:true})}
+  return {type:'instr',noun,pl,color:c,f,parts,ans:f,en,note:T.note,key:'IA:'+f+':'+T.t+':'+noun+':'+c,hint:null,scene:{act:T.act,zones:false,objs,need}};
+}
+function genPara(){
+  const noun=pick(['estação','base','planeta']);const N=NOUNS[noun];
+  const cols=shuffle(Object.keys(COLORS)),c=cols[0];
+  const art=N.g==='m'?'o':'a';
+  const parts=['Vá ',' '+art+' '+noun+' '+adj(c,N.g,0)+'.'];
+  const objs=[{kind:N.k,noun,color:COLORS[c].hex,isT:true,desc:art+' '+noun+' '+adj(c,N.g,0),touch:true,hit:true}];
+  cols.slice(1,3).forEach(col=>objs.push({kind:N.k,noun,color:COLORS[col].hex,isT:false,desc:art+' '+noun+' '+adj(col,N.g,0),touch:true,hit:true}));
+  objs.push({kind:'ring',noun:'anel',color:COLORS[c].hex,isT:false,fit:'pelo',desc:'o anel '+adj(c,'m',0)+' (that would be "passe pelo")',touch:true,hit:true});
+  return {type:'instr',noun,color:c,f:'para',parts,ans:'para',en:'Go to the '+COLORS[c].en+' '+N.en+'.',note:'ir para = to go to (destination)',key:'IP:'+noun+':'+c,hint:null,scene:{act:'touch',zones:false,objs,need:1}};
+}
+function genInstr(f,pool){
+  if(f==='para')return genPara();
+  const F=FORMS[f];
+  if(BASES[F.b].fam==='art')return genColor(f);
+  return genDem(f,pool);
+}
+/* Cargo question: "Pegue o carro!" — fly into a car bubble in the stream; other bubbles may be shot freely.
+   The bubbles themselves come from the continuous stream (see STREAM in GAME STATE). */
+function genObj(f){
+  const cf=CFG(),tier=tierOf(f);
+  const ti=Math.floor(rnd()*OBJC.ORDERS.length),T=OBJC.ORDERS[ti],O=OBJ[f];
+  const hint=MODE()==='audio'||(cf&&cf.hint==='none')||(!(cf&&cf.hint==='easy')&&tier>=2)?null:O.en;
+  // hinted when the English word is on screen (it gives the whole answer away) or the step gives hints
+  return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,hinted:!!hint||!!(cf&&cf.hint==='easy'),
+    scene:{act:'touch',zones:false,stream:true,objs:[],need:1}};
+}
+function makeQuestion(f,pool,avoid){
+  if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
+    sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();q.full=cap(q.parts[0]+q.ans+q.parts[1]);return q}
+  const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;
+  let q=null;
+  for(let tries=0;tries<8;tries++){
+    q=null;
+    if(canInstr(f,pool)&&rnd()<ratio)q=genInstr(f,pool);
+    if(!q)q=genComp(f);
+    if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break;
+  }
+  sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
+  {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true} // Aprender: every question gives hints
+  q.full=cap(q.parts[0]+q.ans+q.parts[1]);
+  return q;
+}

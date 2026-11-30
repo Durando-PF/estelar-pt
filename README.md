@@ -10,4 +10,4 @@ Docs: [CLAUDE.md](CLAUDE.md) (rules for development) · [GAME_DESIGN.md](GAME_DE
 Test (optional): `pip install playwright && python -m playwright install chromium`, then
 `python tests/run_all.py`.
 
-Keep the `content/` and `js/` folders next to `index.html`.
+Keep the `content/`, `css/`, `js/` and `art/` folders next to `index.html`.

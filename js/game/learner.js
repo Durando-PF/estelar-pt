@@ -1,0 +1,79 @@
+/* Estelar: Português — game script, part: STORAGE (load / save / per-form stats) and LEARNER (boxes, weights, pickForm, record, unlocking).
+   Plain script sharing top-level names with the other js/game/ files; index.html loads them in order. */
+'use strict';
+/* ================= STORAGE ================= */
+// Versioning, migration and backups live in js/save.js (window.EstelarSave).
+const SV=window.EstelarSave,SKEY=SV.KEY;
+const DEF_SETTINGS={mode:'both',voice:'',rate:0.9,readFull:1,adv:'space',gs:1,timed:'off',mix:0.4,len:20,sfx:0.7,music:0.3,quality:'high',touch:'drag'};
+const freshState=()=>SV.fresh(DEF_SETTINGS);
+const LOADED=(()=>{try{return SV.load(localStorage,DEF_SETTINGS)}catch(e){return SV.load({getItem(){throw e}},DEF_SETTINGS)}})();
+let S=LOADED.state;
+const ST=S.settings;
+let lastSave=0,saveFailTold=false;
+// a failed write (storage full or blocked) never stops play, but the player hears about it once per page session
+function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){if(!saveFailTold){saveFailTold=true;toast('Progresso não salvo neste navegador (armazenamento cheio ou bloqueado). Use Exportar progresso para guardar uma cópia.')}}lastSave=now()}
+const fs=f=>S.forms[f]||(S.forms[f]={att:0,cor:0,box:0,hist:[],rtSum:0,rtN:0});
+const recentAcc=(r,n)=>{const h=r.hist.slice(-n);return h.length?h.reduce((a,b)=>a+b,0)/h.length:0};
+const isMastered=f=>{const r=fs(f);return r.box>=4&&r.att>=8&&recentAcc(r,8)>=0.85};
+const dayRec=()=>{const k=today();return S.daily[k]||(S.daily[k]={q:0,c:0,t:0})};
+
+/* ================= LEARNER ================= */
+const ready=f=>{const r=fs(f);return r.box>=3&&r.att>=5};
+function activeForms(level){ // forms of the level, introduced batch by batch
+  const L=LEVELS[level-1];if(level===8)return ALLFORMS.slice();
+  const out=[];
+  for(const b of L.batches){out.push(...b);if(!b.every(f=>fs(f).box>=2))break}
+  return out;
+}
+function campaignPool(){
+  const u=S.unlocked;if(u>=8)return ALLFORMS.slice();
+  let out=[];for(let n=1;n<u;n++)out.push(...levelForms(n));
+  out.push(...activeForms(u));return out;
+}
+function checkUnlock(){
+  // new batch inside current level
+  if(S.unlocked<8){
+    const before=sess&&sess.mode==='campaign'?sess.lastActive:null;
+    const L=S.unlocked;
+    if(levelForms(L).every(ready)){
+      S.unlocked++;
+      toast('Nível '+S.unlocked+' desbloqueado: '+LEVELS[S.unlocked-1].name,'gold');sfx('unlock');
+    } else if(sess&&sess.mode==='campaign'){
+      const a=activeForms(L).length;
+      if(before!=null&&a>before){toast('Novas estruturas: '+activeForms(L).slice(before).join(', '),'gold');sfx('unlock')}
+      sess.lastActive=a;
+    }
+  }
+}
+function confCount(f){let n=0;for(const k in S.conf)if(k.startsWith(f+'>'))n+=S.conf[k];return n}
+function weight(f){
+  const r=fs(f);
+  if(r.m&&r.m.ivl>0)return Math.max(0.05,(isMastered(f)?0.35:1+(5-r.box)*0.6)*MEM.factor(r.m,Date.now())); // in memory: due -> often, not due -> rarely
+  if(isMastered(f))return 0.35;
+  const wrongs=r.hist.slice(-5).filter(x=>!x).length;
+  let w=1+(5-r.box)*1.2+wrongs*1.5+Math.min(2,confCount(f)/4);
+  if(r.att===0)w+=2.5;
+  return w;
+}
+function pickForm(pool){
+  // re-introduce a missed structure (different sentence) after a few questions
+  for(let i=0;i<sess.retest.length;i++){const t=sess.retest[i];if(t.due<=sess.qi&&pool.includes(t.f)){sess.retest.splice(i,1);return {f:t.f,avoid:t.avoid}}}
+  let ws=pool.map(f=>{let w=weight(f);if(f===sess.lastF&&pool.length>1)w*=0.12;return w});
+  let tot=ws.reduce((a,b)=>a+b,0),x=rnd()*tot;
+  for(let i=0;i<pool.length;i++){x-=ws[i];if(x<=0)return {f:pool[i]}}
+  return {f:pool[pool.length-1]};
+}
+const MEM=window.EstelarMemory;
+const memDue=f=>MEM.isDue(fs(f).m,Date.now());
+function record(f,ok,rt,chosen,hinted){
+  const r=fs(f),wasK=knownForm(f);
+  r.m=MEM.review(r.m,ok,Date.now(),hinted); // spaced repetition: only Portuguese answers get here; a hinted right answer doesn't count
+  r.att++;r.hist.push(ok?1:0);if(r.hist.length>20)r.hist.shift();
+  r.rtSum+=rt;r.rtN++;
+  if(ok){r.cor++;r.box=Math.min(5,r.box+1)}
+  else{r.box=Math.max(0,r.box-2);if(chosen&&chosen!==f)S.conf[f+'>'+chosen]=(S.conf[f+'>'+chosen]||0)+1}
+  S.answered++;S.correct+=ok?1:0;S.rtSum+=rt;S.rtN++;
+  const d=dayRec();d.q++;d.c+=ok?1:0;
+  if(!wasK&&knownForm(f)){toast('Dominado: '+cap(formLabel(f))+' ✓','gold')} // known = memory (N2), same as the Memória column
+  checkUnlock();save();
+}

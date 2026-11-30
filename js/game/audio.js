@@ -1,0 +1,124 @@
+/* Estelar: Português — game script, part: AUDIO (WebAudio SFX + music) and SPEECH (pt-BR text to speech, Ouvir safety net).
+   Plain script sharing top-level names with the other js/game/ files; index.html loads them in order. */
+'use strict';
+/* ================= AUDIO ================= */
+const AU={ctx:null};
+function audioInit(){
+  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
+  try{
+    const c=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=c;
+    AU.sfx=c.createGain();AU.mus=c.createGain();AU.sfx.connect(c.destination);AU.mus.connect(c.destination);
+    const len=c.sampleRate*0.5,buf=c.createBuffer(1,len,c.sampleRate),d=buf.getChannelData(0);for(let i=0;i<len;i++)d[i]=rnd()*2-1;AU.noise=buf;
+    setVols();AU.next=c.currentTime+0.1;AU.step=0;setInterval(musicTick,50);
+  }catch(e){AU.ctx=null}
+}
+function setVols(){if(!AU.ctx)return;AU.sfx.gain.value=ST.sfx*0.9;AU.mus.gain.value=ST.music*0.5}
+function tone(f,d,type,vol,to,when,dest){
+  const c=AU.ctx;if(!c)return;const t=when||c.currentTime;
+  const o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g);g.connect(dest||AU.sfx);o.start(t);o.stop(t+d+0.02);
+}
+function noise(d,vol,freq,when,dest){
+  const c=AU.ctx;if(!c)return;const t=when||c.currentTime;
+  const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=AU.noise;f.type='lowpass';f.frequency.setValueAtTime(freq,t);f.frequency.exponentialRampToValueAtTime(Math.max(60,freq/8),t+d);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(0.0001,t+d);s.connect(f);f.connect(g);g.connect(dest||AU.sfx);s.start(t);s.stop(t+d);
+}
+function sfx(n){
+  if(!AU.ctx||ST.sfx<=0)return;const t=AU.ctx.currentTime;
+  if(n==='laser')tone(1100,0.08,'square',0.05,260);
+  else if(n==='boom')noise(0.45,0.5,1800);
+  else if(n==='ok')[523,659,784,1047].forEach((f,i)=>tone(f,0.14,'triangle',0.16,0,t+i*0.06));
+  else if(n==='bad'){tone(180,0.32,'sawtooth',0.12,80);noise(0.2,0.2,500)}
+  else if(n==='get')tone(620,0.14,'sine',0.2,1240);
+  else if(n==='ui')tone(520,0.05,'square',0.04);
+  else if(n==='unlock')[392,523,659,784,1047].forEach((f,i)=>tone(f,0.2,'triangle',0.13,0,t+i*0.08));
+  else if(n==='ping')tone(1500,0.06,'sine',0.06);
+}
+const mN=n=>440*Math.pow(2,(n-69)/12);
+const BASS=[45,0,45,0,52,0,45,0,41,0,41,0,48,0,43,0];
+const CHORDS=[[57,60,64],[57,60,64],[53,57,60],[55,59,62]];
+function musicTick(){
+  const c=AU.ctx;if(!c||ST.music<=0||c.state!=='running')return;
+  if(AU.next<c.currentTime)AU.next=c.currentTime+0.05;
+  while(AU.next<c.currentTime+0.2){
+    const s=AU.step%64,t=AU.next,bar=Math.floor(s/16),st=s%16;
+    const b=BASS[st];if(b)tone(mN(b-(bar===2?4:bar===3?2:0)),0.22,'triangle',0.32,0,t,AU.mus);
+    if(st%2===0){const ch=CHORDS[bar];tone(mN(ch[(st/2)%3]+12),0.12,'square',0.035,0,t,AU.mus)}
+    if(st%4===2)noise(0.04,0.08,7000,t,AU.mus);
+    AU.next+=0.135;AU.step++;
+  }
+}
+
+/* ================= SPEECH ================= */
+const TTS={ok:'speechSynthesis' in window,voices:[],voice:null,last:null,
+  started:false,tok:0,spoke:false,primed:false,silenceMs:2000}; // started: the last spoken list's first utterance fired onstart
+/* Voice ranking (2026-11-30): iPhones list joke voices (Eddy, Flo, Grandma / Vovó…, all "Eloquence") among the pt-BR
+   ones, often before Luciana, so the old "first pt-BR voice" fallback could pick one. Never default to them; prefer
+   a downloaded Premium / Enhanced (Aprimorada) voice, then natural / neural (Edge), then Google (Chrome, Android). */
+const JOKE_VOICE=/eloquence|\b(eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley|albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b|vov[óô]/i;
+function voiceScore(v){
+  const id=v.name+' '+(v.voiceURI||'');let s=/pt[-_]BR/i.test(v.lang)?100:0;
+  if(JOKE_VOICE.test(id))s-=80;
+  if(/premium/i.test(id))s+=40;else if(/enhanced|aprimorad|natural|neural/i.test(id))s+=30;else if(/google/i.test(id))s+=15;
+  if(/francisca/i.test(id))s+=5;else if(/luciana|felipe|thalita|antonio/i.test(id))s+=3;
+  return s;
+}
+function loadVoices(){
+  if(!TTS.ok)return;
+  const all=speechSynthesis.getVoices();
+  TTS.voices=all.filter(v=>/^pt/i.test(v.lang)).map(v=>[v,voiceScore(v)]).sort((a,b)=>b[1]-a[1]).map(a=>a[0]); // best first
+  TTS.voice=TTS.voices.find(v=>v.name===ST.voice)||TTS.voices[0]||null;
+  const best=TTS.voices[0]?voiceScore(TTS.voices[0]):0;
+  const sel=$('#o-voice');if(sel){sel.innerHTML=TTS.voices.map(v=>`<option value="${esc(v.name)}">${esc(v.name)} (${esc(v.lang)})</option>`).join('')||'<option value="">— nenhuma voz em português —</option>';if(TTS.voice)sel.value=TTS.voice.name}
+  const w=$('#voicewarn');if(w)w.textContent=!TTS.ok?'This browser has no text-to-speech.':!TTS.voices.length?(IS_IOS?'No Portuguese voice found. On iPhone: Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil), download Luciana (Premium or Enhanced), then reload.':IS_TOUCH?'No Portuguese voice found. On Android: Settings → search "Text-to-speech" → Google engine → install voice data → Português (Brasil), then reload.':'No Portuguese voice found. Chrome/Edge usually include one ("Google português do Brasil" / "Microsoft Francisca"); on Windows add it under Settings → Time & language → Speech.'):!TTS.voices.some(v=>/BR/i.test(v.lang))?'Only European Portuguese voices found — pronunciation will not be Brazilian.':IS_IOS&&best<130?'Tip: for a much more natural voice, Settings → Accessibility → Spoken Content (or Read & Speak) → Voices → Português (Brasil) → download Luciana (Premium or Enhanced), then reload.':'';
+}
+if(TTS.ok){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function speak(list){
+  if(!TTS.ok||MODE()==='text')return;
+  TTS.last=list;TTS.started=false;TTS.spoke=true;const tok=++TTS.tok;
+  // cancel only when something is queued: on iPhone Safari a speak() straight after cancel() is sometimes dropped
+  try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;
+    u.onstart=()=>{if(tok===TTS.tok)TTS.started=true};speechSynthesis.speak(u)});
+  queueHush(tok);
+}
+/* Keep-alive (2026-11-29): on the owner's iPhone the screen froze ~0.32 s as a spoken sentence ended, and never with
+   Só texto (stutter probe). ('playback' audio mode didn't help and was undone.) So during a run, each spoken sentence
+   is followed by a silent one (volume 0, ~1 min) that keeps the voice busy until the next speak(), which cancels it,
+   as do pause, quit and the end of the run. If it ends by itself it is queued again, unless it ended within 2 s
+   (the phone skipped it), so it can never loop. */
+const HUSH='o '.repeat(300);
+function queueHush(tok){
+  if(!TTS.ok||G.state!=='play')return;
+  try{const u=new SpeechSynthesisUtterance(HUSH),t0=Date.now();u.volume=0;u.lang=TTS.voice?TTS.voice.lang:'pt-BR';if(TTS.voice)u.voice=TTS.voice;u.__hush=1;
+    u.onend=()=>{if(tok===TTS.tok&&G.state==='play'&&Date.now()-t0>2000)queueHush(tok)};speechSynthesis.speak(u)}catch(e){}
+}
+// Safari only lets a page speak after a speak() inside a tap: the tap that starts a run speaks its first question,
+// or (if that question isn't spoken) this silent utterance.
+function primeSpeech(){
+  if(!TTS.ok||TTS.primed)return;TTS.primed=true;
+  try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;u.lang='pt-BR';speechSynthesis.speak(u)}catch(e){}
+}
+/* ---------- Ouvir (listening only): never stuck ----------
+   textHidden: the question's text is hidden because the step is listening-only. If the voice hasn't started
+   ~2 s after speaking (speech blocked), the text appears with a note. "Mostrar texto" (T / LB / button) shows it
+   any time. Either way the question counts like a hint: a right answer gets no memory credit (M3 rule).
+   A muted phone or zero volume still fires onstart, so the button is the safety net there. */
+const textHidden=q=>!!q&&MODE()==='audio'&&!q.shown&&!q.writeFirst&&(G.phase==='arrive'||G.phase==='active'); // a wrong answer's panel already shows the text
+function watchSpeech(q){
+  const tok=TTS.tok;
+  setTimeout(()=>{if(tok!==TTS.tok||TTS.started||G.q!==q||G.state!=='play'||!textHidden(q))return;revealText(q,'silence')},TTS.silenceMs);
+}
+function revealText(q,why){
+  q=q||G.q;if(!q||!textHidden(q)||G.writeOpen)return false;
+  q.shown=why||'button';q.hinted=true;
+  renderPanel('ask');
+  if(why==='silence')$('#qhint').innerHTML='<span style="color:var(--cy)">Sem som? O texto apareceu.</span>';
+  return true;
+}
+function replay(){if(G.q){if(G.phase==='active'||G.phase==='arrive'||G.phase==='retry')speakQ(G.q);else speak([G.q.full])}}
+function speakQ(q){
+  if(q.type!=='comp')speak([q.full]);
+  else speak(q.parts[0].trim()?[q.parts[0].trim()+' …',q.parts[1].trim()||'']:['…',q.parts[1].trim()]);
+  if(textHidden(q))watchSpeech(q);
+}

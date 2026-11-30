@@ -74,7 +74,9 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 
 | File | Role |
 |---|---|
-| `index.html` | the game: markup, styles, gameplay code |
+| `index.html` | the game's markup; loads the styles and scripts below in order |
+| `css/game.css` | all game styles (paths inside are relative to `css/`, e.g. `../art/…`) |
+| `js/game/*.js` | the gameplay code, one file per section (see Code map). Plain scripts that share top-level names, so **load order matters**: a file may only *call* names from earlier files while it loads; inside functions any file's names are fine. Each file starts with `'use strict'`. |
 | `content/shooter-pt.js` | Mode 1 content (pure data) → `window.ESTELAR_CONTENT.shooter` |
 | `content/objects-pt.js` | Unidade 0 everyday objects (word, gender, English, emoji) and order templates → `window.ESTELAR_CONTENT.objects` |
 | `content/trail.js` | trail units, steps, step types, stars, XP, ranks (pure data) → `window.ESTELAR_CONTENT.trail`. Never rename a step id (saved in progress). |
@@ -91,7 +93,12 @@ Never read `ST.mode` directly in play code: use `MODE()` (a step may override it
 
 Plain `<script src>` files, no modules or bundler, so the game still opens from disk.
 
-## Code map (index.html)
+## Code map (js/game/, in load order)
+
+Files: `util.js` (helpers `$`, `pick`, `esc`, `today`, `IS_TOUCH`…) → `grammar.js` (GRAMMAR DATA) → `learner.js`
+(STORAGE + LEARNER) → `trail.js` (TRAIL) → `questions.js` → `audio.js` (AUDIO + SPEECH) → `input.js` →
+`state.js` (GAME STATE) → `panel.js` → `render.js` (UPDATE + RENDER + main loop) → `screens.js` (LAYOUT / SCREENS;
+last, so it starts the game and sets `window.__estelar`). Each section keeps its banner comment.
 
 | Section (search for the banner comment) | What it holds |
 |---|---|
