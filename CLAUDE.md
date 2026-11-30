@@ -3,6 +3,10 @@
 Read this before changing anything. Then read ROADMAP.md (what is next) and the
 latest entries of DEVELOPMENT_LOG.md (what just happened).
 
+**Roles, handoffs and how to talk to the owner:** `docs/PROJECT_INSTRUCTIONS.md`. Lead handoffs live in
+`docs/handoffs/`, audits in `docs/audits/`, old material in `docs/history/`. If someone says "read the
+handoff and continue", start with `docs/handoffs/PROJECT_LEAD_HANDOFF.md`.
+
 ## What this project is
 
 **Estelar: Português** — a browser space game giving fun, repeatable grammar practice to anyone

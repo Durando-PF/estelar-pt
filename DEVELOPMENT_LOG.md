@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-11-30 — Project docs moved into the repo (work moves to Claude Code)
+
+**Why:** the owner wants to work in Claude Code from the repo, so every session should find the rules and lead
+state here rather than in the claude.ai Project. Docs only; no game code changed.
+
+**Done:** `docs/PROJECT_INSTRUCTIONS.md` (the Project's instructions: roles, how to work, review format, handoff
+rules; handoffs now go in `docs/handoffs/`, audits in `docs/audits/`). Copied `PROJECT_LEAD_HANDOFF.md` and
+`DESIGN_LEAD_HANDOFF.md` to `docs/handoffs/` (each with a note that it predates `dd3128b`), `AUDIT_2026-11-28.md`
+to `docs/audits/`, and `AUDIT_2026-11-27.md` + `EXPANSION_BRIEF.md` to `docs/history/`. CLAUDE.md points to them.
+State is unchanged from the entry below: next is **C1 — Estação prototype**.
+
 ## 2026-11-29 — Freeze when the voice ends: fixed (owner confirmed); state for the next agent
 
 **Result:** with the silent keep-alive (`queueHush`, commit 4ff1fe5) the owner's iPhone report showed no in-play
