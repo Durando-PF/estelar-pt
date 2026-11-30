@@ -163,11 +163,10 @@ function genGap(f){
   const items=CONTENT.ITEMS.filter(i=>i.t===F.topic&&i.a===F.w);
   const it=pick(items);
   const parts=it.s.split('{_}');
-  let opts=it.opts.slice(0,nOpt);
-  for(const w of shuffle(T.words.slice()))if(opts.length<nOpt&&w!==F.w&&!opts.includes(w))opts.push(w);
+  const opts=shuffle(it.opts.slice()).slice(0,nOpt); // only the item's own wrong options: another topic word may be right here
   const L=GAPLABEL,options=shuffle([F.w,...opts]);
   const xs=options.length===2?[450,830]:options.length===3?[330,640,950]:[250,505,775,1030];
-  const objs=options.map((w,i)=>({kind:pick(['pod','pod','asteroid']),color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''&&w!=='-'?cap(w):L(w),word:L(w),isT:w===F.w,fit:L(w),desc:L(w),y:340+(i%2)*26}));
+  const objs=options.map((w,i)=>({kind:'pod',color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''&&w!=='-'?cap(w):L(w),word:L(w),isT:w===F.w,fit:L(w),desc:L(w),y:340+(i%2)*26}));
   let hint=tier===0?it.pt:T.words.map(L).join(' · ');
   if(cf&&cf.hint==='none')hint=null;
   const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
@@ -175,8 +174,42 @@ function genGap(f){
   return {type:'comp',gap:it,f,parts,ans,en:it.pt,note:it.note||it.why.split(/[.(]/)[0].trim(),key:'G:'+it.id,hint,hinted,full,
     scene:{act:'shoot',zones:false,objs,need:1}};
 }
+/* engine 'gaps', topics with a scene (direction en): an order to act on, like the pt instruction scenes.
+   zones  — this / that / these / those: near = the bottom row (this / these), far = the top row (that / those).
+   owners — his / her / their: objects carry their owners' name tags ("Fly to her ship.").
+   The topic's scene table gives the nouns, orders (with Portuguese), zone labels and the Portuguese why per word. */
+function genScene(f){
+  const F=FORMS[f],T=CONTENT.TOPICS[F.topic],SC=T.scene,w=F.w,cf=CFG();
+  const O=pick(SC.orders),others=SC.nouns.slice();
+  const N=others.splice(Math.floor(rnd()*others.length),1)[0];
+  const objs=[];let need=1,pl=false,sub;
+  const add=(n,o)=>objs.push({kind:n.k,noun:n.w,color:NEUTRALCOL,touch:O.act==='touch',hit:true,...o});
+  if(SC.type==='zones'){
+    const W=SC.words[w];pl=!!W.pl;need=pl?2:1;
+    const nm=n=>pl?n.pl:n.w,zl={near:'aqui',far:'la'},zone=zl[W.zone],oz=W.zone==='near'?'la':'aqui';
+    for(let i=0;i<need;i++)add(N,{zone,isT:true,fit:w,desc:w+' '+nm(N)+' ('+SC.zoneName[W.zone]+')'});
+    for(let i=0;i<need;i++)add(N,{zone:oz,isT:false,fit:W.other,desc:W.other+' '+nm(N)+' ('+SC.zoneName[W.zone==='near'?'far':'near']+')'});
+    const X=pick(others);add(X,{zone,isT:false,fit:null,desc:w+' '+nm(X)});
+    sub={N:nm(N),D:W.pt[N.g],n:pl?N.ptpl:N.pt};
+  } else {
+    const own=SC.owners,f1=pick(own.f),m1=pick(own.m),pair=pick(own.pair);
+    const tag={her:f1.tag,his:m1.tag,their:pair.tag};
+    for(const k of ['her','his','their'])add(N,{zone:'ai',isT:k===w,fit:k,label:tag[k],desc:tag[k].replace(/^\S+ /,'')+"'s "+N.w});
+    const X=pick(others);add(X,{zone:'ai',isT:false,fit:null,label:tag[w],desc:tag[w].replace(/^\S+ /,'')+"'s "+X.w});
+    sub={N:N.w,D:SC.words[w].pt,n:N.pt,A:N.g==='f'?'a':'o'};
+  }
+  const parts=O.t.replace('{N}',sub.N).split('{X}');
+  const en=O.pt[N.g].replace('{D}',sub.D).replace('{n}',sub.n).replace('{A}',sub.A||'');
+  const tier=Math.min(tierOf(f),cf&&cf.hint==='easy'?1:2);
+  const hint=cf&&cf.hint==='none'?null:tier===0?en:null;
+  return {type:'instr',scn:SC.type,f,parts,ans:w,en,note:SC.why[w].split(/[.(:]/)[0].trim(),key:'S:'+F.topic+':'+w+':'+O.t+':'+N.w,
+    hint,hinted:!!hint,full:cap(parts[0]+w+parts[1]),noun:N.w,pl,zone:SC.type==='zones'?objs[0].zone:null,
+    scene:{act:O.act,zones:true,zl:SC.zoneLabels||[],objs,need}}; // owners: one row (zone 'ai'), no zone lines
+}
 function makeQuestion(f,pool,avoid){
-  if(GAPS&&!isObj(f)){let q;for(let i=0;i<8;i++){q=genGap(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
+  if(GAPS&&!isObj(f)){let q;const T=CONTENT.TOPICS[FORMS[f].topic],scn=T.scene&&T.scene.words[FORMS[f].w];
+    const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;
+    for(let i=0;i<8;i++){q=scn&&rnd()<ratio?genScene(f):genGap(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
     {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true}
     return q}

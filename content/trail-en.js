@@ -58,13 +58,32 @@ UNITS.push(
    {id:'en-u3-learn-1',type:'aprender',forms:g('time',['in','on'])},
    {id:'en-u3-learn-2',type:'aprender',forms:g('time',['in','on','at'])},
    {id:'en-u3-practice',type:'praticar',n:12},{id:'en-u3-listen',type:'ouvir'},
-   {id:'en-u3-review',type:'revisar'},{id:'en-u3-boss',type:'chefe'}]}
+   {id:'en-u3-review',type:'revisar'},{id:'en-u3-boss',type:'chefe'}]},
+ {id:'en-u4',cefr:'A1',num:4,game:'shooter',title:'Unit 4',name:'this / that / these / those',forms:g('dem',['this','that','these','those']),steps:[
+   {id:'en-u4-learn-1',type:'aprender',forms:g('dem',['this','that'])},
+   {id:'en-u4-learn-2',type:'aprender',forms:g('dem',['these','those'])},
+   {id:'en-u4-practice',type:'praticar',n:12},{id:'en-u4-listen',type:'ouvir'},
+   {id:'en-u4-review',type:'revisar'},{id:'en-u4-boss',type:'chefe'}]},
+ {id:'en-u5',cefr:'A1',num:5,game:'shooter',title:'Unit 5',name:'his / her / its / their',forms:g('poss',['his','her','its','their']),steps:[
+   {id:'en-u5-learn-1',type:'aprender',forms:g('poss',['his','her'])},
+   {id:'en-u5-learn-2',type:'aprender',forms:g('poss',['its','their'])},
+   {id:'en-u5-practice',type:'praticar',n:12},{id:'en-u5-listen',type:'ouvir'},
+   {id:'en-u5-review',type:'revisar'},{id:'en-u5-boss',type:'chefe'}]},
+ {id:'en-u6',cefr:'A1',num:6,game:'shooter',title:'Unit 6',name:"do / does / don't / doesn't",forms:g('aux',['do','does',"don't","doesn't"]),steps:[
+   {id:'en-u6-learn-1',type:'aprender',forms:g('aux',['do','does'])},
+   {id:'en-u6-learn-2',type:'aprender',forms:g('aux',["don't","doesn't"])},
+   {id:'en-u6-practice',type:'praticar',n:12},{id:'en-u6-listen',type:'ouvir'},
+   {id:'en-u6-review',type:'revisar'},{id:'en-u6-boss',type:'chefe'}]}
 );
-const SECTORS=[{id:'en-s1',name:'First orbit',look:'orbit',units:['en-c1','en-u1','en-c2','en-u2','en-c3','en-u3']}];
+const SECTORS=[{id:'en-s1',name:'First orbit',look:'orbit',units:['en-c1','en-u1','en-c2','en-u2','en-c3','en-u3']},
+ {id:'en-s2',name:'Asteroid belt',look:'belt',rocks:true,units:['en-u4','en-u5','en-u6']}];
 const LOOKS={
  'en-u1':{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
  'en-u2':{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a',img:'art/map/planet_purple_ringed.webp'},
- 'en-u3':{color:'#ef5b6b',shade:'#b83a49',light:'#ffc0c7',img:'art/map/planet_mars.webp'}
+ 'en-u3':{color:'#ef5b6b',shade:'#b83a49',light:'#ffc0c7',img:'art/map/planet_mars.webp'},
+ 'en-u4':{color:'#f2c14e',shade:'#c39223',light:'#fff0bf',img:'art/map/planet_ice.webp'},
+ 'en-u5':{color:'#4aa3f0',shade:'#2a73b8',light:'#c4e3ff',img:'art/map/planet_moon.webp'},
+ 'en-u6':{color:'#8fd14f',shade:'#5f9c2a',light:'#dcf5bf',ring:'#ffb3ef',img:'art/map/planet_green_ringed.webp'}
 };
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};
 UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id];else if(u.game==='objects')u.look=STATION});

@@ -22,6 +22,11 @@ Changes from the plan: items carry their topic (`t`) and forms are `<topic>:<wor
 tracked apart); `-` = no article (shown —); questions stay `type:'comp'` with `q.gap` (the scene, speech and answer
 flow are reused); Prática livre / the level campaign stay pt only. Not done: `variant` answers for gaps (none needed
 yet: sentences with two natural answers were left out).
+**L5 built 2026-11-30:** Units 4–6. A topic may carry a `scene` table, and then its words also come as orders
+(`genScene`, `type:'instr'`, mixed with gaps like the pt engine's `ST.mix`): `zones` (two rows, near / far, with the
+pack's zone labels; plural words need two targets) and `owners` (one row, name tags drawn under each object; *its* is
+gaps only). Unit 6 (do / does) is gaps only. Gap pods now hold only the item's own wrong options (padding from the
+topic could add a second right answer, e.g. *Do you want the apple?*).
 Not translated yet: the pt grammar's free-practice legend and "Por quê?" explanations
 (replaced in L4), voice-setup warnings (L3, with the English voice), canvas zone labels (pt engine).
 

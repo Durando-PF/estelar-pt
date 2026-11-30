@@ -255,7 +255,10 @@ speaks the player's own. Each direction has its own save; direction pt (the owne
 - **L4** ✅ English Shooter, engine `gaps` (`content/shooter-en.js`): written gap sentences, each with a Portuguese
   translation (first hint) and Portuguese "Por quê?"; Units 1–3 (a / an / the / no article; in / on / at for places;
   for time), 75 sentences; forms `<topic>:<word>`; Prática livre stays pt only.
-  **L5** this / that zones, his / her. **L6** release: picker for new players, switch in Configurações, English voice.
+- **L5** ✅ Units 4–6 (`content/shooter-en.js`): this / that / these / those (gap sentences + orders in two zones,
+  near = this / these, far = that / those), his / her / its / their (gap sentences + orders to fly to a crew member's
+  ship, name tags), do / does / don't / doesn't (gap sentences); 135 sentences in all.
+  **L6** release: picker for new players, switch in Configurações, English voice.
 
 ## S — Shooter content expansion (mostly data) ⏳
 New planets, mostly new rows in content files:

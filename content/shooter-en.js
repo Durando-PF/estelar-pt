@@ -6,11 +6,16 @@
            ("{_} life is hard."): the game capitalises the finished sentence.
      a     the right word; '-' = no article (shown as —)
      opts  wrong options: the mistakes Portuguese speakers really make. Each must be clearly wrong in US English.
-           A step that wants more options adds the topic's other words.
+           Pods = the answer + these (a 4-option step shows 3 when an item has 2).
      pt    a natural Brazilian Portuguese translation (shown and used as the first hint)
      why   the explanation in Portuguese (Por quê?); its first phrase is the one-line rule after a miss
    TOPICS: the topic's words (the forms the learner tracks: '<topic>:<word>'), its name, a gloss per word
-   (Por quê? → "E as outras?") and a tip, all in Portuguese. LEVELS: one per topic (dashboard level badge). */
+   (Por quê? → "E as outras?") and a tip, all in Portuguese. LEVELS: one per topic (dashboard level badge).
+   scene (optional): the topic's words can also come as an order to act on (js/game/questions.js genScene):
+     zones  — near (bottom row) / far (top row); per word: its zone, plural, the other distance's word, Portuguese by gender
+     owners — objects carry name tags; per word: the Portuguese owner word (dele / dela / deles)
+     plus nouns, orders (English with {X} = the word, {N} = the noun; Portuguese per gender) and why per word.
+   A step that wants more options never adds words beyond an item's own opts (another topic word may be right). */
 (function(){
 'use strict';
 const TOPICS={
@@ -29,7 +34,44 @@ const TOPICS={
   gloss:{in:'períodos longos: meses, anos, estações; in the morning / afternoon / evening; in 10 minutes = daqui a 10 minutos',
    on:'dias e datas: on Monday, on May 5th, on my birthday, on the weekend (EUA)',
    at:'hora exata e momentos: at 7, at noon, at night, at the moment'},
-  tip:'Pense numa pirâmide: in = o maior (ano, mês), on = o dia, at = o ponto exato (a hora).'}
+  tip:'Pense numa pirâmide: in = o maior (ano, mês), on = o dia, at = o ponto exato (a hora).'},
+ dem:{lvl:4,name:'this / that / these / those',words:['this','that','these','those'],
+  gloss:{this:'perto, um só: este / esta / isto',that:'longe, um só: esse / essa / aquele / aquilo',
+   these:'perto, mais de um: estes / estas',those:'longe, mais de um: esses / aqueles'},
+  tip:'O inglês tem só duas distâncias: perto (this / these) e longe (that / those). Esse e aquele viram os dois that.',
+  scene:{type:'zones',
+   zoneLabels:[['la','FAR · that'],['aqui','NEAR · this']],zoneName:{near:'near',far:'far'},
+   act:{shoot:'atire no alvo.',touch:'voe até o alvo (não atire).'},
+   words:{this:{zone:'near',other:'that',pt:{m:'este',f:'esta'}},that:{zone:'far',other:'this',pt:{m:'aquele',f:'aquela'}},
+    these:{zone:'near',pl:1,other:'those',pt:{m:'estes',f:'estas'}},those:{zone:'far',pl:1,other:'these',pt:{m:'aqueles',f:'aquelas'}}},
+   nouns:[{w:'ship',pl:'ships',k:'ship',pt:'nave',ptpl:'naves',g:'f'},{w:'asteroid',pl:'asteroids',k:'asteroid',pt:'asteroide',ptpl:'asteroides',g:'m'},
+    {w:'satellite',pl:'satellites',k:'sat',pt:'satélite',ptpl:'satélites',g:'m'},{w:'station',pl:'stations',k:'station',pt:'estação',ptpl:'estações',g:'f'},
+    {w:'box',pl:'boxes',k:'box',pt:'caixa',ptpl:'caixas',g:'f'},{w:'planet',pl:'planets',k:'planet',pt:'planeta',ptpl:'planetas',g:'m'}],
+   orders:[{t:'Shoot {X} {N}!',act:'shoot',pt:{m:'Atire n{D} {n}!',f:'Atire n{D} {n}!'}},
+    {t:'Destroy {X} {N}!',act:'shoot',pt:{m:'Destrua {D} {n}!',f:'Destrua {D} {n}!'}},
+    {t:'Fly to {X} {N}.',act:'touch',pt:{m:'Voe até {D} {n}.',f:'Voe até {D} {n}.'}}],
+   why:{this:'Perto de você (a fileira de baixo) e um só: this. Longe, na fileira de cima: that.',
+    that:'Longe de você (a fileira de cima) e um só: that. Em inglês não existe uma distância do meio: esse e aquele são that.',
+    these:'Perto de você (a fileira de baixo) e mais de um: these. Longe: those.',
+    those:'Longe de você (a fileira de cima) e mais de um: those. Perto: these.'}}},
+ poss:{lvl:5,name:'his / her / its / their',words:['his','her','its','their'],
+  gloss:{his:'de um homem (dele)',her:'de uma mulher (dela)',its:'de uma coisa, um animal ou um lugar',their:'de mais de uma pessoa ou coisa (deles / delas)'},
+  tip:'Em português seu / sua combina com a coisa (a namorada → sua namorada). Em inglês his / her combina com o dono: Pedro and his girlfriend.',
+  scene:{type:'owners',act:{shoot:'atire no alvo.',touch:'voe até o alvo (não atire).'},
+   words:{his:{pt:'dele'},her:{pt:'dela'},their:{pt:'deles'}},
+   owners:{f:[{tag:'👩 Ana'},{tag:'👩 Maria'},{tag:'👩 Julia'}],m:[{tag:'👨 Pedro'},{tag:'👨 Lucas'},{tag:'👨 João'}],
+    pair:[{tag:'👩👨 Clara & Paulo'},{tag:'👨👨 Rafael & Davi'},{tag:'👩👩 Laura & Sofia'}]},
+   nouns:[{w:'ship',k:'ship',pt:'nave',g:'f'},{w:'station',k:'station',pt:'estação',g:'f'},{w:'box',k:'box',pt:'caixa',g:'f'},
+    {w:'satellite',k:'sat',pt:'satélite',g:'m'}],
+   orders:[{t:'Fly to {X} {N}.',act:'touch',pt:{m:'Voe até o {n} {D}.',f:'Voe até a {n} {D}.'}},
+    {t:'Go to {X} {N}.',act:'touch',pt:{m:'Vá até o {n} {D}.',f:'Vá até a {n} {D}.'}}],
+   why:{his:'O dono é um homem: his (dele). Não importa se a coisa é masculina ou feminina em português.',
+    her:'A dona é uma mulher: her (dela). Não importa se a coisa é masculina ou feminina em português.',
+    their:'Os donos são duas pessoas: their (deles / delas).'}}},
+ aux:{lvl:6,name:"do / does / don't / doesn't",words:['do','does',"don't","doesn't"],
+  gloss:{do:'perguntas com I, you, we, they e plurais',does:'perguntas com he, she, it (uma pessoa ou coisa)',
+   "don't":'negativa com I, you, we, they e plurais',"doesn't":'negativa com he, she, it (uma pessoa ou coisa)'},
+  tip:"Em português a entonação basta (Você gosta?). Em inglês a pergunta e a negativa precisam do ajudante: Do you like…? She doesn't like…. Com does / doesn't o verbo perde o -s: Does she like…?"}
 };
 const art=[
  {id:'art-a-job-1',s:"She's {_} doctor.",a:'a',opts:['-','the'],pt:'Ela é médica.',why:'Profissão leva a / an em inglês: She\'s a doctor. Em português não usamos artigo, mas em inglês ele é obrigatório.'},
@@ -112,7 +154,74 @@ const time=[
  {id:'time-at-flight',s:'My flight is {_} 7:30.',a:'at',opts:['in','on'],pt:'Meu voo é às 7h30.',why:'Hora exata: at.'},
  {id:'time-at-same-time',s:'We arrived {_} the same time.',a:'at',opts:['in','on'],pt:'A gente chegou ao mesmo tempo.',why:'at the same time = ao mesmo tempo.'}
 ];
-const ITEMS=[...art.map(i=>({t:'art',...i})),...place.map(i=>({t:'place',...i})),...time.map(i=>({t:'time',...i}))];
+const dem=[
+ {id:'dem-this-book',s:'{_} book here is mine.',a:'this',opts:['these','that'],pt:'Este livro aqui é meu.',why:'Perto (here) e um só: this.'},
+ {id:'dem-this-phone',s:'Hi, {_} is Maria. Can I talk to Paulo?',a:'this',opts:['these','that'],pt:'Oi, aqui é a Maria. Posso falar com o Paulo?',why:'Ao telefone, para dizer quem fala: this is… (aqui é…).'},
+ {id:'dem-this-morning',s:'{_} morning I woke up early.',a:'this',opts:['these','those'],pt:'Hoje de manhã eu acordei cedo.',why:'this morning = hoje de manhã. Um só (morning): this, não these.'},
+ {id:'dem-this-car',s:"{_} car here is mine, and that one is my sister's.",a:'this',opts:['that','these'],pt:'Este carro aqui é meu, e aquele é da minha irmã.',why:'Perto (here) e um só: this. O outro, longe: that one.'},
+ {id:'dem-this-room',s:'{_} room is very cold. Can I close the window?',a:'this',opts:['these','that'],pt:'Este quarto está muito frio. Posso fechar a janela?',why:'Você está dentro do quarto: perto, um só, this.'},
+ {id:'dem-these-shoes',s:"{_} shoes I'm wearing are new.",a:'these',opts:['those','this'],pt:'Estes sapatos que estou usando são novos.',why:'Perto (você está usando) e mais de um: these.'},
+ {id:'dem-these-cookies',s:'{_} cookies here are delicious.',a:'these',opts:['this','those'],pt:'Estes biscoitos aqui são uma delícia.',why:'Perto (here) e mais de um: these. this é só para um.'},
+ {id:'dem-these-days',s:'{_} days, everyone has a cell phone.',a:'these',opts:['this','those'],pt:'Hoje em dia, todo mundo tem celular.',why:'these days = hoje em dia (o tempo de agora, perto). those days = naquela época.'},
+ {id:'dem-these-keys',s:'Are {_} your keys here on the table?',a:'these',opts:['those','this'],pt:'Estas chaves aqui na mesa são suas?',why:'Perto (here) e mais de um (keys): these.'},
+ {id:'dem-these-boxes',s:'{_} boxes here are heavy.',a:'these',opts:['this','those'],pt:'Estas caixas aqui são pesadas.',why:'Perto (here) e mais de um: these.'},
+ {id:'dem-that-man',s:'Who is {_} man over there?',a:'that',opts:['this','those'],pt:'Quem é aquele homem ali?',why:'Longe (over there) e um só: that.'},
+ {id:'dem-that-building',s:'{_} building over there is a hospital.',a:'that',opts:['this','those'],pt:'Aquele prédio ali é um hospital.',why:'Longe (over there) e um só: that.'},
+ {id:'dem-that-phone',s:'Who was {_} on the phone?',a:'that',opts:['these','those'],pt:'Quem era no telefone?',why:'Algo que já passou (a ligação terminou): that. Um só, então nunca these / those.'},
+ {id:'dem-that-day',s:'Do you remember {_} day at the beach last year?',a:'that',opts:['this','those'],pt:'Você lembra daquele dia na praia no ano passado?',why:'Longe no tempo (no ano passado) e um só: that.'},
+ {id:'dem-that-pen',s:'Can you give me {_} pen over there?',a:'that',opts:['this','those'],pt:'Você pode me dar aquela caneta ali?',why:'Longe (over there) e um só: that.'},
+ {id:'dem-those-birds',s:'Look at {_} birds over there!',a:'those',opts:['these','this'],pt:'Olha aqueles pássaros ali!',why:'Longe (over there) e mais de um: those.'},
+ {id:'dem-those-mountains',s:'Can you see {_} mountains over there?',a:'those',opts:['these','that'],pt:'Você consegue ver aquelas montanhas ali?',why:'Longe (over there) e mais de um: those. that é só para um.'},
+ {id:'dem-those-days',s:"In {_} days, people didn't have cell phones.",a:'those',opts:['these','this'],pt:'Naquela época, as pessoas não tinham celular.',why:'in those days = naquela época (longe no tempo). these days = hoje em dia.'},
+ {id:'dem-those-stars',s:'{_} stars up there are beautiful.',a:'those',opts:['these','that'],pt:'Aquelas estrelas lá em cima são lindas.',why:'Longe (up there) e mais de um: those.'},
+ {id:'dem-those-clouds',s:'Look at {_} clouds in the sky!',a:'those',opts:['these','that'],pt:'Olha aquelas nuvens no céu!',why:'Longe (no céu) e mais de um: those.'}
+];
+const poss=[
+ {id:'poss-her-sister',s:'My sister loves {_} car.',a:'her',opts:['his','its'],pt:'Minha irmã ama o carro dela.',why:'A dona é a irmã (mulher): her. Em português "seu carro" combina com o carro; em inglês o possessivo combina com o dono.'},
+ {id:'poss-her-father',s:'Ana is on the phone with {_} father.',a:'her',opts:['his','their'],pt:'A Ana está no telefone com o pai dela.',why:'O pai é da Ana (mulher): her father. Não importa que pai seja masculino.'},
+ {id:'poss-her-mom',s:'My mom forgot {_} keys.',a:'her',opts:['his','their'],pt:'Minha mãe esqueceu as chaves dela.',why:'A dona é a mãe (mulher): her. their seria de várias pessoas.'},
+ {id:'poss-her-husband',s:'Maria lives with {_} husband in Recife.',a:'her',opts:['his','their'],pt:'A Maria mora com o marido dela em Recife.',why:'O marido é da Maria (mulher): her husband.'},
+ {id:'poss-her-bag',s:"Is this Julia's bag? Yes, it's {_} bag.",a:'her',opts:['his','its'],pt:'Esta bolsa é da Julia? Sim, é a bolsa dela.',why:'A dona é a Julia (mulher): her.'},
+ {id:'poss-his-brother',s:'My brother sold {_} car.',a:'his',opts:['her','its'],pt:'Meu irmão vendeu o carro dele.',why:'O dono é o irmão (homem): his.'},
+ {id:'poss-his-girlfriend',s:'Pedro is with {_} girlfriend.',a:'his',opts:['her','their'],pt:'O Pedro está com a namorada dele.',why:'A namorada é do Pedro (homem): his girlfriend. Em português dizemos "sua namorada" porque namorada é feminino, mas em inglês o que conta é o dono.'},
+ {id:'poss-his-glasses',s:"Paulo can't find {_} glasses.",a:'his',opts:['her','their'],pt:'O Paulo não acha os óculos dele.',why:'O dono é o Paulo (homem): his.'},
+ {id:'poss-his-sister',s:'The boy is playing with {_} sister.',a:'his',opts:['her','its'],pt:'O menino está brincando com a irmã dele.',why:'A irmã é do menino (homem): his sister, mesmo sendo irmã.'},
+ {id:'poss-his-mother',s:'John loves {_} mother.',a:'his',opts:['her','their'],pt:'O John ama a mãe dele.',why:'A mãe é do John (homem): his mother. her mother seria a mãe de uma mulher.'},
+ {id:'poss-its-company',s:'The company changed {_} name.',a:'its',opts:['his','her'],pt:'A empresa mudou de nome.',why:'O dono é uma coisa (a empresa): its. his / her são só para pessoas.'},
+ {id:'poss-its-tree',s:'The tree lost {_} leaves.',a:'its',opts:['his','her'],pt:'A árvore perdeu as folhas.',why:'O dono é uma coisa (a árvore): its.'},
+ {id:'poss-its-city',s:'This city is famous for {_} beaches.',a:'its',opts:['his','her'],pt:'Esta cidade é famosa pelas praias.',why:'O dono é um lugar (a cidade): its.'},
+ {id:'poss-its-phone',s:'The phone is old, and {_} battery dies fast.',a:'its',opts:['his','her'],pt:'O celular é velho, e a bateria dele acaba rápido.',why:'O dono é uma coisa (o celular): its. Em português dizemos "dele", mas em inglês his é só para homens.'},
+ {id:'poss-its-brazil',s:'Brazil is famous for {_} music.',a:'its',opts:['his','her'],pt:'O Brasil é famoso pela sua música.',why:'O dono é um país: its.'},
+ {id:'poss-their-parents',s:'My parents love {_} new house.',a:'their',opts:['his','her'],pt:'Meus pais amam a casa nova deles.',why:'Os donos são duas pessoas (os pais): their.'},
+ {id:'poss-their-kids',s:'The kids are playing with {_} dog.',a:'their',opts:['his','its'],pt:'As crianças estão brincando com o cachorro delas.',why:'Os donos são várias pessoas (as crianças): their.'},
+ {id:'poss-their-couple',s:'Ana and Leo sold {_} car.',a:'their',opts:['her','his'],pt:'A Ana e o Leo venderam o carro deles.',why:'Os donos são duas pessoas (Ana e Leo): their.'},
+ {id:'poss-their-neighbors',s:'Our neighbors are on vacation with {_} kids.',a:'their',opts:['his','her'],pt:'Nossos vizinhos estão de férias com os filhos.',why:'Os donos são várias pessoas (os vizinhos): their.'},
+ {id:'poss-their-students',s:'The students forgot {_} books.',a:'their',opts:['his','its'],pt:'Os alunos esqueceram os livros.',why:'Os donos são várias pessoas (os alunos): their.'}
+];
+const aux=[
+ {id:'aux-do-speak',s:'{_} you speak English?',a:'do',opts:['does',"doesn't"],pt:'Você fala inglês?',why:'Pergunta com you: do. Em português basta a entonação, em inglês a pergunta precisa do ajudante.'},
+ {id:'aux-do-live',s:'Where {_} you live?',a:'do',opts:['does',"doesn't"],pt:'Onde você mora?',why:'Pergunta com you: do (where do you…?).'},
+ {id:'aux-do-saturdays',s:'{_} they work on Saturdays?',a:'do',opts:['does',"doesn't"],pt:'Eles trabalham aos sábados?',why:'Pergunta com they: do.'},
+ {id:'aux-do-dinner',s:'What {_} you want for dinner?',a:'do',opts:['does',"doesn't"],pt:'O que você quer para o jantar?',why:'Pergunta com you: do (what do you…?).'},
+ {id:'aux-do-cost',s:'How much {_} these shoes cost?',a:'do',opts:['does',"doesn't"],pt:'Quanto custam estes sapatos?',why:'Pergunta com um plural (these shoes): do.'},
+ {id:'aux-does-coffee',s:'{_} she like coffee?',a:'does',opts:['do',"don't"],pt:'Ela gosta de café?',why:'Pergunta com she: does. E o verbo fica sem -s: Does she like…? (não likes).'},
+ {id:'aux-does-work',s:'Where {_} your brother work?',a:'does',opts:['do',"don't"],pt:'Onde o seu irmão trabalha?',why:'Pergunta com uma pessoa (your brother = he): does.'},
+ {id:'aux-does-open',s:'What time {_} the store open?',a:'does',opts:['do',"don't"],pt:'Que horas a loja abre?',why:'Pergunta com uma coisa (the store = it): does.'},
+ {id:'aux-does-rain',s:'{_} it rain a lot in Seattle?',a:'does',opts:['do',"don't"],pt:'Chove muito em Seattle?',why:'Pergunta com it: does. Em português não há sujeito (Chove?), em inglês sim: it.'},
+ {id:'aux-does-get',s:'How {_} he get to work?',a:'does',opts:['do',"don't"],pt:'Como ele vai para o trabalho?',why:'Pergunta com he: does. O verbo fica sem -s: get, não gets.'},
+ {id:'aux-dont-onions',s:'I {_} like onions.',a:"don't",opts:["doesn't",'does'],pt:'Eu não gosto de cebola.',why:"Negativa com I: don't. doesn't é só para he, she, it."},
+ {id:'aux-dont-class',s:'We {_} have class today.',a:"don't",opts:["doesn't",'does'],pt:'A gente não tem aula hoje.',why:"Negativa com we: don't."},
+ {id:'aux-dont-parents',s:'My parents {_} speak English.',a:"don't",opts:["doesn't",'does'],pt:'Meus pais não falam inglês.',why:"Negativa com um plural (my parents = they): don't."},
+ {id:'aux-dont-worry',s:"{_} worry, it's fine.",a:"don't",opts:["doesn't",'does'],pt:'Não se preocupe, está tudo bem.',why:"Para dizer a alguém não fazer algo: Don't + verbo (Don't worry)."},
+ {id:'aux-dont-anymore',s:'They {_} live here anymore.',a:"don't",opts:["doesn't",'does'],pt:'Eles não moram mais aqui.',why:"Negativa com they: don't."},
+ {id:'aux-doesnt-meat',s:'She {_} eat meat.',a:"doesn't",opts:["don't",'do'],pt:'Ela não come carne.',why:"Negativa com she: doesn't. O erro comum é She don't."},
+ {id:'aux-doesnt-phone',s:'My phone {_} work.',a:"doesn't",opts:["don't",'do'],pt:'Meu celular não funciona.',why:"Negativa com uma coisa (my phone = it): doesn't."},
+ {id:'aux-doesnt-wake',s:'He {_} like to wake up early.',a:"doesn't",opts:["don't",'do'],pt:'Ele não gosta de acordar cedo.',why:"Negativa com he: doesn't. O verbo fica sem -s: like, não likes."},
+ {id:'aux-doesnt-matter',s:'It {_} matter.',a:"doesn't",opts:["don't",'do'],pt:'Não importa.',why:"Negativa com it: doesn't. Em português não há sujeito, em inglês sim: It doesn't matter."},
+ {id:'aux-doesnt-bus',s:'The bus {_} stop here.',a:"doesn't",opts:["don't",'do'],pt:'O ônibus não para aqui.',why:"Negativa com uma coisa (the bus = it): doesn't."}
+];
+const ITEMS=[...art.map(i=>({t:'art',...i})),...place.map(i=>({t:'place',...i})),...time.map(i=>({t:'time',...i})),
+ ...dem.map(i=>({t:'dem',...i})),...poss.map(i=>({t:'poss',...i})),...aux.map(i=>({t:'aux',...i}))];
 const LEVELS=Object.keys(TOPICS).map(t=>({n:TOPICS[t].lvl,name:TOPICS[t].name,batches:[TOPICS[t].words.map(w=>t+':'+w)]}));
 const P=window.ESTELAR_PACKS=window.ESTELAR_PACKS||{};
 (P.en=P.en||{}).shooter={engine:'gaps',TOPICS,ITEMS,LEVELS};

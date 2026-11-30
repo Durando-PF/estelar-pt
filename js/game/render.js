@@ -148,8 +148,8 @@ function emojiSprite(ic){ // each emoji is drawn once into a small canvas, then 
   x.font='72px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(ic,48,54);
   return EMOJI[ic]=c;
 }
-function drawLabel(o){
-  ctx.save();ctx.font='700 30px "Exo 2",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+function drawLabel(o,px){
+  ctx.save();ctx.font='700 '+(px||30)+'px "Exo 2",sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
   const w=ctx.measureText(o.label).width+28,y=o.y+Math.sin(o.bob)*3+o.r+30;
   ctx.globalAlpha=o.dim?0.35:1;ctx.fillStyle='rgba(8,6,26,.9)';ctx.strokeStyle=o.dim?'#444':'#6a64ff';ctx.lineWidth=2;
   ctx.beginPath();ctx.roundRect?ctx.roundRect(o.x-w/2,y-22,w,44,8):ctx.rect(o.x-w/2,y-22,w,44);ctx.fill();ctx.stroke();
@@ -180,7 +180,7 @@ function render(dt,t){
     const q=G.q;
     if(q.scene.zones){
       ctx.save();ctx.font='700 16px Orbitron,sans-serif';ctx.textBaseline='middle';
-      [['la','LÁ · aquele'],['ai','AÍ · esse'],['aqui','AQUI · este']].forEach(([z,lab])=>{
+      (q.scene.zl||[['la','LÁ · aquele'],['ai','AÍ · esse'],['aqui','AQUI · este']]).forEach(([z,lab])=>{
         const y=ZY[z];ctx.strokeStyle='rgba(120,110,255,.18)';ctx.setLineDash([6,10]);ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(110,y+62*ZSC[z]);ctx.lineTo(1260,y+62*ZSC[z]);ctx.stroke();
         ctx.setLineDash([]);ctx.fillStyle='rgba(160,150,255,.55)';ctx.fillText(lab,14,y)});
       ctx.restore();
@@ -189,6 +189,7 @@ function render(dt,t){
     for(const o of G.objs)if(o.kind==='orb'&&o.parent&&!o.dead&&!o.done){ctx.beginPath();ctx.moveTo(o.parent.x+o.parent.r*0.8,o.parent.y);ctx.lineTo(o.x,o.y);ctx.strokeStyle='rgba(125,255,176,.35)';ctx.lineWidth=1.5;ctx.stroke()}
     for(const o of G.objs)if(!o.dead&&!o.done)drawObj(o,t);
     if(q.type==='comp')for(const o of G.objs)if(!o.dead&&!o.done&&o.label)drawLabel(o);
+    if(q.scn==='owners')for(const o of G.objs)if(!o.dead&&!o.done&&o.label)drawLabel(o,22); // name tags (en his / her)
     // retry markers
     if(G.phase==='retry'){for(const o of G.objs)if(o.isT&&!o.done&&!o.dead&&(q.scene.act==='shoot'?o.kind!=='orb':o.touch)){
       const p=1+Math.sin(t*8)*0.1;ctx.beginPath();ctx.arc(o.x,o.y,(o.r+14)*p,0,6.28);glow('#4dff9a',2.5);

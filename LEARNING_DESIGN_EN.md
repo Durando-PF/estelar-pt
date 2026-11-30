@@ -42,6 +42,11 @@ Items live in `content/shooter-en.js`, grouped by topic (`art`, `place`, `time`)
 topic + answer word (`place:in`, `art:-`; `-` = no article, shown as —), so stars, review and the dashboard work as
 in direction pt. At the start of a sentence the word after the gap is written in lower case (`'{_} life is hard.'`).
 A topic has its words, a Portuguese gloss per word ("E as outras?") and a tip. Later: `var` (variant answers).
+Pods are the answer plus the item's own `opts` only, so every option listed must be wrong in that sentence.
+
+**Scenes** (a topic's optional `scene`): the same words as orders to act on. `zones` — two rows, near (this / these)
+and far (that / those); `owners` — objects with crew name tags ("Fly to her ship."). Names are clearly male or
+female for a Brazilian (Ana, Maria / Pedro, Lucas); pairs own *their* things.
 
 ## A1–B1 coverage map
 
@@ -53,9 +58,9 @@ Chosen for the mistakes Portuguese speakers make most (transfer errors). ✅ = p
 | A1 | 1 | a / an / no article ✅ | *The life is hard*, *I am engineer* | Atirador (gaps) |
 | A1 | 2 | in / on / at — places ✅ | *in the bus*, *at Brazil* | Atirador (gaps) |
 | A1 | 3 | in / on / at — time ✅ | *in Monday*, *on the morning* | Atirador (gaps) |
-| A1 | 4 | this / that / these / those | *this ones*; near vs far | Atirador (zones) |
-| A1 | 5 | his / her / its / their | *My sister and his car* (*seu / sua* agrees with the thing) | Atirador (instructions) |
-| A1 | 6 | do / does / did — questions, negatives | *You like?*, *She don't* | Atirador (gaps) |
+| A1 | 4 | this / that / these / those ✅ | *this ones*; near vs far | Atirador (zones) |
+| A1 | 5 | his / her / its / their ✅ | *My sister and his car* (*seu / sua* agrees with the thing) | Atirador (instructions) |
+| A1 | 6 | do / does / don't / doesn't ✅ (did later) | *You like?*, *She don't* | Atirador (gaps) |
 | A1 | 7 | be vs have | *I have 20 years*, *I have hunger* | Atirador (gaps) |
 | A2 | 8 | it / there — no hidden subject | *Is raining*, *Have a problem here* | Atirador (gaps) |
 | A2 | 9 | countable or not | *informations*, *advices*, *a furniture* | Atirador / Carga |

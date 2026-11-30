@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-11-30 — L5: English Shooter Units 4–6 (`?lang=en`)
+
+- Content (`content/shooter-en.js`): topics `dem` (this / that / these / those, 20 sentences), `poss` (his / her /
+  its / their, 20), `aux` (do / does / don't / doesn't, 20), each with Portuguese translations, explanations, gloss and
+  tip. `dem` and `poss` carry a `scene` table: orders in two zones (near / far, pack zone labels "NEAR · this" /
+  "FAR · that"; plural words need two targets) and orders to fly to a crew member's ship (name tags; clearly male /
+  female Brazilian names, pairs for *their*). `trail-en.js`: Units `en-u4..6` in a second sector.
+- Code (pt unchanged): `genScene` (questions.js; mixed with gaps by `ST.mix`, like the pt engine), `gapWhy` covers
+  scenes ("O que fazer", the word's why), render draws the pack's zone labels and the name tags. Gap pods now hold
+  only the item's own wrong options (topping up from the topic could add a second right answer: *Do you want the
+  apple?*) and are always pods.
+- Tests: `test_directions.py` checks gaps and scenes from every en Shooter step (targets, zones, tags, Portuguese) and
+  that both scene kinds and gaps appear; the L3 check "no English recordings" is gone (voice/en/ exists now).
+- Not done: recordings for the new lines (the voice session runs `make_voice --lang en`); the friend's check of the
+  Portuguese; *did* (unit 6 is present tense only).
+
 ## 2026-11-30 — Recorded voice for English (Piper Ryan + robot effect)
 
 Owner picked **en_US-ryan-medium** from four English samples (Ryan, Joe, Lessac, Alan UK), all with the `comando`
