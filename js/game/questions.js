@@ -54,7 +54,8 @@ function genComp(f){
   if(cf&&cf.hint==='none')hint=null;
   const options=shuffle([f,...opts]);
   const xs=options.length===3?[330,640,950]:[250,505,775,1030];
-  const objs=options.map((w,i)=>({kind:pick(['pod','pod','asteroid']),color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''?cap(w):w,word:w,isT:w===f,fit:w,desc:cap(w),y:340+(i%2)*26}));
+  // always word pods: fill the gap is "shoot the missing word", so the answers never look like objects in the sentence
+  const objs=options.map((w,i)=>({kind:'pod',color:NEUTRALCOL,x:xs[i],zone:'ai',label:parts[0]===''?cap(w):w,word:w,isT:w===f,fit:w,desc:cap(w),y:340+(i%2)*26}));
   // hinted: the hint shows the answer's parts / gloss (tier 0), or the step gives hints (Aprender). Such a right
   // answer updates stats but doesn't count toward memory (js/memory.js).
   const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);

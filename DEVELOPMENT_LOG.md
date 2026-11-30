@@ -15,6 +15,27 @@ Newest first.
   byte-identical, import per course).
 - Not done: the friend's check of the Portuguese; a Home Screen name per course.
 
+## 2026-11-30 — Faster test runs
+
+Owner: the tests take too long. `tests/run_all.py` now runs 4 files at a time (slowest first), prints each file's
+output in one block with its time, takes words to run a subset (`run_all.py smoke content`) and `-j N`. Full suite
+4 at a time: 373 s, ALL PASS (test_trail alone ~350 s is now the floor). 6 at a time was slower (498 s) and made
+test_mobile / test_listen timing checks fail, so 4 is the default. Times swing with other work on the machine: a run
+during voice generation (`make_voice.py`, pt + en) took 894 s, still ALL PASS. The one-at-a-time time was not measured.
+
+## 2026-11-30 — Shooter: fill-the-gap says what to do (owner feedback on Unit 1)
+
+Owner: "the only thing you can do is shoot or move, but it isn't always what it wants". Fill-the-gap sentences gave
+orders the opposite of what you do (shoot the word): *Não toque nessa caixa!*, *Proteja essa nave!*.
+- `content/shooter-pt.js`: removed the gap sentences whose order contradicts shooting — frames E5 (Não toque), D2
+  (Saia), D4 (Se afaste), D7 (Cuide), B4 (Proteja) and NEUTRAL *Não faça isso*, *Cuide disso / disto*, *Não toque
+  nisto*, *Se afaste daquilo*. Rule written above `FRAMES`. Every form still has several sentences (smoke + content pass).
+- `genComp`: answers are always word pods (were sometimes asteroids, unrelated to the sentence).
+- Panel: gap questions show "🎯 Complete a frase: atire na palavra" (en: "Complete the sentence: shoot the word").
+- Next (needs approval, changes gameplay): an action cue (shoot / fly) on instruction questions in Aprender; one
+  picture per noun (lua ≠ planeta, cápsula ≠ caixa, base ≠ estação, cometa ≠ asteroide); play-screen art closer
+  to the painted map.
+
 ## 2026-11-30 — L5: English Shooter Units 4–6 (`?lang=en`)
 
 - Content (`content/shooter-en.js`): topics `dem` (this / that / these / those, 20 sentences), `poss` (his / her /

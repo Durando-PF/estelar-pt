@@ -59,6 +59,8 @@ const NOUNS={
 };
 
 /* Sentence frames. {X} = answer slot, {N} = noun.
+   The player shoots the missing word, so no frame may order the opposite of shooting
+   (don't touch, protect, take care of, stay away, get out): those belong in instruction scenes.
    bad = which other prepositions ('' = none) are safely WRONG here and may be offered as distractors.
    Add new frames here; nouns must exist in NOUNS. */
 const FRAMES=[
@@ -66,24 +68,19 @@ const FRAMES=[
  {id:'E2',p:'em',t:'Atire {X} {N}!',en:'Shoot at {D} {n}!',nouns:['nave','sonda','caixa','cápsula','asteroide','satélite','cometa','foguete','contêiner'],bad:[],note:'atirar em = to shoot at'},
  {id:'E3',p:'em',t:'O piloto entrou {X} {N}.',en:'The pilot went into {D} {n}.',nouns:['nave','estação','base','cápsula','nebulosa','foguete','túnel','portal'],bad:['de',''],note:'entrar em = to go into'},
  {id:'E4',p:'em',t:'Vamos pousar {X} {N}.',en:"Let's land on {D} {n}.",nouns:['lua','base','estação','planeta','asteroide','cometa'],bad:['de',''],note:'pousar em = to land on'},
- {id:'E5',p:'em',t:'Não toque {X} {N}!',en:"Don't touch {D} {n}!",nouns:['caixa','cápsula','sonda','satélite','contêiner','anel','portal'],bad:['de'],note:'tocar em = to touch'},
  {id:'E6',p:'em',t:'Eu confio {X} {N}.',en:'I trust {D} {n}.',nouns:['nave','sonda','cápsula','foguete','satélite'],bad:['de',''],note:'confiar em = to trust'},
  {id:'E7',p:'em',t:'Eu moro {X} {N}.',en:'I live {in} {D} {n}.',nouns:['estação','base','lua','nave','planeta'],bad:['de',''],note:'morar em = to live in / on',noPl:1},
  {id:'E8',p:'em',t:'Ele está pensando {X} {N}.',en:'He is thinking about {D} {n}.',nouns:['nave','lua','estação','planeta','cometa','portal','foguete'],bad:['de',''],note:'pensar em = to think about',noPl:1},
  {id:'E9',p:'em',t:'Coloque o cristal {X} {N}.',en:'Put the crystal in {D} {n}.',nouns:['caixa','cápsula','contêiner','foguete'],bad:[''],note:'colocar em = to put in'},
  {id:'D1',p:'de',t:'Eu gosto {X} {N}.',en:'I like {D} {n}.',nouns:['nave','lua','estação','nebulosa','planeta','foguete','cometa','anel','portal'],bad:['em',''],note:'gostar de = to like'},
- {id:'D2',p:'de',t:'Saia {X} {N}!',en:'Get out of {D} {n}!',nouns:['nave','estação','cápsula','nebulosa','base','foguete','túnel'],bad:[''],note:'sair de = to leave / get out of'},
  {id:'D3',p:'de',t:'Precisamos {X} {N}.',en:'We need {D} {n}.',nouns:['nave','caixa','cápsula','sonda','foguete','satélite','mapa'],bad:['em'],note:'precisar de = to need'},
- {id:'D4',p:'de',t:'Se afaste {X} {N}!',en:'Stay away from {D} {n}!',nouns:['nave','nebulosa','sonda','asteroide','cometa','planeta','portal'],bad:['em',''],note:'se afastar de = to move away from (formal / written: Afaste-se)'},
  {id:'D5',p:'de',t:'Tenho medo {X} {N}.',en:"I'm afraid of {D} {n}.",nouns:['nave','nebulosa','asteroide','cometa','portal','planeta'],bad:[''],note:'ter medo de = to be afraid of'},
  {id:'D6',p:'de',t:'O motor {X} {N} quebrou.',en:'The engine of {D} {n} broke.',nouns:['nave','sonda','cápsula','foguete','satélite'],bad:[''],note:'de = of (belonging to)'},
- {id:'D7',p:'de',t:'Cuide {X} {N}!',en:'Take care of {D} {n}!',nouns:['nave','estação','base','sonda','caixa','satélite'],bad:['em',''],note:'cuidar de = to take care of'},
  {id:'D8',p:'de',t:'Eu me lembro {X} {N}.',en:'I remember {D} {n}.',nouns:['lua','estação','nave','planeta','cometa','portal'],bad:['em',''],note:'lembrar-se de = to remember'},
  {id:'D9',p:'de',t:'A energia {X} {N} está baixa.',en:'The energy of {D} {n} is low.',nouns:['nave','estação','base','sonda','satélite','foguete'],bad:[''],note:'de = of (belonging to)'},
  {id:'B1',p:'',t:'{X} {N} é enorme.',en:'{D} {n} is huge.',nouns:['nave','estação','lua','nebulosa','asteroide','planeta','cometa','portal'],bad:['em','de'],note:'subject of the sentence → no preposition'},
  {id:'B2',p:'',t:'Destrua {X} {N}!',en:'Destroy {D} {n}!',nouns:['nave','sonda','caixa','asteroide','satélite','cometa','contêiner'],bad:['em','de'],note:'destruir takes a direct object → no preposition'},
  {id:'B3',p:'',t:'Você vê {X} {N}?',en:'Do you see {D} {n}?',nouns:['nave','estação','lua','nebulosa','planeta','cometa','anel','portal'],bad:['em','de'],note:'ver takes a direct object → no preposition'},
- {id:'B4',p:'',t:'Proteja {X} {N}!',en:'Protect {D} {n}!',nouns:['nave','estação','base','sonda','satélite','planeta'],bad:['em','de'],note:'proteger takes a direct object → no preposition'},
  {id:'B5',p:'',t:'Eu quero {X} {N}.',en:'I want {D} {n}.',nouns:['nave','caixa','cápsula','foguete','mapa'],bad:['em'],note:'querer takes a direct object → no preposition'},
  {id:'P1',p:'por',t:'Passe {X} {N}!',en:'Go through {D} {n}!',nouns:['nebulosa','anel','portal','túnel'],bad:[],note:'passar por = to go through / past'},
  {id:'P2',p:'por',t:'A nave voou {X} {N}.',en:'The ship flew through {D} {n}.',nouns:['nebulosa','anel','portal','túnel'],bad:[],note:'por = through'},
@@ -94,7 +91,6 @@ const FRAMES=[
 const NEUTRAL=[
  {a:'isso',t:'___ é perigoso!',en:'That is dangerous!',bad:['em','de']},
  {a:'isso',t:'O que é ___?',en:'What is that?',bad:['em','de']},
- {a:'isso',t:'Não faça ___!',en:"Don't do that!",bad:['em','de']},
  {a:'isso',t:'Repita ___, por favor.',en:'Repeat that, please.',bad:['em','de']},
  {a:'nisso',t:'Eu não acredito ___.',en:"I don't believe that.",bad:['de',''],note:'acreditar em = to believe (a claim) / believe in'},
  {a:'nisso',t:'Não confio ___.',en:"I don't trust that.",bad:['de',''],note:'confiar em = to trust'},
@@ -104,16 +100,13 @@ const NEUTRAL=[
  {a:'disso',t:'Eu preciso ___.',en:'I need that.',bad:['em'],note:'precisar de = to need'},
  {a:'disso',t:'Tenho medo ___.',en:"I'm afraid of that.",bad:['em',''],note:'ter medo de = to be afraid of'},
  {a:'disso',t:'Não sei nada ___.',en:"I don't know anything about that.",bad:['em',''],note:'saber de = to know about'},
- {a:'disso',t:'Cuide ___ para mim.',en:'Take care of that for me.',bad:['em',''],note:'cuidar de = to take care of'},
  {a:'isto',t:'O que é ___ aqui?',en:'What is this here?',bad:['em','de']},
  {a:'isto',t:'Leia ___.',en:'Read this.',bad:['em','de']},
  {a:'isto',t:'___ é meu.',en:'This is mine.',bad:['em','de']},
  {a:'nisto',t:'Eu acredito ___.',en:'I believe this.',bad:['de',''],note:'acreditar em = to believe (a claim) / believe in'},
  {a:'nisto',t:'Clique ___ aqui.',en:'Click on this here.',bad:['de',''],note:'clicar em = to click on'},
- {a:'nisto',t:'Não toque ___!',en:"Don't touch this!",bad:['de'],note:'tocar em = to touch'},
  {a:'disto',t:'Eu preciso ___ aqui.',en:'I need this here.',bad:['em'],note:'precisar de = to need'},
  {a:'disto',t:'Gosto muito ___.',en:'I really like this.',bad:['em',''],note:'gostar de = to like'},
- {a:'disto',t:'Cuide ___.',en:'Take care of this.',bad:['em',''],note:'cuidar de = to take care of'},
  {a:'aquilo',t:'O que é ___ lá longe?',en:'What is that over there?',bad:['em','de']},
  {a:'aquilo',t:'Você viu ___?',en:'Did you see that?',bad:['em','de']},
  {a:'aquilo',t:'Destrua ___!',en:'Destroy that thing over there!',bad:['em','de']},
@@ -122,7 +115,6 @@ const NEUTRAL=[
  {a:'naquilo',t:'Pense ___ que eu falei.',en:'Think about what I said.',bad:['de'],note:'pensar em = to think about'},
  {a:'daquilo',t:'Você se lembra ___?',en:'Do you remember that?',bad:['em',''],note:'lembrar-se de = to remember'},
  {a:'daquilo',t:'Tenho medo ___ lá.',en:"I'm afraid of that thing over there.",bad:['em',''],note:'ter medo de = to be afraid of'},
- {a:'daquilo',t:'Se afaste ___!',en:'Stay away from that!',bad:['em',''],note:'se afastar de = to move away from (formal / written: Afaste-se)'}
 ];
 /* Bare prepositions. gl = gloss shown as the easy hint. */
 const PREPITEMS=[

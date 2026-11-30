@@ -125,8 +125,12 @@ last, so it starts the game and sets `window.__estelar`). Each section keeps its
 
 ## Testing
 
-Run `python tests/run_all.py` (must print ALL PASS). Setup once:
+Run `python tests/run_all.py` (must print ALL PASS) before every push. Setup once:
 `pip install playwright && python -m playwright install chromium`.
+It runs 4 test files at a time, slowest first, and prints each file's output and time as it finishes. While working,
+run only the files for what you touched: `python tests/run_all.py smoke content` (words match file names). `-j 1` runs
+them one at a time; don't go above 4 (6 at once made timing tests in test_mobile / test_listen fail). Don't time or
+judge the suite while `tools/make_voice.py` is running: it shares the machine.
 
 - `smoke_test.py` — page loads, all levels start, ~3,400 generated questions well formed.
 - `test_content.py` — every noun/form/template in the content files (shooter + trail) is valid and usable.

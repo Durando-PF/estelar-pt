@@ -107,6 +107,8 @@ function renderPanel(kind){
     else if(q.type==='comp')qt.innerHTML=esc(q.parts[0])+'<span class="blank">&nbsp;</span>'+esc(q.parts[1]);
     else qt.innerHTML=esc(cap(q.full));
     qh.textContent=q.hint?'('+q.hint+')':'';
+    // fill the gap: say what to do, so the sentence's own verb is never taken as the order
+    if(!hideText&&q.type==='comp')qh.innerHTML='<span class="qtag" style="color:var(--cy)">🎯 Complete a frase: atire na palavra</span>'+(q.hint?' <span>'+esc('('+q.hint+')')+'</span>':'');
     if(hideText&&q.type==='comp'){qt.innerHTML='<span style="color:var(--cy)">Ouça a frase</span> <span style="font-size:20px;color:var(--dim)">— complete a lacuna · '+again+'</span>'}
     if(hideText&&sess&&sess.ouvirTip&&sess.qi===1)qh.innerHTML='<span style="color:var(--ink)">'+(q.type==='obj'?'Ouça e voe até o que pedirem':q.type==='comp'?'Ouça e atire na palavra que falta':'Ouça e faça o que pedirem')+'</span>';
   } else if(kind==='writing'){
