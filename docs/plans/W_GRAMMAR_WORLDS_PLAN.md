@@ -1,6 +1,6 @@
 # W — Atirador worlds by grammar + a world picker (plan)
 
-Status: **waiting for the owner's OK** (written 2026-12-01). No game code yet.
+Status: **done 2026-12-01** (W1 `d5a475a`, W2 `3474533`, W3 docs). Approved by the owner 2026-12-01: all recommended answers.
 Owner decisions this plan follows (hub chat, 2026-12-01):
 1. Improve the first game before adding more games: W → V (Verbos) → H4 → N (nouns) → PO (De quem é) → C1.
 2. **Worlds are split by kind of grammar, not by level.** Each world runs A1 → A2 → B1 inside, with level badges.

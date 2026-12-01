@@ -50,6 +50,9 @@ female for a Brazilian (Ana, Maria / Pedro, Lucas); pairs own *their* things.
 
 ## A1–B1 coverage map
 
+**Worlds (W, 2026-12-01):** *Little words* (en-u1–u4: articles, in / on / at, this / that), *Whose is it?* (en-u5:
+his / her / its / their), *Verbs* (en-u6: do / does). Data: `WORLDS` in `content/trail-en.js`.
+
 Chosen for the mistakes Portuguese speakers make most (transfer errors). ✅ = playable.
 
 | Level | Unit | Topic | Typical mistake it fixes | Main game |

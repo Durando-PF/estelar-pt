@@ -85,7 +85,7 @@ def main():
         w1 = cards[0]["text"]
         total = page.evaluate(f"(() => {{ const w = {E}.WORLDS[0]; return w.units.flatMap(u => u.steps.concat(...u.sides.map(s => s.steps))).length * 3; }})()")
         c.ok("A1–A2" in w1 and f"★ 5 / {total}" in w1 and "8 unidades" in w1 and "6 cargas" in w1, f"Palavras pequenas card: {w1}")
-        c.ok(cards[0]["cur"] and "Continuar: Unidade 2" in w1, f"the current world should be marked with Continuar: {w1}")
+        c.ok(cards[0]["cur"] and ("Continuar: Unidade 2" in w1 or "Continuar: Carga 2" in w1), f"the current world should be marked with Continuar: {w1}")
         c.ok(cards[1]["soon"] and "em breve" in cards[1]["text"] and "A1–B1" in cards[1]["text"] and "★" not in cards[1]["text"], f"Verbos: {cards[1]}")
         c.ok(wait_until(page, "document.activeElement && document.activeElement.dataset.world === 'w-pequenas'"), "focus should start on the current world")
         # keyboard walks the cards; Enter on "em breve" says so and starts nothing

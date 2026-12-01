@@ -70,7 +70,7 @@ what counts as a mistake; decision times stay comparable.
 F fullscreen. Xbox: stick/D-pad, A shoot, Y replay, B skip, X explain, Start pause; menus
 navigable with D-pad + A/B.
 
-## Structure: hub and free-planet map (planned, ROADMAP H1–H4)
+## Structure: hub, grammar worlds and units (ROADMAP H1–H3a, H2, W)
 
 **Hub (home screen), StarCraft-style.** Each game is a place in space:
 - the **Atirador** (your ship) opens the trail; **Carga** lives inside it as side stations (like side games beside a
@@ -81,14 +81,14 @@ navigable with D-pad + A/B.
 Landscape: places drawn in space in the existing vector style, 3D-ish; portrait: a list. Animations
 are off in `Gráficos: Leves` and with reduced motion. Sketch: https://claude.ai/artifact/Ur2qnXwbvyLZQj6DTsPDTK
 
-**Planet map: free planets, no path, no locks.**
-- Each planet = one grammar topic, labelled with its name and a level badge (A1 / A2 / B1). Cargo
-  vocabulary units are stations near the planets they go with.
-- Distance from home = level: A1 close, A2 further, B1 at the frontier (sector looks mark the bands).
-- Tapping a planet shows its steps (Aprender, Praticar, Ouvir, Revisar, Chefe…) with their stars;
-  stars stay as progress.
-- **Every topic is playable from the start.** The recommended planet glows, and that is what Jogar
-  starts: due reviews first, else the planet you were working on, else the next topic in learning order.
+**Grammar worlds (W, owner 2026-12-01; replaced the free-planet map idea).**
+- The Atirador opens on a **world picker**: one world per kind of grammar, each running A1 → A2 → B1 inside with
+  level badges on its units. Português: *Palavras pequenas* (demonstratives, contractions, por / para), *Verbos*
+  (V), *De quem é?* (PO); English: *Little words*, *Whose is it?*, *Verbs*. Future worlds show as "em breve".
+- A world opens its unit screen (H2: one unit at a time, steps going down, Carga stations beside their grammar
+  unit). Stars stay as progress; the world of the recommended step is marked.
+- **Every unit is playable from the start.** Jogar starts due reviews first, else the unit you were working on,
+  else the next unit in learning order, across worlds.
 - Steps work as today: one short session (8–12 questions, 2–4 minutes) of one game, 0–3 stars by
   first-try accuracy (≥ 70 / 85 / 95 %), XP. A boss (Chefe) gives stars and XP but opens nothing.
 - Data-driven: planets, steps, levels and hub places live in content files.

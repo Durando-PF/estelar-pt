@@ -33,6 +33,11 @@ future; *pra* in speech.
 
 ## A1–B1 coverage map
 
+**Worlds (W, owner 2026-12-01):** the Atirador groups its units by kind of grammar, each world A1 → A2 → B1 inside:
+*Palavras pequenas* (u1–u8: esse / este / aquele + contractions, no / na / do / da, por / para / pelo, mixed),
+*Verbos* (V: present tense, common irregulars, ser vs estar), *De quem é?* (PO: possessives, pronouns). Data:
+`WORLDS` in `content/trail.js`.
+
 Each topic with its main game and status. Levels are approximate. ✅ = playable today.
 
 | Level | Topic | Main game | Status |

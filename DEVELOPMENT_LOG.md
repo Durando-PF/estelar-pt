@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-01 — W3: W done (help, docs)
+
+- **Help** (Ajuda, both courses): the Atirador's units live in worlds, one kind of grammar each, A1 → B1 inside.
+- Docs: CLAUDE.md (today, trail.js row, TRAIL and LAYOUT / SCREENS code map, `test_worlds.py`), GAME_DESIGN.md (grammar
+  worlds replace the free-planet map idea), LEARNING_DESIGN.md / LEARNING_DESIGN_EN.md (the worlds), ROADMAP (W ✅ →
+  V 🔜), plan status done.
+- `test_worlds.py`: the "Continuar" check accepts either unit when two steps finish in the same millisecond (found in
+  the full suite). `test_perf.py` failed once under the full suite's load and passed alone and in the next full run
+  (timing-sensitive; not touched by W).
+- Full suite: ALL PASS.
+
 ## 2026-12-01 — W2: the world picker
 
 - **New screen `#s-worlds`** (screens.js `renderWorlds`, plan option A): the hub's Atirador opens it. One card per

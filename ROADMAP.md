@@ -44,8 +44,8 @@ E Cargo run, F Battle replay).
 
 ## Order (updated 2026-12-01)
 
-Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP.
-**Next: W (Atirador worlds by grammar + world picker) → V (Verbos world) → H4 (streamline) → N (nouns toward ~1,000)
+Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W.
+**Next: V (Verbos world) → H4 (streamline) → N (nouns toward ~1,000)
 → PO (De quem é world) → C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
 then B (Shooter+).
 
@@ -318,11 +318,14 @@ Later: writing the colour (agreement in the write step); plural orders.
 - **Carga 4–6** ✅ (owner, 2026-12-01): the body, animals, people and jobs, ~60 words per course (128 in all); people get
   no colour orders.
 
-## W — Atirador worlds by grammar + world picker 🔜 (plan written, waiting for the owner's OK) — plan: `docs/plans/W_GRAMMAR_WORLDS_PLAN.md`
+## W — Atirador worlds by grammar + world picker ✅ (2026-12-01) — plan: `docs/plans/W_GRAMMAR_WORLDS_PLAN.md`
 Goal: the Atirador opens on a world picker; each world holds one kind of grammar (pt World 1 *Palavras pequenas* =
 today's units), A1 → A2 → B1 inside, with all progress kept and Jogar working across worlds. Both courses.
+Done: W1 `WORLDS` data + the unit screen inside a world, W2 the picker (option A, world cards), W3 docs. pt: Palavras
+pequenas (u1–u8) + Verbos / De quem é? "em breve"; en: Little words / Whose is it? / Verbs. No save change.
+**Next: V** (adds units to Verbos: flip `soon` off and list them; see the plan's section 5 for pools and Jogar order).
 
-## V — Verbos world ⏳ (after W; absorbs the verb part of S)
+## V — Verbos world 🔜 (next; absorbs the verb part of S)
 Goal: a Verbos world in the Atirador: present tense regular -ar / -er / -ir, then common irregulars (ser, estar, ter,
 ir, fazer…), then ser vs estar.
 
