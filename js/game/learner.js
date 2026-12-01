@@ -77,3 +77,14 @@ function record(f,ok,rt,chosen,hinted){
   if(!wasK&&knownForm(f)){toast('Dominado: '+cap(formLabel(f))+' ✓','gold')} // known = memory (N2), same as the Memória column
   checkUnlock();save();
 }
+/* K1: a Carga order's verb (grab = fly into it, shoot = ATIRAR) is its own memory item 'cmd:<act>', recorded once per
+   order when the step tests verbs (q.verbs). It never touches the noun, the global totals or the daily count. */
+const VERB_KEY=act=>'cmd:'+act;
+function recordVerb(q,ok,rt){
+  if(!q||!q.verbs||q.verbDone)return;q.verbDone=true;
+  const r=fs(VERB_KEY(q.act));
+  r.m=MEM.review(r.m,ok,Date.now(),false); // the verb is never hinted (the hint is the noun's English)
+  r.att++;r.hist.push(ok?1:0);if(r.hist.length>20)r.hist.shift();r.rtSum+=rt||0;r.rtN++;
+  if(ok){r.cor++;r.box=Math.min(5,r.box+1)}else r.box=Math.max(0,r.box-2);
+  save();
+}

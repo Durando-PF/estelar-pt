@@ -148,13 +148,18 @@ function genInstr(f,pool){
 }
 /* Cargo question: "Pegue o carro!" — fly into a car bubble in the stream; other bubbles may be shot freely.
    The bubbles themselves come from the continuous stream (see STREAM in GAME STATE). */
-function genObj(f){
-  const cf=CFG(),tier=tierOf(f);
-  const ti=Math.floor(rnd()*OBJC.ORDERS.length),T=OBJC.ORDERS[ti],O=OBJ[f];
+/* K1: each order is a grab (fly into it) or a shoot (ATIRAR at it). Steps with verbs (CFG().verbs: not Aprender)
+   mix them half and half; act forces one (tests, voice lines). */
+function genObj(f,act){
+  const cf=CFG(),tier=tierOf(f),verbs=!!(cf&&cf.verbs);
+  if(!act)act=verbs&&rnd()<0.5?'shoot':'grab';
+  const rows=OBJC.ORDERS.map((T,i)=>i).filter(i=>(OBJC.ORDERS[i].act||'grab')===act);
+  const ti=rows.length?pick(rows):0,T=OBJC.ORDERS[ti],O=OBJ[f];act=T.act||'grab';
   const hint=MODE()==='audio'||(cf&&cf.hint==='none')||(!(cf&&cf.hint==='easy')&&tier>=2)?null:O.en;
   // hinted when the English word is on screen (it gives the whole answer away) or the step gives hints
   return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,hinted:!!hint||!!(cf&&cf.hint==='easy'),
-    scene:{act:'touch',zones:false,stream:true,objs:[],need:1}};
+    act,verb:T.v||T.t.split(' ')[0],verbs, // verbs: the verb is being tested (its own memory item cmd:<act>)
+    scene:{act:act==='shoot'?'shoot':'touch',zones:false,stream:true,objs:[],need:1}};
 }
 /* engine 'gaps': one written sentence with one gap ({_}); the pods hold the answer, the item's own wrong options
    (the mistakes Portuguese speakers make) and, when the step wants more, the topic's other words.

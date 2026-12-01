@@ -68,7 +68,8 @@ touchEl.addEventListener('pointerdown',startDrag);
 touchEl.addEventListener('pointermove',moveDrag);
 document.addEventListener('pointerdown',e=>{if(IS_TOUCH&&(e.target===document.body||e.target===document.documentElement))startDrag(e)});
 document.addEventListener('pointermove',moveDrag);
-function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=ST.touch==='follow'?'👆 Toque onde a nave deve ir':'👆 Toque numa palavra para atirar · arraste para mover';$('#hint').classList.remove('hidden')}
+function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=ST.touch==='follow'?'👆 Toque onde a nave deve ir':G.q&&G.q.type==='obj'?'👆 Arraste para mover · ATIRAR para atirar':'👆 Toque numa palavra para atirar · arraste para mover'; // Carga: no word tiles
+  $('#hint').classList.remove('hidden')}
 function hideHint(){if($('#hint').classList.contains('hidden'))return;$('#hint').classList.add('hidden');S.meta.touchHinted=true;save()}
 const endDrag=e=>{if(e.pointerId===TP.id){TP.id=null;TP.tx=null}};
 touchEl.addEventListener('pointerup',endDrag);touchEl.addEventListener('pointercancel',endDrag);

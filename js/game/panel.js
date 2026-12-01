@@ -41,13 +41,17 @@ function verbLine(q,p){
   if(lhs.endsWith(' '+p))return `The verb <i>${esc(lhs.slice(0,-p.length-1))}</i> goes with <b>${p}</b> here: <i>${esc(lhs)}</i> = ${esc(rhs)}. That pairing is just how Portuguese builds it, so it's worth learning the verb and its preposition together as one chunk.`;
   return esc(n)+'.';
 }
+/* K1: the verb feedback lines from the pack ({v} = the order's verb) */
+const VB=OBJC.VERBS||null;
+const verbFill=(t,q)=>String(t||'').replace(/\{v\}/g,q.verb||'');
+const verbTip=q=>VB?verbFill(VB.tip[q.act||'grab'],q):'';
 function friendly(q){
-  if(q.type==='obj'){const O=OBJ[q.f];
-    if(OBJC.WHY){const f={icon:O.icon,ans:esc(cap(q.ans)),full:esc(q.full),order:esc(q.en),w:esc(O.w),mean:esc(O.en)}; // the pack's own explanation
+  if(q.type==='obj'){const O=OBJ[q.f],todo=VB?(q.verbMiss?verbFill(VB.why[q.act||'grab'],q)+' ':'')+verbFill(VB.todo[q.act||'grab'],q):''; // K1: what the verb asks
+    if(OBJC.WHY){const f={icon:O.icon,ans:esc(cap(q.ans)),full:esc(q.full),order:esc(q.en),w:esc(O.w),mean:esc(O.en),todo}; // the pack's own explanation
       return OBJC.WHY.replace(/\{(\w+)\}/g,(m,k)=>f[k]!=null?f[k]:m)}
     return `<h2>${O.icon} <span style="color:var(--ink)">${esc(cap(q.ans))}</span></h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>
       <p><b>${esc(O.w)}</b> = ${esc(O.en)}. It's ${O.g==='f'?'feminine':'masculine'}, so “the ${esc(O.en)}” is <b>${esc(q.ans)}</b>.</p><p>${OBJC.GENDER_TIP}</p>
-      <p><b>What to do:</b> fly into it to collect it. You can shoot the other bubbles, but shooting this one destroys it.</p><p class="sum">${esc(q.ans)} · ${esc(O.en)}</p>`}
+      <p>${todo||'<b>What to do:</b> fly into it to collect it. You can shoot the other bubbles, but shooting this one destroys it.'}</p><p class="sum">${esc(q.ans)} · ${esc(O.en)}</p>`}
   if(q.gap||q.scn)return gapWhy(q);
   const a=q.ans,F=FORMS[a],out=[];
   out.push(`<h2>Por que <span style="color:var(--ink)">${esc(cap(a))}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`);
@@ -113,6 +117,7 @@ function renderPanel(kind){
     else if(q.type==='comp')qt.innerHTML=esc(q.parts[0])+'<span class="blank">&nbsp;</span>'+esc(q.parts[1]);
     else qt.innerHTML=esc(cap(q.full));
     qh.textContent=q.hint?'('+q.hint+')':'';
+    if(q.cue&&VB&&!hideText)qh.innerHTML='<span class="qtag" style="color:var(--cy)">'+esc(VB.intro)+'</span>'+(q.hint?' <span>'+esc('('+q.hint+')')+'</span>':''); // K1: first shoot order
     // fill the gap: say what to do, so the sentence's own verb is never taken as the order
     // instruction: what the order makes you do (shoot / fly to it), so the action is clear before you act; the
     // choice (which object) is still yours. Not in steps without hints (Chefe).
@@ -137,6 +142,7 @@ function renderPanel(kind){
     // one line: what went wrong and what is right (details live in "Por quê?")
     const o=G.wrongObj,right=`<span class="g">✔ ${esc(q.ans)}</span>`,rule=q.note?` <span class="rule">· ${esc(q.note)}</span>`:'';let line;
     if(!o)line=`<span class="r">⏱ Tempo esgotado</span> &nbsp;${right}`;
+    else if(G.wrongKind==='verb')line=`<span class="r">✘ ${esc(verbTip(q))}</span> &nbsp;${right}`; // K1: right object, wrong action
     else if(G.wrongKind==='action')line=`<span class="r">✘ Não atire — ${q.scene.objs.some(c=>c.kind==='orb'&&c.isT)?'voe até a energia':'voe até o alvo'}.</span>`;
     else line=`<span class="r">✘ ${esc(q.type==='comp'?o.word:(o.desc||o.word||''))}</span> &nbsp;${right}${rule}`;
     // how to continue: shown only for the first few misses

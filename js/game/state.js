@@ -66,12 +66,13 @@ function startRun(mode,arg){
   let poolFn,label,cfg=null,step=null;
   if(mode==='step'){
     step=STEP[arg];mapUnit=step.unit.id;const p=stepPool(step);poolFn=()=>p;label=()=>gameTag(step.unit.game)+step.unit.title+' · '+step.name;
-    cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0,bubbles:step.bubbles||null};
+    cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0,bubbles:step.bubbles||null,
+      verbs:step.unit.game==='objects'&&step.type!=='aprender'&&!((step.write||0)>=1)}; // K1: Carga orders mix grab / shoot after Aprender (Escrever: write, then grab)
     if(cfg.mode==='audio'&&!hasVoice()){cfg.mode=null;setTimeout(()=>toast('Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.'),300)}
   }
   else if(mode==='review'){
     const p=reviewPool(arg);poolFn=()=>p;label=()=>gameTag(arg)+'Revisão de hoje · '+GAME_NAME[arg];
-    cfg={n:Math.min(15,Math.max(6,p.length+2)),hint:'auto',opts:null,mode:null,write:arg==='objects'?0.2:0};
+    cfg={n:Math.min(15,Math.max(6,p.length+2)),hint:'auto',opts:null,mode:null,write:arg==='objects'?0.2:0,verbs:arg==='objects'};
   }
   else if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
   else if(mode==='level'){const p=levelForms(arg);poolFn=()=>p;label=()=>'Nível '+arg+(arg===8?' · misturado':'')}
@@ -100,7 +101,8 @@ function nextQuestion(){
   const q=makeQuestion(pk.f,pool,pk.avoid);sess.lastF=pk.f;
   q.hits=0;q.firstRt=null;q.limit=computeLimit(q);
   G.q=q;G.trail=[];G.fireTap=false;G.phase='arrive';G.pt=0;G.warp=1;$('#cont').classList.add('hidden');$('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');$('#showtxt').classList.add('hidden');$('#tfill').style.width='100%';
-  const cw=CFG()&&CFG().write;if(q.type==='obj'&&cw&&rnd()<cw)q.writeFirst=true;
+  const cw=CFG()&&CFG().write;if(q.type==='obj'&&q.act!=='shoot'&&cw&&rnd()<cw)q.writeFirst=true; // write first, then grab it
+  if(q.type==='obj'&&q.act==='shoot'&&!S.meta.shootTold&&OBJC.VERBS){q.cue=true;S.meta.shootTold=1;save()} // K1: the first shoot order, once
   if(q.scene.stream){if(G.stream)streamOrder(q);else streamStart()}
   else{G.stream=null;buildObjs(q)}
   renderPanel(q.writeFirst?'writing':'ask');updHud();
@@ -180,7 +182,15 @@ function aimMiss(o,how){
 function answer(o,how,bx){
   if(!(G.phase==='active'||G.phase==='retry'))return;
   const q=G.q,rt=(now()-q.t0)/1000;
-  if(q.type==='obj'&&how==='shot'){objShot(o);return}
+  if(q.type==='obj'&&how==='shot'&&q.act!=='shoot'){objShot(o);return}
+  if(q.type==='obj'&&q.act==='shoot'){ // K1 shoot order: ATIRAR at the target; flying into it is the wrong verb
+    if(how==='shot'&&!o.isT&&G.phase==='retry'){o.dead=true;boom(o.x,o.y,'#7fd8ff',o.r*0.8);sfx('boom');return} // retry: clear freely
+    if(how==='touch'){
+      if(!o.isT||G.phase==='retry'||classifyMiss(missInfo(o,'touch'))==='aim'){bounce(o);return}
+      if(q.firstRt==null)q.firstRt=rt;
+      bounce(o);wrong(o,how,'verb');return;
+    }
+  }
   if(q.scene.stream&&how==='touch'&&!o.isT){ // many bubbles pass the ship: only flying at a wrong one is a choice
     if(G.phase==='retry'){bounce(o);return}
     if(classifyMiss(missInfo(o,'touch'))==='aim'){bounce(o);return}
@@ -212,6 +222,7 @@ function resolve(variant){
     logAttempt(q,variant?'variant':'ok',variant?G.variantObj:null);
     const wasM=knownForm(q.f);
     if(!variant)record(q.f,true,rt,null,q.hinted);else save(); // a variant changes no memory, stats or confusions
+    if(q.type==='obj')recordVerb(q,true,rt);
     gainXP(wasM?XP.mastered:XP.correct);
     sess.correct++;sess.answered++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo);sess.rts.push(rt);sess.hist.push(1);
     const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
@@ -239,10 +250,11 @@ function wrong(o,how,kind){
     logAttempt(q,kind,o);
     // only Portuguese errors (wrong form, or wrong action = misread verb) affect mastery
     if(kind==='timeout'){S.events.timeout++;save()}
+    else if(kind==='verb'){q.verbMiss=true;S.events.verb=(S.events.verb||0)+1;recordVerb(q,false,rt)} // K1: right object, wrong verb: never on the noun
     else{if(kind==='action')S.events.action++;record(q.f,false,rt,kind==='language'&&o?o.fit||o.word:null)}
     sess.answered++;sess.combo=0;sess.rts.push(rt);sess.hist.push(0);
     sess.score=Math.max(0,sess.score-25);
-    sess.missed[q.f]=(sess.missed[q.f]||0)+1;
+    if(kind!=='verb')sess.missed[q.f]=(sess.missed[q.f]||0)+1; // a verb miss: the word itself was right
     sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key});
     pop(o?o.x:640,(o?o.y:400)-30,'-25','#ff5a6e');
    }
@@ -257,6 +269,7 @@ function objShot(o){
   if(b&&b.aim!==o){aimMiss(o,'shot');return} // it drifted into a shot aimed elsewhere: not your fault
   o.dead=true;o.flash=0;boom(o.x,o.y,'#ff5a6e',o.r*1.2);sfx('bad');G.shake=0.4;
   logAttempt(q,'destroy',o);S.events.destroy=(S.events.destroy||0)+1;
+  if(q.verbs&&G.phase==='active'&&!q.recorded){q.verbMiss=true;recordVerb(q,false,(now()-q.t0)/1000)} // K1: a grab order shot = the wrong verb (the noun is still written)
   sess.score=Math.max(0,sess.score-25);sess.combo=0;pop(o.x,o.y-30,'-25','#ff5a6e');updHud();
   if(q.firstRt==null)q.firstRt=(now()-q.t0)/1000;
   openWrite('destroy');
@@ -287,6 +300,7 @@ function openWrite(reason){
   $('#wr-icon').textContent=OBJ[q.f].icon;
   const WH=OBJC.WRITE_HINT||{destroy:'escreva o nome para reconstruir, com o ou a',write:'com o ou a'}; // the pack's (English: no article)
   $('#wr-sub').textContent='('+OBJ[q.f].en+') — '+(reason==='destroy'?WH.destroy:WH.write);
+  if(q.verbMiss)$('#wr-sub').textContent=verbTip(q)+' · '+$('#wr-sub').textContent; // K1: what the verb meant
   $('#qtext').innerHTML='<span style="color:var(--cy)">✍️</span>';$('#qhint').textContent='';$('#fb').innerHTML='';
   $('#whyb').classList.add('hidden');$('#skipb').classList.add('hidden');
   $('#write').classList.remove('hidden');renderWrite();
@@ -326,9 +340,10 @@ function writeSubmit(){
     q.recorded=true;const rt=Math.round((q.firstRt!=null?q.firstRt:(now()-q.t0)/1000)*100)/100;
     SV.pushLog(S,{t:Date.now(),m:'objects',f:q.f,k:q.key,qt:'write',mod:W_.tiles?'tiles':'typed',r:g.ok?'ok':'language',rt,ch:normW(typed),s:sess.step?sess.step.id:undefined});
     const wasM=knownForm(q.f);record(q.f,g.ok,rt,g.ok?null:(g.chosen||null)); // writing is recall: never hinted
-    sess.answered++;sess.rts.push(rt);sess.hist.push(g.ok?1:0);
-    if(g.ok){gainXP(wasM?XP.mastered:XP.correct);sess.correct++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo)}
-    else{sess.combo=0;sess.missed[q.f]=(sess.missed[q.f]||0)+1;sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key})}
+    const good=g.ok&&!q.verbMiss; // K1: a written name after the wrong verb is right for the noun, a miss for the run
+    sess.answered++;sess.rts.push(rt);sess.hist.push(good?1:0);
+    if(good){gainXP(wasM?XP.mastered:XP.correct);sess.correct++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo)}
+    else{if(g.ok)gainXP(XP.correct);sess.combo=0;sess.missed[q.f]=(sess.missed[q.f]||0)+1;sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key})}
     updHud();
   }
   sfx(g.ok?'ok':'bad');

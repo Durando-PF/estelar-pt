@@ -15,6 +15,10 @@ SHOOT = """([which, aimAt]) => { const E = window.__estelar, objs = E.G.objs;
   const a = aimAt === 'same' ? o : objs.find(x => x !== o);
   E.G.lastBullet = {aim: a}; E.answer(o, 'shot', o.x); return o.word; }"""
 REC = f"(k => {{ const r = {E}.save.forms[k]; return r ? [r.att, r.cor] : [0, 0]; }})"
+# K1: turn the open order into a grab / shoot order for the same object (verbs tested)
+ORDER = """(act) => { const E = window.__estelar, q = E.G.q, n = E.genObj(q.f, act);
+  Object.assign(q, {act: n.act, verb: n.verb, verbs: true, parts: n.parts, en: n.en, key: n.key, scene: n.scene});
+  q.full = q.parts[0] + q.ans + q.parts[1]; q.full = q.full[0].toUpperCase() + q.full.slice(1); E.renderPanel('ask'); return q.full; }"""
 
 
 def main():
@@ -107,6 +111,7 @@ def run(c):
     # 3. Flying at a wrong bubble is a Portuguese mistake; a bubble that drifts into a still ship just bounces.
     with game_page() as (page, errors):
         page.evaluate(START, "u0-praticar")
+        page.evaluate(ORDER, "grab")
         game_wait(page, 2.5)
         c.ok(page.evaluate(f"{E}.G.objs.filter(o => !o.dead && !o.done).length") >= 8, "Praticar stream should be busy (up to 12)")
         n_log = page.evaluate(f"{E}.save.log.length")

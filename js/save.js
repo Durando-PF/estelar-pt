@@ -5,7 +5,7 @@
 
    Save format v2 (adds to v1):
      log     [] bounded list of attempt events (see LOG_FIELDS below)
-     events  {aim, timeout, skip, action} counters of non-language events
+     events  {aim, timeout, skip, action, destroy, verb} counters of events (verb: K1, right Carga object, wrong verb)
      modes   {} per-mode data (shooter:{} for now)
      player  {} player progression (filled in a later milestone)
      meta    {created, migrations:[...]}; optional, added without a version bump: touchHinted, missTips, lastExport (ms), ouvirTold

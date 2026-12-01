@@ -2,6 +2,32 @@
 
 Newest first.
 
+## 2026-12-01 — K1: Carga orders mean something (verbs)
+
+Owner: Carga should make you do what the order says ("shoot this, grab that"), not just collect. Owner chose verbs and
+colours (positions stay with Estação). Plan: `docs/plans/K_CARGA_ORDERS_PLAN.md`; mockup
+https://claude.ai/artifact/JYBASLxDDiA9x2W3MPBX3N. This reverses "Carga plays exactly as before" for the verb only.
+- **Two verb groups** (`ORDERS` rows get `act` / `v`; content/objects-pt.js, objects-en.js): grab = fly into it
+  (*Pegue / Busque / Recupere / Colete*; en *Grab / Go get / Find / Collect*), shoot = ATIRAR at it (*Destrua / Atire
+  n- / Exploda*: *Atire na mochila*, the article contracts; en *Destroy / Shoot / Blast*). Old rows keep their index.
+- **Which steps** (`cfg.verbs`, state.js `startRun`): Aprender and Escrever (write, then grab) stay grab only;
+  Praticar, Ouvir, Revisar, Chefe and Carga Revisão give about half shoot orders (`genObj(f,act)`).
+- **Rules** (state.js `answer` / `objShot`, hard constraint 8): grab order: fly in = right; shooting the target = **verb
+  mistake** (still destroyed, you write the name: right for the noun, a miss for the run). Shoot order: shooting the
+  target = right; flying into it on purpose = **verb mistake** (it bounces off; a target drifting into a still ship
+  just bounces); shooting another bubble = noun mistake (unless the target was right behind it: aim); in the retry,
+  other bubbles can be cleared freely and flying in just bounces.
+- **Verb memory**: `recordVerb` (learner.js) records the verb once per order on its own item `cmd:grab` / `cmd:shoot`
+  in `S.forms` (memory, att, box), never the noun, never the global totals; logged `r:'verb'`, `S.events.verb`.
+  The dashboard's "em memória" count ignores these items. No save-format change (the map takes any key).
+- **Feedback**: the miss line names the verb ("Atire = shoot it: use ATIRAR, don't fly into it"), the write screen
+  after a wrong shot says what the grab verb meant, Por quê? explains the verb (pack `VERBS`, en: Portuguese help;
+  the en `WHY` template's "O que fazer" is now `{todo}`). The first shoot order ever shows "Novo: Atire / Destrua /
+  Exploda = use ATIRAR 🎯" once (`S.meta.shootTold`). Carga's first-run touch hint now says "Arraste para mover ·
+  ATIRAR para atirar" (it said "toque numa palavra", which is the Atirador's).
+- Voice: the new orders recorded (pt Azure, en Kokoro); `voice_lines.py` lists both verbs. Tests: `test_verbs.py`;
+  `test_objects` / `test_listen` pin or follow the order's verb.
+
 ## 2026-12-01 — P: varied paths, the planet on the road, rewards after a step and a unit
 
 Owner feedback (after trying dev mode): the paths all look the same; the planet should be on the path and tappable;

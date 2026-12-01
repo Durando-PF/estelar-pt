@@ -102,7 +102,7 @@ def run(c):
         c.ok("Ouça" not in page.evaluate(QT) and page.evaluate(f"{E}.G.q.shown === 'button' && {E}.G.q.hinted"), "T did not show the text as a hint")
         c.ok(not page.is_visible("#showtxt"), "Mostrar texto should hide once the text shows")
         # a right answer after Mostrar texto: no memory credit
-        page.evaluate(f"(() => {{ const E = {E}, o = E.G.objs.find(x => x.isT && !x.dead) || (() => {{ throw 'no target'; }})(); E.answer(o, 'touch'); }})()")
+        page.evaluate(f"(() => {{ const E = {E}, o = E.G.objs.find(x => x.isT && !x.dead) || (() => {{ throw 'no target'; }})(); E.G.lastBullet = {{aim: o}}; E.answer(o, E.G.q.act === 'shoot' ? 'shot' : 'touch'); }})()")  # K1: the order's verb
         log = page.evaluate(f"{E}.save.log.slice(-1)[0]")
         m1 = page.evaluate(f"JSON.stringify(({E}.save.forms['{f}'] || {{}}).m || null)")
         import json

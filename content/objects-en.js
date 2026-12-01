@@ -84,19 +84,32 @@ const OBJECTS={
  cloud:{mean:'a nuvem',icon:'☁️'}
 };
 /* The order shown / spoken. {X} = the object's English word; en = its Portuguese translation, {n} = mean. */
+/* act (K1): 'grab' = fly into it, 'shoot' = SHOOT at it; v = the verb as shown in feedback. Keep row order. */
 const ORDERS=[
- {t:'Grab the {X}!',en:'Pegue {n}!'},
- {t:'Go get the {X}!',en:'Vá buscar {n}!'},
- {t:'Find the {X}!',en:'Encontre {n}!'}
+ {t:'Grab the {X}!',en:'Pegue {n}!',act:'grab',v:'Grab'},
+ {t:'Go get the {X}!',en:'Vá buscar {n}!',act:'grab',v:'Go get'},
+ {t:'Find the {X}!',en:'Encontre {n}!',act:'grab',v:'Find'},
+ {t:'Collect the {X}!',en:'Colete {n}!',act:'grab',v:'Collect'},
+ {t:'Destroy the {X}!',en:'Destrua {n}!',act:'shoot',v:'Destroy'},
+ {t:'Shoot the {X}!',en:'Atire n{n}!',act:'shoot',v:'Shoot'},
+ {t:'Blast the {X}!',en:'Exploda {n}!',act:'shoot',v:'Blast'}
 ];
+/* K1: verb feedback ({v} = the order's verb). Help is Portuguese. */
+const VERBS={
+ intro:'Novo: Shoot / Destroy / Blast = use o SHOOT 🎯',
+ tip:{grab:'{v} = pegue: voe até ela, sem atirar',shoot:'{v} = atire: use o SHOOT, não voe até ela'},
+ todo:{grab:'<b>O que fazer:</b> <i>{v}</i> = pegar: voe até a bolha para pegar o objeto. Você pode atirar nas outras bolhas, mas atirar nesta a destrói — aí você escreve o nome em inglês para reconstruí-la.',
+  shoot:'<b>O que fazer:</b> <i>{v}</i> = atirar / destruir: acerte esta bolha com o SHOOT. Voar até ela não conta.'},
+ why:{grab:'Objeto certo, ação errada: <i>{v}</i> = pegar (voe até ela).',shoot:'Objeto certo, ação errada: <i>{v}</i> = atirar.'}
+};
 const ARTICLES={}; // English: the word alone
 /* The writing screen's line under the picture (game interface: English). */
 const WRITE_HINT={destroy:'write its name to rebuild it',write:'write its name'};
 /* "Por quê?" for a cargo question (help: Portuguese). {icon} {ans} {full} {order} {w} {mean} */
 const WHY='<h2>{icon} <span style="color:var(--ink)">{ans}</span></h2><p class="ex-s"><b>{full}</b> · <i>{order}</i></p>'+
  '<p><b>{w}</b> = {mean}.</p>'+
- '<p><b>O que fazer:</b> voe até a bolha para pegar o objeto. Você pode atirar nas outras bolhas, mas atirar nesta a destrói — aí você escreve o nome em inglês para reconstruí-la.</p>'+
+ '<p>{todo}</p>'+
  '<p class="sum">{w} · {mean}</p>';
 const P=window.ESTELAR_PACKS=window.ESTELAR_PACKS||{};
-(P.en=P.en||{}).objects={OBJECTS,ORDERS,ARTICLES,WRITE_HINT,WHY,GENDER_TIP:''};
+(P.en=P.en||{}).objects={OBJECTS,ORDERS,ARTICLES,WRITE_HINT,WHY,GENDER_TIP:'',VERBS};
 })();

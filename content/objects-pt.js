@@ -80,14 +80,29 @@ const OBJECTS={
  mar:{g:'m',en:'sea',icon:'🌊'},
  nuvem:{g:'f',en:'cloud',icon:'☁️'}
 };
-/* The order shown / spoken. {X} = the object with its article (o carro). */
+/* The order shown / spoken. {X} = the object with its article (o carro).
+   act (K1): 'grab' = fly into it, 'shoot' = ATIRAR at it; v = the verb as shown in feedback.
+   Aprender steps use grab orders only; later steps mix both (CFG().verbs). Keep row order: keys use the index.
+   'Atire n{X}': em + o / a = no / na (the article contracts). */
 const ORDERS=[
- {t:'Pegue {X}!',en:'Grab the {n}!'},
- {t:'Busque {X}!',en:'Go get the {n}!'},
- {t:'Recupere {X}!',en:'Recover the {n}!'}
+ {t:'Pegue {X}!',en:'Grab the {n}!',act:'grab',v:'Pegue'},
+ {t:'Busque {X}!',en:'Go get the {n}!',act:'grab',v:'Busque'},
+ {t:'Recupere {X}!',en:'Recover the {n}!',act:'grab',v:'Recupere'},
+ {t:'Colete {X}!',en:'Collect the {n}!',act:'grab',v:'Colete'},
+ {t:'Destrua {X}!',en:'Destroy the {n}!',act:'shoot',v:'Destrua'},
+ {t:'Atire n{X}!',en:'Shoot the {n}!',act:'shoot',v:'Atire'},
+ {t:'Exploda {X}!',en:'Blast the {n}!',act:'shoot',v:'Exploda'}
 ];
+/* K1: verb feedback ({v} = the order's verb). Help is English. */
+const VERBS={
+ intro:'Novo: Atire / Destrua / Exploda = use ATIRAR 🎯',
+ tip:{grab:'{v} = grab it: fly into it, don\'t shoot',shoot:'{v} = shoot it: use ATIRAR, don\'t fly into it'},
+ todo:{grab:'<b>What to do:</b> <i>{v}</i> means grab / get it: fly into the bubble to collect it. You can shoot the other bubbles, but shooting this one destroys it — then you write its name to rebuild it.',
+  shoot:'<b>What to do:</b> <i>{v}</i> means shoot / destroy it: hit this bubble with ATIRAR. Flying into it doesn\'t count. <i>Atire em</i> + o / a = <b>no / na</b>.'},
+ why:{grab:'Right object, wrong action: <i>{v}</i> means grab it (fly into it).',shoot:'Right object, wrong action: <i>{v}</i> means shoot it.'}
+};
 /* Shown in "Por quê?" for the article. */
 const GENDER_TIP='Every Portuguese noun is masculine (<b>o</b>) or feminine (<b>a</b>). Words ending in <b>-o</b> are usually masculine (o carro, o livro) and words ending in <b>-a</b> usually feminine (a casa, a mochila). Others, like <i>a chave</i> or <i>o celular</i>, you just learn together with their article.';
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
-window.ESTELAR_CONTENT.objects={OBJECTS,ORDERS,GENDER_TIP};
+window.ESTELAR_CONTENT.objects={OBJECTS,ORDERS,GENDER_TIP,VERBS};
 })();

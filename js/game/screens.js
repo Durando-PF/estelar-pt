@@ -453,7 +453,7 @@ function renderDash(){
     <div class="card"><div class="big">${fmtTime(S.time)}</div><div class="lab">tempo total de prática</div></div>
     <div class="card"><div class="big">${S.answered}</div><div class="lab">perguntas respondidas · ${acc}% de primeira</div></div>
     <div class="card"><div class="big">${avg}</div><div class="lab">tempo médio de resposta</div></div>
-    <div class="card"><div class="big">${dueForms('objects').length+dueForms('shooter').length}</div><div class="lab">para revisar hoje · ${Object.keys(S.forms).filter(f=>MEM.known(S.forms[f].m)).length} em memória</div></div></div>
+    <div class="card"><div class="big">${dueForms('objects').length+dueForms('shooter').length}</div><div class="lab">para revisar hoje · ${Object.keys(S.forms).filter(f=>(f in FORMS||f in OBJ)&&MEM.known(S.forms[f].m)).length} em memória</div></div></div>
    <p class="sub" style="margin:8px 0 0">Não contam como erro de português: ${S.events.aim} desvios de mira · ${S.events.timeout} tempos esgotados</p>
    <div class="two" style="margin-top:6px">
     <div><h3>Últimos 14 dias</h3><div class="bars">${days.map(([k,d])=>`<div title="${k}: ${d.q} perguntas, ${Math.round(d.t/60)} min"><span>${d.q||''}</span><i style="height:${d.q/maxQ*90}%"></i>${k.slice(8)}</div>`).join('')}</div>
@@ -527,7 +527,7 @@ setTimeout(loadPlayArt,600); // play-screen pictures load in the background; obj
 if(LOADED.notice)setTimeout(()=>toast(LOADED.notice),400);
 if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
-  OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
+  OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,genObj,OBJC,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
   PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},
