@@ -8,6 +8,7 @@
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%} /* no iOS text autosizing in landscape */
 html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavior:none;font-family:'Exo 2',system-ui,sans-serif;color:var(--ink)}
+#devbadge{position:fixed;left:50%;top:2px;transform:translateX(-50%);z-index:50;pointer-events:none;font:bold 11px sans-serif;color:#ffd54a;background:#000a;padding:2px 8px;border-radius:8px;opacity:.8}
 #box{position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;overflow:hidden;background:var(--bg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
 .hidden{display:none!important}

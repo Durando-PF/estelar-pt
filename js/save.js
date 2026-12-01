@@ -26,7 +26,8 @@
 'use strict';
 // key kept from v1 so old saves are found. Direction 'en' (js/direction.js) has its own save under its own key,
 // so the Portuguese save is never read or written while playing English.
-const KEY=window.ESTELAR_DIR==='en'?'estelar_en_v1':'estelar_pt_v1';
+// ?dev (developer mode) plays a separate test save: estelar_pt_v1_dev / estelar_en_v1_dev.
+const KEY=(window.ESTELAR_DIR==='en'?'estelar_en_v1':'estelar_pt_v1')+(window.ESTELAR_DEV?'_dev':'');
 const CURRENT=4;
 const LOG_MAX=3000;
 

@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-01 — Developer mode (`?dev`)
+
+- Owner asked for a way to test without playing whole units. Add `?dev` to the address (e.g.
+  `https://patrickcharlesflynn.com/estelar-pt/?dev`, in Safari): a **separate test save** (`estelar_pt_v1_dev`; en:
+  `estelar_en_v1_dev`), so the real progress and the learning stats never change; a small "DEV · progresso de teste"
+  badge at the top; the step card gets **⚡ Passo feito ★★★** (the step done with 3 stars, no play), **⚡ Unidade
+  feita** (every step of its unit) and **⚡ Apagar teste** (wipes the test save only, after a confirm). Not remembered:
+  without `?dev` (and in the Home Screen app) everything is as before. Memory (known / due words) is not touched, so
+  Revisão isn't faked.
+- Code: `js/direction.js` (`ESTELAR_DEV`), `js/save.js` (key suffix), `index.html` (`#devbadge`, `#sc-dev`), `css/game.css`,
+  `js/game/screens.js` (`devDone`), `content/en.js` (labels). No save-format change. Test: `test_dev.py`.
+
 ## 2026-12-01 — CS4: CS done
 
 - ROADMAP marks CS ✅ (CS1 `0753acd`, CS2 `8ecdb6d`, CS3 `031b7dc`); Estação (C1) is next. GAME_DESIGN describes Carga

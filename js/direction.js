@@ -32,6 +32,9 @@ window.ESTELAR_SETDIR=d=>{if(!DIRS.includes(d))return;try{localStorage.setItem('
   location.replace(location.pathname+location.hash);return true};
 
 window.ESTELAR_DIR=dir;
+// Developer mode: ?dev in the address (not remembered). Its own save key (js/save.js), so real progress is never touched.
+let dev=false;try{dev=new URLSearchParams(location.search).has('dev')}catch(e){}
+window.ESTELAR_DEV=dev;
 window.ESTELAR_CONTENT=dir==='pt'?pt:Object.assign({},pt,PACKS[dir]);
 if(dir!=='pt'){
   const m=window.ESTELAR_CONTENT.meta;

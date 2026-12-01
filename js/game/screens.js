@@ -343,6 +343,16 @@ function openStep(st){
   showScreen('step');
 }
 $('#sc-go').onclick=()=>{if(cardStep)startRun('step',cardStep.id)};
+// Developer mode (?dev in the address, not remembered; js/direction.js): a separate test save (js/save.js), so the real
+// progress is never touched. The step card can mark the step, or its whole unit, done with 3 stars without playing (to
+// check the trail, Jogar and side turns quickly) and wipe the test save. Memory (known / due words) is not touched.
+const DEV=!!window.ESTELAR_DEV;
+if(DEV){$('#sc-dev').classList.remove('hidden');$('#devbadge').classList.remove('hidden')}
+const devDone=sts=>{if(!DEV)return;sts.forEach(st=>completeStep(st,st.n||10,st.n||10));sfx('ui');showScreen('trail')};
+$('#sc-devstep').onclick=()=>{if(cardStep)devDone([cardStep])};
+$('#sc-devunit').onclick=()=>{if(cardStep)devDone(cardStep.unit.steps.filter(st=>!stepDone(st)||starsOf(st)<3))};
+$('#sc-devreset').onclick=()=>{if(!DEV||!confirm('Apagar o progresso de teste? O progresso real não muda.'))return;
+  try{localStorage.removeItem(EstelarSave.KEY)}catch(e){}location.reload()};
 // Jogar: one tap starts the recommendation
 // game (optional): a game's map plays that game's recommendation; the hub's Jogar plays the overall one
 function playRecommended(game){const r=recommend(game);sfx('ui');if(r.kind==='review')startRun('review',r.game);else startRun('step',r.step.id)}
