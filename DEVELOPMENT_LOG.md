@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-01 — Fix: upright menu screens clear the iPhone status bar
+
+- Owner (iPhone, home-screen app, upright): the top buttons of the world picker (◂, ⚙) did not respond. The app runs
+  under iOS's translucent status bar (`viewport-fit=cover`), and taps in that strip go to iOS. Only the play HUD used
+  `--sat` / `--sab`; now every upright menu screen pads its top and bottom by them too (`.portrait .screen`). This
+  fixes the hub, trail, worlds and the other menus alike. Landscape is unchanged.
+- `test_worlds.py` §8: with a simulated status bar, the picker's and trail's top buttons sit below it and are the
+  element under a tap. The check fails without the fix.
+
 ## 2026-12-01 — W3: W done (help, docs)
 
 - **Help** (Ajuda, both courses): the Atirador's units live in worlds, one kind of grammar each, A1 → B1 inside.

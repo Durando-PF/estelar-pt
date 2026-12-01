@@ -163,6 +163,25 @@ def main():
             c.ok(page.is_visible("#s-worlds"), f"{tag}: ◂ should go back to the picker")
             c.ok(not errors, f"{tag}: page errors: {errors}")
 
+    # 8. home-screen app upright: iOS's status bar covers the top (--sat, from env(safe-area-inset-top)); taps there
+    #    go to iOS, so every menu screen's top buttons sit below it (owner: "the top buttons dont click", 2026-12-01)
+    SAFE_TOP = """(id) => { const box = document.getElementById('box'), r = box.getBoundingClientRect(), s = r.height / box.offsetHeight;
+        const bar = parseFloat(box.style.getPropertyValue('--sat')) * s + r.top;
+        const tops = [...document.querySelectorAll('#' + id + ' .thead .btn')].filter(b => b.offsetParent)
+            .map(b => b.getBoundingClientRect().top);
+        return {bar, tops, ok: tops.length > 0 && tops.every(t => t >= bar)}; }"""
+    with game_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as (page, errors):
+        page.evaluate("document.getElementById('box').style.setProperty('--sat','90px')")
+        for scr, go in (("s-worlds", "[data-place=atirador]"), ("s-trail", "#wlist .wcard.cur")):
+            page.tap(go)
+            page.evaluate("document.getElementById('box').style.setProperty('--sat','90px')")
+            r = page.evaluate(SAFE_TOP, scr)
+            c.ok(r["ok"], f"{scr}: the top buttons should sit below the status bar: {r}")
+            c.ok(page.evaluate(f"(() => {{ const b = document.querySelector('#{scr} .thead .btn'), r = b.getBoundingClientRect();"
+                               " return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b; })()"),
+                 f"{scr}: the top-left button should be the thing under a tap")
+        c.ok(not errors, f"safe area: page errors: {errors}")
+
     return c.done()
 
 

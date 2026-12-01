@@ -390,7 +390,7 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 #mobhint{margin-top:10px;color:var(--yl);font-size:15px}
 #bkline{margin:0 0 10px}#bkline.bkdue{color:var(--yl)}
 /* ---- portrait phone: menus re-flow into a narrow column ---- */
-.portrait .screen{padding:22px 22px 30px}
+.portrait .screen{padding:calc(var(--sat,0px) + 22px) 22px calc(var(--sab,0px) + 30px)} /* clear the iPhone status bar / home bar (home-screen app): taps up there go to iOS */
 .portrait .screen h1{font-size:40px}
 .portrait .menuwrap{flex-direction:column;gap:18px}
 .portrait .col{width:100%}
