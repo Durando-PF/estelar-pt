@@ -247,7 +247,7 @@ def main():
         c.ok(r["boxOnly"] == "u1-aprender", f"a box-mastered form without memory is not known (N2): {r}")
         c.ok(r["justGraduated"] == "u1-aprender", f"a form that only just graduated (1 day) is not known yet (N1): {r}")
         c.ok(r["both"] == "u3-aprender", f"known units 1 and 2 should both be skipped: {r}")
-        page.evaluate(f"{E}.showScreen('hub')"); page.click("[data-place=atirador]")
+        page.evaluate(f"{E}.showScreen('hub')"); page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
         c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u3-aprender", "the glowing step does not skip known units")
         c.ok(not errors, f"JS errors: {errors}")
 

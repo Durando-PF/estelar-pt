@@ -89,9 +89,9 @@ function showScreen(id){
   setPlaying(!id&&G.state==='play');
   if(!id)return;
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
-  if(id==='hub'){renderHub();backupNudge()}if(id==='trail'){renderTrail();backupNudge()}if(id==='review')renderReview();
+  if(id==='hub'){renderHub();backupNudge()}if(id==='trail'){renderTrail();backupNudge()}if(id==='worlds')renderWorlds();if(id==='review')renderReview();
   if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
-  if(!IS_TOUCH){const f=(id==='trail'&&shipAt&&shipAt.startsWith('side:')&&el.querySelector(`[data-side="${shipAt.slice(5)}"]`))||el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go,#hubplay')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
+  if(!IS_TOUCH){const f=(id==='trail'&&shipAt&&shipAt.startsWith('side:')&&el.querySelector(`[data-side="${shipAt.slice(5)}"]`))||el.querySelector('.node.cur,#wlist .wcard.cur')||el.querySelector('#wlist .wcard:not(.soon)')||el.querySelector('#sc-go,#im-go,#hubplay')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
   updRotate();
 }
 // Voltar: a button's data-back names its target; empty = the screen you came from.
@@ -151,7 +151,40 @@ function renderHub(){
   $('#hubplay').onclick=()=>playRecommended();
   $$('#s-hub [data-place]').forEach(b=>b.onclick=()=>{const p=PLACES.find(x=>x.id===b.dataset.place);if(!p)return;sfx('ui');
     if(!HUB.playable(p)||!gameUnits(p.game).length){toast(p.soonText||p.name+': em breve.');return}
-    mapUnit=null;mapSide=null;openMap(p.game)});
+    mapUnit=null;mapSide=null;if(p.game===SIDE_GAME&&WORLDS.length)showScreen('worlds');else openMap(p.game)});
+}
+/* ---------- world picker (W2): the Atirador's grammar worlds (trail.js WORLDS) ---------- */
+/* Hub → Atirador opens this screen: one card per world (its units' planets, name, examples, level range, stars of its
+   grammar units and their Carga stations, progress), the world of the recommended step marked with the ship and
+   "Continuar". A card opens that world's unit screen (openWorld); a future world ("em breve") starts nothing.
+   ◂ / Esc / B → hub; the trail's ◂ comes back here. Drawn once per visit; the pulse is CSS (off in Leves). */
+function worldStats(w){const SS=w.units.flatMap(u=>u.steps.concat(...u.sides.map(s=>s.steps)));
+  return {got:SS.reduce((a,st)=>a+starsOf(st),0),all:SS.length*3,played:SS.filter(stepDone).length,n:SS.length,cargas:w.units.reduce((a,u)=>a+u.sides.length,0)}}
+// a world's picture: its units' planets round the first one (art we have); a future world: a dim vector planet
+function worldPic(w){
+  if(!w.units.length)return `<span class="w-art"><span class="w-main"><span class="u-art noimg"><svg viewBox="0 0 160 120" aria-hidden="true">${planetVector({game:'shooter',look:{color:'#4a4880',shade:'#2e2c5e',light:'#7a78b0'}},80,60)}</svg></span></span></span>`;
+  const us=w.units.slice(0,8),n=us.length-1;
+  return `<span class="w-art">`+us.map((u,i)=>{if(!i)return `<span class="w-main">${planetPic(u)}</span>`;
+    const a=-Math.PI/2+(i-1)/Math.max(1,n)*Math.PI*2;
+    return `<span class="w-moon" style="left:${(50+Math.cos(a)*42).toFixed(1)}%;top:${(50+Math.sin(a)*40).toFixed(1)}%">${planetPic(u)}</span>`}).join('')+`</span>`;
+}
+const plural=(n,one,many)=>n+' '+(n===1?one:many);
+function renderWorlds(){
+  const pl=placeOf(SIDE_GAME),rec=recommend(),ru=rec.step&&(rec.step.unit.host||rec.step.unit),cw=ru&&worldOf(ru);
+  $('#wname').textContent=pl?`${pl.icon||''} ${pl.name.toUpperCase()}`:'ATIRADOR';
+  document.body.classList.toggle('lowfx',ST.quality==='low');
+  $('#wlist').innerHTML=WORLDS.map(w=>{
+    const soon=w.soon||!w.units.length,head=`${worldPic(w)}<b class="w-name">${esc(w.name.toUpperCase())}</b><span class="w-line">${esc(w.line)}</span>`;
+    if(soon)return `<button class="wcard soon" data-world="${w.id}" aria-label="${esc(w.name+', em breve')}">${head}<span class="w-meta"><span class="w-lv">${esc(w.cefr)}</span><span>em breve</span></span></button>`;
+    const s=worldStats(w),done=s.played===s.n,cur=w===cw;
+    return `<button class="wcard${cur?' cur':''}${done?' done':''}" data-world="${w.id}" aria-label="${esc(w.name+', '+s.got+' de '+s.all+' estrelas'+(cur?', você está aqui':''))}">${head}`+
+      (cur?'<img class="w-ship" src="art/map/ship.webp" alt="" onerror="this.style.display=\'none\'">':'')+
+      `<span class="w-meta"><span class="w-lv">${esc(w.cefr)}</span><span class="st">★ ${s.got} / ${s.all}</span>${done?'<em class="ok">✓</em>':''}<span class="w-n">${plural(w.units.length,'unidade','unidades')}</span><span class="w-n">${plural(s.cargas,'carga','cargas')}</span>`+
+      `<span class="meter"><i style="width:${Math.round(s.played/Math.max(1,s.n)*100)}%"></i></span>`+
+      (cur&&rec.step?`<span class="w-here">▸ Continuar: ${esc(rec.step.unit.title+' · '+rec.step.name)}</span>`:'')+`</span></button>`;
+  }).join('');
+  $$('#wlist [data-world]').forEach(b=>b.onclick=()=>{const w=WORLDS.find(x=>x.id===b.dataset.world);if(!w)return;sfx('ui');
+    if(w.soon||!w.units.length){toast(w.name+': em breve.');return}openWorld(w.id)});
 }
 /* ---------- trail screen (H2: one unit at a time) ---------- */
 /* Each game's trail shows one unit: a card (planet, title, level, stars, progress bar, ‹ ›) and the unit's steps going
@@ -229,6 +262,7 @@ function renderTrail(dir){
   const host=US.find(u=>u.id===mapUnit),WU=trailUnits(host),ui=WU.indexOf(host),wd=mapGame===SIDE_GAME?worldOf(host):null;
   // W: the Atirador trail shows one world; the header names it (its game's icon), the arrows and the count stay in it
   const hn=wd?wd.name:pl?pl.name:'';
+  {const hb=$('#homebtn'),toW=mapGame===SIDE_GAME&&WORLDS.length>0;hb.dataset.back=toW?'worlds':'hub';hb.setAttribute('aria-label',toW?'Mundos':'Início')}
   $('#mapname').innerHTML=hn?`${esc(pl&&pl.icon||'')} ${esc(hn.toUpperCase())}`:'ESTELAR<span>//</span>PT';$('#mapname').title=pl?pl.rule||'':'';$('#mapname').classList.toggle('long',hn.length>12);
   if(mapSide&&(mapGame!==SIDE_GAME||!host.sides.some(x=>x.id===mapSide)))mapSide=null;
   const side=mapSide?host.sides.find(x=>x.id===mapSide):null,u=side||host,L=unitLayout(u);
@@ -565,6 +599,6 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,record,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,genObj,OBJC,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,renderWorlds,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},UP,placeTiles,get SAFE(){return SAFE},get W(){return W},get H(){return H},
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

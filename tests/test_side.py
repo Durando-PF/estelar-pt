@@ -81,7 +81,7 @@ def main():
         page.keyboard.press("Escape")
         c.ok(page.evaluate(f"{E}.mapSide") is None and page.is_visible("#s-trail"), "Esc inside a station should go back to its unit, not the hub")
         page.keyboard.press("Escape")
-        c.ok(page.is_visible("#s-hub"), "Esc on the unit should still go to the hub")
+        c.ok(page.is_visible("#s-worlds"), "Esc on the unit should go to the world picker (W2)")
         page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u2')"); page.click("#path [data-side]")
         page.click("#uback")
         c.ok(page.evaluate(f"{E}.mapSide") is None, "the ◂ button should go back")
@@ -152,7 +152,7 @@ def main():
         page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['c2-aprender-1'], 10, 10); E.completeStep(E.STEP['c2-aprender-2'], 10, 10); E.showScreen('hub'); }})()")
         c.ok("★ 6 /" in page.inner_text("[data-place=atirador]"), f"the Atirador should count Carga stars: {page.inner_text('[data-place=atirador]')}")
         c.ok("Carga" in page.inner_text("#hubinfo") and "Carga 2" in page.inner_text("#hubinfo"), f"Jogar should name the Carga step: {page.inner_text('#hubinfo')}")
-        page.click("[data-place=atirador]")
+        page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u2" and page.locator("#path [data-side=c2].cur").count() == 1,
              "a Carga player's Atirador should open beside their station, glowing")
         c.ok(wait_until(page, "document.activeElement && document.activeElement.dataset.side === 'c2'"), "the station should be focused")
@@ -171,7 +171,7 @@ def main():
         page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['en-c1-learn-1'], 10, 10); E.showScreen('hub'); }})()")
         c.ok(page.locator("[data-place=carga]").count() == 0 and "★ 3 /" in page.inner_text("[data-place=atirador]"),
              f"en: no Cargo place and the Shooter counts Cargo stars: {page.inner_text('#s-hub')[:200]}")
-        page.click("[data-place=atirador]"); page.evaluate(f"{E}.showUnit('en-u1')")
+        page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur"); page.evaluate(f"{E}.showUnit('en-u1')")
         p = page.evaluate(PLACE)
         c.ok(p and p["side"] == "en-c1" and "★ 3 / 21" in p["text"], f"en: the Cargo 1 station should show its stars: {p}")
         c.ok(not errors, f"en: JS errors: {errors}")

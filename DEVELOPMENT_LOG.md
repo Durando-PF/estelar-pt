@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-01 — W2: the world picker
+
+- **New screen `#s-worlds`** (screens.js `renderWorlds`, plan option A): the hub's Atirador opens it. One card per
+  world: its units' planets circling the first one (`worldPic`, art we already have; a future world: a dim vector
+  planet), name, example words, level range, stars of its grammar units and their Carga stations (`worldStats`),
+  units / cargas, progress bar, ✓ when every step is played. The world of the recommended step has the ship, a cyan
+  glow, a gentle pulse (off in Leves and reduced motion) and "▸ Continuar: Unidade 2 · Praticar"; focus starts there.
+  "Em breve" worlds are dimmed and only say so. Side by side in landscape / desktop, stacked upright (fits an iPhone SE).
+- A card opens its world's unit screen on the recommended unit, else the last one played there, else the first
+  (`openWorld`). The trail's ◂ (and Esc / B) now go to the picker (`#homebtn` data-back `worlds`, label Mundos); the
+  picker's ◂ goes to the hub. Inside a Carga station ◂ still goes back to its unit first. Runs still return to their
+  unit screen; the hub's Jogar is unchanged.
+- Keyboard ↑ ↓ ← → / Enter, D-pad / A / B, touch: through the existing `menuNav` (`s-worlds` added to input.js).
+- English: the picker's texts translated (`content/en.js`), header SHOOTER.
+- Tests: `test_worlds.py` grows the picker (pt and en, keyboard, controller, iPhone 15 / SE upright and sideways, Leves,
+  a run returns to its unit). Changed for the extra step: `test_hub.py`, `test_trail.py`, `test_side.py`, `test_mobile.py`,
+  `test_dev.py`, `test_objects.py`, `test_reward.py`, `test_trail_more.py` (Atirador → the current world's card);
+  `test_directions.py` tours the picker in English.
+- No save-format change.
+- Owner to check on the iPhone: tap Atirador → the picker (Palavras pequenas glowing with your ship, Verbos and De quem
+  é? dimmed); tap Verbos → "em breve"; tap Palavras pequenas → your unit; ◂ → the picker; ◂ → the hub. Upright and sideways.
+
 ## 2026-12-01 — W1: grammar worlds inside the Atirador trail
 
 Plan `docs/plans/W_GRAMMAR_WORLDS_PLAN.md`, approved by the owner 2026-12-01 with every recommended answer (the picker

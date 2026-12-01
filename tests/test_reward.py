@@ -22,7 +22,7 @@ OVERLAP = """(sel) => { const steps = [...document.querySelectorAll('#path [data
 
 with game_page() as (page, errors):
     # P1: shapes differ, planet on the road, nothing covers a step
-    page.click("[data-place=atirador]")
+    page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
     xs, seen = [], []
     for i in range(4):
         uid = page.evaluate(f"{E}.mapUnit")
@@ -101,7 +101,7 @@ with game_page() as (page, errors):
 with game_page() as (page, errors):
     # dev mode: ⚡ Passo feito shows the reward, ⚡ Unidade feita shows Unidade completa
     page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
-    page.click("[data-place=atirador]"); page.click("#path [data-step=u1-aprender]"); page.click("#sc-devstep")
+    page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur"); page.click("#path [data-step=u1-aprender]"); page.click("#sc-devstep")
     c.ok(page.is_visible("#s-summary") and page.inner_text("#sumbody .sumfirst") == "Sua primeira estrela!", "dev Passo feito should show the reward")
     page.click("#totrail"); page.click("#path [data-step=u1-praticar]"); page.click("#sc-devunit")
     c.ok(page.is_visible("#s-unitdone"), "dev Unidade feita should show Unidade completa")

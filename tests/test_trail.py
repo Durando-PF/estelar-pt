@@ -44,7 +44,7 @@ def main():
         E = "window.__estelar"
         c.ok(page.is_visible("#s-hub") and not page.is_visible("#s-trail"), "the hub is not the home screen")
         c.ok(page.locator("[data-place=carga]").count() == 0, "CS2: the hub should have no Carga place")
-        page.click("[data-place=atirador]")
+        page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
         c.ok(not page.locator("#s-trail #playbtn").count(), "the trail should have no Jogar (H2 slice 2: the glowing step is next; Jogar is on the hub)")
         # the map focuses its suggested step a moment after it opens (setTimeout in showScreen): wait for it, don't race it
         try:
@@ -65,8 +65,8 @@ def main():
         c.ok("Cadete" in page.inner_text("#rankname"), "rank not shown")
         tops = page.evaluate("[...document.querySelectorAll('.thead > *')].map(e => e.getBoundingClientRect().bottom)")
         c.ok(max(tops) < 110, f"trail header wraps onto a second row on desktop: {tops}")
-        page.click("#homebtn")
-        page.click("[data-place=atirador]")
+        page.click("#homebtn"); page.click("#s-worlds [data-back]")
+        page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u1", "a new player's Atirador trail should open on Unidade 1")
         walked = page.evaluate(WALK, "#path [data-step]")
         c.ok(sorted(walked) == sorted(page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').map(s => s.id)")),
@@ -293,7 +293,7 @@ def main():
         page.evaluate(SPEEDUP)
         page.evaluate(f"{E}.startRun('step', 'u8-praticar')"); page.evaluate(f"{E}.quitRun()")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u8", "after a run the trail should show that run's unit")
-        page.evaluate(f"{E}.showScreen('hub')"); page.click("[data-place=atirador]")
+        page.evaluate(f"{E}.showScreen('hub')"); page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
         c.ok(page.evaluate(f"{E}.mapUnit") == page.evaluate(f"(u => (u.host || u).id)({E}.recommend().step.unit)"),
              "the hub should open the Atirador on its recommended unit")
         # Leves: no slide between units

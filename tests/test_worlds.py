@@ -1,11 +1,14 @@
 """Grammar worlds (W, docs/plans/W_GRAMMAR_WORLDS_PLAN.md). W1: every grammar unit is in one world (pt: Palavras pequenas
 u1–u8, Verbos and De quem é? "em breve"; en: Little words / Whose is it? / Verbs), side stations belong to their host's
 world; the unit screen stays in its world (header, group line, ‹ › / ← → stop at the world's ends, count per world), the
-last unit of a world offers the next world, Jogar goes on across worlds; step ids and saves unchanged."""
+last unit of a world offers the next world, Jogar goes on across worlds; step ids and saves unchanged. W2: the hub's
+Atirador opens the world picker (cards in data order, level range, stars, the current world marked, focused and pulsing
+except in Leves / reduced motion, "em breve" starts nothing), a card opens its world; ◂ / Esc / B: trail → picker → hub
+(a station first); a run returns to its unit screen; keyboard, controller, touch; iPhone upright / sideways fit; en."""
 import json
 import sys
 
-from helpers import Checker, game_page, wait_until
+from helpers import FAKE_PAD, Checker, game_page, pad_tap, wait_until
 
 E = "window.__estelar"
 WORLDS = f"{E}.WORLDS.map(w => [w.id, w.name, w.soon, w.cefr, w.units.map(u => u.id)])"
@@ -68,6 +71,97 @@ def main():
         c.ok(page.evaluate("localStorage.getItem('estelar_pt_v1')") == before, "visiting worlds should not change the save")
         c.ok(json.loads(before)["trail"]["steps"].get("u2-praticar", {}).get("stars") == 2, "the step's stars should be kept")
         c.ok(not errors, f"page errors: {errors}")
+
+    # 4. W2: the picker from the hub (pt): cards in data order, level ranges, stars, the current world marked and
+    #    focused, "em breve" starts nothing, a card opens its world, ◂ / Esc: trail → picker → hub
+    CARDS = """[...document.querySelectorAll('#wlist [data-world]')].map(b => ({id: b.dataset.world, cur: b.classList.contains('cur'),
+        soon: b.classList.contains('soon'), text: b.innerText}))"""
+    with game_page() as (page, errors):
+        page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['u2-praticar'], 9, 10); E.completeStep(E.STEP['c2-aprender-1'], 10, 10); }})()")
+        page.click("[data-place=atirador]")
+        c.ok(page.is_visible("#s-worlds") and "ATIRADOR" in page.inner_text("#wname"), "the hub's Atirador should open the picker")
+        cards = page.evaluate(CARDS)
+        c.ok([x["id"] for x in cards] == ["w-pequenas", "w-verbos", "w-dequem"], f"cards in data order: {cards}")
+        w1 = cards[0]["text"]
+        total = page.evaluate(f"(() => {{ const w = {E}.WORLDS[0]; return w.units.flatMap(u => u.steps.concat(...u.sides.map(s => s.steps))).length * 3; }})()")
+        c.ok("A1–A2" in w1 and f"★ 5 / {total}" in w1 and "8 unidades" in w1 and "6 cargas" in w1, f"Palavras pequenas card: {w1}")
+        c.ok(cards[0]["cur"] and "Continuar: Unidade 2" in w1, f"the current world should be marked with Continuar: {w1}")
+        c.ok(cards[1]["soon"] and "em breve" in cards[1]["text"] and "A1–B1" in cards[1]["text"] and "★" not in cards[1]["text"], f"Verbos: {cards[1]}")
+        c.ok(wait_until(page, "document.activeElement && document.activeElement.dataset.world === 'w-pequenas'"), "focus should start on the current world")
+        # keyboard walks the cards; Enter on "em breve" says so and starts nothing
+        page.keyboard.press("ArrowRight")
+        c.ok(page.evaluate("document.activeElement.dataset.world") == "w-verbos", "→ should move to the next world")
+        page.keyboard.press("Enter")
+        c.ok(wait_until(page, "document.getElementById('toasts').innerText.includes('em breve')") and page.is_visible("#s-worlds")
+             and page.evaluate(f"!{E}.sess"), "an 'em breve' world should say so and start nothing")
+        page.keyboard.press("ArrowLeft"); page.keyboard.press("Enter")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapUnit") == "u2", f"Enter should open the world on its recommended unit: {page.evaluate(f'{E}.mapUnit')}")
+        c.ok(page.get_attribute("#homebtn", "data-back") == "worlds" and page.get_attribute("#homebtn", "aria-label") == "Mundos", "the trail's ◂ should name the worlds")
+        page.evaluate(f"{E}.openSide('c2')"); page.keyboard.press("Escape")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapSide") is None, "Esc inside a station: back to its unit first")
+        page.keyboard.press("Escape")
+        c.ok(page.is_visible("#s-worlds"), "Esc on the trail should go back to the picker")
+        page.keyboard.press("Escape")
+        c.ok(page.is_visible("#s-hub"), "Esc on the picker should go back to the hub")
+        # a run returns to its unit screen, not the picker
+        page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
+        page.click("#path [data-step]"); page.click("#sc-go")
+        wait_until(page, f"!!{E}.sess"); page.evaluate(f"{E}.quitRun()")
+        c.ok(page.is_visible("#s-trail"), "quitting a run should return to its unit screen")
+        # Gráficos: Leves / reduced motion: no pulse
+        anim = "getComputedStyle(document.querySelector('#wlist .wcard.cur .w-main')).animationName"
+        page.evaluate(f"{E}.showScreen('worlds')")
+        c.ok(page.evaluate(anim) != "none", "the current world should pulse gently")
+        page.evaluate(f"{E}.ST.quality = 'low'"); page.evaluate(f"{E}.showScreen('worlds')")
+        c.ok(page.evaluate(anim) == "none", "Leves: no pulse")
+        page.evaluate(f"{E}.ST.quality = 'high'"); page.emulate_media(reduced_motion="reduce"); page.evaluate(f"{E}.showScreen('worlds')")
+        c.ok(page.evaluate(anim) == "none", "reduced motion: no pulse")
+        c.ok(not errors, f"page errors: {errors}")
+
+    # 5. en: the picker in English, three open worlds, tapping the second opens it
+    with game_page(storage={"estelar_dir": "en"}) as (page, errors):
+        page.click("[data-place=atirador]")
+        cards = page.evaluate(CARDS)
+        c.ok([x["id"] for x in cards] == ["en-w-little", "en-w-whose", "en-w-verbs"] and not any(x["soon"] for x in cards), f"en cards: {cards}")
+        c.ok("Choose a world" in page.inner_text("#s-worlds") and "1 unit" in cards[1]["text"] and "4 units" in cards[0]["text"]
+             and "Continue: Unit 1" in cards[0]["text"], f"en picker text: {cards}")
+        page.click("[data-world=en-w-whose]")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapUnit") == "en-u5" and "WHOSE IS IT?" in page.inner_text("#mapname"),
+             "an en world card should open its unit screen")
+        c.ok(not errors, f"page errors: {errors}")
+
+    # 6. controller: D-pad walks the cards, A opens, B goes back
+    with game_page() as (page, errors):
+        page.evaluate(FAKE_PAD)
+        page.evaluate(f"{E}.showScreen('worlds')")
+        wait_until(page, "document.activeElement && document.activeElement.dataset.world === 'w-pequenas'")
+        pad_tap(page, 15)   # D-pad →
+        c.ok(page.evaluate("document.activeElement.dataset.world") == "w-verbos", "D-pad → should move to the next world")
+        pad_tap(page, 14); pad_tap(page, 0)
+        c.ok(page.is_visible("#s-trail"), "A on a world should open it")
+        pad_tap(page, 1)
+        c.ok(page.is_visible("#s-worlds"), "B on the trail should go back to the picker")
+        pad_tap(page, 1)
+        c.ok(page.is_visible("#s-hub"), "B on the picker should go back to the hub")
+        c.ok(not errors, f"page errors: {errors}")
+
+    # 7. phones: upright and sideways, the cards fit the screen width and don't overlap; a tap opens the world
+    FIT = """(() => { const s = document.getElementById('s-worlds'), b = s.getBoundingClientRect();
+      const r = [...document.querySelectorAll('#wlist .wcard')].map(e => e.getBoundingClientRect());
+      const over = r.some((a, i) => r.some((q, j) => j > i && !(q.right <= a.left || q.left >= a.right || q.bottom <= a.top || q.top >= a.bottom)));
+      return {inside: r.every(q => q.left >= b.left - 1 && q.right <= b.right + 1), over, side: s.scrollWidth <= s.clientWidth + 1,
+              first: r[0].top >= b.top - 1 && r[0].bottom <= b.bottom + 1}; })()"""
+    for tag, vp in (("iPhone 15 upright", {"width": 390, "height": 844}), ("iPhone SE upright", {"width": 375, "height": 667}),
+                    ("iPhone 15 sideways", {"width": 844, "height": 390})):
+        with game_page(viewport=vp, is_mobile=True, has_touch=True) as (page, errors):
+            page.tap("[data-place=atirador]")
+            f = page.evaluate(FIT)
+            c.ok(f["inside"] and not f["over"] and f["side"] and f["first"], f"{tag}: the cards should fit: {f}")
+            page.tap("#wlist .wcard.cur")
+            c.ok(page.is_visible("#s-trail"), f"{tag}: tapping a world should open it")
+            page.tap("#homebtn")
+            c.ok(page.is_visible("#s-worlds"), f"{tag}: ◂ should go back to the picker")
+            c.ok(not errors, f"{tag}: page errors: {errors}")
 
     return c.done()
 

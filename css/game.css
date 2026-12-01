@@ -198,6 +198,36 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .portrait #utitle{font-size:14px}
 .portrait #uname{font-size:20px}
 .portrait #mapname.long{font-size:19px}
+/* W2: the world picker (cards side by side; upright: stacked) */
+.wsub{margin:0 4px 16px;color:var(--dim);font-size:18px}
+#wlist{display:flex;gap:18px;align-items:stretch}
+.wcard{flex:1 1 0;min-width:0;position:relative;display:grid;grid-template-columns:1fr;grid-template-areas:"pic" "name" "line" "meta";justify-items:center;align-content:start;text-align:center;gap:6px;padding:18px 16px;border-radius:20px;border:2px solid #6b4fd8;background:linear-gradient(180deg,rgba(70,36,150,.5),rgba(20,16,70,.85));color:var(--ink);font:inherit;cursor:pointer}
+.wcard:hover,.wcard:focus-visible{outline:3px solid var(--yl);outline-offset:3px}
+.wcard.cur{border-color:var(--cy);box-shadow:0 0 26px rgba(63,240,255,.35)}
+.wcard.soon{opacity:.55;border-style:dashed;border-color:#3b3890;background:rgba(20,18,56,.7)}
+.w-art{grid-area:pic;position:relative;display:block;width:230px;height:176px}
+.w-main{position:absolute;left:50%;top:50%;width:60%;height:60%;transform:translate(-50%,-50%)}
+.w-moon{position:absolute;width:21%;height:21%;transform:translate(-50%,-50%)}
+.w-name{grid-area:name;font:800 22px Orbitron,sans-serif;letter-spacing:.04em}
+.w-line{grid-area:line;color:#c8c8ee;font-style:italic;font-size:17px;line-height:1.3}
+.w-meta{grid-area:meta;display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;align-items:center;width:100%;margin-top:4px;font-size:16px}
+.w-meta .meter{width:100%}
+.w-lv{font:700 13px Orbitron,sans-serif;letter-spacing:.08em;padding:3px 8px;border-radius:8px;background:#2a2470;border:1px solid #6b6bd0}
+.w-meta .st{color:var(--yl);font-weight:700}
+.w-here{width:100%;color:var(--cy);font-weight:700}
+.w-ship{position:absolute;right:14px;top:14px;width:46px;transform:rotate(18deg);filter:drop-shadow(0 0 6px rgba(63,240,255,.8));pointer-events:none}
+.wcard.cur .w-main{animation:wpulse 3s ease-in-out infinite}
+@keyframes wpulse{50%{scale:1.05}}
+.lowfx .wcard.cur .w-main{animation:none}
+@media (prefers-reduced-motion:reduce){.wcard.cur .w-main{animation:none}}
+.portrait #wlist{flex-direction:column;gap:12px}
+.portrait .wsub{font-size:19px;margin-bottom:12px}
+.portrait .wcard{flex:none;grid-template-columns:150px 1fr;grid-template-areas:"pic name" "pic line" "pic meta";justify-items:start;text-align:left;column-gap:12px;row-gap:2px;padding:10px 12px}
+.portrait .w-art{width:150px;height:132px;align-self:center}
+.portrait .w-name{font-size:24px;padding-right:46px}
+.portrait .w-line{font-size:19px}
+.portrait .w-meta{justify-content:flex-start;font-size:19px;gap:4px 12px}
+.portrait .w-ship{width:42px;right:10px;top:8px}
 .portrait .uarrow{min-width:44px;min-height:76px;padding:2px 6px}
 /* progress (H2 slice 2): a side panel in landscape; one slim line above the unit card in portrait */
 #tprog{order:3;flex:none;width:250px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(20,16,70,.6)}

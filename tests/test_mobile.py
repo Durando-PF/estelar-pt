@@ -52,7 +52,7 @@ def main():
         c.ok(hub["n"] >= 2 and hub["inside"] and hub["side"], f"{name} portrait: the hub does not fit the screen {hub}")
         c.ok(hub["playFirst"], f"{name} portrait: Jogar should come before the places in the list")
         # the Atirador trail fits the narrow screen; inside Carga 1's station (a new player's next step is there)
-        page.tap("[data-place=atirador]")
+        page.tap("[data-place=atirador]"); page.tap("#wlist .wcard.cur")
         page.tap("#path [data-side=u0] .sdot")
         c.ok(page.is_visible("#s-trail") and page.evaluate("window.__estelar.mapSide") == "u0", f"{name} portrait: tapping Carga 1's station did not open it")
         # H2: one unit at a time; the steps scroll up and down inside their own frame: the frame and the unit
@@ -73,7 +73,7 @@ def main():
         c.ok(page.is_visible("#s-step"), f"{name}: tapping a step did not open its card")
         page.tap("#s-step [data-back]")
         c.ok(page.is_visible("#s-trail"), f"{name}: Voltar on the step card did not return to the trail")
-        page.tap("#homebtn"); page.tap("#homebtn"); page.tap("#s-hub [data-go=dash]"); page.tap("#freebtn")
+        page.tap("#homebtn"); page.tap("#homebtn"); page.tap("#s-worlds [data-back]"); page.tap("#s-hub [data-go=dash]"); page.tap("#freebtn")
         c.ok(page.is_visible("#mobhint"), f"{name}: no full-screen hint on the menu")
         page.tap("[data-go=campaign]")
         # UP: the Atirador plays upright (no 'turn your phone'; Carga still asks: test_upright.py, test_side.py)

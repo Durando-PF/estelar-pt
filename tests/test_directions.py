@@ -256,7 +256,7 @@ def main():
 
 def tour(page):
     """Visit every screen (and a run of each game) in the current direction; return the untranslated texts seen."""
-    for g in ["dash", "settings", "help", "menu", "levels", "custom"]:
+    for g in ["dash", "settings", "help", "menu", "levels", "custom", "worlds"]:
         page.evaluate(f"(()=>{{const b=document.querySelector('[data-go=\"{g}\"]'); if(b) b.click(); else showScreen('{g}')}})()")
         page.wait_for_timeout(100)
         page.evaluate("showScreen('hub')")

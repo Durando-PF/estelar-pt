@@ -39,18 +39,22 @@ def main():
         page.wait_for_selector(".toast", timeout=2000)
         c.ok("em breve" in page.inner_text("#toasts").lower() and page.is_visible("#s-hub") and page.evaluate(f"{E}.G.state") != "play",
              "Estação should say it is coming soon and start nothing")
-        # Atirador: only grammar units; the header shows the game's icon and the world
+        # Atirador: the world picker (W2); a world opens its trail: only grammar units; the header shows the game's icon and the world
         page.click("[data-place=atirador]")
+        c.ok(page.is_visible("#s-worlds") and "ATIRADOR" in page.inner_text("#wname"), "Atirador should open the world picker")
+        page.click("#wlist .wcard.cur")
         c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"Atirador's map shows other games: {page.evaluate(MAP_GAMES)}")
         c.ok("🎯" in page.inner_text("#mapname") and "PALAVRAS PEQUENAS" in page.inner_text("#mapname"), f"the map header should show the game's icon and the world (W): {page.inner_text('#mapname')}")
         c.ok(page.evaluate(MAP_STEPS) == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').length"),
              "Atirador's map should show every grammar step")
-        # Início goes back; Escape on the map does too
+        # ◂ goes back: the trail → the picker → the hub; Escape does too
         page.click("#homebtn")
-        c.ok(page.is_visible("#s-hub"), "Início does not go back to the hub")
-        page.click("[data-place=atirador]")
-        page.keyboard.press("Escape")
-        c.ok(page.is_visible("#s-hub"), "Escape on the map should go back to the hub")
+        c.ok(page.is_visible("#s-worlds"), "the trail's ◂ should go back to the world picker")
+        page.click("#s-worlds [data-back]")
+        c.ok(page.is_visible("#s-hub"), "the picker's ◂ does not go back to the hub")
+        page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
+        page.keyboard.press("Escape"); page.keyboard.press("Escape")
+        c.ok(page.is_visible("#s-hub"), "Escape on the map, then on the picker, should go back to the hub")
         # Painel and Configurações open from the hub; Voltar comes back to the hub
         for go in ("dash", "settings"):
             page.click(f"#s-hub [data-go={go}]")
@@ -101,7 +105,7 @@ def main():
              "a game's recommendation left its game")
         c.ok(not errors, f"JS errors: {errors}")
     with game_page() as (page, errors):   # a brand-new player on Atirador's map: Unidade 1's first step glows (CS3)
-        page.click("[data-place=atirador]")
+        page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
         c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u1-aprender", "Atirador's trail should glow its first step")
         page.click("#path .node.cur"); page.click("#sc-go")
         c.ok(page.evaluate(f"{E}.sess.step.unit.game") == "shooter", "Atirador's next step started another game")
@@ -113,7 +117,7 @@ def main():
         for game, place, step in (("objects", "carga", "c2-ouvir"), ("shooter", "atirador", "u3-chefe")):
             p = page.evaluate(f"window.ESTELAR_CONTENT.hub.PLACES.find(p => p.id === '{place}')")
             page.click("#homebtn") if page.is_visible("#s-trail") else None
-            page.click("[data-place=atirador]")   # CS2: Carga steps are in the side stations
+            page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")   # CS2: Carga steps are in the side stations
             page.evaluate(f"(u => u.host ? window.__estelar.openSide(u.id) : window.__estelar.showUnit(u.id))(window.__estelar.STEP['{step}'].unit)")
             page.click(f"#path [data-step={step}]")
             g = page.inner_text("#sc-game")
@@ -122,6 +126,7 @@ def main():
             page.click("#homebtn")
             if page.is_visible("#s-trail"):
                 page.click("#homebtn")   # inside a station the first ◂ goes back to its unit
+            page.click("#s-worlds [data-back]")   # W2: the trail's ◂ goes to the world picker, its ◂ to the hub
         c.ok(not errors, f"JS errors: {errors}")
 
     # 4. A new place added to content/hub.js shows without code changes (a playable one opens its game's map; one
@@ -137,6 +142,8 @@ def main():
         page.wait_for_selector(".toast", timeout=2000)
         c.ok(page.is_visible("#s-hub") and page.evaluate(f"{E}.G.state") != "play", "a place without units should start nothing")
         page.click("[data-place=teste]")
+        c.ok(page.is_visible("#s-worlds"), "a new Atirador place should open the world picker")
+        page.click("#wlist .wcard.cur")
         c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "a new playable place should open its game's map")
         c.ok(not errors, f"JS errors: {errors}")
 
@@ -149,9 +156,12 @@ def main():
         c.ok(page.evaluate("document.activeElement.dataset.place") == "estacao", "ArrowRight should move to the next place")
         page.keyboard.press("ArrowLeft")
         page.keyboard.press("Enter")
-        c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "Enter on Atirador should open its map")
-        page.keyboard.press("Escape")
-        c.ok(page.is_visible("#s-hub"), "Escape should go back to the hub")
+        c.ok(page.is_visible("#s-worlds"), "Enter on Atirador should open the world picker")
+        c.ok(wait_until(page, "document.activeElement && document.activeElement.classList.contains('cur')"), "the picker should focus the current world")
+        page.keyboard.press("Enter")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "Enter on a world should open its map")
+        page.keyboard.press("Escape"); page.keyboard.press("Escape")
+        c.ok(page.is_visible("#s-hub"), "Escape (twice: map, picker) should go back to the hub")
         page.evaluate("""(() => { window.__pad = {b: new Array(17).fill(false)};
           navigator.getGamepads = () => [{connected: true, axes: [0, 0], buttons: window.__pad.b.map(p => ({pressed: p}))}]; })()""")
 
@@ -162,9 +172,14 @@ def main():
         tap(13)  # D-pad down → Atirador
         c.ok(page.evaluate("document.activeElement.dataset.place") == "atirador", "D-pad does not move to the places")
         tap(0)
-        c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "controller A on Atirador should open its map")
+        c.ok(page.is_visible("#s-worlds") and wait_until(page, "document.activeElement && document.activeElement.classList.contains('cur')"),
+             "controller A on Atirador should open the world picker, focused on the current world")
+        tap(0)
+        c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "controller A on a world should open its map")
         tap(1)
-        c.ok(page.is_visible("#s-hub"), "controller B on a map should go back to the hub")
+        c.ok(page.is_visible("#s-worlds"), "controller B on a map should go back to the world picker")
+        tap(1)
+        c.ok(page.is_visible("#s-hub"), "controller B on the picker should go back to the hub")
         page.wait_for_function("document.activeElement && document.activeElement.id === 'hubplay'")
         tap(0)
         c.ok(page.evaluate(f"{E}.G.state") == "play", "controller A on Jogar should start playing")
@@ -182,9 +197,9 @@ def main():
             page.tap("[data-place=estacao]")
             wait_until(page, "document.getElementById('toasts').innerText.toLowerCase().includes('em breve')", timeout=3000)
             c.ok(page.is_visible("#s-hub") and "em breve" in page.inner_text("#toasts").lower(), f"{tag}: tapping Estação should say 'em breve'")
-            page.tap("[data-place=atirador]")
-            c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"{tag}: tapping Atirador should open its map")
-            page.tap("#homebtn")
+            page.tap("[data-place=atirador]"); page.tap("#wlist .wcard.cur")
+            c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"{tag}: tapping Atirador, then its world, should open its map")
+            page.tap("#homebtn"); page.tap("#s-worlds [data-back]")
             page.tap("#hubplay")
             wait_until(page, "!!window.__estelar.sess", timeout=3000)
             c.ok(page.evaluate("!!window.__estelar.sess") and page.evaluate(f"{E}.G.state") in ("play", "paused"),

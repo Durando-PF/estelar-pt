@@ -9,7 +9,7 @@ c = Checker("dev")
 
 with game_page() as (page, errors):
     # 1. normal play: no dev buttons, no badge, the real save key
-    page.click("[data-place=atirador]")
+    page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
     page.click("#path [data-step=u1-aprender]")
     c.ok(page.is_visible("#sc-go") and not page.is_visible("#sc-dev") and not page.is_visible("#devbadge"),
          "without ?dev the step card must show no dev buttons and no badge")
@@ -24,7 +24,7 @@ with game_page() as (page, errors):
     c.ok(page.evaluate("EstelarSave.KEY") == "estelar_pt_v1_dev", "?dev should play a separate test save")
     c.ok(page.is_visible("#devbadge"), "?dev should show the DEV badge")
     c.ok(page.evaluate(f"Object.keys({E}.save.trail.steps).length") == 0, "the test save should start empty")
-    page.click("[data-place=atirador]")
+    page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
     page.click("#path [data-step=u1-aprender]")
     c.ok(page.is_visible("#sc-dev"), "?dev should show the dev buttons on the step card")
     page.click("#sc-devstep")
