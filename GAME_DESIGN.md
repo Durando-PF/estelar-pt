@@ -54,8 +54,16 @@ graphics quality), pause, end-of-round summary.
 
 **Touch (phones, tablets, landscape):** drag anywhere to steer, also on the black bars beside the stage (relative
 drag by default; Controle por toque → "Seguir o dedo" makes the ship fly to just above the finger),
-hold ATIRAR to shoot, tap the highlighted message to continue, Pular to skip after a miss,
-⏸ pause, 🔊 repeat, ⛶ full screen. In portrait, menus re-flow; play asks you to turn the phone.
+tap a word tile to shoot it (Atirador), hold ATIRAR to shoot, tap the highlighted message to continue, Pular to skip
+after a miss, ⏸ pause, 🔊 repeat, 🐢 slow, ⛶ full screen. In portrait, menus re-flow; play asks you to turn the phone.
+
+**Upright (planned, ROADMAP UP, owner 2026-12-01; plan `docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`):** the Atirador
+also plays with the phone upright, on a tall stage (560 wide, as tall as the screen, inside the iPhone's safe areas):
+a top strip (⏸, score, question count, 🔊 🐢), the question panel full width, the word tiles in a column in the middle
+(below the panel's real height, so feedback never covers them), the ship fixed at the bottom. Tap a word to shoot it;
+no steering and no ATIRAR upright; keyboard / controller move a highlight between the tiles and fire at it. Turning
+the phone mid-run pauses and re-places the tiles. Carga stays sideways ("Gire o celular" with Voltar). Nothing changes
+in what counts as a mistake; decision times stay comparable.
 
 **Controls:** arrows/WASD, Space shoot, R replay, E explain, Enter skip, Esc pause,
 F fullscreen. Xbox: stick/D-pad, A shoot, Y replay, B skip, X explain, Start pause; menus

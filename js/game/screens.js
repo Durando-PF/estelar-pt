@@ -3,8 +3,11 @@
 'use strict';
 /* ================= LAYOUT / SCREENS ================= */
 /* Fit the stage to the window. Landscape: the 1280x720 stage, letterboxed.
-   Portrait: menus get a narrow stage (PW wide, as tall as the screen); play needs landscape. */
-const PW=560;let STG={s:1,x:0,y:0},PORTRAIT=false;
+   Portrait: a narrow stage (PW wide, as tall as the screen, at least PH_MIN) for the menus and, since UP (2026-12-01),
+   for upright Atirador play too: W x H become PW x that height, the canvas follows, the HUD re-flows (css .portrait).
+   Carga still needs landscape (updRotate). SAFE: the iPhone's status bar / home bar in stage pixels (upright only). */
+const PW=560,PH_MIN=900;let STG={s:1,x:0,y:0},PORTRAIT=false,SAFE={t:0,b:0};
+const UP=()=>PORTRAIT; // upright play layout (tiles in a column, ship fixed, tap only)
 const STANDALONE=()=>!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||document.fullscreenElement);
 function viewSize(){ // the area the browser really shows: smallest of the layout and (unzoomed) visual viewport
   const d=document.documentElement,v=window.visualViewport;
@@ -12,23 +15,41 @@ function viewSize(){ // the area the browser really shows: smallest of the layou
   if(v&&Math.abs(v.scale-1)<0.01){w=Math.min(w,v.width);h=Math.min(h,v.height)}
   return [w,h];
 }
+const safeProbe=(()=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(e);return e})();
 function fit(){
-  const [vw,vh]=viewSize();
+  const [vw,vh]=viewSize(),was=PORTRAIT;
   PORTRAIT=vh>vw;
   document.body.classList.toggle('portrait',PORTRAIT);
   document.body.classList.toggle('touch',IS_TOUCH);
-  const bw=PORTRAIT?PW:W,bh=PORTRAIT?Math.round(PW*vh/vw):H;
+  const bw=PORTRAIT?PW:1280,bh=PORTRAIT?Math.max(PH_MIN,Math.round(PW*vh/vw)):720;
   const s=Math.min(vw/bw,vh/bh);
   STG={s,x:(vw-bw*s)/2,y:(vh-bh*s)/2};
   const box=$('#box');box.style.width=bw+'px';box.style.height=bh+'px';
   box.style.transform=`translate(${STG.x}px,${STG.y}px) scale(${s})`;
+  const cs=getComputedStyle(safeProbe),st=parseFloat(cs.paddingTop)||0,sb=parseFloat(cs.paddingBottom)||0;
+  SAFE=PORTRAIT?{t:Math.round(Math.max(0,st-STG.y)/s),b:Math.round(Math.max(0,sb-STG.y)/s)}:{t:0,b:0}; // the part of the inset the stage really covers
+  box.style.setProperty('--sat',SAFE.t+'px');box.style.setProperty('--sab',SAFE.b+'px');
+  const resized=W!==bw||H!==bh;W=bw;H=bh;
+  cv.style.width=W+'px';cv.style.height=H+'px';
   K=Math.min(Math.min(vw/W,vh/H)*(devicePixelRatio||1),HQ()?1.5:0.8);
-  if(cv.width!==Math.round(W*K)){cv.width=Math.round(W*K);cv.height=Math.round(H*K)}
+  if(cv.width!==Math.round(W*K)||cv.height!==Math.round(H*K)){cv.width=Math.round(W*K);cv.height=Math.round(H*K)}
+  if(resized)respreadStars();
   if(scrollX||scrollY)scrollTo(0,0);
+  if(resized&&(G.state==='play'||G.state==='paused'))relayoutRun(was!==PORTRAIT);
   updRotate();
 }
+/* The phone turned (or the screen changed size) during a run: an Atirador run pauses on a real turn (pause screen;
+   resumeGame keeps the pause out of the decision time); the current question's tiles and the ship are re-placed for
+   the new stage, and a shot in flight is dropped (it answers nothing). Carga upright: updRotate's Gire o celular. */
+function relayoutRun(turned){
+  G.bullets=G.bullets.filter(b=>!b.to);TP.id=null;TP.tx=null;G.sel=null;
+  placePlayer();placeTiles();
+  if(turned&&G.state==='play'&&!needLandscape())pauseGame();
+}
+// Only Carga (and any non-gap scene) needs the phone sideways; the Atirador's gap questions play upright (UP).
+const needLandscape=()=>!!(G.q&&G.q.type!=='comp');
 function updRotate(){
-  const need=PORTRAIT&&(G.state==='play'||G.state==='paused');
+  const need=PORTRAIT&&(G.state==='play'||G.state==='paused')&&needLandscape();
   $('#rotate').classList.toggle('hidden',!need);
   if(need&&G.state==='play')pauseGame();
 }
@@ -61,7 +82,7 @@ const CAN_FS=!!(document.documentElement.requestFullscreen);
 function toggleFS(){
   if(!CAN_FS){if(IS_IOS)toast('iPhone: tap Share → Add to Home Screen to play full screen.');return}
   try{if(document.fullscreenElement)document.exitFullscreen();
-  else document.documentElement.requestFullscreen().then(()=>{try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}}).catch(()=>toast('Fullscreen was blocked by the viewer — open the page in its own tab.'))}catch(e){}
+  else document.documentElement.requestFullscreen().catch(()=>toast('Fullscreen was blocked by the viewer — open the page in its own tab.'))}catch(e){}
 }
 function showScreen(id){
   $$('.screen').forEach(s=>s.classList.add('hidden'));
@@ -530,5 +551,5 @@ window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,genObj,OBJC,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
   PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
-  PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},
+  PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},UP,placeTiles,get SAFE(){return SAFE},get W(){return W},get H(){return H},
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

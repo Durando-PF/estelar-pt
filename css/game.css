@@ -414,3 +414,21 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 #path .sidest:hover .sdot,#path .sidest:focus-visible .sdot{outline:3px solid rgba(255,210,63,.8);outline-offset:4px;border-radius:12px}
 #path .sidest.cur .sdot img{filter:drop-shadow(0 0 12px rgba(63,240,255,.95))}
 .lowfx #path .sidest .sdot img{filter:none!important}
+/* ---- UP (2026-12-01): the Atirador upright. The stage is 560 wide x the screen's height; --sat / --sab = the iPhone's
+   status bar / home bar in stage px (fit). Top strip: ⏸ left, 🔊 🐢 right, score and question count between; the
+   question panel full width under it; the word tiles and the ship are drawn on the canvas (render.js placeTiles). ---- */
+.portrait #tbtns{top:calc(var(--sat,0px) + 8px);left:12px;right:12px;flex-direction:row;gap:12px}
+.portrait #tb-pause{margin-right:auto}
+.portrait #tb-fs{display:none!important}
+.portrait .tb{width:60px;height:60px;font-size:27px}
+.portrait #hl,.portrait #hr{top:calc(var(--sat,0px) + 6px);font-size:13px;line-height:1.3}
+.portrait #hl b,.portrait #hr b{font-size:20px}
+.portrait.touch #hl{left:86px}
+.portrait.touch #hr{right:158px}
+.portrait #panel{top:calc(var(--sat,0px) + 78px);left:12px;right:12px;width:auto;transform:none;padding:10px 16px 12px}
+.portrait #qtext{font-size:31px}
+.portrait #fire{display:none!important}
+.portrait #hint{top:auto;bottom:calc(var(--sab,0px) + 190px);transform:translateX(-50%);font-size:24px;white-space:nowrap}
+.portrait #keys{right:16px}
+.portrait.touch #toasts{right:16px;top:calc(var(--sat,0px) + 80px)}
+.portrait.touch #mlab{display:none} /* upright phone: the run label would crowd the strip (the step card named it) */

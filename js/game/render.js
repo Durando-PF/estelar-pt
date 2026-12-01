@@ -15,10 +15,41 @@ function tileAt(p){
 }
 function tapShoot(p){
   const o=tileAt(p);if(!o)return false;
-  if(G.cd>0||G.bullets.some(b=>b.to))return true; // one tapped shot at a time (a double tap is not two answers)
-  const P=G.player;G.cd=0.2/ST.gs;P.tilt=clamp((o.x-P.x)/300,-1,1);
-  G.bullets.push({x:P.x,y:P.y-30,v:1400*ST.gs,to:o,aim:o});sfx('laser');return true;
+  shootAt(o);return true;
 }
+function shootAt(o){
+  if(G.cd>0||G.bullets.some(b=>b.to))return; // one tapped shot at a time (a double tap is not two answers)
+  const P=G.player;G.cd=0.2/ST.gs;P.tilt=clamp((o.x-P.x)/300,-1,1);
+  // upright the shot flies further (ship at the bottom): it goes faster so it lands in the same ~0.2 s as sideways,
+  // and decision times (measured when it lands) stay comparable
+  const d=Math.hypot(o.x-P.x,o.y-P.y+30),v=UP()?Math.max(1400,d/0.21):1400;
+  G.bullets.push({x:P.x,y:P.y-30,v:v*ST.gs,to:o,aim:o});sfx('laser');
+}
+/* ---------- UP (2026-12-01): the Atirador upright ----------
+   The stage is PW wide x the screen's height (fit). A gap question's word tiles stand in one column, all the same
+   width, in the band between the question panel's real bottom and the ship (so feedback that grows the panel pushes
+   them down, never under it); the ship sits fixed at the bottom, above the home bar. Tap a word to shoot it; keyboard
+   / controller move a highlight (G.sel) between the tiles and fire at it. Hit areas stay BASER / o.rw. Sideways: each
+   tile goes back to the place its question gave it (o.lx / o.lty / o.lrw). */
+const UPT={h:72,gapMax:22,gapMin:10,wMin:300};
+function upShipY(){return H-SAFE.b-96}
+function placePlayer(){const P=G.player;if(!P)return;if(UP()){P.x=W/2;P.y=upShipY()}else{P.x=640;P.y=640}P.tilt=0}
+function upTiles(){return G.objs.filter(o=>o.kind==='pod'&&o.lx!=null)}
+function placeTiles(){
+  const q=G.q,ts=upTiles();if(!q||q.type!=='comp'||!ts.length)return;
+  if(!UP()){for(const o of ts){o.x=o.lx;o.ty=o.lty;o.rw=o.lrw}return}
+  const pn=$('#panel'),pb=pn&&pn.offsetHeight?pn.offsetTop+pn.offsetHeight:SAFE.t+300;
+  const top=pb+28,bot=upShipY()-70,n=ts.length,h=UPT.h;
+  const gap=clamp((bot-top-n*h)/Math.max(1,n-1),UPT.gapMin,UPT.gapMax),tot=n*h+(n-1)*gap;
+  const y0=Math.max(top,(top+bot-tot)/2);
+  const hw=Math.min(W/2-24,Math.max(UPT.wMin/2,...ts.map(o=>o.lrw))); // one width for all: the widest word
+  ts.slice().sort((a,b)=>a.ord-b.ord).forEach((o,i)=>{o.x=W/2;o.ty=y0+h/2+i*(h+gap);o.rw=hw});
+}
+function upSel(d){ // keyboard / controller upright: move the highlight between the tiles (top to bottom)
+  const ts=upTiles().filter(o=>!o.dead&&!o.done&&!o.dim).sort((a,b)=>a.ty-b.ty);if(!ts.length)return;
+  const i=ts.indexOf(G.sel);G.sel=i<0?ts[d>0?0:ts.length-1]:ts[clamp(i+d,0,ts.length-1)];sfx('ui');
+}
+function respreadStars(){for(const s of stars){s.x=rnd()*W;s.y=rnd()*H}}
 let saveT=0;
 function update(dt){
   const gs=ST.gs,q=G.q;
@@ -31,7 +62,9 @@ function update(dt){
   if(pad.has&&(pad.ax[0]||pad.ax[1])){mx=pad.ax[0];my=pad.ax[1]}
   const m=Math.hypot(mx,my);if(m>1){mx/=m;my/=m}
   const P=G.player,sp=470*gs;
-  if(TP.tx!=null){ // finger steering: fly toward the finger's target, with a top speed
+  if(UP()){P.x=W/2;P.y=upShipY();P.tilt*=Math.max(0,1-dt*4); // upright: the ship stays put (tap only)
+    if(q.type==='comp'){const h=$('#panel').offsetHeight;if(h!==G.pnH){G.pnH=h;placeTiles()}}} // the panel grew or shrank: tiles follow
+  else if(TP.tx!=null){ // finger steering: fly toward the finger's target, with a top speed
     const dx=clamp(TP.tx,40,1240)-P.x,dy=clamp(TP.ty,190,690)-P.y,d=Math.hypot(dx,dy),st=Math.min(d,1300*gs*dt);
     if(d>0.5){P.x+=dx/d*st;P.y+=dy/d*st}P.tilt=clamp(dx/60,-1,1);
   } else {P.x=clamp(P.x+mx*sp*dt,40,1240);P.y=clamp(P.y+my*sp*dt,190,690);P.tilt=mx}
@@ -39,7 +72,12 @@ function update(dt){
   // shooting
   G.cd-=dt;
   const shoot=keys.has(' ')||keys.has('j')||keys.has('z')||G.fireTap||(pad.has&&(pad.btn[0]||pad.btn[7]));
-  if(shoot&&G.cd<=0&&G.phase!=='arrive'&&G.phase!=='resolved'&&G.phase!=='leave'){G.cd=0.2/gs;G.fireTap=false;
+  if(UP()&&q.type==='comp'){ // upright: Space / A fire at the highlighted tile (the first press picks the top one)
+    if(shoot&&G.cd<=0&&(G.phase==='active'||G.phase==='retry')){
+      const ok=G.sel&&!G.sel.dead&&!G.sel.done&&!G.sel.dim;if(ok)shootAt(G.sel);else{upSel(1);G.cd=0.25/gs}}
+    G.fireTap=false;
+  }
+  else if(shoot&&G.cd<=0&&G.phase!=='arrive'&&G.phase!=='resolved'&&G.phase!=='leave'){G.cd=0.2/gs;G.fireTap=false;
     const aim=G.objs.filter(o=>!o.dead&&!o.done&&!o.dim&&Math.abs(o.x-P.x)<(o.rw||o.r)&&o.y<P.y).sort((a,b)=>b.y-a.y)[0]||null; // first thing in the line of fire
     G.bullets.push({x:P.x,y:P.y-30,v:1150*gs,aim});sfx('laser')}
   for(const b of G.bullets){
@@ -87,10 +125,11 @@ function pop(x,y,txt,col){G.pops.push({x,y,txt,col,life:1.1})}
 /* ================= RENDER ================= */
 const stars=[];for(let l=0;l<3;l++)for(let i=0;i<(l===0?90:l===1?50:22);i++)stars.push({x:rnd()*W,y:rnd()*H,l,s:l+1});
 let bgCanvas=null;
-function makeBg(){ // the space backdrop, baked once (bakeBg adds the painted nebula and planet when they have loaded)
-  bgCanvas=document.createElement('canvas');bgCanvas.width=640;bgCanvas.height=360;const b=bgCanvas.getContext('2d');
-  const g=b.createLinearGradient(0,0,0,360);g.addColorStop(0,'#0a0626');g.addColorStop(1,'#03020b');b.fillStyle=g;b.fillRect(0,0,640,360);
-  [[120,90,170,'rgba(255,63,210,.13)'],[520,60,200,'rgba(63,140,255,.12)'],[430,300,160,'rgba(63,240,255,.07)'],[60,300,120,'rgba(140,60,255,.10)']].forEach(([x,y,r,c])=>{const rg=b.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=rg;b.fillRect(0,0,640,360)});
+function makeBg(w,h){ // the space backdrop, baked once (bakeBg adds the painted nebula and planet when they have loaded)
+  w=w||640;h=h||360;const fx=w/640,fy=h/360,fr=Math.max(fx,fy);
+  bgCanvas=document.createElement('canvas');bgCanvas.width=w;bgCanvas.height=h;const b=bgCanvas.getContext('2d');
+  const g=b.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0a0626');g.addColorStop(1,'#03020b');b.fillStyle=g;b.fillRect(0,0,w,h);
+  [[120,90,170,'rgba(255,63,210,.13)'],[520,60,200,'rgba(63,140,255,.12)'],[430,300,160,'rgba(63,240,255,.07)'],[60,300,120,'rgba(140,60,255,.10)']].forEach(([x,y,r,c])=>{x*=fx;y*=fy;r*=fr;const rg=b.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=rg;b.fillRect(0,0,w,h)});
 }
 makeBg();
 function glow(col,w,a){ // stroke current path with fake glow
@@ -121,16 +160,18 @@ function pic(src){let p=PICS[src];if(!p){const img=new Image();p=PICS[src]={img,
 function loadPlayArt(){for(const v of Object.values(PLAYART))[].concat(v).forEach(pic);for(const n of Object.values(NOUNS||{}))if(n&&n.img)pic(n.img)}
 /* Painted backdrop: the soft nebula and a far ringed planet, baked under the stars once (both qualities; Leves at
    half size). Only things that can't be mistaken for targets: no rocks, no ships. */
-let bgKey='';
+let bgKey='';const BGS={}; // baked backdrops by key (quality, pictures, upright 'P'), so turning the phone never re-bakes
 function bakeBg(){
-  const n=pic(PLAYART.bgNebula),p=pic(PLAYART.bgPlanet),key=(HQ()?'H':'L')+(n.ok?1:0)+(p.ok?1:0);if(key===bgKey)return;bgKey=key;
-  makeBg();if(!n.ok&&!p.ok)return;
-  const s=HQ()?2:1,c=document.createElement('canvas');c.width=640*s;c.height=360*s;const b=c.getContext('2d');
+  const n=pic(PLAYART.bgNebula),p=pic(PLAYART.bgPlanet),up=H>W,key=(HQ()?'H':'L')+(n.ok?1:0)+(p.ok?1:0)+(up?'P':'');if(key===bgKey)return;bgKey=key;
+  if(BGS[key]){bgCanvas=BGS[key];return}
+  const bw=up?360:640,bh=up?640:360;
+  makeBg(bw,bh);if(!n.ok&&!p.ok){BGS[key]=bgCanvas;return}
+  const s=HQ()?2:1,c=document.createElement('canvas');c.width=bw*s;c.height=bh*s;const b=c.getContext('2d');
   b.drawImage(bgCanvas,0,0,c.width,c.height);b.scale(s,s);
-  if(n.ok){b.globalAlpha=0.7;b.drawImage(n.img,-20,-10,680,380);b.globalAlpha=1}
-  if(p.ok){const w=230,h=w*p.img.naturalHeight/p.img.naturalWidth;b.globalAlpha=0.8;b.drawImage(p.img,640-175,360-h*0.8,w,h);b.globalAlpha=1}
-  b.fillStyle='rgba(4,3,16,.25)';b.fillRect(0,0,640,360); // keep it quiet behind the words
-  bgCanvas=c;
+  if(n.ok){b.globalAlpha=0.7;if(up){const nh=bh+20,nw=nh*n.img.naturalWidth/n.img.naturalHeight;b.drawImage(n.img,(bw-nw)/2,-10,nw,nh)}else b.drawImage(n.img,-20,-10,680,380);b.globalAlpha=1}
+  if(p.ok){const w=up?200:230,h=w*p.img.naturalHeight/p.img.naturalWidth;b.globalAlpha=0.8;if(up)b.drawImage(p.img,bw-130,bh*0.6-h/2,w,h);else b.drawImage(p.img,640-175,360-h*0.8,w,h);b.globalAlpha=1}
+  b.fillStyle='rgba(4,3,16,.25)';b.fillRect(0,0,bw,bh); // keep it quiet behind the words
+  bgCanvas=BGS[key]=c;
 }
 function picSrc(o){
   if(o.pic)return o.pic;const N=o.noun&&NOUNS&&NOUNS[o.noun],v=PLAYART[o.kind];
@@ -172,8 +213,8 @@ const TILEFONT='700 34px "Exo 2",sans-serif';
 function tileW(o){ctx.save();ctx.font=TILEFONT;const w=ctx.measureText(o.label).width;ctx.restore();return Math.max(2*BASER.pod,w+56)}
 function frameTile(o){ // the painted frame for a word tile, baked once per tile (9-slice: corners kept, edges stretched)
   const src=PLAYART.frames[(o.tf||0)%PLAYART.frames.length],p=pic(src);if(!p.ok)return null;
-  const s=HQ()?1.5:1,key=src+s;if(o.tcv&&o.tcv.key===key)return o.tcv;
-  const w=Math.round(tileW(o)*s),h=Math.round(72*s),img=p.img,iw=img.naturalWidth,ih=img.naturalHeight,m=FRAMECUT[src]||28,d=Math.round(m*h/ih);
+  const tw=o.rw?o.rw*2:tileW(o),s=HQ()?1.5:1,key=src+s+'/'+Math.round(tw);if(o.tcv&&o.tcv.key===key)return o.tcv;
+  const w=Math.round(tw*s),h=Math.round(72*s),img=p.img,iw=img.naturalWidth,ih=img.naturalHeight,m=FRAMECUT[src]||28,d=Math.round(m*h/ih);
   const c=document.createElement('canvas');c.width=w;c.height=h;c.key=key;const x=c.getContext('2d');
   const sx=[0,m,iw-m,iw],sy=[0,m,ih-m,ih],dx=[0,d,w-d,w],dy=[0,d,h-d,h];
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)x.drawImage(img,sx[i],sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],dx[i],dy[j],dx[i+1]-dx[i],dy[j+1]-dy[j]);
@@ -208,7 +249,7 @@ function drawTile(o,a,fl){
   if(f){const w=f.width/(HQ()?1.5:1),h=f.height/(HQ()?1.5:1);ctx.globalAlpha=a;ctx.drawImage(f,-w/2,-h/2,w,h);ctx.globalAlpha=1;
     if(fl){ctx.beginPath();ctx.roundRect?ctx.roundRect(-w/2+8,-h/2+8,w-16,h-16,10):ctx.rect(-w/2+8,-h/2+8,w-16,h-16);fillA('#ffffff',0.75*a)}
     tileText(o,a,fl);return}
-  const w=tileW(o),h=62,x=-w/2,y=-h/2; // fallback until the frames load
+  const w=o.rw?o.rw*2:tileW(o),h=62,x=-w/2,y=-h/2; // fallback until the frames load
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,16):ctx.rect(x,y,w,h);
   if(fl){fillA('#ffffff',0.85*a)}
   else{const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#3a2a7a');g.addColorStop(1,'#171035');ctx.globalAlpha=0.95*a;ctx.fillStyle=g;ctx.fill();ctx.globalAlpha=1}
@@ -342,7 +383,13 @@ function render(dt,t){
     for(const o of G.objs)if(!o.dead&&!o.done)drawObj(o,t);
     if(q.scn==='owners')for(const o of G.objs)if(!o.dead&&!o.done&&o.label)drawLabel(o,22); // name tags (en his / her)
     // retry markers
-    if(G.phase==='retry'){for(const o of G.objs)if(o.isT&&!o.done&&!o.dead&&(q.scene.act==='shoot'?o.kind!=='orb':o.touch)){
+    if(UP()&&q.type==='comp'){ // upright: rounded rings (a circle as wide as a tile would cover the others)
+      const ring=(o,col,dash)=>{ctx.beginPath();const w=o.rw*2+20,h=UPT.h+20;ctx.roundRect?ctx.roundRect(o.x-w/2,o.y-h/2,w,h,18):ctx.rect(o.x-w/2,o.y-h/2,w,h);if(dash)ctx.setLineDash([10,8]);glow(col,3);ctx.setLineDash([])};
+      if(G.sel&&!G.sel.dead&&!G.sel.done&&!G.sel.dim&&(G.phase==='active'||G.phase==='retry'))ring(G.sel,'#ffd23f',true);
+      if(G.phase==='retry')for(const o of G.objs)if(o.isT&&!o.done&&!o.dead){ring(o,'#4dff9a',false);
+        ctx.fillStyle='#4dff9a';ctx.font='800 26px Orbitron,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('▶',o.x-o.rw-34+Math.sin(t*6)*4,o.y)}
+    }
+    else if(G.phase==='retry'){for(const o of G.objs)if(o.isT&&!o.done&&!o.dead&&(q.scene.act==='shoot'?o.kind!=='orb':o.touch)){
       const p=1+Math.sin(t*8)*0.1;ctx.beginPath();ctx.arc(o.x,o.y,((o.rw||o.r)+14)*p,0,6.28);glow('#4dff9a',2.5);
       ctx.fillStyle='#4dff9a';ctx.font='800 22px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('▼',o.x,o.y-o.r-26+Math.sin(t*6)*4)}}
   }

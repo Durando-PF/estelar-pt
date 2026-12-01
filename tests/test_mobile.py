@@ -1,4 +1,4 @@
-"""Phone tests: the stage fits iPhone/Android screens, portrait menus fit, and touch controls work.
+"""Phone tests: the stage fits iPhone/Android screens, portrait menus fit, and touch controls work (upright play: test_upright.py).
 Part 1 (this file): iPhone / Android portrait and landscape. Part 2 (test_mobile_touch.py): desktop, Safari hint,
 play mode, map taps."""
 import sys
@@ -76,13 +76,13 @@ def main():
         page.tap("#homebtn"); page.tap("#homebtn"); page.tap("#s-hub [data-go=dash]"); page.tap("#freebtn")
         c.ok(page.is_visible("#mobhint"), f"{name}: no full-screen hint on the menu")
         page.tap("[data-go=campaign]")
-        wait_until(page, VIS.format("#rotate") + f" && {E}.G.state === 'paused'")
-        c.ok(page.is_visible("#rotate"), f"{name} portrait: no 'turn your phone' prompt during play")
-        c.ok(page.evaluate("window.__estelar.G.state") == "paused", f"{name} portrait: game not paused")
-        # rotate to landscape: prompt disappears, pause menu remains, continue works
+        # UP: the Atirador plays upright (no 'turn your phone'; Carga still asks: test_upright.py, test_side.py)
+        c.ok(page.evaluate(WAIT_ACTIVE) == "active" and page.is_hidden("#rotate"), f"{name} portrait: the Atirador should play upright")
+        # turn sideways mid-run: the run pauses (pause screen), continue works
         page.set_viewport_size({"width": h, "height": w})
-        wait_until(page, "!" + VIS.format("#rotate"))
-        c.ok(not page.is_visible("#rotate"), f"{name}: rotate prompt stays after turning sideways")
+        wait_until(page, f"{E}.G.state === 'paused' && {E}.W === 1280")
+        c.ok(page.evaluate("window.__estelar.G.state") == "paused" and page.is_visible("#s-pause") and not page.is_visible("#rotate"),
+             f"{name}: turning sideways mid-run should pause on the pause screen")
         page.tap("#resume")
         c.ok(page.evaluate("window.__estelar.G.state") == "play", f"{name}: could not resume after rotating")
         c.ok(not errors, f"{name} portrait: JS errors {errors}")

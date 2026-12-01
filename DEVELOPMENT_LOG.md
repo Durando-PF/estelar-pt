@@ -2,6 +2,40 @@
 
 Newest first.
 
+## 2026-12-01 — UP1: the Atirador with the phone upright
+
+Owner (2026-12-01): sideways-only is frustrating; the Atirador must play upright. Approved plan: the menu-box stage,
+tiles in a column, tap only, a turn of the phone pauses (`docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`).
+- **Stage** (screens.js `fit`, util.js): upright, play uses the portrait menu box: `W` x `H` = 560 x the screen's height
+  (at least 900; iPhone 15 560x1212, SE 560x996); the canvas follows. Landscape stays 1280x720. `SAFE` / `--sat` /
+  `--sab`: the iPhone's status bar and home bar in stage px (`viewport-fit=cover` added; landscape is letterboxed, so
+  it doesn't change there).
+- **Layout** (render.js `placeTiles`, `UP()`): a gap question's word tiles stand in one column, one width for all (the
+  widest word, at least 300 px), in the band between the question panel's real bottom and the ship; when the panel
+  grows (a wrong answer's feedback) the tiles glide down. Each tile keeps its sideways place (`o.lx` / `o.lty` /
+  `o.lrw`) for when the phone turns back. The ship sits fixed at the bottom. Retry: a green rounded ring and ▶ (a
+  circle as wide as a tile would cover the others). Hit areas unchanged (`BASER`, `o.rw`).
+- **Tap only upright:** no steering (a drag does nothing), no ATIRAR; a tapped shot flies faster so it lands in the same
+  ~0.2 s as sideways (decision times stay comparable). Keyboard / controller upright: ↑ ↓ (also ← →, WASD, D-pad,
+  stick) move a gold highlight between the words, Space / A shoot it.
+- **HUD upright** (css `.portrait`): ⏸ left, 🔊 🐢 right, score and question count between (the run label is hidden on
+  an upright phone), the panel full width under them; ⛶ hidden upright (stays on the pause screen). First-play hint
+  "👆 Toque na palavra certa" (en: "Tap the right word").
+- **Backdrop:** an upright version baked once per quality (`bgKey` ends in `P`; high 720x1280, Leves 360x640), kept
+  beside the sideways one, so turning never re-bakes. Fewer pixels than landscape (iPhone 15: 1.5 M vs 2.1 M).
+- **Turning mid-run** (`relayoutRun`): an Atirador run pauses (pause screen; the pause stays out of the decision time),
+  tiles and ship are re-placed, a shot in flight is dropped. **Carga** still waits behind Gire o celular upright:
+  `updRotate`'s need = a non-gap question (`needLandscape`). The manifest's orientation is now `any` and ⛶ no longer
+  locks landscape (Android).
+- Tests: new `tests/test_upright.py` (iPhone 15 / SE / Pro Max, Android upright: no overlap, nothing off the stage or
+  under the panel or ship, buttons apart, tap wrong / right, drag doesn't move, shot time; keyboard and controller;
+  Carga upright; turning mid-run both ways; upright backdrop). `test_mobile.py`: portrait campaign now plays upright,
+  turning sideways pauses.
+- No save-format change; nothing new saved; what counts as a mistake is unchanged.
+- Owner to check on the iPhone (Home Screen app, upright): Jogar → an Atirador step; tap words, wrong and right; Por
+  quê? and Pular; turn the phone mid-run (pause, Continuar) and back. A Carga step should still ask to turn the phone.
+  Next: UP2 checks every step type and the end-of-run screens upright.
+
 ## 2026-12-01 — Carga 4–6: the body, animals, people and jobs (~60 new words per course)
 
 Owner: "carga just needs more nouns"; themes chosen: body, animals, people and jobs.

@@ -100,7 +100,7 @@ function startRun(mode,arg){
   const ouvirTip=!!(cfg&&cfg.mode==='audio'&&!S.meta.ouvirTold); // the first Ouvir run explains the task once
   sess={mode,arg,poolFn,label,cfg,step,xp:0,qi:0,N:cfg?cfg.n:+ST.len,score:0,combo:0,maxCombo:0,correct:0,answered:0,rts:[],hist:[],missed:{},retest:[],recentKeys:[],lastF:null,time:0,lastActive:mode==='campaign'?activeForms(Math.min(S.unlocked,7)).length:null,ouvirTip};
   if(ouvirTip){S.meta.ouvirTold=1;save()}
-  G.state='play';G.objs=[];G.stream=null;G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};
+  G.state='play';G.objs=[];G.stream=null;G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};G.sel=null;placePlayer();
   showScreen(null);$('#hud').classList.remove('hidden');updHud();
   TTS.spoke=false;nextQuestion();if(TTS.spoke)TTS.primed=true;else primeVoice();updRotate();showHint();
 }
@@ -156,6 +156,9 @@ function buildObjs(q){
     if(o.kind==='asteroid'){o.verts=[];const n=10;for(let k=0;k<n;k++)o.verts.push(0.75+rnd()*0.3)}
     G.objs.push(o);
   });
+  G.sel=null;
+  if(q.type==='comp')G.objs.forEach((o,i)=>{if(o.kind==='pod'){o.lx=o.x;o.lty=o.ty;o.lrw=o.rw;o.ord=i}}); // sideways places (UP: placeTiles)
+  placeTiles(); // upright: one column between the panel and the ship
   prepPics(G.objs); // painted pictures: bake this question's sprites now, not mid-flight
 }
 /* ---------- was a miss a Portuguese choice, or just aim / a collision? ----------

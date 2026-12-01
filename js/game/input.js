@@ -34,6 +34,8 @@ addEventListener('keydown',e=>{
     else if(k==='t'||k==='T')revealText();
     else if(k==='Enter'){if(G.phase==='retry')skipRetry();else advance()}
     else if(k===' ')advance();
+    else if(UP()&&G.q&&G.q.type==='comp'&&['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','w','W','s','S','a','A','d','D'].includes(k))
+      upSel(['ArrowUp','ArrowLeft','w','W','a','A'].includes(k)?-1:1); // upright: move the highlight between the words
   } else if(G.state==='paused'&&(k==='Escape'||k==='p'||k==='P'))resumeGame();
   else if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(k)&&visScreen()&&visScreen().id==='s-trail'){
     e.preventDefault();stepUnit(k==='ArrowLeft'||k==='PageUp'?-1:1)}
@@ -56,6 +58,7 @@ function startDrag(e){
   if(G.phase==='resolved'){advance();return}
   const p=toStage(e);
   if(tapShoot(p)){hideHint();return} // a word tile under the finger: shoot it (render.js)
+  if(UP()&&G.q&&G.q.type==='comp')return; // upright: tap only, the ship doesn't move (UP)
   Object.assign(TP,{id:e.pointerId,fx:p.x,fy:p.y,px:G.player.x,py:G.player.y,tx:G.player.x,ty:G.player.y,cx:p.x,cy:p.y});
   if(ST.touch==='follow'){TP.tx=p.x;TP.ty=p.y-70} // fly to just above the finger, so the finger doesn't hide the ship
   hideHint();
@@ -69,7 +72,7 @@ touchEl.addEventListener('pointerdown',startDrag);
 touchEl.addEventListener('pointermove',moveDrag);
 document.addEventListener('pointerdown',e=>{if(IS_TOUCH&&(e.target===document.body||e.target===document.documentElement))startDrag(e)});
 document.addEventListener('pointermove',moveDrag);
-function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=ST.touch==='follow'?'👆 Toque onde a nave deve ir':G.q&&G.q.type==='obj'?'👆 Arraste para mover · ATIRAR para atirar':'👆 Toque numa palavra para atirar · arraste para mover'; // Carga: no word tiles
+function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=UP()&&G.q&&G.q.type==='comp'?'👆 Toque na palavra certa':ST.touch==='follow'?'👆 Toque onde a nave deve ir':G.q&&G.q.type==='obj'?'👆 Arraste para mover · ATIRAR para atirar':'👆 Toque numa palavra para atirar · arraste para mover'; // Carga: no word tiles
   $('#hint').classList.remove('hidden')}
 function hideHint(){if($('#hint').classList.contains('hidden'))return;$('#hint').classList.add('hidden');S.meta.touchHinted=true;save()}
 const endDrag=e=>{if(e.pointerId===TP.id){TP.id=null;TP.tx=null}};
@@ -102,6 +105,9 @@ function pollPad(dt){
   if(G.state==='play'){
     if(G.explainOpen){if(pressed(2)||pressed(1)||pressed(0)){closeExplain();if(pressed(0))advance()}return}
     if(pressed(2)){openExplain();return}
+    if(UP()&&G.q&&G.q.type==='comp'){ // upright: D-pad / stick move the highlight between the words (A fires: render.js)
+      pad.navT-=dt;const d=(ay<-0.5||ax<-0.5)?-1:(ay>0.5||ax>0.5)?1:0;
+      if(d&&pad.navT<=0){pad.navT=0.22;upSel(d)}if(!d)pad.navT=0}
     if(pressed(9))pauseGame();if(pressed(3))replay();if(pressed(8))replay(true);if(pressed(4))revealText();if(pressed(1)){if(G.phase==='retry')skipRetry();else advance()}if(pressed(0))advance();
   } else {
     if(G.state==='paused'&&pressed(9)){resumeGame();return}

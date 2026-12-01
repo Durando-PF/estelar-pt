@@ -38,7 +38,7 @@ const ui={
  'Acerte o alvo marcado, ou toque em Pular.':'Hit the marked target, or tap Skip.',
  'Acerte o alvo marcado para continuar.':'Hit the marked target to continue.',
  'Sem som? O texto apareceu.':'No sound? The text is showing.',
- '👆 Toque onde a nave deve ir':'👆 Tap where the ship should go','👆 Arraste em qualquer lugar para mover':'👆 Drag anywhere to move','👆 Toque numa palavra para atirar · arraste para mover':'👆 Tap a word to shoot it · drag to move','👆 Arraste para mover · ATIRAR para atirar':'👆 Drag to move · SHOOT to shoot',
+ '👆 Toque onde a nave deve ir':'👆 Tap where the ship should go','👆 Arraste em qualquer lugar para mover':'👆 Drag anywhere to move','👆 Toque numa palavra para atirar · arraste para mover':'👆 Tap a word to shoot it · drag to move','👆 Toque na palavra certa':'👆 Tap the right word','👆 Arraste para mover · ATIRAR para atirar':'👆 Drag to move · SHOOT to shoot',
  // ---- writing screen (Carga)
  '💥 Você destruiu a carga!':'💥 You destroyed the cargo!','✍️ Escreva o nome':'✍️ Write the name',
  '⌫ Apagar':'⌫ Delete','▦ Usar blocos':'▦ Use tiles','o … / a …':'type the word…','✔ Confirmar':'✔ Confirm','⌨ Digitar':'⌨ Type',

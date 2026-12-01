@@ -45,13 +45,15 @@ E Cargo run, F Battle replay).
 ## Order (updated 2026-11-30)
 
 **M2 → H1 → M3 (audit fixes) → H3a (choose your game) → V1 (art pass) → H2 (unit screen) → L (two directions:
-Estelar: English) → CS (Carga as an Atirador side game) → C1 (Estação prototype) → H3b (Estação on the hub) → H4 (streamline) → S (shooter content) →
+Estelar: English) → CS (Carga as an Atirador side game) → UP (the Atirador upright) → C1 (Estação prototype) → H3b (Estação on the hub) → H4 (streamline) → S (shooter content) →
 C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
 
 - Atirador = words only (owner, 2026-12-01): every shooter question is a gap with word tiles; orders (which object,
   by distance / colour / name tag) belong to Estação, so C1–C2 also bring back that practice. The order generators
   stay in `js/game/questions.js` for it. **Changed by K (owner, 2026-12-01):** Carga orders now test the verb (grab /
   shoot) and colours; positions (distance, "to the left of") stay with Estação.
+- UP added and put before C1 (owner, 2026-12-01): the Atirador must play with the phone upright (sideways-only is
+  frustrating); landscape and desktop unchanged, Carga stays landscape-only. Plan: `docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`.
 - K ✅ (owner, 2026-12-01): Carga orders mean something: verbs and colours. See the K section below.
 - P ✅ (owner, 2026-12-01): varied unit paths, the planet on the road, a reward moment after each step and a full-screen
   Unidade completa (DEVELOPMENT_LOG). Developer mode `?dev` for testing without playing.
@@ -248,7 +250,7 @@ all screens work with the three input types and fit a portrait phone; all tests 
   and weak points stay. Code kept; no save change.
 Acceptance: no setting's saved value changes; a player who used campaign still has all stats; all tests pass.
 
-## L — Two directions: Estelar: Português / Estelar: English 🔜
+## L — Two directions: Estelar: Português / Estelar: English ✅
 
 Plan and slices: `docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md`. The game speaks the language being learned; help
 speaks the player's own. Each direction has its own save; direction pt (the owner's game) never changes.
@@ -312,7 +314,19 @@ New planets, mostly new rows in content files:
 Each is a planet on the map with its level badge. Where a topic needs a new question generator, that is
 the only code change, and it is kept small. Acceptance: content tests cover every new row; all tests pass.
 
-## C — Game 2: Estação 🔜 (approved; C1 next, after CS; C2–C7 after S)
+## UP — The Atirador with the phone upright 🔜 (next; before C1) — plan: `docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`
+Owner, 2026-12-01: sideways-only is frustrating. Upright, the Atirador plays on a tall stage (the 560-wide portrait box,
+as tall as the screen): question panel on top, word tiles in the middle, the ship at the bottom firing at the tapped
+word; tap only (no steering, no ATIRAR). Landscape and desktop unchanged; Carga still asks to turn the phone.
+- **UP1** ✅ upright stage and layout for normal runs; Carga-only rotate prompt; turning mid-run pauses and re-places.
+- **UP2** every step type and screen upright (Ouvir, Chefe, Revisar, Prática livre, English; summary, reward,
+  Unidade completa).
+- **UP3** polish, docs (CLAUDE.md hard constraint 5), full suite.
+No save-format change; what counts as a mistake and decision times stay the same.
+Acceptance: an Atirador unit plays start to finish upright on the iPhone (every step type), landscape and desktop
+unchanged, keyboard and controller work, Carga asks to turn the phone, all tests pass.
+
+## C — Game 2: Estação 🔜 (approved; C1 after UP; C2–C7 after S)
 Overcooked-inspired: a computer crewmate shouts orders in Portuguese; you move around a small station and
 carry them out (*Leva essa caixa pra lá!*, *Pega aquilo atrás de você!*). The crewmate is visible and moves,
 so este / esse / aquele and aqui / aí / ali / lá depend on the speaker (fixes E7). Wrong actions visibly do
