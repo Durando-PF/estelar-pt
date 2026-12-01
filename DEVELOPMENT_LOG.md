@@ -16,6 +16,8 @@ separate, later decision.
   translated); help text mentions tapping.
 - Tests: new `tests/test_tap_words.py`; `test_mobile.py`'s "Seguir o dedo" check now touches an empty spot (a touch on
   a word shoots it).
+- Atirador only: Carga (objects) keeps steering and ATIRAR exactly as before while the owner rethinks it (`tileAt`
+  skips `q.type 'obj'` and anything that is not a word tile; tested).
 - Owner to check on the iPhone: tap words to answer, wrong and right; dragging still moves the ship.
 
 ## 2026-12-01 — iPhone: music after locking the phone; Por quê? second box

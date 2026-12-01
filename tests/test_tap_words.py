@@ -1,7 +1,7 @@
 """Tap to shoot (2026-12-01): on a touch phone (landscape) a tap on a word tile fires a shot at that tile and answers
 with it: a wrong word is a wrong answer (retry), the marked word in retry resolves; a tap just beside a tile's plate
 still counts; two quick taps make one shot; a touch away from the tiles still steers (drag), and before the question
-can be answered a tap on a tile shoots nothing."""
+can be answered a tap on a tile shoots nothing. Atirador only: Carga's bubbles are never tap-shot."""
 import sys
 
 from helpers import Checker, game_page, wait_until
@@ -64,6 +64,18 @@ def main():
         if r:
             page.touchscreen.tap(r["x"], r["y"])
             c.ok(page.evaluate(STATE)["tapped"] == 0, "a tap shot a word before the question could be answered")
+        # Carga (objects) is left out: a tap on its bubbles steers as before and shoots nothing
+        page.evaluate("window.__estelar.quitRun()")
+        ty = page.evaluate("""async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
+          E.startRun('step', 'u0-escrever'); for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20); return E.G.q && E.G.q.type; }""")
+        c.ok(ty == "obj", f"no Carga question: {ty}")
+        hits = page.evaluate("""() => { const G = window.__estelar.G; let n = 0;
+          for (const o of G.objs) { if (tileAt({x: o.x, y: o.y})) n++; } return [n, G.objs.length]; }""")
+        c.ok(hits[0] == 0 and hits[1] > 0, f"Carga objects can be tap-shot: {hits}")
+        b = page.evaluate("(() => { const o = window.__estelar.G.objs.find(o => !o.dead); return o && [STG.x + o.x * STG.s, STG.y + o.y * STG.s]; })()")
+        if b:
+            page.touchscreen.tap(b[0], b[1])
+            c.ok(page.evaluate(STATE)["tapped"] == 0, "a tap on a Carga bubble fired a tapped shot")
         c.ok(not errors, f"page errors: {errors}")
     return c.done()
 

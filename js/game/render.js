@@ -4,11 +4,12 @@
 /* ================= UPDATE ================= */
 /* Tap to shoot (2026-12-01, touch): a tap on a word tile fires a shot straight at it from where the ship is, so you
    answer by tapping the word; dragging elsewhere still steers and ATIRAR still fires. Only word tiles (o.rw), only
-   while a gap question can be answered; a tile's hit area is its plate plus a finger's margin. */
+   while a gap question can be answered; a tile's hit area is its plate plus a finger's margin. Atirador only: Carga
+   (objects, q.type 'obj') keeps steering and ATIRAR exactly as before. */
 function tileAt(p){
-  const q=G.q;if(!q||!q.scene||q.scene.act!=='shoot'||!(G.phase==='active'||G.phase==='retry'))return null;
+  const q=G.q;if(!q||q.type==='obj'||!q.scene||q.scene.act!=='shoot'||!(G.phase==='active'||G.phase==='retry'))return null;
   let best=null,bd=1e9;
-  for(const o of G.objs){if(!o.rw||o.dead||o.done||o.dim||o.y<20)continue;
+  for(const o of G.objs){if(o.kind!=='pod'||!o.rw||o.dead||o.done||o.dim||o.y<20)continue;
     if(Math.abs(p.x-o.x)<o.rw+14&&Math.abs(p.y-o.y)<o.r+18){const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<bd){bd=d;best=o}}}
   return best;
 }
