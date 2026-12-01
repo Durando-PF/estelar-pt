@@ -19,8 +19,9 @@ const ui={
  'Espaço / A para continuar ▸':'Space / A to continue ▸','Toque para continuar ▸':'Tap to continue ▸',
  'Por quê?':'Why?','Pular ▸':'Skip ▸','Enter':'Enter','Mostrar texto':'Show text','Espaço':'Space',
  'Pausa':'Pause','Ouvir de novo':'Hear again','Tela cheia':'Full screen','Atirar':'Shoot','ATIRAR':'SHOOT',
- 'Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Mostrar texto: T · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · LB mostra o texto · B pula · X explica · Start pausa':
-  'Move: arrows / WASD · Shoot: Space · Hear again: R · Show text: T · Explain: E · Skip: Enter · Pause: Esc · Full screen: F · Controller: A shoots · Y repeats · LB shows the text · B skips · X explains · Start pauses',
+ 'Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Devagar: V · Mostrar texto: T · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · Back devagar · LB mostra o texto · B pula · X explica · Start pausa':
+  'Move: arrows / WASD · Shoot: Space · Hear again: R · Slowly: V · Show text: T · Explain: E · Skip: Enter · Pause: Esc · Full screen: F · Controller: A shoots · Y repeats · Back slowly · LB shows the text · B skips · X explains · Start pauses',
+ 'Ouvir devagar':'Hear slowly','🐢 Ouvir devagar':'🐢 Hear slowly',
  'Got it':'Entendi',
  'Toque 🔊 para ouvir de novo':'Tap 🔊 to hear again','R / Y para repetir':'R / Y to repeat',
  'Ouça a instrução':'Listen to the order','Ouça a frase':'Listen to the sentence',

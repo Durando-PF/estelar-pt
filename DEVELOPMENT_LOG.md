@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-01 — Answer screen and voice: no English giveaway in Carga, the sentence after the answer, 🐢 slow replay
+
+Owner: Carga sometimes shows the English (e.g. "(shoe)") under the order; show the full sentence right after a right or
+wrong answer; a replay button and a slow version, in every game. (🔊 replay already existed: top right, R, Y.)
+- **Carga English hint** (questions.js `genObj`): only in Aprender (first contact). It used to show in Praticar too
+  while a word was new. From Praticar on the English shows after the answer. Answers in Praticar now count fully for
+  memory (no hint on screen).
+- **After the answer**: the sentence stays as the headline; Carga's line under it is now "✔ o livro · book" plus the
+  whole order's translation ("Grab the book!"), and the order is read aloud again (`resolve`: `ST.readFull` now also
+  for Carga). The stream waits ~2 s for it before the next order (0.9 s in Só texto or with Ler a frase off). The
+  Atirador already showed and read the sentence; a wrong answer shows the sentence and its translation in both.
+- **🐢 Ouvir devagar** (audio.js `SLOW` 0.7, `speak(list,f)` / `speakQ(q,f)` / `replay(slow)`): the same line at 0.7x
+  the speech speed setting; recordings keep their pitch (`preservesPitch`), the device voice slows down too. A 🐢
+  button under 🔊 (touch), V on the keyboard, Back on a controller, and "🐢 Ouvir devagar" on the pause screen. Every
+  game (it's the shared play screen). en: labels translated.
+- Test: `test_replay.py`. No save-format change.
+
 ## 2026-12-01 — Voice tool: Kokoro on the GPU (`make_voice.py --gpu`)
 
 Owner asked whether recording could use the GPU. Measured on the owner's laptop (RTX 3050 4 GB), 32 English order

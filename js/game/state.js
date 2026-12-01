@@ -252,7 +252,7 @@ function resolve(variant){
   sfx('ok');
   G.phase='resolved';G.pt=0;G.resDelay=(first?1.9:1.2)/Math.sqrt(ST.gs);
   renderPanel(variant?'variant':first?'ok':'retryok');updHud();showWhy();$('#cont').classList.toggle('hidden',ST.adv!=='space');
-  if(ST.readFull&&!q.scene.stream)speak([q.full]);
+  if(ST.readFull)speak([q.full]); // the whole sentence again (Carga too: the stream waits for it, render.js)
   if(q.scene.stream)$('#cont').classList.add('hidden');
 }
 function wrong(o,how,kind){

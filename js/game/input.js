@@ -30,6 +30,7 @@ addEventListener('keydown',e=>{
     if(k==='e'||k==='E')openExplain();
     else if(k==='Escape'||k==='p'||k==='P')pauseGame();
     else if(k==='r'||k==='R')replay();
+    else if(k==='v'||k==='V')replay(true); // devagar
     else if(k==='t'||k==='T')revealText();
     else if(k==='Enter'){if(G.phase==='retry')skipRetry();else advance()}
     else if(k===' ')advance();
@@ -101,7 +102,7 @@ function pollPad(dt){
   if(G.state==='play'){
     if(G.explainOpen){if(pressed(2)||pressed(1)||pressed(0)){closeExplain();if(pressed(0))advance()}return}
     if(pressed(2)){openExplain();return}
-    if(pressed(9))pauseGame();if(pressed(3)||pressed(8))replay();if(pressed(4))revealText();if(pressed(1)){if(G.phase==='retry')skipRetry();else advance()}if(pressed(0))advance();
+    if(pressed(9))pauseGame();if(pressed(3))replay();if(pressed(8))replay(true);if(pressed(4))revealText();if(pressed(1)){if(G.phase==='retry')skipRetry();else advance()}if(pressed(0))advance();
   } else {
     if(G.state==='paused'&&pressed(9)){resumeGame();return}
     const scr=visScreen();if(!scr)return;

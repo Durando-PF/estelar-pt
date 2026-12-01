@@ -71,7 +71,7 @@ function update(dt){
   if(G.stream)streamTick(dt);
   if(G.phase==='arrive'&&G.pt>(q.scene.stream?0.25:1.0)/gs){G.phase='active';q.t0=now();G.pt=0;if(q.writeFirst&&!q.recorded)openWrite('ask')}
   if(G.phase==='active'&&isFinite(q.limit)){const el=(now()-q.t0)/1000;$('#tfill').style.width=clamp(100-el/q.limit*100,0,100)+'%';if(el>q.limit)wrong(null,'time')}
-  if(G.phase==='resolved'&&q.scene.stream&&G.pt>0.9/Math.sqrt(gs)){nextQuestion();return} // orders follow each other
+  if(G.phase==='resolved'&&q.scene.stream&&G.pt>(ST.readFull&&MODE()!=='text'?2:0.9)/Math.sqrt(gs)){nextQuestion();return} // orders follow each other (time to hear the sentence)
   if(G.phase==='resolved'&&ST.adv!=='space'&&G.pt>G.resDelay){G.phase='leave';G.pt=0;G.warp=1.6}
   if(G.phase==='leave'&&G.pt>0.55){nextQuestion()}
   // fx

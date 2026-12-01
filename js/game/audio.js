@@ -125,17 +125,18 @@ function recUnlock(){
   const a=recAudio();a.src=RECV.silent;
   try{const p=a.play();REC.unlocked=true;if(p&&p.catch)p.catch(()=>{REC.unlocked=false})}catch(e){}
 }
-function recPlay(plan,tok){
+const SLOW=0.7; // 🐢 Ouvir devagar: this x the speech speed setting
+function recPlay(plan,tok,f){
   const a=recAudio();let i=0;
   if(plan[0]&&plan[0].pause)recUnlock();
-  const fallback=from=>{if(tok!==TTS.tok)return;recStop();const rest=plan.slice(from).filter(x=>!x.pause).map(x=>x.text);if(rest.length)ttsSpeak(rest,tok)};
+  const fallback=from=>{if(tok!==TTS.tok)return;recStop();const rest=plan.slice(from).filter(x=>!x.pause).map(x=>x.text);if(rest.length)ttsSpeak(rest,tok,f)};
   const next=()=>{
     if(tok!==TTS.tok)return;const at=i,it=plan[i++];if(!it)return;
-    if(it.pause){REC.timer=setTimeout(next,450/ST.rate);return}
+    if(it.pause){REC.timer=setTimeout(next,450/(ST.rate*(f||1)));return}
     a.onplaying=()=>{REC.unlocked=true;if(tok===TTS.tok)TTS.started=true};
     a.onended=()=>{REC.timer=setTimeout(next,120)};
     a.onerror=()=>fallback(at); // missing / unreadable file: say the rest with the device voice
-    a.src=it.src;a.defaultPlaybackRate=a.playbackRate=+ST.rate||1;
+    a.src=it.src;a.defaultPlaybackRate=a.playbackRate=(+ST.rate||1)*(f||1);a.preservesPitch=a.webkitPreservesPitch=true; // slow = same voice, not lower
     try{const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='NotAllowedError')fallback(at)})}catch(e){fallback(at)}
   };
   next();
@@ -143,7 +144,7 @@ function recPlay(plan,tok){
 // after REC: loadVoices reads it
 loadVoices();if(TTS.ok)speechSynthesis.onvoiceschanged=loadVoices;
 function stopVoice(){TTS.tok++;recStop();if(TTS.ok)try{speechSynthesis.cancel()}catch(e){}}
-function speak(list){
+function speak(list,f){ // f: speed factor (SLOW for 🐢), else 1
   if(MODE()==='text')return;
   const plan=recOn()?recPlan(list):null;
   if(!plan&&!TTS.ok)return;
@@ -151,15 +152,15 @@ function speak(list){
   recStop();
   if(plan){
     if(TTS.ok)try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}
-    recPlay(plan,tok);return;
+    recPlay(plan,tok,f);return;
   }
-  ttsSpeak(list,tok);
+  ttsSpeak(list,tok,f);
 }
-function ttsSpeak(list,tok){
+function ttsSpeak(list,tok,f){
   if(!TTS.ok)return;
   // cancel only when something is queued: on iPhone Safari a speak() straight after cancel() is sometimes dropped
   try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
-  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:SPEECH_LANG;if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate;
+  list.forEach(s=>{if(!s.trim())return;const u=new SpeechSynthesisUtterance(s);u.lang=TTS.voice?TTS.voice.lang:SPEECH_LANG;if(TTS.voice)u.voice=TTS.voice;u.rate=ST.rate*(f||1);
     u.onstart=()=>{if(tok===TTS.tok)TTS.started=true};speechSynthesis.speak(u)});
   queueHush(tok);
 }
@@ -198,9 +199,10 @@ function revealText(q,why){
   if(why==='silence')$('#qhint').innerHTML='<span style="color:var(--cy)">Sem som? O texto apareceu.</span>';
   return true;
 }
-function replay(){if(G.q){if(G.phase==='active'||G.phase==='arrive'||G.phase==='retry')speakQ(G.q);else speak([G.q.full])}}
-function speakQ(q){
-  if(q.type!=='comp')speak([q.full]);
-  else speak(q.parts[0].trim()?[q.parts[0].trim()+' …',q.parts[1].trim()||'']:['…',q.parts[1].trim()]);
+// 🔊 again (R / Y), 🐢 slowly (V / controller Back): the order while it's open, else the whole sentence
+function replay(slow){const f=slow?SLOW:1;if(G.q){if(G.phase==='active'||G.phase==='arrive'||G.phase==='retry')speakQ(G.q,f);else speak([G.q.full],f)}}
+function speakQ(q,f){
+  if(q.type!=='comp')speak([q.full],f);
+  else speak(q.parts[0].trim()?[q.parts[0].trim()+' …',q.parts[1].trim()||'']:['…',q.parts[1].trim()],f);
   if(textHidden(q))watchSpeech(q);
 }

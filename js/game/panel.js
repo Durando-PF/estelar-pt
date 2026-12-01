@@ -112,7 +112,7 @@ function closeExplain(e){if(e&&e.cancelable)e.preventDefault();if(e)e.stopPropag
   const a=document.activeElement;if(a&&a.blur&&$('#explain').contains(a))a.blur()}
 $('#whyb').onclick=openExplain;
 $('#cont').onclick=()=>advance();$('#skipb').onclick=()=>skipRetry();
-$('#tb-pause').onclick=()=>pauseGame();$('#tb-say').onclick=()=>replay();$('#showtxt').onclick=()=>revealText();$('#tb-fs').onclick=()=>toggleFS();$('#exclose').onclick=closeExplain;
+$('#tb-pause').onclick=()=>pauseGame();$('#tb-say').onclick=()=>replay();$('#tb-slow').onclick=()=>replay(true);$('#showtxt').onclick=()=>revealText();$('#tb-fs').onclick=()=>toggleFS();$('#exclose').onclick=closeExplain;
 function renderPanel(kind){
   const q=G.q,p=$('#panel'),qt=$('#qtext'),qh=$('#qhint'),fb=$('#fb');
   p.className='';fb.innerHTML='';
@@ -142,7 +142,7 @@ function renderPanel(kind){
     fb.innerHTML=`<div class="eq g">✔ ${esc(cap(w))} também vale <span class="en">· a frase usa ${esc(q.ans)}</span></div><div class="en">${esc(q.en)}</div>`;
   } else if(kind==='ok'||kind==='retryok'){
     p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
-    fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div>`:`<div class="eq g">✔ ${esc(explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`;
+    fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.colAns||q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div><div class="en">${esc(q.en)}</div>`:`<div class="eq g">✔ ${esc(explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`; // the sentence stays above; here the word and the whole sentence's translation
   } else if(kind==='bad'){
     p.className='bad';qt.innerHTML=hl(q);qh.textContent='';
     // one line: what went wrong and what is right (details live in "Por quê?")

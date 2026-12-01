@@ -25,10 +25,10 @@
   <div id="hl">PONTOS<br><b id="score">0</b><br>COMBO <b id="combo">x1</b></div>
   <div id="hr">PERGUNTA <b id="qn">1/20</b><br><span id="mlab">Nível 1</span></div>
   <div id="panel"><div id="qtext"></div><div id="qhint"></div><div id="fb"></div><div id="cont" class="hidden">Espaço / A para continuar ▸</div><button id="whyb" class="hidden">Por quê?<span class="khint"> <span class="kbd" id="whyk">E</span></span></button><button id="skipb" class="hidden">Pular ▸<span class="khint"> <span class="kbd" id="skipk">Enter</span></span></button><button id="showtxt" class="hidden">Mostrar texto<span class="khint"> <span class="kbd" id="showk">T</span></span></button><div id="tbar" class="hidden"><i id="tfill"></i></div></div>
-  <div id="tbtns" class="tctl"><button class="tb" id="tb-pause" aria-label="Pausa">⏸</button><button class="tb" id="tb-say" aria-label="Ouvir de novo">🔊</button><button class="tb" id="tb-fs" aria-label="Tela cheia">⛶</button></div>
+  <div id="tbtns" class="tctl"><button class="tb" id="tb-pause" aria-label="Pausa">⏸</button><button class="tb" id="tb-say" aria-label="Ouvir de novo">🔊</button><button class="tb" id="tb-slow" aria-label="Ouvir devagar">🐢</button><button class="tb" id="tb-fs" aria-label="Tela cheia">⛶</button></div>
   <button id="fire" class="tctl" aria-label="Atirar">ATIRAR</button>
   <div id="hint" class="hidden"></div>
-  <div id="keys">Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Mostrar texto: T · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · LB mostra o texto · B pula · X explica · Start pausa</div>
+  <div id="keys">Mover: setas / WASD · Atirar: Espaço · Ouvir de novo: R · Devagar: V · Mostrar texto: T · Explicar: E · Pular: Enter · Pausa: Esc · Tela cheia: F · Controle: A atira · Y repete · Back devagar · LB mostra o texto · B pula · X explica · Start pausa</div>
 </div>
 <div id="explain" class="hidden"><div class="exbox"><div id="exbody"></div><div class="row" style="margin-top:14px"><button class="btn" id="exclose">Got it<span class="khint"> <span class="kbd">E</span> / <span class="kbd">Espaço</span></span></button></div></div></div>
 <div id="write" class="hidden"><div class="wrbox">
@@ -232,6 +232,7 @@
     <h2>Pausa</h2>
     <button class="btn main" id="resume">Continuar</button>
     <button class="btn" id="preplay">Ouvir a instrução de novo</button>
+    <button class="btn" id="pslow">🐢 Ouvir devagar</button>
     <button class="btn" id="pquit">Sair</button>
   </div>
 </section>

@@ -510,7 +510,7 @@ bind('mode','mode',String);bind('rate','rate',Number);bind('readfull','readFull'
 $('#o-voice').addEventListener('change',e=>{const v=e.target.value;if(v==='@rec')ST.rec=1;else{ST.rec=0;ST.voice=v}loadVoices();save()});
 $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak([TEST_LINE]);ST.mode=m};
 $('#fsbtn').onclick=toggleFS;
-$('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pquit').onclick=quitRun;
+$('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pslow').onclick=()=>{if(G.q)speakQ(G.q,SLOW)};$('#pquit').onclick=quitRun;
 // Prática livre is the pt grammar's free practice: hidden where the trail has no grammar units (en until L4)
 if(GAPS||!UNITS.some(u=>u.game==='shooter'))['#freebtn','#tomenu'].forEach(id=>$(id).classList.add('hidden'));
 $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());

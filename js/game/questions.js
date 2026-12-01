@@ -158,7 +158,9 @@ function genObj(f,act,col){
   if(col&&!OCOL[col])col=null;
   const rows=OBJC.ORDERS.map((T,i)=>i).filter(i=>(OBJC.ORDERS[i].act||'grab')===act&&(!col||OBJC.ORDERS[i].c));
   const ti=rows.length?pick(rows):0,T=OBJC.ORDERS[ti],O=OBJ[f];act=T.act||'grab';
-  const hint=MODE()==='audio'||(cf&&cf.hint==='none')||(!(cf&&cf.hint==='easy')&&tier>=2)?null:O.en;
+  // the English word under the order only in Aprender (hint 'easy', first contact); from Praticar on it would give the
+  // answer away, so it shows after you answer instead (owner, 2026-12-01)
+  const hint=MODE()!=='audio'&&cf&&cf.hint==='easy'?O.en:null;
   // hinted when the English word is on screen (it gives the whole answer away) or the step gives hints
   const parts=T.t.split('{X}');let en=T.en.replace('{n}',O.en);
   if(col){ // pt: the colour after the noun (o carro vermelho); en: before it (the red car)
