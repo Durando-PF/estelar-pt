@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-12-01 — UP2: every Atirador step and screen upright
+
+Checked every step type and the end-of-run screens with the phone upright (iPhone 15 and SE sizes); two fixes.
+- **Plays upright as built in UP1, nothing to change:** Aprender, Praticar, Ouvir, Chefe, Revisar, Prática livre
+  (campanha, pontos fracos) and the English course (practice, boss). A whole step played start to finish by tapping
+  words ends on the summary and counts for the step (no aim misses). The summary, the reward moment and Unidade
+  completa already fit the portrait box (their buttons reachable); the pause screen and the Por quê? box too.
+- **Fix: toasts covered the question upright** (e.g. "Sem voz em português…" at the start of a run). Upright they now
+  sit at the bottom of the screen, centred, above the home bar (css `.portrait.touch #toasts`). Sideways unchanged.
+- **Fix: no ⛶ upright on Android.** The pause screen gets **Tela cheia** upright, only where the browser can go full
+  screen (hidden on the iPhone, which can't; sideways the ⛶ button stays as it was).
+- Tests: new `tests/test_upright_more.py` (every step type upright on both phones, the English course, a whole step by
+  taps, summary / Unidade completa / pause / Por quê? fit, toasts off the panel, Tela cheia on the pause screen
+  upright only).
+- No save-format change.
+- Owner to check on the iPhone, upright: play an Atirador unit to the end (Aprender → Chefe) by tapping words; the
+  summary and Unidade completa should show whole; pause mid-run and Continuar.
+
 ## 2026-12-01 — UP1: the Atirador with the phone upright
 
 Owner (2026-12-01): sideways-only is frustrating; the Atirador must play upright. Approved plan: the menu-box stage,

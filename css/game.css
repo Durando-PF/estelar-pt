@@ -430,5 +430,6 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 .portrait #fire{display:none!important}
 .portrait #hint{top:auto;bottom:calc(var(--sab,0px) + 190px);transform:translateX(-50%);font-size:24px;white-space:nowrap}
 .portrait #keys{right:16px}
-.portrait.touch #toasts{right:16px;top:calc(var(--sat,0px) + 80px)}
+.portrait.touch #toasts{left:16px;right:16px;top:auto;bottom:calc(var(--sab,0px) + 12px);align-items:center} /* upright: at the bottom, never over the question */
+#pfs{display:none}.portrait #pfs{display:block} /* upright ⛶ lives on the pause screen (hidden where the browser has no full screen: iPhone) */
 .portrait.touch #mlab{display:none} /* upright phone: the run label would crowd the strip (the step card named it) */

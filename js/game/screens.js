@@ -530,7 +530,7 @@ const bind=(id,key,conv)=>{const e=$('#o-'+id);const h=()=>{ST[key]=conv(e.value
 bind('mode','mode',String);bind('rate','rate',Number);bind('readfull','readFull',v=>+v);bind('gs','gs',Number);bind('timed','timed',String);bind('len','len',Number);bind('adv','adv',String);bind('sfx','sfx',Number);bind('music','music',Number);bind('q','quality',String);bind('touch','touch',String);
 $('#o-voice').addEventListener('change',e=>{const v=e.target.value;if(v==='@rec')ST.rec=1;else{ST.rec=0;ST.voice=v}loadVoices();save()});
 $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak([TEST_LINE]);ST.mode=m};
-$('#fsbtn').onclick=toggleFS;
+$('#fsbtn').onclick=toggleFS;$('#pfs').onclick=()=>{sfx('ui');toggleFS()};
 $('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pslow').onclick=()=>{if(G.q)speakQ(G.q,SLOW)};$('#pquit').onclick=quitRun;
 // Prática livre is the pt grammar's free practice: hidden where the trail has no grammar units (en until L4)
 if(GAPS||!UNITS.some(u=>u.game==='shooter'))['#freebtn','#tomenu'].forEach(id=>$(id).classList.add('hidden'));
@@ -538,7 +538,7 @@ $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>sh
 $('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',id)};
 
 if(IS_TOUCH)$('#cont').textContent='Toque para continuar ▸';
-if(!CAN_FS)$('#tb-fs').style.display='none';
+if(!CAN_FS){$('#tb-fs').style.display='none';$('#pfs').classList.add('hidden')}
 // L6: course picker (new players only, js/direction.js) and Configurações → Curso; both saves are kept
 document.querySelectorAll('#s-lang [data-dir]').forEach(b=>b.onclick=()=>{sfx('ui');if(!window.ESTELAR_SETDIR(b.dataset.dir))showScreen('hub')});
 $('#o-dir').value=window.ESTELAR_DIR||'pt';

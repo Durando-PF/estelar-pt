@@ -319,7 +319,7 @@ Owner, 2026-12-01: sideways-only is frustrating. Upright, the Atirador plays on 
 as tall as the screen): question panel on top, word tiles in the middle, the ship at the bottom firing at the tapped
 word; tap only (no steering, no ATIRAR). Landscape and desktop unchanged; Carga still asks to turn the phone.
 - **UP1** ✅ upright stage and layout for normal runs; Carga-only rotate prompt; turning mid-run pauses and re-places.
-- **UP2** every step type and screen upright (Ouvir, Chefe, Revisar, Prática livre, English; summary, reward,
+- **UP2** ✅ every step type and screen upright (Ouvir, Chefe, Revisar, Prática livre, English; summary, reward,
   Unidade completa).
 - **UP3** polish, docs (CLAUDE.md hard constraint 5), full suite.
 No save-format change; what counts as a mistake and decision times stay the same.

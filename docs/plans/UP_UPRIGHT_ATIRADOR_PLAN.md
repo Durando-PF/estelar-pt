@@ -1,6 +1,6 @@
 # UP — the Atirador with the phone upright (plan)
 
-Status: **approved 2026-12-01** (all recommended answers: menu-box stage, A Coluna, tap only, pause on a turn). UP1 ✅. Comes after CS and before C1 (Estação).
+Status: **approved 2026-12-01** (all recommended answers: menu-box stage, A Coluna, tap only, pause on a turn). UP1 ✅, UP2 ✅ (toasts at the bottom upright; Tela cheia on the pause screen upright where the browser allows it). Comes after CS and before C1 (Estação).
 Owner decision (2026-12-01): the Atirador must be playable with the phone upright; sideways-only is frustrating.
 Landscape and desktop stay exactly as they are; Carga stays landscape-only.
 Priorities: never lose progress (no save-format change), never mis-measure learning.
