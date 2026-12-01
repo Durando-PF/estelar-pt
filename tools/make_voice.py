@@ -6,8 +6,15 @@ Setup once:  pip install kokoro-onnx lameenc numpy scipy playwright && python -m
              en (Kokoro, free offline): kokoro-v1.0.onnx + voices-v1.0.bin from
              https://github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0) into one folder (--models).
              (Optional, older voices: pip install piper-tts; .onnx + .onnx.json from huggingface.co/rhasspy/piper-voices)
+             Kokoro on an NVIDIA GPU (--gpu; ~3x faster: 0.7 s / line instead of 2.2 s on the owner's RTX 3050 laptop):
+             a separate venv, since onnxruntime-gpu replaces onnxruntime (~2.3 GB with the CUDA / cuDNN libraries):
+               python -m venv <venv>; <venv>/Scripts/python -m pip install kokoro-onnx lameenc numpy scipy playwright
+               <venv>/Scripts/python -m pip uninstall -y onnxruntime
+               <venv>/Scripts/python -m pip install "onnxruntime-gpu[cuda,cudnn]"
+             then run this script with <venv>/Scripts/python ... --gpu. Without CUDA it says so and uses the CPU.
+             (DirectML, onnxruntime-directml, can't run Kokoro v1.0: its ConvTranspose layer fails.)
 Usage:       python tools/make_voice.py [--lang pt|en] [--engine azure|kokoro|piper] [--models <folder>] [--voice NAME]
-             [--effect ia|comando|none] [--force]
+             [--effect ia|comando|none] [--force] [--gpu]
 
 Defaults (owner's picks, 2026-11-30): pt = Azure pt-BR-Thalita:DragonHDLatestNeural (Brazilian female, HD),
 en = Kokoro af_heart (US female); effect "ia" (a light ship-AI shimmer) on both.
@@ -139,7 +146,23 @@ def azure(voice, L):
     return say
 
 
-def engine(kind, models, voice, L):
+def kokoro_session(path, gpu):
+    """The Kokoro model as an ONNX Runtime session: CUDA when --gpu and available, else the CPU."""
+    import onnxruntime as ort
+    prov = ["CPUExecutionProvider"]
+    if gpu:
+        if hasattr(ort, "preload_dlls"):
+            ort.preload_dlls()  # onnxruntime-gpu[cuda,cudnn]: the CUDA / cuDNN libraries installed by pip
+        if "CUDAExecutionProvider" in ort.get_available_providers():
+            prov = ["CUDAExecutionProvider"] + prov
+        else:
+            print("--gpu: CUDA not available in this Python (needs onnxruntime-gpu, see the top of this file); using the CPU")
+    s = ort.InferenceSession(str(path), providers=prov)
+    print("Kokoro on", s.get_providers()[0])
+    return s
+
+
+def engine(kind, models, voice, L, gpu=False):
     """→ say(line) -> (float samples, sample rate)"""
     import numpy as np
     if kind == "azure":
@@ -149,7 +172,7 @@ def engine(kind, models, voice, L):
     models = pathlib.Path(models)
     if kind == "kokoro":
         from kokoro_onnx import Kokoro
-        k = Kokoro(str(models / "kokoro-v1.0.onnx"), str(models / "voices-v1.0.bin"))
+        k = Kokoro.from_session(kokoro_session(models / "kokoro-v1.0.onnx", gpu), str(models / "voices-v1.0.bin"))
         return lambda line: k.create(line, voice=voice, speed=KOKORO_SPEED, lang=L["kokoro_lang"])
     from piper import PiperVoice, SynthesisConfig
     v, cfg = PiperVoice.load(str(models / f"{voice}.onnx")), SynthesisConfig(length_scale=1.0)
@@ -172,6 +195,7 @@ def main():
     ap.add_argument("--voice", help="voice name (default: per --lang and --engine)")
     ap.add_argument("--effect", default="ia", choices=sorted(EFFECTS), help="sound effect on every line")
     ap.add_argument("--force", action="store_true", help="record every line again")
+    ap.add_argument("--gpu", action="store_true", help="Kokoro on an NVIDIA GPU (CUDA; see the setup notes above)")
     a = ap.parse_args()
 
     L = LANGS[a.lang]
@@ -200,7 +224,7 @@ def main():
     name = ("" if a.engine == "piper" else a.engine + ":") + a.voice + ("" if a.effect == "none" else "+" + a.effect)
     force = a.force or old_voice != name  # stored in index.js; a different voice or effect re-records everything
 
-    say = engine(a.engine, a.models, a.voice, L)
+    say = engine(a.engine, a.models, a.voice, L, a.gpu)
     fx = EFFECTS[a.effect]
     keep, made = {}, 0
     for i, line in enumerate(lines):

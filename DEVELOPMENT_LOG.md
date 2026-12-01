@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-01 — Voice tool: Kokoro on the GPU (`make_voice.py --gpu`)
+
+Owner asked whether recording could use the GPU. Measured on the owner's laptop (RTX 3050 4 GB), 32 English order
+lines: CPU 2.17 s / line, **CUDA 0.68 s / line (~3.2x)**. The audio is the same speech (same length and loudness,
+correlation 0.996–0.998 with the CPU output; only rounding differs). DirectML (`onnxruntime-directml`) can't run
+Kokoro v1.0 (its ConvTranspose layer fails), so CUDA it is: `onnxruntime-gpu[cuda,cudnn]` in a separate venv
+(`../tools-scratch/cudavenv`, outside the repo, ~2.3 GB: it replaces the CPU onnxruntime). `--gpu` falls back to the
+CPU with a note when CUDA isn't there. Azure (pt) runs in the cloud and is unchanged. Dev tool only; the game is unchanged.
+
 ## 2026-12-01 — K2: Carga colours with gender agreement (and K3 docs)
 
 Second slice of `docs/plans/K_CARGA_ORDERS_PLAN.md` (owner: "Yes, build K1 then K2").
