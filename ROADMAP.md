@@ -318,7 +318,7 @@ Later: writing the colour (agreement in the write step); plural orders.
 - **Carga 4–6** ✅ (owner, 2026-12-01): the body, animals, people and jobs, ~60 words per course (128 in all); people get
   no colour orders.
 
-## W — Atirador worlds by grammar + world picker 🔜 — plan: `docs/plans/W_GRAMMAR_WORLDS_PLAN.md`
+## W — Atirador worlds by grammar + world picker 🔜 (plan written, waiting for the owner's OK) — plan: `docs/plans/W_GRAMMAR_WORLDS_PLAN.md`
 Goal: the Atirador opens on a world picker; each world holds one kind of grammar (pt World 1 *Palavras pequenas* =
 today's units), A1 → A2 → B1 inside, with all progress kept and Jogar working across worlds. Both courses.
 
