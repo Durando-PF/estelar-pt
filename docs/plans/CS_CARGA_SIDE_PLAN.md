@@ -1,6 +1,6 @@
 # CS — Carga becomes an Atirador side game (plan)
 
-Status: **approved by the owner 2026-12-01: option A, all recommended answers.**
+Status: **done 2026-12-01** (CS1 `0753acd`, CS2 `8ecdb6d`, CS3 `031b7dc`, CS4 docs). Approved by the owner 2026-12-01: option A, all recommended answers.
 Owner decisions this plan follows (hub chat, 2026-12-01):
 1. Carga keeps its gameplay exactly: steering, ATIRAR, fly into the ordered object while wrong bubbles block the
    path, then write. No tap-to-answer for Carga (getting round the wrong bubbles is part of the skill).

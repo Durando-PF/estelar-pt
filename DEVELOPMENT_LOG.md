@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-01 — CS4: CS done
+
+- ROADMAP marks CS ✅ (CS1 `0753acd`, CS2 `8ecdb6d`, CS3 `031b7dc`); Estação (C1) is next. GAME_DESIGN describes Carga
+  as the Atirador's side game in the present tense; the plan is marked done. No code change; full suite passes.
+- Acceptance met: no Carga hub place; Carga units beside Units 1, 2, 4 (pt) and 1, 2, 3 (en) with all old progress
+  (no save-format change); Carga plays as before; keyboard, controller, touch; iPhone upright and landscape.
+
 ## 2026-12-01 — CS3: Jogar's side turn; Carga on an upright phone
 
 - **What Jogar starts** (trail.js `nextStep` / new `sideTurn`, `RECOMMEND.sideEvery: 3` in both trail files):

@@ -272,15 +272,15 @@ speaks the player's own. Each direction has its own save; direction pt (the owne
   Home Screen name per course (the manifest says Estelar: Português; one manifest per course would need a second
   file).
 
-## CS — Carga as an Atirador side game 🔜 (before C1) — plan: `docs/plans/CS_CARGA_SIDE_PLAN.md`
+## CS — Carga as an Atirador side game ✅ (2026-12-01) — plan: `docs/plans/CS_CARGA_SIDE_PLAN.md`
 Approved 2026-12-01 (mockup option A: the cargo station beside the step column, https://claude.ai/artifact/LopzDHAmwt8xgrxhoFkqBH).
-- **CS1** side stations on the Atirador trail (both courses): `side:'<unit>'` on each cargo unit, the cargo station
+- **CS1** ✅ (`0753acd`) side stations on the Atirador trail (both courses): `side:'<unit>'` on each cargo unit, the cargo station
   beside the step column, opening it shows the Carga unit's steps with ◂ back; focus order; ← → skip stations.
-- **CS2** the hub drops the Carga place; Atirador opens the merged trail and counts Carga stars; Carga runs return to
+- **CS2** ✅ (`8ecdb6d`) the hub drops the Carga place; Atirador opens the merged trail and counts Carga stars; Carga runs return to
   their station; Carga-only players land on the host unit with the station glowing.
-- **CS3** Jogar suggests a station every 3 grammar runs (`RECOMMEND.sideEvery`); upright phone: Carga asks to turn the
+- **CS3** ✅ (`031b7dc`) Jogar suggests a station every 3 grammar runs (`RECOMMEND.sideEvery`); upright phone: Carga asks to turn the
   phone, with a way back.
-- **CS4** docs; full suite.
+- **CS4** ✅ docs; full suite.
 No save-format change (stars by step id, memory by word: unchanged). Carga plays exactly as before.
 Acceptance: the hub shows no Carga place; Carga units show beside Units 1, 2, 4 (pt) and 1, 2, 3 (en) with all old
 progress; Carga plays as before; keyboard, controller, touch; iPhone upright and landscape; all tests pass.
@@ -294,7 +294,7 @@ New planets, mostly new rows in content files:
 Each is a planet on the map with its level badge. Where a topic needs a new question generator, that is
 the only code change, and it is kept small. Acceptance: content tests cover every new row; all tests pass.
 
-## C — Game 2: Estação ⏳ (approved; C1 right after M3, C2–C7 after S)
+## C — Game 2: Estação 🔜 (approved; C1 next, after CS; C2–C7 after S)
 Overcooked-inspired: a computer crewmate shouts orders in Portuguese; you move around a small station and
 carry them out (*Leva essa caixa pra lá!*, *Pega aquilo atrás de você!*). The crewmate is visible and moves,
 so este / esse / aquele and aqui / aí / ali / lá depend on the speaker (fixes E7). Wrong actions visibly do

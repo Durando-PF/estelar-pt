@@ -43,10 +43,10 @@ Wrong → −25, target marked, short explanation, must hit the marked target (o
 the structure returns 2–4 questions later in a different sentence.
 
 **Structure (today):** the hub is the home screen (H3a): Atirador, Carga and Estação ("em breve") as places, plus
-Jogar. The Atirador opens its trail (H2, one unit at a time). **Carga is becoming the Atirador's side game** (CS,
+Jogar. The Atirador opens its trail (H2, one unit at a time). **Carga is the Atirador's side game** (CS,
 owner 2026-12-01): its units are optional side stations beside the grammar unit they go with (Carga perdida by
 Unit 1, Carga 2 by Unit 2, Carga 3 by Unit 4; in English by Units 1–3), with their own stars; tap one to see its
-steps; Jogar suggests one now and then; the Carga hub place goes away. Every step card and run names its game.
+steps; Jogar suggests one every few grammar runs; there is no Carga hub place. Every step card and run names its game.
 The maps become per-game free-planet maps (ROADMAP H2). *Prática livre*: campaign
 (levels 1–8 unlock by readiness), level select, custom structure selection, "weak points" practice, progress dashboard, settings
 (text / audio / both, voice, speech rate, game speed, timer, sfx/music,
