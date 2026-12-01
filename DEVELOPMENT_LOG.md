@@ -2,6 +2,39 @@
 
 Newest first.
 
+## 2026-12-01 — Carga play-test fixes: no English before the answer, variety in a round
+
+From the owner's iPhone play-test of Carga 1.
+- **English before the answer.** "Busque o relógio!" showed "(watch)" under it in Aprender. Commit `60da93b` kept the
+  English in Aprender on purpose; the owner doesn't want it. New rule: no meaning before the answer in any Carga
+  step, both courses (`genObj`: `hint` is always null). The picture is the help; the meaning shows in the feedback
+  after the answer, as before. Aprender answers still count as hinted, so memory is unchanged. 🔊 / 🐢 / Mostrar texto
+  only replay or show the Portuguese order, and Por quê? opens only after an answer (`canExplain`).
+- **Too much repetition** ("a whole round of get the car and get the house"). **Cause:** `pickForm` chose by
+  `weight` alone. A word missed once (box 0, recent wrongs ×1.5) weighs ~10. Words already answered right sit in
+  memory and aren't due: ~0.05–0.35. The retest queue (`sess.retest`) then added the missed word again 2–4 questions
+  later. The same word twice in a row was only made rarer (×0.12), not blocked. In a simulation of Carga 1 Aprender-1
+  with carro / casa missed, rounds went `casa carro casa carro …` (up to 7 of 8). The K1 verbs (Pegue / Busque /
+  Recupere…) made the same noun look like a new order.
+  **Fix (learner.js `pickForm`, every run, Carga and Atirador):**
+  - never the same item twice in a row;
+  - an item at most `roundCap(pool, N)` = max(2, ⌈N/pool⌉+1) times in a run (3 in an 8-question round of 5 words;
+    2 with a bigger pool), and a retest counts toward it;
+  - in a step whose pool fits in the run, every word comes once before any comes again;
+  - a due retest waits if it would break these rules;
+  - weights still choose among the rest, so missed words still come back more (e.g. 2–3 times, not 7).
+
+  Revisar / Chefe / Praticar use the same picker. The Atirador had the same weakness with small pools (3 forms): it is
+  capped now too.
+- Tests: new `tests/test_variety.py` (150 simulated rounds per step with a fresh save and with words missed:
+  Carga Aprender / Praticar / Chefe, Atirador Praticar / Revisar / Chefe, English Carga; a real Aprender round
+  played; no meaning before the answer in every Carga step, both courses). Changed: `test_replay.py` and
+  `test_objects.py` (Aprender now has no English), `test_memory.py` (the weights-only check resets the round counts).
+  `record` is now in `window.__estelar` for the simulation.
+- No save-format change.
+- Owner to check on the iPhone: Carga 1 Aprender (no English under the order; the meaning after you answer); a round
+  of 8 brings all five words, none more than 3 times, never twice in a row, even after missing some.
+
 ## 2026-12-01 — UP3: UP done (help text, docs)
 
 - **Help** (index.html Ajuda, en `uiHtml`): phones play the Atirador upright or sideways (tap the right word); sideways

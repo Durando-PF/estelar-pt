@@ -55,13 +55,28 @@ function weight(f){
   if(r.att===0)w+=2.5;
   return w;
 }
+/* Variety in a round (owner, 2026-12-01: "a whole round of get the car and get the house"). Weights alone let a
+   missed word (box 0, recent wrongs: weight ~10) crowd out words already in memory (not due: ~0.05-0.35), and the
+   retest queue added it again. So within one run: never the same item twice in a row; at most roundCap(n) times
+   (a retest counts); in a step whose pool fits in the run every item comes at least once; weights choose among the rest. */
+function roundCap(n,N){return n<=1?Infinity:Math.max(2,Math.ceil(N/n)+1)}
 function pickForm(pool){
-  // re-introduce a missed structure (different sentence) after a few questions
-  for(let i=0;i<sess.retest.length;i++){const t=sess.retest[i];if(t.due<=sess.qi&&pool.includes(t.f)){sess.retest.splice(i,1);return {f:t.f,avoid:t.avoid}}}
-  let ws=pool.map(f=>{let w=weight(f);if(f===sess.lastF&&pool.length>1)w*=0.12;return w});
-  let tot=ws.reduce((a,b)=>a+b,0),x=rnd()*tot;
-  for(let i=0;i<pool.length;i++){x-=ws[i];if(x<=0)return {f:pool[i]}}
-  return {f:pool[pool.length-1]};
+  const cnt=sess.cnt||(sess.cnt={}),N=sess.N||8,cap=roundCap(pool.length,N);
+  const unseen=pool.filter(f=>!cnt[f]),left=N-sess.qi+1; // questions left, this one included
+  const cover=sess.mode==='step'&&pool.length<=N&&unseen.length>0&&unseen.length>=left; // must cover now
+  const ok=f=>(pool.length<2||f!==sess.lastF)&&(cnt[f]||0)<cap&&(!cover||!cnt[f]);
+  const take=(f,avoid)=>{cnt[f]=(cnt[f]||0)+1;return avoid?{f,avoid}:{f}};
+  // re-introduce a missed structure (different sentence) after a few questions, when the caps allow it
+  for(let i=0;i<sess.retest.length;i++){const t=sess.retest[i];if(t.due<=sess.qi&&pool.includes(t.f)&&ok(t.f)){sess.retest.splice(i,1);return take(t.f,t.avoid)}}
+  sess.retest=sess.retest.filter(t=>(cnt[t.f]||0)<cap); // a word at its cap isn't asked again this run
+  let c=pool.filter(ok);
+  if(sess.mode==='step'&&pool.length<=N){const u=c.filter(f=>!cnt[f]);if(u.length)c=u} // each word once first
+  if(!c.length)c=pool.filter(f=>pool.length<2||f!==sess.lastF);
+  if(!c.length)c=pool.slice();
+  const ws=c.map(weight);
+  let x=rnd()*ws.reduce((a,b)=>a+b,0);
+  for(let i=0;i<c.length;i++){x-=ws[i];if(x<=0)return take(c[i])}
+  return take(c[c.length-1]);
 }
 const MEM=window.EstelarMemory;
 const memDue=f=>MEM.isDue(fs(f).m,Date.now());

@@ -1,6 +1,6 @@
 """Answer screen and voice (owner, 2026-12-01):
-1. Carga shows the English word under the order only in Aprender; from Praticar on (and Revisão, Escrever) it doesn't
-   give the answer away before you answer.
+1. Carga never shows the English word before you answer, Aprender included (owner, iPhone: the picture is the help);
+   the meaning shows in the feedback after the answer.
 2. After a right answer the whole sentence shows with its translation and is read aloud (Carga too: the stream waits
    about 2 s for it before the next order; Só texto: no wait). A wrong answer shows the sentence and its translation.
 3. 🐢 slow replay: V / controller Back / the 🐢 button / the pause screen play the same line at 0.7x the speech speed
@@ -39,8 +39,8 @@ def run(c):
     # 1. English under the order: Aprender only
     with game_page() as (page, errors):
         page.evaluate(START, "u0-aprender-1")
-        c.ok(page.evaluate(f"{E}.G.q.hint") and "(" in page.inner_text("#qhint"), "Aprender should show the English word")
-        for step in ("u0-praticar", "u0-chefe", "u0-escrever"):
+        c.ok(not page.evaluate(f"{E}.G.q.hint") and "(" not in page.inner_text("#qhint"), "Aprender should not show the English word")
+        for step in ("u0-aprender-1", "u0-praticar", "u0-chefe", "u0-escrever"):
             page.evaluate(f"{E}.quitRun()")
             page.evaluate(START, step)
             n = page.evaluate(f"(() => {{ const E = {E}; let s = 0; for (let i = 0; i < 100; i++) s += !!E.genObj('v:sapato').hint; return s; }})()")

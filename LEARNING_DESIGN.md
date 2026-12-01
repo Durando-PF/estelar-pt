@@ -134,9 +134,13 @@ Content tables in `content/shooter-pt.js`: `FRAMES` (verb + preposition frames w
   it left learning (`MEM.known`: interval > 1 day). This one rule drives Jogar's "skip known units", the
   "Dominado ✓" toast, the Painel's *Dominadas* list, the boss step's extra weak forms, Treinar pontos fracos and
   the smaller XP for known items. *Due* = memory says it is time for a review (Revisão de hoje).
+- **Variety in a round (2026-12-01):** weights pick the items, but in one run an item never comes twice in a row,
+  at most 2–3 times in 8 (`roundCap`; a retest counts), and a step's words all come once when the pool fits in the
+  run. A missed word still comes back more often, but never crowds the round.
 - **Hinted answers (M3, audit N1):** a right answer given while the answer is on screen doesn't count toward
   memory (no streak, no growth; stats and box still update): fill-the-gap at hint tier 0 (`em + essa`, or the
-  gloss), Carga orders while the English word shows, and every question in an Aprender step. A wrong answer counts
+  gloss) and every question in an Aprender step. (Carga never shows the English word before the answer: the picture
+  is the help, the meaning comes in the feedback; owner, 2026-12-01.) A wrong answer counts
   the same, hinted or not. Writing (Carga) is recall and always counts.
 - The box (0–5) stays for: hint tiers, the campaign (Ready for unlock = box ≥ 3 and ≥ 5 attempts; a level
   unlocks when all its forms are ready; campaign level cards) and the base selection weight (how weak a form is),

@@ -1,7 +1,7 @@
 /* Estelar: English — Carga (everyday objects in bubbles) for direction 'en'. Pure data → window.ESTELAR_PACKS.en.objects.
    Same shape as content/objects-pt.js, with these differences:
    - The key is the English word (US English), written alone: no article to learn here (a / an is Atirador unit 1).
-   - mean: the meaning in Portuguese, with its article (o carro). Shown as the hint, in the order's translation and
+   - mean: the meaning in Portuguese, with its article (o carro). Shown after the answer (never before it), in the order's translation and
      in "Por quê?".
    - No g (gender). ARTICLES:{} tells the game not to write an article.
    Add a word: one line in OBJECTS, then list it in a step of a cargo unit in content/trail-en.js. */

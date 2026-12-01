@@ -60,7 +60,7 @@ def main():
           Object.assign(fs('dessa'), {{att: 3, cor: 2, box: 2, hist: [1,0,1], m: {{ivl: 0, due: 0, streak: 1, lapses: 0, last: now, relearn: 0}}}});
           const n = {{essa: 0, nessa: 0, dessa: 0}};
           E.sess.lastF = null; E.sess.retest = [];
-          for (let i = 0; i < 3000; i++) n[E.pickForm(['essa', 'nessa', 'dessa']).f]++;
+          for (let i = 0; i < 3000; i++) {{ E.sess.cnt = {{}}; n[E.pickForm(['essa', 'nessa', 'dessa']).f]++; }}  // weights alone (no round caps)
           return n; }})()""")
         c.ok(g["nessa"] > g["essa"] * 6, f"an overdue form should come up far more than a safe one: {g}")
         c.ok(g["essa"] > 0, "safe forms should still appear now and then")

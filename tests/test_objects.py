@@ -66,7 +66,7 @@ def run(c):
         # flowing = bubbles still on screen moved down, or the stream replaced some (old ones left, new ones entered)
         c.ok(flow["moved"] > 0 or (flow["gone"] > 0 and flow["added"] > 0), f"bubbles are not flowing: {flow}")
         q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{f: q.f, ans: q.ans, hint: q.hint}}; }})()")
-        c.ok(q["hint"], "Aprender should show the English")
+        c.ok(not q["hint"], "Aprender should not show the English before the answer (the picture is the help)")
         log0 = page.evaluate(f"{E}.save.log.length")
         page.evaluate(SHOOT, ["junk", "same"])
         c.ok(page.evaluate(f"{E}.G.phase") == "active" and page.evaluate(f"{E}.save.log.length") == log0 and page.evaluate(f"{E}.sess.score") == 0,

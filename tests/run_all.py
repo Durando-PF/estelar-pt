@@ -19,7 +19,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 # every smoke_test.py / test_*.py in this folder: a new test file runs without being listed here
 TESTS = ["smoke_test.py"] + sorted(f.name for f in HERE.glob("test_*.py"))
 # seconds each file took (2026-12-01, 8 at a time): started slowest first, since the slowest set the total
-TIMES = {"test_trail.py": 28, "test_listen.py": 24, "test_hub.py": 24, "test_mobile.py": 24, "test_consistency.py": 21,
+TIMES = {"test_trail.py": 28, "test_listen.py": 24, "test_hub.py": 24, "test_mobile.py": 24, "test_consistency.py": 21, "test_variety.py": 21,
          "test_play_art.py": 20, "test_directions.py": 19, "test_mobile_touch.py": 19, "test_upright.py": 20, "test_upright_more.py": 32, "test_trail_more.py": 16, "test_perf.py": 14,
          "test_objects.py": 14, "test_memory.py": 13, "test_voice.py": 12, "test_save.py": 9, "smoke_test.py": 6, "test_fresh.py": 6}
 # --quick: the core (questions, content, saves, misses, memory, pictures, cargo, the trail and its runs) in ~30 s
