@@ -2,6 +2,30 @@
 
 Newest first.
 
+## 2026-12-01 — iPhone: music after locking the phone; Por quê? second box
+
+Two bugs from the owner's iPhone (landscape, Home Screen app), after the words-only Atirador.
+- **Music kept playing, slowed down, after locking the phone.** Cause: audio.js schedules the synth music from
+  `setInterval(musicTick,50)` with 0.2 s look-ahead; nothing handled the page being hidden, so iOS throttled the timer
+  to ~1 s while the AudioContext kept running and only scraps of music were scheduled. Fix: on `visibilitychange`
+  (hidden) / `pagehide`, a run in progress pauses (`pauseGame`), the voice stops (`stopVoice`) and `AU.ctx` is
+  suspended; when visible again the context resumes and music restarts from now (`AU.next`), the run stays paused.
+  iOS may still want a tap: `audioInit` (pointerdown / keydown) now resumes from `suspended` and from iOS's
+  `interrupted` state.
+- **Por quê? opened a second box after "Got it".** **Not reproduced**, cause unknown: Chromium (740×360 touch) and
+  WebKit (Playwright, iPhone 13 landscape, touch) both showed one click on `#exclose`, one close, nothing reopened,
+  after wrong (retry) and right (resolved) answers. Checked and ruled out in those engines: a stray click or key
+  reaching Por quê? after the close, two opens in one tap. Guard instead: `openExplain` does nothing while the box is
+  open or within 400 ms of a close; the "Got it" click stops there (preventDefault + stopPropagation); focus leaves
+  the hidden box. For the "slightly larger text": `-webkit-text-size-adjust:100%` on `html` (iOS can autosize text in
+  landscape), which may also have been what looked different.
+- Test: `tests/test_ios_bugs.py` (page hidden → paused, voice stopped, context suspended, no music scheduled; visible →
+  resumed, music from now, still paused; a tap resumes; the box opens once, nothing reopens it right after Got it in
+  both phases, the closing click doesn't reach the page, Por quê? works again after a moment).
+- Owner to check on the iPhone from the Home Screen icon: lock during a run (silence, run paused on unlock; tap to
+  hear music again); Por quê? → Got it after a wrong and a right answer (one box only). If a second box still shows,
+  note whether it appears at once or after a moment.
+
 ## 2026-12-01 — Faster, steadier tests
 
 Full test runs blocked the one building session for 30–40 minutes a turn (the suite took 3–15 minutes, run several
