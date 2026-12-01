@@ -42,11 +42,24 @@ each built around one way of using language. Details: GAME_DESIGN.md. Coverage: 
 This replaces the trail-of-locked-units direction (A) and the old minigame list (C Navigation, D Comms,
 E Cargo run, F Battle replay).
 
-## Order (updated 2026-11-30)
+## Order (updated 2026-12-01)
 
-**M2 → H1 → M3 (audit fixes) → H3a (choose your game) → V1 (art pass) → H2 (unit screen) → L (two directions:
-Estelar: English) → CS (Carga as an Atirador side game) → UP (the Atirador upright) → C1 (Estação prototype) → H3b (Estação on the hub) → H4 (streamline) → S (shooter content) →
-C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
+Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP.
+**Next: W (Atirador worlds by grammar + world picker) → V (Verbos world) → H4 (streamline) → N (nouns toward ~1,000)
+→ PO (De quem é world) → C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
+then B (Shooter+).
+
+- **Improve the first game before adding more games (owner, 2026-12-01).** The Atirador gets deeper first (grammar
+  worlds, verbs, nouns, possessives); C1 (Estação) moves after that work. **"New learning games before polish" (Priorities 4)
+  is paused while the first game gets deeper.**
+- **Worlds are split by kind of grammar, not by level (owner, 2026-12-01).** Each world runs A1 → A2 → B1 inside,
+  with level badges on its units. Today's `SECTORS` (four worlds by look only) give way to grammar worlds (W).
+- **Art (owner, 2026-12-01):** keep emoji; paint a picture only where an emoji is missing, misleading or looks very
+  different across devices.
+- **Nouns (owner, 2026-12-01):** about 1,000 of the most common nouns eventually (N), from an openly licensed frequency
+  list (licence checked).
+- **H4 yes (owner, 2026-12-01):** developer mode `?dev` now covers the testing shortcuts, so Prática livre can be trimmed.
+- S (shooter content) is split: verbs and ser / estar go to V, possessives to PO.
 
 - Atirador = words only (owner, 2026-12-01): every shooter question is a gap with word tiles; orders (which object,
   by distance / colour / name tag) belong to Estação, so C1–C2 also bring back that practice. The order generators
@@ -243,7 +256,7 @@ Estação's place opens the prototype instead of "Em breve". Anything else from 
 Acceptance: from opening the game to playing is one tap on Jogar; Estação can't be started and says so;
 all screens work with the three input types and fit a portrait phone; all tests pass.
 
-### H4 — Streamline ⏳
+### H4 — Streamline ⏳ (after V; approved 2026-12-01)
 - Configurações shows the few settings most players need (modo texto / áudio / ambos, voz, velocidade da
   fala, som, música); the rest sit behind "Mais opções". Saved values don't change.
 - Prática livre trimmed: campaign and level select are hidden (the map replaces them); custom structures
@@ -305,7 +318,24 @@ Later: writing the colour (agreement in the write step); plural orders.
 - **Carga 4–6** ✅ (owner, 2026-12-01): the body, animals, people and jobs, ~60 words per course (128 in all); people get
   no colour orders.
 
-## S — Shooter content expansion (mostly data) ⏳
+## W — Atirador worlds by grammar + world picker 🔜 — plan: `docs/plans/W_GRAMMAR_WORLDS_PLAN.md`
+Goal: the Atirador opens on a world picker; each world holds one kind of grammar (pt World 1 *Palavras pequenas* =
+today's units), A1 → A2 → B1 inside, with all progress kept and Jogar working across worlds. Both courses.
+
+## V — Verbos world ⏳ (after W; absorbs the verb part of S)
+Goal: a Verbos world in the Atirador: present tense regular -ar / -er / -ir, then common irregulars (ser, estar, ter,
+ir, fazer…), then ser vs estar.
+
+## N — Nouns toward ~1,000 ⏳ (after H4)
+Goal: the ~1,000 most common nouns in batches, from an openly licensed frequency list (licence checked): picturable
+ones as themed Carga stations spread through the worlds, the rest in the Atirador with sentences (gender tiles,
+meaning from context). Emoji kept; painted pictures only where an emoji is missing, misleading or inconsistent
+across devices.
+
+## PO — De quem é world ⏳ (after N; the rest of S)
+Goal: a *De quem é* world: possessives meu / seu / dele / dela and pronouns.
+
+## S — Shooter content expansion (mostly data) ⏳ (split 2026-12-01: verbs and ser / estar → V, possessives → PO)
 New planets, mostly new rows in content files:
 - **ser vs estar**, using Fran's personality (ser: inteligente, tímido…) and mood (estar: feliz, cansado…)
   adjectives, ideally as crew members with moods.
@@ -326,7 +356,7 @@ No save-format change; what counts as a mistake and decision times stay the same
 Acceptance: an Atirador unit plays start to finish upright on the iPhone (every step type), landscape and desktop
 unchanged, keyboard and controller work, Carga asks to turn the phone, all tests pass.
 
-## C — Game 2: Estação 🔜 (approved; C1 next, after UP; C2–C7 after S)
+## C — Game 2: Estação ⏳ (approved; C1 after PO since 2026-12-01; C2–C7 after it)
 Overcooked-inspired: a computer crewmate shouts orders in Portuguese; you move around a small station and
 carry them out (*Leva essa caixa pra lá!*, *Pega aquilo atrás de você!*). The crewmate is visible and moves,
 so este / esse / aquele and aqui / aí / ali / lá depend on the speaker (fixes E7). Wrong actions visibly do
@@ -394,4 +424,4 @@ GAME_DESIGN.md → Comando. No milestone yet.
 
 ## Priorities
 1. Never lose progress. 2. Never mis-measure learning. 3. Fun, short sessions, one tap to play.
-4. New learning games before polish of existing ones. 5. Thin vertical slices, one per milestone.
+4. New learning games before polish of existing ones (paused 2026-12-01 while the Atirador gets deeper: W → V → H4 → N → PO). 5. Thin vertical slices, one per milestone.

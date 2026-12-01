@@ -2,6 +2,24 @@
 
 Newest first.
 
+## 2026-12-01 — New order: the Atirador gets deeper first (W → V → H4 → N → PO → C1); iPhone confirmations
+
+**Owner decisions (hub chat, 2026-12-01)**, recorded in ROADMAP.md → Order:
+1. Improve the first game before adding more games: C1 (Estação) moves after the Atirador work; "new learning games
+   before polish" is paused while the Atirador gets deeper.
+2. Worlds are split by kind of grammar, not by level; each world runs A1 → A2 → B1 inside, with level badges (W).
+3. Art: keep emoji; paint only where an emoji is missing, misleading or looks very different across devices.
+4. About 1,000 common nouns eventually (N): picturable ones as themed Carga stations through the worlds, the rest in
+   the Atirador with sentences; an openly licensed frequency list.
+5. H4 (streamline) yes; `?dev` now covers the testing shortcuts.
+
+New order: **W (grammar worlds + world picker) → V (Verbos) → H4 → N (nouns) → PO (De quem é) → C1** and after.
+S is split between V and PO.
+
+**Confirmed by the owner on the iPhone (2026-12-01):** tap to answer; the upright Atirador; Carga beside the trail;
+Carga 4–6; the variety fix (no word twice in a row, all words in a round); no English before the answer in Carga;
+music when the phone locks; the Por quê? guard (one box, nothing reopens it).
+
 ## 2026-12-01 — Carga play-test fixes: no English before the answer, variety in a round
 
 From the owner's iPhone play-test of Carga 1.
