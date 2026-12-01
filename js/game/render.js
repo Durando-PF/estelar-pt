@@ -23,11 +23,11 @@ function update(dt){
   G.cd-=dt;
   const shoot=keys.has(' ')||keys.has('j')||keys.has('z')||G.fireTap||(pad.has&&(pad.btn[0]||pad.btn[7]));
   if(shoot&&G.cd<=0&&G.phase!=='arrive'&&G.phase!=='resolved'&&G.phase!=='leave'){G.cd=0.2/gs;G.fireTap=false;
-    const aim=G.objs.filter(o=>!o.dead&&!o.done&&!o.dim&&Math.abs(o.x-P.x)<o.r&&o.y<P.y).sort((a,b)=>b.y-a.y)[0]||null; // first thing in the line of fire
+    const aim=G.objs.filter(o=>!o.dead&&!o.done&&!o.dim&&Math.abs(o.x-P.x)<(o.rw||o.r)&&o.y<P.y).sort((a,b)=>b.y-a.y)[0]||null; // first thing in the line of fire
     G.bullets.push({x:P.x,y:P.y-30,v:1150*gs,aim});sfx('laser')}
   for(const b of G.bullets){b.y-=b.v*dt;
     if(G.phase==='active'||G.phase==='retry')for(const o of G.objs){if(o.dead||o.done||o.dim||o.y<20)continue;
-      if(Math.abs(b.x-o.x)<o.r&&Math.abs(b.y-o.y)<o.r){b.y=-99;G.lastBullet=b;answer(o,'shot',b.x);break}}}
+      if(Math.abs(b.x-o.x)<(o.rw||o.r)&&Math.abs(b.y-o.y)<o.r){b.y=-99;G.lastBullet=b;answer(o,'shot',b.x);break}}} // o.rw: a word tile's half width
   G.bullets=G.bullets.filter(b=>b.y>-50);
   // touch
   if((G.phase==='active'||G.phase==='retry')&&q.scene.act==='touch'){
@@ -64,7 +64,7 @@ function pop(x,y,txt,col){G.pops.push({x,y,txt,col,life:1.1})}
 /* ================= RENDER ================= */
 const stars=[];for(let l=0;l<3;l++)for(let i=0;i<(l===0?90:l===1?50:22);i++)stars.push({x:rnd()*W,y:rnd()*H,l,s:l+1});
 let bgCanvas=null;
-function makeBg(){
+function makeBg(){ // the space backdrop, baked once (bakeBg adds the painted nebula and planet when they have loaded)
   bgCanvas=document.createElement('canvas');bgCanvas.width=640;bgCanvas.height=360;const b=bgCanvas.getContext('2d');
   const g=b.createLinearGradient(0,0,0,360);g.addColorStop(0,'#0a0626');g.addColorStop(1,'#03020b');b.fillStyle=g;b.fillRect(0,0,640,360);
   [[120,90,170,'rgba(255,63,210,.13)'],[520,60,200,'rgba(63,140,255,.12)'],[430,300,160,'rgba(63,240,255,.07)'],[60,300,120,'rgba(140,60,255,.10)']].forEach(([x,y,r,c])=>{const rg=b.createRadialGradient(x,y,0,x,y,r);rg.addColorStop(0,c);rg.addColorStop(1,'rgba(0,0,0,0)');b.fillStyle=rg;b.fillRect(0,0,640,360)});
@@ -86,12 +86,29 @@ const PA='art/play/',AM='art/map/';
 const PLAYART={ship:PA+'enemy_ship.webp',asteroid:[AM+'asteroid_1.webp',AM+'asteroid_2.webp',AM+'asteroid_3.webp'],station:PA+'space_station.webp',
   base:PA+'landing_base.webp',box:PA+'crate.webp',container:PA+'crate_large.webp',sat:PA+'satellite.webp',ring:PA+'ring.webp',portal:PA+'portal.webp',
   nebula:PA+'nebula.webp',planet:[AM+'planet_mars.webp',AM+'planet_earth.webp',AM+'planet_ice.webp',AM+'planet_lava.webp',AM+'planet_purple_ringed.webp'],
-  anomaly:PA+'anomaly.webp',orb:PA+'orb.webp',pod:PA+'pod.webp',crystal:PA+'crystal.webp',fuel:PA+'fuel.webp',player:AM+'ship.webp'};
-const PICFIT={ship:2.5,asteroid:2.3,station:2.3,base:2.4,box:2.2,container:2.6,sat:2.9,ring:2.2,portal:2.2,nebula:2.3,planet:2.4,anomaly:2.3,orb:2.6,pod:2.2}; // longer side ÷ BASER
+  anomaly:PA+'anomaly.webp',orb:PA+'orb.webp',crystal:PA+'crystal.webp',fuel:PA+'fuel.webp',player:AM+'ship.webp',
+  bgNebula:PA+'bg_nebula.webp',bgPlanet:AM+'planet_purple_ringed.webp',
+  frames:[PA+'frame_cyan.webp',PA+'frame_gold.webp',PA+'frame_pink.webp',PA+'frame_grey.webp']}; // word tiles: one colour per word (no meaning)
+// 9-slice corner size of each frame picture, in its own pixels
+const FRAMECUT={[PA+'frame_cyan.webp']:32,[PA+'frame_gold.webp']:32,[PA+'frame_pink.webp']:30,[PA+'frame_grey.webp']:24};
+const PICFIT={ship:2.5,asteroid:2.3,station:2.3,base:2.4,box:2.2,container:2.6,sat:2.9,ring:2.2,portal:2.2,nebula:2.3,planet:2.4,anomaly:2.3,orb:2.6}; // longer side ÷ BASER
 const PICS={};
 const TINTS=new Set(Object.values(COLORS||{}).map(c=>c.hex)); // colour-word colours; other colours (neutral, energy) show the picture as painted
 function pic(src){let p=PICS[src];if(!p){const img=new Image();p=PICS[src]={img,ok:false,bad:false,spr:{}};img.onload=()=>{p.ok=img.naturalWidth>0};img.onerror=()=>{p.bad=true};img.src=src}return p}
 function loadPlayArt(){for(const v of Object.values(PLAYART))[].concat(v).forEach(pic);for(const n of Object.values(NOUNS||{}))if(n&&n.img)pic(n.img)}
+/* Painted backdrop: the soft nebula and a far ringed planet, baked under the stars once (both qualities; Leves at
+   half size). Only things that can't be mistaken for targets: no rocks, no ships. */
+let bgKey='';
+function bakeBg(){
+  const n=pic(PLAYART.bgNebula),p=pic(PLAYART.bgPlanet),key=(HQ()?'H':'L')+(n.ok?1:0)+(p.ok?1:0);if(key===bgKey)return;bgKey=key;
+  makeBg();if(!n.ok&&!p.ok)return;
+  const s=HQ()?2:1,c=document.createElement('canvas');c.width=640*s;c.height=360*s;const b=c.getContext('2d');
+  b.drawImage(bgCanvas,0,0,c.width,c.height);b.scale(s,s);
+  if(n.ok){b.globalAlpha=0.7;b.drawImage(n.img,-20,-10,680,380);b.globalAlpha=1}
+  if(p.ok){const w=230,h=w*p.img.naturalHeight/p.img.naturalWidth;b.globalAlpha=0.8;b.drawImage(p.img,640-175,360-h*0.8,w,h);b.globalAlpha=1}
+  b.fillStyle='rgba(4,3,16,.25)';b.fillRect(0,0,640,360); // keep it quiet behind the words
+  bgCanvas=c;
+}
 function picSrc(o){
   if(o.pic)return o.pic;const N=o.noun&&NOUNS&&NOUNS[o.noun],v=PLAYART[o.kind];
   return o.pic=N&&N.img?N.img:Array.isArray(v)?v[Math.floor(rnd()*v.length)]:v;
@@ -114,7 +131,7 @@ function sprite(p,col,flash){ // baked once per picture × colour × quality; c.
   if(flash){x.globalCompositeOperation='source-atop';x.globalAlpha=0.7;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
   return p.spr[key]=c;
 }
-function prepPics(objs){for(const o of objs){if(o.kind==='bubble')continue;const p=pic(picSrc(o));if(p.ok)sprite(p,TINTS.has(o.color)?o.color:null,false)}} // bake before the objects fly in
+function prepPics(objs){const fr=shuffle([0,1,2,3]);let k=0;for(const o of objs){if(o.kind==='pod'){o.tf=fr[k++%4];frameTile(o);continue}if(o.kind==='bubble')continue;const p=pic(picSrc(o));if(p.ok)sprite(p,TINTS.has(o.color)?o.color:null,false)}} // bake before the objects fly in
 function drawPic(o,t,a,fl){ // inside drawObj's transform; false = no picture yet, draw the vector
   const src=picSrc(o),p=pic(src);if(!p.ok)return false;
   const c=sprite(p,TINTS.has(o.color)?o.color:null,fl),k=BASER[o.kind]*(PICFIT[o.kind]||2.2)/c.box;
@@ -126,10 +143,38 @@ function drawPic(o,t,a,fl){ // inside drawObj's transform; false = no picture ye
   if(o.cargo){const q=pic(PLAYART[o.cargo]);if(q.ok){const s=sprite(q,null,false),kk=30/s.box;ctx.drawImage(s,-s.width*kk/2,-s.height*kk/2-4,s.width*kk,s.height*kk)}}
   ctx.globalAlpha=1;return true;
 }
+/* Word tiles: a gap question's answers are the words themselves (no object), each a glowing plate to shoot.
+   Its hit box is as wide as the plate (o.rw, set in buildObjs) and as tall as BASER.pod. */
+const TILEFONT='700 34px "Exo 2",sans-serif';
+function tileW(o){ctx.save();ctx.font=TILEFONT;const w=ctx.measureText(o.label).width;ctx.restore();return Math.max(2*BASER.pod,w+56)}
+function frameTile(o){ // the painted frame for a word tile, baked once per tile (9-slice: corners kept, edges stretched)
+  const src=PLAYART.frames[(o.tf||0)%PLAYART.frames.length],p=pic(src);if(!p.ok)return null;
+  const s=HQ()?1.5:1,key=src+s;if(o.tcv&&o.tcv.key===key)return o.tcv;
+  const w=Math.round(tileW(o)*s),h=Math.round(72*s),img=p.img,iw=img.naturalWidth,ih=img.naturalHeight,m=FRAMECUT[src]||28,d=Math.round(m*h/ih);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.key=key;const x=c.getContext('2d');
+  const sx=[0,m,iw-m,iw],sy=[0,m,ih-m,ih],dx=[0,d,w-d,w],dy=[0,d,h-d,h];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)x.drawImage(img,sx[i],sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],dx[i],dy[j],dx[i+1]-dx[i],dy[j+1]-dy[j]);
+  return o.tcv=c;
+}
+function drawTile(o,a,fl){
+  const f=frameTile(o);
+  if(f){const w=f.width/(HQ()?1.5:1),h=f.height/(HQ()?1.5:1);ctx.globalAlpha=a;ctx.drawImage(f,-w/2,-h/2,w,h);ctx.globalAlpha=1;
+    if(fl){ctx.beginPath();ctx.roundRect?ctx.roundRect(-w/2+8,-h/2+8,w-16,h-16,10):ctx.rect(-w/2+8,-h/2+8,w-16,h-16);fillA('#ffffff',0.75*a)}
+    ctx.globalAlpha=a;ctx.font=TILEFONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='rgba(10,6,30,.8)';ctx.strokeText(o.label,0,2);
+    ctx.fillStyle=fl?'#140f33':'#fff';ctx.fillText(o.label,0,2);ctx.globalAlpha=1;return}
+  const w=tileW(o),h=62,x=-w/2,y=-h/2; // fallback until the frames load
+  ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,16):ctx.rect(x,y,w,h);
+  if(fl){fillA('#ffffff',0.85*a)}
+  else{const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#3a2a7a');g.addColorStop(1,'#171035');ctx.globalAlpha=0.95*a;ctx.fillStyle=g;ctx.fill();ctx.globalAlpha=1}
+  glow(fl?'#ffffff':'#a99bff',2.5,a);
+  ctx.beginPath();ctx.moveTo(x+16,y+5);ctx.lineTo(x+w-16,y+5);glow('#3ff0ff',1.5,0.55*a); // light strip on top
+  ctx.globalAlpha=a;ctx.fillStyle=fl?'#140f33':'#fff';ctx.font=TILEFONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.label,0,2);ctx.globalAlpha=1;
+}
 function drawObj(o,t){
   const a=o.dim?0.3:o.alpha;
   ctx.save();ctx.translate(o.x,o.y+Math.sin(o.bob)*3);ctx.scale(o.sc,o.sc);
   const fl=o.flash>0&&Math.floor(o.flash*12)%2,c=fl?'#fff':o.color;
+  if(o.kind==='pod'){drawTile(o,a,fl);ctx.restore();return}
   if(o.kind!=='bubble'&&drawPic(o,t,a,fl)){ctx.restore();return}
   switch(o.kind){
     case 'ship':
@@ -227,6 +272,7 @@ function render(dt,t){
   ctx.setTransform(K,0,0,K,0,0);
   const sh=G.shake>0?G.shake*14:0;
   if(sh)ctx.translate((rnd()-0.5)*sh,(rnd()-0.5)*sh);
+  bakeBg(); // no-op unless the backdrop's pictures or the quality changed
   ctx.drawImage(bgCanvas,-20,-20,W+40,H+40);
   // stars (forward motion)
   G.warp=Math.max(1,G.warp-dt*1.5);
@@ -247,11 +293,10 @@ function render(dt,t){
     // tethers
     for(const o of G.objs)if(o.kind==='orb'&&o.parent&&!o.dead&&!o.done){ctx.beginPath();ctx.moveTo(o.parent.x+o.parent.r*0.8,o.parent.y);ctx.lineTo(o.x,o.y);ctx.strokeStyle='rgba(125,255,176,.35)';ctx.lineWidth=1.5;ctx.stroke()}
     for(const o of G.objs)if(!o.dead&&!o.done)drawObj(o,t);
-    if(q.type==='comp')for(const o of G.objs)if(!o.dead&&!o.done&&o.label)drawLabel(o);
     if(q.scn==='owners')for(const o of G.objs)if(!o.dead&&!o.done&&o.label)drawLabel(o,22); // name tags (en his / her)
     // retry markers
     if(G.phase==='retry'){for(const o of G.objs)if(o.isT&&!o.done&&!o.dead&&(q.scene.act==='shoot'?o.kind!=='orb':o.touch)){
-      const p=1+Math.sin(t*8)*0.1;ctx.beginPath();ctx.arc(o.x,o.y,(o.r+14)*p,0,6.28);glow('#4dff9a',2.5);
+      const p=1+Math.sin(t*8)*0.1;ctx.beginPath();ctx.arc(o.x,o.y,((o.rw||o.r)+14)*p,0,6.28);glow('#4dff9a',2.5);
       ctx.fillStyle='#4dff9a';ctx.font='800 22px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText('▼',o.x,o.y-o.r-26+Math.sin(t*6)*4)}}
   }
   // bullets

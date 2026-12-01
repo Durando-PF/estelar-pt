@@ -32,9 +32,15 @@ ART = {
     "anomaly": "hires/anomaly.webp",
     "comet": "hires/comet.webp",
     "orb": "hires/orb_green.webp",
-    "pod": "hires/pad_octagon.webp",
     "crystal": "kit/props/crystal_blue.png",
     "fuel": "hires/fuel_cell.webp",
+    # word tiles and the question bar: painted frames, stretched by their corners (9-slice)
+    "frame_cyan": "kit/ui/card_panel_cyan.png",
+    "frame_gold": "kit/ui/card_panel_gold.png",
+    "frame_pink": "kit/ui/panel_pink.png",
+    "frame_grey": "kit/ui/panel_grey.png",
+    # background, baked once under the stars
+    "bg_nebula": "gameplay/background/bg_nebula.png",
 }
 
 

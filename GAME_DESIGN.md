@@ -30,10 +30,10 @@ ADHD-friendly rules for every mode:
 Fixed 1280×720 stage scaled to the window. Player ship at the bottom moves freely
 in the lower area and shoots upward.
 
-**Question types**
-- *Completar a frase:* a sentence with a gap; shoot the pod labelled with the right word.
-  3 pods early, 4 when the form is well known. The hint fades: `(em + essa)` → `(? + essa)` → word family.
-- *Instrução:* a spoken/written order. Targets sit in three depth rows labelled
+**Question type: words only** (owner, 2026-12-01: mixing two kinds of question was confusing)
+- *Completar a frase:* a sentence with a gap; shoot the word tile with the right word.
+  3 words early, 4 when the form is well known. The hint fades: `(em + essa)` → `(? + essa)` → word family.
+- *Instrução* (no longer asked in the Atirador; the generators are kept for Estação, the orders game): a spoken/written order. Targets sit in three depth rows labelled
   LÁ / AÍ / AQUI (demonstratives), or are coloured objects (articles, `pelo`, `para`).
   Actions: *Atire / Destrua* = shoot; *Pegue* = fly into it; *Pegue a energia de…* =
   collect the orb tethered to it; *Passe pelo…* = fly through; *Vá para…* = fly to.
@@ -46,7 +46,7 @@ the structure returns 2–4 questions later in a different sentence.
 Jogar. Each place opens the A4 trail map showing only that game's units; every step card and run names its game.
 The maps become per-game free-planet maps (ROADMAP H2). *Prática livre*: campaign
 (levels 1–8 unlock by readiness), level select, custom structure selection, "weak points" practice, progress dashboard, settings
-(text / audio / both, voice, speech rate, game speed, timer, instruction mix, sfx/music,
+(text / audio / both, voice, speech rate, game speed, timer, sfx/music,
 graphics quality), pause, end-of-round summary.
 
 **Touch (phones, tablets, landscape):** drag anywhere to steer, also on the black bars beside the stage (relative
@@ -86,7 +86,7 @@ Each game is built around one way of using language.
 
 | Game | Core action | Language focus | Status |
 |---|---|---|---|
-| **Atirador** (shooter) | shoot / fly into the right target | word forms: demonstratives, contractions, articles, por / para; then ser / estar, present endings, possessives (ROADMAP S) | ✅ playable |
+| **Atirador** (shooter) | shoot the right word in a gap | word forms: demonstratives, contractions, articles, por / para; then ser / estar, present endings, possessives (ROADMAP S) | ✅ playable |
 | **Carga** (shooter variant) | bubble stream: fly into the ordered object; destroy it → write its name | everyday nouns with o / a, first writing, spaced repetition | ✅ playable |
 | **Estação** | a visible crewmate shouts orders; move around a small station and carry them out | orders, place, pronouns: demonstratives and aqui / aí / ali / lá relative to the speaker, place prepositions, de / para / por, two-step orders, se, B1 polite requests | approved (C) |
 | **Reflexo** (WarioWare) | 5-second microgames with one-word orders; "O comandante mandou…" | quick mixed review; candidate daily warm-up behind Jogar | promising (R) |

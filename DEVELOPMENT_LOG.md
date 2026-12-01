@@ -2,6 +2,32 @@
 
 Newest first.
 
+## 2026-12-01 — Atirador: words only (gap questions with word tiles)
+
+Owner, playing: "it says destruir essa caixa but the objects are 3 platforms". Two kinds of question were mixed (fill
+the gap: pick the word; orders: pick the object), and the painted pods looked like objects. Decision: the Atirador is
+a word game; orders belong to Estação (next on the roadmap).
+- `makeQuestion` asks only gap questions in both courses (pt `genComp`, en `genGap`), in every mode including Ouvir.
+  `genInstr` (`genDem` / `genColor` / `genPara`) and `genScene` stay in the code, unused, for Estação.
+- Gap answers are word tiles (`drawTile` in render.js): the word on a glowing plate, no picture (`art/play/pod.webp`
+  removed). Hit box as wide as the tile (`o.rw`, set in `buildObjs`), height unchanged; shots and aiming use it.
+- Configurações: the "Instruções vs. completar frases" slider is gone; `settings.mix` stays in saves, unused (no
+  save change).
+- Paused until Estação: practice picking an object by distance (LÁ / AÍ / AQUI), colour, or name tag (en his / her).
+  Every graded form still has gap sentences.
+- Tests: `test_consistency.py` words-only section (all steps, both courses, old setting at 1, Ouvir) and order
+  generators tested directly; `test_play_art.py` word tiles; `test_errors.py` drops the fly-to bump run (no touch
+  orders left in the Atirador); `test_directions.py` uses `genScene` directly for the L5 scene checks.
+
+**Look (same day, owner picked mockup C):** more variety and the painted kit on the play screen.
+- Word tiles use the painted UI frames (`art/play/frame_cyan|gold|pink|grey.webp` from `../assets/kit/ui`), 9-slice
+  (`FRAMECUT`, `frameTile`, baked once per tile), each word a different colour, shuffled per question (no meaning).
+  The plain tile stays as the fallback.
+- Backdrop: the painted nebula (`art/play/bg_nebula.webp`) and the far ringed planet (`art/map/`) baked under the
+  stars by `bakeBg` (HQ 1280×720, Leves 640×360), rebaked only when the pictures load or the quality changes. No rocks
+  or ships in the backdrop, so nothing looks like a target.
+- The question bar (`#panel`) has the painted cyan frame as a CSS `border-image`; the old border shows if it fails.
+
 ## 2026-11-30 — Recorded voice: Brazilian voice from Azure (Thalita HD)
 
 Owner: English (Kokoro Heart) is perfect, but the Brazilian voice (Kokoro Dora) still sounded bad. Free offline engines

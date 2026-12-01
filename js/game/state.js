@@ -130,7 +130,7 @@ function buildObjs(q){
   });
   sc.objs.forEach((o,i)=>{
     if(o.kind==='orb'){o.sc=o.parent.sc;o.dx=(BASER[o.parent.kind]*o.parent.sc+22);o.x=o.parent.x+o.dx;o.ty=o.parent.ty}
-    o.r=BASER[o.kind]*o.sc;o.y=-90-i*30;o.vy=0;o.ang=rnd()*6.28;o.spin=(rnd()-0.5)*1.2;o.bob=rnd()*6.28;
+    o.r=BASER[o.kind]*o.sc;if(o.kind==='pod')o.rw=tileW(o)/2;o.y=-90-i*30;o.vy=0;o.ang=rnd()*6.28;o.spin=(rnd()-0.5)*1.2;o.bob=rnd()*6.28;
     o.dead=false;o.done=false;o.dim=false;o.flash=0;o.alpha=1;
     if(o.kind==='asteroid'){o.verts=[];const n=10;for(let k=0;k<n;k++)o.verts.push(0.75+rnd()*0.3)}
     G.objs.push(o);

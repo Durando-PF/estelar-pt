@@ -16,6 +16,8 @@ canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
 #hl b,#hr b{color:var(--ink);font-size:24px;font-weight:800}
 #combo{color:var(--mg)!important}
 #panel{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:800px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 22px 12px;text-align:center;box-shadow:0 0 0 1px rgba(63,240,255,.12),0 8px 30px rgba(0,0,0,.5)}
+/* painted frame (art/play/frame_cyan.webp, 9-slice); if it fails to load the plain border above shows */
+#panel{border-image:url(../art/play/frame_cyan.webp) 32 fill / 26px stretch;background:rgba(8,6,28,.55);box-shadow:0 8px 30px rgba(0,0,0,.45)}
 #panel.ok{border-color:var(--ok)}#panel.bad{border-color:var(--bad)}
 #qtext{font-size:33px;font-weight:700;line-height:1.2;text-wrap:balance}
 #qtext .blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--yl);color:var(--yl)}

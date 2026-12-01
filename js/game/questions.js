@@ -209,21 +209,19 @@ function genScene(f){
     hint,hinted:!!hint,full:cap(parts[0]+w+parts[1]),noun:N.w,pl,zone:SC.type==='zones'?objs[0].zone:null,
     scene:{act:O.act,zones:true,zl:SC.zoneLabels||[],objs,need}}; // owners: one row (zone 'ai'), no zone lines
 }
+/* The Atirador is a word game: every question is "shoot the right word" in a gap (owner, 2026-12-01). The order
+   generators (genInstr: genDem / genColor / genPara; genScene) are kept, unused, for Estação, the orders game. */
 function makeQuestion(f,pool,avoid){
-  if(GAPS&&!isObj(f)){let q;const T=CONTENT.TOPICS[FORMS[f].topic],scn=T.scene&&T.scene.words[FORMS[f].w];
-    const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;
-    for(let i=0;i<8;i++){q=scn&&rnd()<ratio?genScene(f):genGap(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
+  if(GAPS&&!isObj(f)){let q;
+    for(let i=0;i<8;i++){q=genGap(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
     {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true}
     return q}
   if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();q.full=cap(q.parts[0]+q.ans+q.parts[1]);return q}
-  const ratio=MODE()==='audio'?Math.max(.75,ST.mix):ST.mix;
   let q=null;
   for(let tries=0;tries<8;tries++){
-    q=null;
-    if(canInstr(f,pool)&&rnd()<ratio)q=genInstr(f,pool);
-    if(!q)q=genComp(f);
+    q=genComp(f);
     if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break;
   }
   sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();

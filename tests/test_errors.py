@@ -47,22 +47,6 @@ async () => {
 }
 """
 
-# Integration: in a "fly to it" order, a wrong station landing on a still player is a bump:
-# logged as aim, question stays open, and the right answer afterwards still counts first-try.
-PLAY_BUMP = r"""
-async () => {
-  const E = window.__estelar, sleep = ms => new Promise(r => setTimeout(r, ms));
-  E.save.settings.mix = 1; E.save.custom = ['para']; E.startRun('custom');
-  for (let i = 0; i < 80 && E.G.phase !== 'active'; i++) await sleep(25);
-  const w = E.G.objs.find(o => !o.isT && o.touch);
-  E.G.trail = []; E.G.player.x = w.x; E.G.player.y = w.y; await sleep(150);
-  const afterBump = E.G.phase;
-  const t = E.G.objs.find(o => o.isT); E.G.player.x = t.x; E.G.player.y = t.y; await sleep(150);
-  return {afterBump, afterHit: E.G.phase, log: E.save.log.map(e => e.r), aim: E.save.events.aim, para: E.save.forms.para};
-}
-"""
-
-
 def main():
     c = Checker("errors")
     with game_page() as (page, errors):
@@ -81,13 +65,6 @@ def main():
             lines = page.evaluate("[...document.querySelectorAll('#fb > div')].map(d => d.textContent)")
             c.ok(2 <= len(lines) <= 3 and "✘" in lines[0] and "✔" in lines[0], f"miss panel too busy: {lines}")
             c.ok(page.inner_text("#whyb").startswith("Por quê?") and "English" not in page.inner_text("#whyb"), "Por quê button label too long")
-        c.ok(not errors, f"JS errors: {errors}")
-    with game_page() as (page, errors):
-        r = page.evaluate(PLAY_BUMP)
-        c.ok(r["afterBump"] == "active", f"a bump should keep the question open, phase={r['afterBump']}")
-        c.ok(r["log"] == ["aim", "ok"] and r["aim"] == 1, f"bump not logged as aim: {r['log']}")
-        c.ok(r["para"]["att"] == 1 and r["para"]["cor"] == 1, "bump affected mastery or answer not first-try")
-        c.ok(r["afterHit"] == "resolved", "right target did not resolve")
         c.ok(not errors, f"JS errors: {errors}")
     return c.done()
 

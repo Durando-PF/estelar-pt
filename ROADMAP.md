@@ -48,6 +48,9 @@ E Cargo run, F Battle replay).
 Estelar: English) → C1 (Estação prototype) → H3b (Estação on the hub) → H4 (streamline) → S (shooter content) →
 C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
 
+- Atirador = words only (owner, 2026-12-01): every shooter question is a gap with word tiles; orders (which object,
+  by distance / colour / name tag) belong to Estação, so C1–C2 also bring back that practice. The order generators
+  stay in `js/game/questions.js` for it.
 - L added and put before C1 (owner, 2026-11-30): a second direction for Portuguese speakers learning English, same
   address and code. Plan: `docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md`; learning design: `LEARNING_DESIGN_EN.md`.
 

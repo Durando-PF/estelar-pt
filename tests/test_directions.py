@@ -149,9 +149,10 @@ def main():
               for (const f of st.forms) if (!FORMS[f] || FORMS[f].kind !== 'gap') bad.push(st.id + ': ' + f); }
             // every step makes good questions. Gaps: one right pod, only the item's own options, a finished sentence,
             // the Portuguese on hand. Scenes (L5): the right number of targets, every other object a different word or noun.
-            const seen = {comp: 0, zones: 0, owners: 0}; ST.mix = 0.5;
+            const seen = {comp: 0, zones: 0, owners: 0}; // scenes: the order generator, kept for Estação (the Shooter itself asks gaps only)
+            const sc = f => { const T = C.TOPICS[FORMS[f].topic]; return T.scene && T.scene.words[FORMS[f].w] ? genScene(f) : null };
             for (const st of STEPS.filter(s => s.unit.game === 'shooter')) { startRun('step', st.id);
-              for (let i = 0; i < 40; i++) { const pool = sess.poolFn(), q = makeQuestion(pick(pool), pool, null), o = q.scene.objs;
+              for (let i = 0; i < 40; i++) { const pool = sess.poolFn(), f0 = pick(pool), q = (i % 2 && sc(f0)) || makeQuestion(f0, pool, null), o = q.scene.objs;
                 const tgt = o.filter(x => x.isT), F = FORMS[q.f], T = C.TOPICS[F.topic];
                 let ok = !/\s\s|\{_\}|\{/.test(q.full) && q.full[0] === q.full[0].toUpperCase() && !!q.note && !!q.en && !/[{}]/.test(q.en);
                 if (q.type === 'comp') { seen.comp++;
@@ -169,12 +170,12 @@ def main():
         c.ok(page.evaluate("[GAPS, typeof LEVELS[0].name, formLabel('art:-'), formLabel('place:in')]") == [True, "string", "—", "in"],
              "en: gap forms and labels")
         # L5 scenes: a zone order shows the pack's zone labels; an owner order shows name tags; Por quê? in Portuguese
-        sc = page.evaluate("""(() => { ST.mix = 1; startRun('step', 'en-u4-learn-1'); let q = null;
-            for (let i = 0; i < 20 && !(q && q.scn === 'zones'); i++) { const p = sess.poolFn(); q = makeQuestion(pick(p), p, null) }
+        sc = page.evaluate("""(() => { startRun('step', 'en-u4-learn-1'); let q = null;
+            for (let i = 0; i < 20 && !(q && q.scn === 'zones'); i++) { const p = sess.poolFn(); q = genScene(pick(p)) }
             const why = friendly(q); endRun();
             startRun('step', 'en-u5-learn-1'); let r = null;
-            for (let i = 0; i < 20 && !(r && r.scn === 'owners'); i++) { const p = sess.poolFn(); r = makeQuestion(pick(p), p, null) }
-            const why2 = friendly(r); endRun(); ST.mix = 0.4;
+            for (let i = 0; i < 20 && !(r && r.scn === 'owners'); i++) { const p = sess.poolFn(); r = genScene(pick(p)) }
+            const why2 = friendly(r); endRun();
             return {zl: q.scene.zl.map(z => z[1]).join('|'), zwhy: why.includes('O que fazer') && why.includes('fileira'),
                     tags: r.scene.objs.map(o => o.label).join('|'), owhy: why2.includes('dono') || why2.includes('dona'), en: [q.en, r.en]} })()""")
         c.ok("NEAR" in sc["zl"] and "FAR" in sc["zl"] and sc["zwhy"], f"en zone scene: {sc}")
