@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-01 — Carga 4–6: the body, animals, people and jobs (~60 new words per course)
+
+Owner: "carga just needs more nouns"; themes chosen: body, animals, people and jobs.
+- **pt** (content/objects-pt.js, trail.js): Carga 4 *O corpo* (19: o olho, a mão, o coração…) beside Unidade 5,
+  Carga 5 *Animais* (20: o cachorro, a vaca, a aranha…) beside Unidade 6, Carga 6 *Pessoas e profissões* (20, with
+  gender pairs: o médico / a médica, o professor / a professora, o avô / a avó…) beside Unidade 7 (badge A2, after
+  Unidade 7's). 128 words in all.
+- **en** (objects-en.js, trail-en.js): Cargo 4 *The body* beside Unit 4, Cargo 5 *Animals* beside Unit 5, Cargo 6
+  *People and jobs* beside Unit 6 (job words with both Portuguese forms as the meaning: *o médico / a médica*). 128.
+- **People get no colour orders** (`nocol:1`; `genObj` ignores the colour): a colour word next to a person (*o homem
+  amarelo*) can read as a remark about them. Their bubbles still have colours. Pictures are emoji, no skin tones.
+- Voice: the new lines recorded (pt Azure; en Kokoro on the GPU, `--gpu`). Tests updated for six stations per course
+  (test_side, test_directions; test_trail_more: the next grammar unit after Unidade 5 skips the station between).
+- No save-format change (new step ids only).
+
 ## 2026-12-01 — Answer screen and voice: no English giveaway in Carga, the sentence after the answer, 🐢 slow replay
 
 Owner: Carga sometimes shows the English (e.g. "(shoe)") under the order; show the full sentence right after a right or

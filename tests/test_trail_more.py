@@ -165,7 +165,7 @@ def main():
           // a 0-star step left behind in unit 1, unit 5 then finished -> unit 6 comes before going back (N6)
           E.completeStep(E.STEP['u1-ouvir'], 2, 10);
           const u5 = E.UNITS.find(u => u.id === 'u5'); for (const st of u5.steps) {{ E.completeStep(st, 10, 10); S.trail.steps[st.id].last = Date.now() + 10000; }}
-          out.after5 = id(); out.u6first = E.UNITS[u5.i + 1].steps[0].id;
+          out.after5 = id(); out.u6first = E.UNITS.slice(u5.i + 1).find(u => u.game !== 'objects').steps[0].id;  // the next grammar unit (Carga stations sit between)
           // the last unit finished -> wraps round to the first grammar unit with an unstarred step (Unidade 2)
           const lastU = E.UNITS[E.UNITS.length - 1]; for (const st of lastU.steps) {{ E.completeStep(st, 10, 10); S.trail.steps[st.id].last = Date.now() + 20000; }}
           out.wrapped = id();

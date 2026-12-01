@@ -41,7 +41,25 @@ const UNITS=[
    {id:'en-c3-learn-3',type:'aprender',forms:['bus','plane','boat','train','motorcycle','truck','taxi','helicopter']},
    {id:'en-c3-learn-4',type:'aprender',forms:['tree','flower','sun','moon','star','mountain','beach','ocean','cloud']},
    {id:'en-c3-practice',type:'praticar',n:12},{id:'en-c3-listen',type:'ouvir'},
-   {id:'en-c3-write',type:'escrever'},{id:'en-c3-boss',type:'chefe',write:0.3}]}
+   {id:'en-c3-write',type:'escrever'},{id:'en-c3-boss',type:'chefe',write:0.3}]},
+ {id:'en-c4',cefr:'A1',num:4,game:'objects',side:'en-u4',title:'Cargo 4',name:'The body',steps:[
+   {id:'en-c4-learn-1',type:'aprender',forms:['eye','nose','ear','mouth','tooth','tongue']},
+   {id:'en-c4-learn-2',type:'aprender',forms:['hand','foot','leg','arm','finger','nail']},
+   {id:'en-c4-learn-3',type:'aprender',forms:['hair','beard','brain','heart','lung','bone','blood']},
+   {id:'en-c4-practice',type:'praticar',n:12},{id:'en-c4-listen',type:'ouvir'},
+   {id:'en-c4-write',type:'escrever'},{id:'en-c4-boss',type:'chefe',write:0.3}]},
+ {id:'en-c5',cefr:'A1',num:5,game:'objects',side:'en-u5',title:'Cargo 5',name:'Animals',steps:[
+   {id:'en-c5-learn-1',type:'aprender',forms:['dog','cat','horse','cow','pig','chicken','duck']},
+   {id:'en-c5-learn-2',type:'aprender',forms:['fish','bird','mouse','rabbit','sheep','snake','spider']},
+   {id:'en-c5-learn-3',type:'aprender',forms:['lion','giraffe','monkey','elephant','butterfly','bee']},
+   {id:'en-c5-practice',type:'praticar',n:12},{id:'en-c5-listen',type:'ouvir'},
+   {id:'en-c5-write',type:'escrever'},{id:'en-c5-boss',type:'chefe',write:0.3}]},
+ {id:'en-c6',cefr:'A1',num:6,game:'objects',side:'en-u6',title:'Cargo 6',name:'People and jobs',steps:[
+   {id:'en-c6-learn-1',type:'aprender',forms:['boy','girl','man','woman','baby','grandfather','grandmother']},
+   {id:'en-c6-learn-2',type:'aprender',forms:['friend','doctor','nurse','teacher','police officer','mechanic']},
+   {id:'en-c6-learn-3',type:'aprender',forms:['cook','student','singer','firefighter','pilot','farmer','scientist']},
+   {id:'en-c6-practice',type:'praticar',n:12},{id:'en-c6-listen',type:'ouvir'},
+   {id:'en-c6-write',type:'escrever'},{id:'en-c6-boss',type:'chefe',write:0.3}]}
 ];
 const g=(t,w)=>w.map(x=>t+':'+x);
 UNITS.push(
@@ -76,7 +94,7 @@ UNITS.push(
    {id:'en-u6-review',type:'revisar'},{id:'en-u6-boss',type:'chefe'}]}
 );
 const SECTORS=[{id:'en-s1',name:'First orbit',look:'orbit',units:['en-c1','en-u1','en-c2','en-u2','en-c3','en-u3']},
- {id:'en-s2',name:'Asteroid belt',look:'belt',rocks:true,units:['en-u4','en-u5','en-u6']}];
+ {id:'en-s2',name:'Asteroid belt',look:'belt',rocks:true,units:['en-c4','en-u4','en-c5','en-u5','en-c6','en-u6']}];
 const LOOKS={
  'en-u1':{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
  'en-u2':{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a',img:'art/map/planet_purple_ringed.webp'},

@@ -81,7 +81,70 @@ const OBJECTS={
  mountain:{mean:'a montanha',icon:'⛰️'},
  beach:{mean:'a praia',icon:'🏖️'},
  ocean:{mean:'o mar',icon:'🌊'},
- cloud:{mean:'a nuvem',icon:'☁️'}
+ cloud:{mean:'a nuvem',icon:'☁️'},
+ // --- Cargo 4: the body ---
+ eye:{mean:'o olho',icon:'👁️'},
+ nose:{mean:'o nariz',icon:'👃'},
+ ear:{mean:'a orelha',icon:'👂'},
+ mouth:{mean:'a boca',icon:'👄'},
+ tooth:{mean:'o dente',icon:'🦷'},             // plural teeth
+ tongue:{mean:'a língua',icon:'👅'},
+ hand:{mean:'a mão',icon:'✋'},
+ foot:{mean:'o pé',icon:'🦶'},                 // plural feet
+ leg:{mean:'a perna',icon:'🦵'},
+ arm:{mean:'o braço',icon:'💪'},
+ finger:{mean:'o dedo',icon:'👆'},
+ nail:{mean:'a unha',icon:'💅'},
+ hair:{mean:'o cabelo',icon:'💇'},
+ beard:{mean:'a barba',icon:'🧔'},
+ brain:{mean:'o cérebro',icon:'🧠'},
+ heart:{mean:'o coração',icon:'❤️'},
+ lung:{mean:'o pulmão',icon:'🫁'},
+ bone:{mean:'o osso',icon:'🦴'},
+ blood:{mean:'o sangue',icon:'🩸'},
+ // --- Cargo 5: animals ---
+ dog:{mean:'o cachorro',icon:'🐕'},
+ cat:{mean:'o gato',icon:'🐈'},
+ horse:{mean:'o cavalo',icon:'🐎'},
+ cow:{mean:'a vaca',icon:'🐄'},
+ pig:{mean:'o porco',icon:'🐖'},
+ chicken:{mean:'a galinha',icon:'🐔'},
+ duck:{mean:'o pato',icon:'🦆'},
+ fish:{mean:'o peixe',icon:'🐟'},
+ bird:{mean:'o pássaro',icon:'🐦'},
+ mouse:{mean:'o rato',icon:'🐁'},              // plural mice
+ rabbit:{mean:'o coelho',icon:'🐇'},
+ sheep:{mean:'a ovelha',icon:'🐑'},            // plural sheep
+ snake:{mean:'a cobra',icon:'🐍'},
+ spider:{mean:'a aranha',icon:'🕷️'},
+ lion:{mean:'o leão',icon:'🦁'},
+ giraffe:{mean:'a girafa',icon:'🦒'},
+ monkey:{mean:'o macaco',icon:'🐒'},
+ elephant:{mean:'o elefante',icon:'🐘'},
+ butterfly:{mean:'a borboleta',icon:'🦋'},
+ bee:{mean:'a abelha',icon:'🐝'},
+ // --- Cargo 6: people and jobs (English job words don't change for a man or a woman). nocol: no colour orders
+ //     for people (a colour word next to a person can read as a remark about them).
+ doctor:{mean:'o médico / a médica',icon:'🧑‍⚕️',nocol:1},
+ nurse:{mean:'o enfermeiro / a enfermeira',icon:'👩‍⚕️',nocol:1},
+ teacher:{mean:'o professor / a professora',icon:'🧑‍🏫',nocol:1},
+ cook:{mean:'o cozinheiro / a cozinheira',icon:'🧑‍🍳',nocol:1},
+ student:{mean:'o aluno / a aluna',icon:'🧑‍🎓',nocol:1},
+ singer:{mean:'o cantor / a cantora',icon:'🧑‍🎤',nocol:1},
+ firefighter:{mean:'o bombeiro / a bombeira',icon:'🧑‍🚒',nocol:1},
+ pilot:{mean:'o piloto / a piloto',icon:'🧑‍✈️',nocol:1},
+ farmer:{mean:'o agricultor / a agricultora',icon:'🧑‍🌾',nocol:1},
+ scientist:{mean:'o cientista / a cientista',icon:'🧑‍🔬',nocol:1},
+ boy:{mean:'o menino',icon:'👦',nocol:1},
+ girl:{mean:'a menina',icon:'👧',nocol:1},
+ man:{mean:'o homem',icon:'👨',nocol:1},          // plural men
+ woman:{mean:'a mulher',icon:'👩',nocol:1},       // plural women
+ grandfather:{mean:'o avô',icon:'👴',nocol:1},
+ grandmother:{mean:'a avó',icon:'👵',nocol:1},
+ baby:{mean:'o bebê',icon:'👶',nocol:1},
+ 'police officer':{mean:'o policial / a policial',icon:'👮',nocol:1},
+ mechanic:{mean:'o mecânico / a mecânica',icon:'🧑‍🔧',nocol:1},
+ friend:{mean:'o amigo / a amiga',icon:'🧑‍🤝‍🧑',nocol:1}
 };
 /* The order shown / spoken. {X} = the object's English word; en = its Portuguese translation, {n} = mean. */
 /* act (K1): 'grab' = fly into it, 'shoot' = SHOOT at it; v = the verb as shown in feedback. Keep row order. */

@@ -286,7 +286,7 @@ Approved 2026-12-01 (mockup option A: the cargo station beside the step column, 
   phone, with a way back.
 - **CS4** ✅ docs; full suite.
 No save-format change (stars by step id, memory by word: unchanged). Carga plays exactly as before (until K: verbs and colours).
-Acceptance: the hub shows no Carga place; Carga units show beside Units 1, 2, 4 (pt) and 1, 2, 3 (en) with all old
+Acceptance (later: Carga 4–6 added beside Units 5, 6, 7 pt / 4, 5, 6 en, 2026-12-01): the hub shows no Carga place; Carga units show beside Units 1, 2, 4 (pt) and 1, 2, 3 (en) with all old
 progress; Carga plays as before; keyboard, controller, touch; iPhone upright and landscape; all tests pass.
 
 ## K — Carga orders that mean something ✅ (2026-12-01) — plan: `docs/plans/K_CARGA_ORDERS_PLAN.md`
@@ -300,6 +300,8 @@ Estação). Mockup: https://claude.ai/artifact/JYBASLxDDiA9x2W3MPBX3N.
 - **K3** ✅ docs, full suite.
 Acceptance: both courses; the noun's memory only changes for noun mistakes; keyboard, controller, touch; all tests pass.
 Later: writing the colour (agreement in the write step); plural orders.
+- **Carga 4–6** ✅ (owner, 2026-12-01): the body, animals, people and jobs, ~60 words per course (128 in all); people get
+  no colour orders.
 
 ## S — Shooter content expansion (mostly data) ⏳
 New planets, mostly new rows in content files:

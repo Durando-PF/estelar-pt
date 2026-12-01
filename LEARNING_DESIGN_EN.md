@@ -54,7 +54,7 @@ Chosen for the mistakes Portuguese speakers make most (transfer errors). ✅ = p
 
 | Level | Unit | Topic | Typical mistake it fixes | Main game |
 |---|---|---|---|---|
-| A1 | Carga 1–3 | everyday objects; writing the word (spelling) ✅ | vocabulary, spelling | Carga |
+| A1 | Carga 1–6 | everyday objects, the body, animals, people and jobs; writing the word (spelling) ✅ | vocabulary, spelling | Carga |
 | A1 | 1 | a / an / no article ✅ | *The life is hard*, *I am engineer* | Atirador (gaps) |
 | A1 | 2 | in / on / at — places ✅ | *in the bus*, *at Brazil* | Atirador (gaps) |
 | A1 | 3 | in / on / at — time ✅ | *in Monday*, *on the morning* | Atirador (gaps) |

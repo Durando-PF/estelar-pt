@@ -155,7 +155,7 @@ function genObj(f,act,col){
   const cf=CFG(),tier=tierOf(f),verbs=!!(cf&&cf.verbs);
   if(!act)act=verbs&&rnd()<0.5?'shoot':'grab';
   if(col===undefined)col=cf&&cf.colors&&rnd()<1/3?pick(Object.keys(OCOL)):null;
-  if(col&&!OCOL[col])col=null;
+  if(col&&(!OCOL[col]||OBJ[f].nocol))col=null; // nocol: people (no colour word next to a person)
   const rows=OBJC.ORDERS.map((T,i)=>i).filter(i=>(OBJC.ORDERS[i].act||'grab')===act&&(!col||OBJC.ORDERS[i].c));
   const ti=rows.length?pick(rows):0,T=OBJC.ORDERS[ti],O=OBJ[f];act=T.act||'grab';
   // the English word under the order only in Aprender (hint 'easy', first contact); from Praticar on it would give the

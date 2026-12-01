@@ -93,19 +93,37 @@ const UNITS=[
    {id:'u5-aprender-1',type:'aprender',forms:['aquela','naquela','daquela']},
    {id:'u5-aprender-2',type:'aprender',forms:['aquele','naquele','daquele']},
    {id:'u5-aprender-3',type:'aprender',forms:['aquilo','naquilo','daquilo']},...std('u5')]},
+ {id:'c4',cefr:'A1',game:'objects',side:'u5',title:'Carga 4',name:'O corpo',steps:[
+   {id:'c4-aprender-1',type:'aprender',forms:['olho','nariz','orelha','boca','dente','língua']},
+   {id:'c4-aprender-2',type:'aprender',forms:['mão','pé','perna','braço','dedo','unha']},
+   {id:'c4-aprender-3',type:'aprender',forms:['cabelo','barba','cérebro','coração','pulmão','osso','sangue']},
+   {id:'c4-praticar',type:'praticar',n:12},{id:'c4-ouvir',type:'ouvir'},
+   {id:'c4-escrever',type:'escrever'},{id:'c4-chefe',type:'chefe',write:0.3}]},
  {id:'u6',cefr:'A1',level:6,steps:[
    {id:'u6-aprender-1',type:'aprender',forms:['no','na','do','da']},
    {id:'u6-aprender-2',type:'aprender',forms:['nos','nas','dos','das']},...std('u6')]},
+ {id:'c5',cefr:'A1',game:'objects',side:'u6',title:'Carga 5',name:'Animais',steps:[
+   {id:'c5-aprender-1',type:'aprender',forms:['cachorro','gato','cavalo','vaca','porco','galinha','pato']},
+   {id:'c5-aprender-2',type:'aprender',forms:['peixe','pássaro','rato','coelho','ovelha','cobra','aranha']},
+   {id:'c5-aprender-3',type:'aprender',forms:['leão','girafa','macaco','elefante','borboleta','abelha']},
+   {id:'c5-praticar',type:'praticar',n:12},{id:'c5-ouvir',type:'ouvir'},
+   {id:'c5-escrever',type:'escrever'},{id:'c5-chefe',type:'chefe',write:0.3}]},
  {id:'u7',cefr:'A2',level:7,steps:[
    {id:'u7-aprender-1',type:'aprender',forms:['pelo','pela','pelos','pelas']},
    {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
+ {id:'c6',cefr:'A2',game:'objects',side:'u7',title:'Carga 6',name:'Pessoas e profissões',steps:[
+   {id:'c6-aprender-1',type:'aprender',forms:['menino','menina','homem','mulher','avô','avó','bebê']},
+   {id:'c6-aprender-2',type:'aprender',forms:['médico','médica','professor','professora','cozinheiro','cozinheira']},
+   {id:'c6-aprender-3',type:'aprender',forms:['aluno','aluna','cantor','cantora','bombeiro','piloto','mecânico']},
+   {id:'c6-praticar',type:'praticar',n:12},{id:'c6-ouvir',type:'ouvir'},
+   {id:'c6-escrever',type:'escrever'},{id:'c6-chefe',type:'chefe',write:0.3}]},
  {id:'u8',cefr:'A2',level:8,name:'Tudo junto',steps:std('u8')}
 ];
 const SECTORS=[
  {id:'s1',name:'Órbita inicial',look:'orbit',units:['u0','u1','u2']},
  {id:'s2',name:'Cinturão de asteroides',look:'belt',rocks:true,units:['c2','u3','u4']},
- {id:'s3',name:'Nebulosa',look:'nebula',units:['c3','u5','u6']},
- {id:'s4',name:'Fronteira',look:'frontier',units:['u7','u8']}
+ {id:'s3',name:'Nebulosa',look:'nebula',units:['c3','u5','c4','u6','c5']},
+ {id:'s4',name:'Fronteira',look:'frontier',units:['u7','c6','u8']}
 ];
 const LOOKS={
  u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},

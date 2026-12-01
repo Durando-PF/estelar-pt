@@ -78,7 +78,70 @@ const OBJECTS={
  montanha:{g:'f',en:'mountain',icon:'⛰️'},
  praia:{g:'f',en:'beach',icon:'🏖️'},
  mar:{g:'m',en:'sea',icon:'🌊'},
- nuvem:{g:'f',en:'cloud',icon:'☁️'}
+ nuvem:{g:'f',en:'cloud',icon:'☁️'},
+ // --- Carga 4: o corpo ---
+ olho:{g:'m',en:'eye',icon:'👁️'},
+ nariz:{g:'m',en:'nose',icon:'👃'},
+ orelha:{g:'f',en:'ear',icon:'👂'},
+ boca:{g:'f',en:'mouth',icon:'👄'},
+ dente:{g:'m',en:'tooth',icon:'🦷'},
+ 'língua':{g:'f',en:'tongue',icon:'👅'},
+ 'mão':{g:'f',en:'hand',icon:'✋'},              // a mão: feminine although it ends in -ão
+ 'pé':{g:'m',en:'foot',icon:'🦶'},
+ perna:{g:'f',en:'leg',icon:'🦵'},
+ 'braço':{g:'m',en:'arm',icon:'💪'},
+ dedo:{g:'m',en:'finger',icon:'👆'},
+ unha:{g:'f',en:'nail',icon:'💅'},
+ cabelo:{g:'m',en:'hair',icon:'💇'},             // o cabelo = the hair (singular in Portuguese)
+ barba:{g:'f',en:'beard',icon:'🧔'},
+ 'cérebro':{g:'m',en:'brain',icon:'🧠'},
+ 'coração':{g:'m',en:'heart',icon:'❤️'},
+ 'pulmão':{g:'m',en:'lung',icon:'🫁'},
+ osso:{g:'m',en:'bone',icon:'🦴'},
+ sangue:{g:'m',en:'blood',icon:'🩸'},
+ // --- Carga 5: animais ---
+ cachorro:{g:'m',en:'dog',icon:'🐕'},           // Brazil; Portugal: cão
+ gato:{g:'m',en:'cat',icon:'🐈'},
+ cavalo:{g:'m',en:'horse',icon:'🐎'},
+ vaca:{g:'f',en:'cow',icon:'🐄'},
+ porco:{g:'m',en:'pig',icon:'🐖'},
+ galinha:{g:'f',en:'chicken',icon:'🐔'},
+ pato:{g:'m',en:'duck',icon:'🦆'},
+ peixe:{g:'m',en:'fish',icon:'🐟'},
+ 'pássaro':{g:'m',en:'bird',icon:'🐦'},
+ rato:{g:'m',en:'mouse',icon:'🐁'},
+ coelho:{g:'m',en:'rabbit',icon:'🐇'},
+ ovelha:{g:'f',en:'sheep',icon:'🐑'},
+ cobra:{g:'f',en:'snake',icon:'🐍'},
+ aranha:{g:'f',en:'spider',icon:'🕷️'},
+ 'leão':{g:'m',en:'lion',icon:'🦁'},
+ girafa:{g:'f',en:'giraffe',icon:'🦒'},
+ macaco:{g:'m',en:'monkey',icon:'🐒'},
+ elefante:{g:'m',en:'elephant',icon:'🐘'},
+ borboleta:{g:'f',en:'butterfly',icon:'🦋'},
+ abelha:{g:'f',en:'bee',icon:'🐝'},
+ // --- Carga 6: pessoas e profissões (pairs: o médico / a médica). nocol: no colour orders for people
+ //     (a colour word next to a person can read as a remark about them).
+ 'médico':{g:'m',en:'male doctor',icon:'👨‍⚕️',nocol:1},
+ 'médica':{g:'f',en:'female doctor',icon:'👩‍⚕️',nocol:1},
+ professor:{g:'m',en:'male teacher',icon:'👨‍🏫',nocol:1},
+ professora:{g:'f',en:'female teacher',icon:'👩‍🏫',nocol:1},
+ cozinheiro:{g:'m',en:'male cook',icon:'👨‍🍳',nocol:1},
+ cozinheira:{g:'f',en:'female cook',icon:'👩‍🍳',nocol:1},
+ aluno:{g:'m',en:'male student',icon:'👨‍🎓',nocol:1},
+ aluna:{g:'f',en:'female student',icon:'👩‍🎓',nocol:1},
+ cantor:{g:'m',en:'male singer',icon:'👨‍🎤',nocol:1},
+ cantora:{g:'f',en:'female singer',icon:'👩‍🎤',nocol:1},
+ menino:{g:'m',en:'boy',icon:'👦',nocol:1},
+ menina:{g:'f',en:'girl',icon:'👧',nocol:1},
+ homem:{g:'m',en:'man',icon:'👨',nocol:1},
+ mulher:{g:'f',en:'woman',icon:'👩',nocol:1},
+ 'avô':{g:'m',en:'grandfather',icon:'👴',nocol:1},   // avô / avó: only the accent differs
+ 'avó':{g:'f',en:'grandmother',icon:'👵',nocol:1},
+ 'bebê':{g:'m',en:'baby',icon:'👶',nocol:1},          // o bebê (also for a baby girl)
+ bombeiro:{g:'m',en:'firefighter',icon:'👨‍🚒',nocol:1},
+ piloto:{g:'m',en:'pilot',icon:'👨‍✈️',nocol:1},
+ 'mecânico':{g:'m',en:'mechanic',icon:'👨‍🔧',nocol:1}
 };
 /* The order shown / spoken. {X} = the object with its article (o carro).
    act (K1): 'grab' = fly into it, 'shoot' = ATIRAR at it; v = the verb as shown in feedback.

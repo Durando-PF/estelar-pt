@@ -106,7 +106,7 @@ def main():
                     name: objName('v:car'), g: [gradeWrite('car','v:car').ok, gradeWrite('the car','v:car').ok, gradeWrite('house','v:car').ok,
                     gradeWrite('house','v:car').why]} })()""")
         c.ok(not en["bad"], f"en content problems: {en['bad']}")
-        c.ok(en["units"].count("objects") == 3, f"en trail should have the three cargo units: {en['units']}")
+        c.ok(en["units"].count("objects") == 6, f"en trail should have the six cargo units: {en['units']}")
         c.ok(en["lang"] == "en-US", f"en speech: {en}")  # en recordings: voice/en/ (its own index)
         c.ok(en["name"] == "car" and en["g"][:3] == [True, True, False] and en["g"][3] == "house = a casa", f"en writing: {en}")
         page.evaluate("startRun('step', 'en-c1-learn-1')")
