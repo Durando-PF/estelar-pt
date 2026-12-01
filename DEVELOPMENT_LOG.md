@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-01 — CS3: Jogar's side turn; Carga on an upright phone
+
+- **What Jogar starts** (trail.js `nextStep` / new `sideTurn`, `RECOMMEND.sideEvery: 3` in both trail files):
+  Revisão first (unchanged; due Carga words still bring a Carga Revisão), then continue the unit played last (a
+  station too), then a **side turn**: after 3 grammar step runs since the last Carga step run, the first station beside
+  a grammar unit already reached that has a step without a star (and isn't all known); else the next grammar step
+  (rule 3 now walks grammar units only; after a station it starts from that station's own unit). Counted from the
+  saved per-step times: nothing new saved. In practice: finish a unit, Jogar offers its Carga station, continues it,
+  then goes back to grammar. A game's own recommendation (`recommend('shooter' | 'objects')`) is unchanged.
+- **New players start with Unidade 1** (was Carga perdida); Carga 1 sits beside it and comes up after Unidade 1.
+  The owner's save is not affected: Jogar continues what was played last.
+- **Upright phone:** a Carga step card shows "↻ Carga se joga com o celular deitado." in portrait only; "Gire o
+  celular" now has **◂ Voltar** (ends the run, back to its map / station) instead of no way out. Note for the upright
+  Atirador work: when the Atirador plays upright, `updRotate`'s `need` should become Carga runs only.
+- Tests: `test_side.py` parts 6–7 (side turn order, data-driven sideEvery, unit not reached, Revisão first, Jogar line;
+  upright card line, Voltar, landscape and grammar cards without the line); `test_trail_more.py` (new player →
+  Unidade 1; grammar order checked with side turns off; known-unit skipping on grammar units), `test_trail.py`,
+  `test_hub.py`, `test_save.py`, `test_objects.py` for the new start.
+- Owner to check on the iPhone: play Unidade 1 to the end with Jogar; the next Jogar offers Carga 1, then continues
+  it, then goes back to Unidade 2. Open a Carga step with the phone upright: the card says to turn it; Começar shows
+  "Gire o celular" with Voltar.
+
 ## 2026-12-01 — CS2: the hub without Carga; Carga lives in the Atirador
 
 - `content/hub.js` / `hub-en.js`: the Carga row gets `side:'atirador'`: js/hub.js doesn't draw it (the hub shows

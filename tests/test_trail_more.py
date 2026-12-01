@@ -147,9 +147,11 @@ def main():
     with game_page() as (page, errors):
         E = "window.__estelar"
         reco_due = page.evaluate("window.ESTELAR_CONTENT.trail.RECOMMEND.reviewDue")
-        c.ok(page.evaluate(f"{E}.recommend()")["kind"] == "step" and page.evaluate(f"{E}.recommend().step.id") == "u0-aprender-1",
-             "a new player should be sent to Unidade 0, first step")
+        c.ok(page.evaluate(f"{E}.recommend()")["kind"] == "step" and page.evaluate(f"{E}.recommend().step.id") == "u1-aprender",
+             "a new player should be sent to Unidade 1, first step (CS3: Carga is the optional side game)")
+        # the grammar order on its own: no side turns here (test_side.py checks them)
         r = page.evaluate(f"""(() => {{ const E = {E}, S = E.save, id = () => E.recommend().step.id, out = {{}};
+          window.ESTELAR_CONTENT.trail.RECOMMEND.sideEvery = 99;
           // mid-unit: the next unplayed step of the unit just played
           E.completeStep(E.STEP['u1-aprender'], 10, 10); E.completeStep(E.STEP['u1-praticar'], 6, 10);
           out.mid = id();
@@ -164,17 +166,18 @@ def main():
           E.completeStep(E.STEP['u1-ouvir'], 2, 10);
           const u5 = E.UNITS.find(u => u.id === 'u5'); for (const st of u5.steps) {{ E.completeStep(st, 10, 10); S.trail.steps[st.id].last = Date.now() + 10000; }}
           out.after5 = id(); out.u6first = E.UNITS[u5.i + 1].steps[0].id;
-          // the last unit finished -> wraps round to the first unit with an unstarred step (Unidade 0)
+          // the last unit finished -> wraps round to the first grammar unit with an unstarred step (Unidade 2)
           const lastU = E.UNITS[E.UNITS.length - 1]; for (const st of lastU.steps) {{ E.completeStep(st, 10, 10); S.trail.steps[st.id].last = Date.now() + 20000; }}
           out.wrapped = id();
           for (const k of Object.keys(S.trail.steps)) delete S.trail.steps[k];
           E.completeStep(E.STEP['u1-aprender'], 10, 10); E.completeStep(E.STEP['u1-praticar'], 6, 10);   // back to mid-unit 1
+          window.ESTELAR_CONTENT.trail.RECOMMEND.sideEvery = 3;
           return out; }})()""")
         c.ok(r["mid"] == "u1-ouvir", f"mid-unit player should get the next unplayed step of unit 1: {r}")
         c.ok(r["logged"] == "u5-aprender-1", f"the unit answered in most recently should come first: {r}")
         c.ok(r["done"] == "u2-aprender", f"after finishing unit 1 the next unit should come, not an earlier one: {r}")
         c.ok(r["after5"] == r["u6first"], f"after finishing unit 5 the next unit should come before a 0-star step in unit 1: {r}")
-        c.ok(r["wrapped"] == "u0-aprender-1", f"after the last unit the recommendation should wrap round to the start: {r}")
+        c.ok(r["wrapped"] == "u2-aprender", f"after the last unit the recommendation should wrap round to the start: {r}")
         # the trail's glowing step is the recommendation; tapping it and Começar starts it
         page.evaluate(SPEEDUP)
         page.evaluate(f"{E}.openMap('shooter')")
@@ -217,17 +220,17 @@ def main():
         c.ok(not errors, f"JS errors: {errors}")
 
     # 6b. Rule 3 skips units whose forms are all known (memory: survived a review a day or more later, N1/N2):
-    #     a returning player who knows Unidade 0's words is not sent back there; one unknown word keeps the unit,
+    #     a returning player who knows Unidade 1's forms is not sent back there; one unknown form keeps the unit,
     #     and neither a box-only "mastered" form nor a freshly graduated one (interval 1 day) counts as known.
     with game_page() as (page, errors):
         E = "window.__estelar"
         r = page.evaluate(f"""(() => {{ const E = {E}, S = E.save, t = Date.now(), out = {{}};
-          const u0 = E.UNITS.find(u => u.id === 'u0'), u1 = E.UNITS.find(u => u.id === 'u1');
+          const u1 = E.UNITS.find(u => u.id === 'u1'), u2 = E.UNITS.find(u => u.id === 'u2');
           const inMem = ivl => ({{att: 6, cor: 6, box: 4, hist: [1, 1, 1, 1, 1, 1], rtSum: 9, rtN: 6, m: {{ivl, due: t + 2 * 864e5, streak: 3, lapses: 0, last: t, relearn: 0}}}});
-          // every word in memory after a real review (interval 3 days), nothing played on the trail, no log
-          u0.forms.forEach(f => {{ S.forms[f] = inMem(3); }});
+          // every form in memory after a real review (interval 3 days), nothing played on the trail, no log
+          u1.forms.forEach(f => {{ S.forms[f] = inMem(3); }});
           out.known = E.recommend().step.id;
-          const last = u0.forms[u0.forms.length - 1], keep = S.forms[last];
+          const last = u1.forms[u1.forms.length - 1], keep = S.forms[last];
           S.forms[last] = {{att: 2, cor: 1, box: 1, hist: [0, 1], rtSum: 5, rtN: 2, m: {{ivl: 0, due: 0, streak: 1, lapses: 0, last: t, relearn: 0}}}};
           out.oneUnknown = E.recommend().step.id;
           S.forms[last] = {{att: 10, cor: 10, box: 5, hist: Array(10).fill(1), rtSum: 20, rtN: 10}};   // box-mastered, no memory
@@ -235,17 +238,17 @@ def main():
           S.forms[last] = inMem(1);                                                                    // just graduated
           out.justGraduated = E.recommend().step.id;
           S.forms[last] = keep;
-          // units 0 and 1 known -> unit 2 (Carga 2's words are new, but it comes after unit 2 in learning order)
-          u1.forms.forEach(f => {{ S.forms[f] = inMem(2.5); }});
+          // units 1 and 2 known -> unit 3
+          u2.forms.forEach(f => {{ S.forms[f] = inMem(2.5); }});
           out.both = E.recommend().step.id;
           return out; }})()""")
-        c.ok(r["known"] == "u1-aprender", f"a unit whose words are all known should be skipped: {r}")
-        c.ok(r["oneUnknown"] == "u0-aprender-1", f"one word still being learned should keep the unit: {r}")
-        c.ok(r["boxOnly"] == "u0-aprender-1", f"a box-mastered word without memory is not known (N2): {r}")
-        c.ok(r["justGraduated"] == "u0-aprender-1", f"a word that only just graduated (1 day) is not known yet (N1): {r}")
-        c.ok(r["both"] == "u2-aprender", f"known units 0 and 1 should both be skipped: {r}")
+        c.ok(r["known"] == "u2-aprender", f"a unit whose forms are all known should be skipped: {r}")
+        c.ok(r["oneUnknown"] == "u1-aprender", f"one form still being learned should keep the unit: {r}")
+        c.ok(r["boxOnly"] == "u1-aprender", f"a box-mastered form without memory is not known (N2): {r}")
+        c.ok(r["justGraduated"] == "u1-aprender", f"a form that only just graduated (1 day) is not known yet (N1): {r}")
+        c.ok(r["both"] == "u3-aprender", f"known units 1 and 2 should both be skipped: {r}")
         page.evaluate(f"{E}.showScreen('hub')"); page.click("[data-place=atirador]")
-        c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u2-aprender", "the glowing step does not skip known units")
+        c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u3-aprender", "the glowing step does not skip known units")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 7. An existing v4 save keeps every star, XP and memory value: loading it, drawing the map and asking for the

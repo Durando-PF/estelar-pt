@@ -15,7 +15,7 @@ const STEP_TYPES={
  chefe:{name:'Boss',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'No hints, four options. The unit test.',img:'art/map/node_chefe.webp'}
 };
 const STARS=[70,85,95];
-const RECOMMEND={reviewDue:5};
+const RECOMMEND={reviewDue:5,sideEvery:3};
 const XP={correct:10,mastered:3,star:15};
 const RANKS=[
  {name:'Cadet',xp:0},{name:'Ensign',xp:250},{name:'Pilot',xp:600},

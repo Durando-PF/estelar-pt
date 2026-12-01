@@ -68,9 +68,9 @@ def main():
     with game_page() as (page, errors):
         page.evaluate(SPEEDUP)
         info = page.inner_text("#hubinfo")
-        c.ok("Carga" in info and "Carga 1 · Aprender" in info, f"hub Jogar should say a new player's game and step: {info}")
-        page.click("#hubplay")
-        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u0-aprender-1", "one tap on Jogar did not start the recommended step")
+        c.ok("Atirador" in info and "Unidade 1 · Aprender" in info, f"hub Jogar should say a new player's game and step (CS3: Unidade 1): {info}")
+        page.evaluate(f"{E}.startRun('step', 'u0-aprender-1')")   # a Carga run (from its side station)
+        c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u0-aprender-1", "the Carga step did not start")
         page.wait_for_function(f"{E}.G.phase === 'active' || {E}.G.writeOpen")
         c.ok(page.inner_text("#mlab").startswith("Carga · "), f"the run does not name its game: {page.inner_text('#mlab')}")
         page.evaluate(f"{E}.quitRun()")
@@ -100,10 +100,10 @@ def main():
         c.ok(page.evaluate(f"{E}.recommend('shooter').step.unit.game") == "shooter" and page.evaluate(f"{E}.recommend('objects').step.unit.game") == "objects",
              "a game's recommendation left its game")
         c.ok(not errors, f"JS errors: {errors}")
-    with game_page() as (page, errors):   # a brand-new player on Atirador's map: Carga 1's station glows beside Unidade 1
+    with game_page() as (page, errors):   # a brand-new player on Atirador's map: Unidade 1's first step glows (CS3)
         page.click("[data-place=atirador]")
-        c.ok(page.locator("#path [data-side=u0].cur").count() == 1, "Atirador's trail should glow the suggested Carga 1 station")
-        page.click("#path [data-step=u1-aprender]"); page.click("#sc-go")
+        c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u1-aprender", "Atirador's trail should glow its first step")
+        page.click("#path .node.cur"); page.click("#sc-go")
         c.ok(page.evaluate(f"{E}.sess.step.unit.game") == "shooter", "Atirador's next step started another game")
         page.evaluate(f"{E}.quitRun()")
         c.ok(not errors, f"JS errors: {errors}")

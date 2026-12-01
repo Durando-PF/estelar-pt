@@ -37,16 +37,34 @@ function lastUnit(game){
   return u;
 }
 const gameUnits=game=>game?UNITS.filter(u=>u.game===game):UNITS;
-// The step to play next: 2) the next unplayed step of the unit played most recently; 3) else the first step
-// without a star in a unit that isn't all known, looking first at the units after the one played most recently
-// (learning order), then wrapping round to earlier ones; else the step with the fewest stars.
-// game (optional): the same rules within one game's units (a game's map, H3a).
+// The step to play next: 2) the next unplayed step of the unit played most recently (a side station too);
+// 2b) (overall only, CS3) a side turn: sideTurn(); 3) else the first step without a star in a unit that isn't all
+// known, looking first at the units after the one played most recently (learning order), then wrapping round to
+// earlier ones; else the step with the fewest stars. Overall, 3) walks the grammar units only (side stations come
+// from 2b); a side station played last counts as its grammar unit.
+// game (optional): the same rules within one game's units (a game's map, H3a; no side turn).
+const MAIN_UNITS=UNITS.filter(u=>!u.host);
 function nextStep(game){
-  const US=gameUnits(game),SS=US.flatMap(u=>u.steps);
+  const US=game?gameUnits(game):MAIN_UNITS,SS=US.flatMap(u=>u.steps);
   const L=lastUnit(game),inL=L&&L.steps.find(st=>!stepDone(st));if(inL)return inL;
-  const from=L?US.indexOf(L)+1:0,order=US.slice(from).concat(US.slice(0,from));
+  if(!game){const s=sideTurn();if(s)return s}
+  // after a side station, start from its own grammar unit (it may be unfinished); else from the unit after the last one
+  const own=L&&US.includes(L),at=L&&(own?L:L.host),from=at?US.indexOf(at)+(own?1:0):0,order=US.slice(from).concat(US.slice(0,from));
   for(const u of order){if(unitKnown(u))continue;const st=u.steps.find(st=>starsOf(st)<1);if(st)return st}
   return SS.reduce((a,st)=>starsOf(st)<starsOf(a)?st:a,SS[0]);
+}
+// Side turn (CS3): after RECO.sideEvery grammar step runs since the last side-station (Carga) step run, the first side
+// station beside a grammar unit at or before the furthest one played that has a step without a star (and isn't all
+// known) gets its first unstarred step. Counted from the saved per-step times (each grammar step finished after the
+// last Carga step counts once), so nothing new is saved. null = no side turn now.
+function sideTurn(){
+  const every=RECO.sideEvery||3,sides=UNITS.filter(u=>u.host);if(!sides.length)return null;
+  let lastC=0,runs=0,far=-1;
+  for(const u of sides)for(const st of u.steps){const r=srec(st);if(r&&r.last>lastC)lastC=r.last}
+  MAIN_UNITS.forEach((u,i)=>{for(const st of u.steps){const r=srec(st);if(r&&r.plays){far=i;if(r.last>lastC)runs++}}});
+  if(runs<every)return null;
+  for(const s of sides){if(MAIN_UNITS.indexOf(s.host)>far||unitKnown(s))continue;const st=s.steps.find(st=>starsOf(st)<1);if(st)return st}
+  return null;
 }
 // What Jogar starts: 1) Revisão de hoje when at least RECO.reviewDue items are due across both games (one Revisão
 // is one game: the one with more due; a tie goes to the game played most recently), else nextStep().

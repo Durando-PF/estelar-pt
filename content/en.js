@@ -66,7 +66,7 @@ const ui={
  'Words and forms whose memory interval has come round: reviewing them now, just as they start to fade, makes them last longer.':
   'Palavras e formas cujo intervalo de memória chegou: revisar agora, quando começam a sumir, faz com que durem mais.',
  // ---- step card
- 'Começar ▸':'Start ▸','Voltar':'Back',
+ 'Começar ▸':'Start ▸','Voltar':'Back','◂ Voltar':'◂ Back','↻ Carga se joga com o celular deitado.':'↻ Cargo is played with the phone sideways.',
  '{n} perguntas · {s}':'{n} questions · {s}','melhor: {n}% · jogado {n}×':'best: {n}% · played {n}×',
  '★ {n} % · ★★ {n} % · ★★★ {n} % de acertos de primeira':'★ {n} % · ★★ {n} % · ★★★ {n} % right on the first try',
  // ---- run labels

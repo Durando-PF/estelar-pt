@@ -171,7 +171,7 @@ def run(c):
 
     # 5. A whole step: new player starts here, earns stars and XP; dashboard lists objects; light graphics OK.
     with game_page() as (page, errors):
-        c.ok(page.evaluate(f"{E}.curStep().id") == "u0-aprender-1", "new players should start at Unidade 0")
+        c.ok(page.evaluate(f"{E}.nextStep('objects').id") == "u0-aprender-1", "Carga's first step should be Carga 1's")
         page.click("[data-place=atirador]")   # CS2: Carga 1 is a side station beside Unidade 1 on the Atirador trail
         page.click("#path [data-side=u0]")
         c.ok("CARGA 1" in page.inner_text("#utitle") and page.is_visible("#uback"),

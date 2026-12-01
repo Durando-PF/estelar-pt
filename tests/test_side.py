@@ -176,6 +176,61 @@ def main():
         c.ok(p and p["side"] == "en-c1" and "★ 3 / 21" in p["text"], f"en: the Cargo 1 station should show its stars: {p}")
         c.ok(not errors, f"en: JS errors: {errors}")
 
+    # 6. CS3: Jogar's side turn. A new player starts with Unidade 1; once a unit is played (3+ grammar runs since the
+    #    last Carga run) Jogar offers the station beside a unit already reached, continues it, then goes back to grammar.
+    #    Revisão still comes first; sideEvery comes from the data.
+    with game_page() as (page, errors):
+        r = page.evaluate(f"""(() => {{ const E = {E}, id = () => E.recommend().step.id, done = u => E.STEP[u].unit.steps.forEach(st => E.completeStep(st, 10, 10)), out = {{}};
+          out.fresh = id();
+          ['u1-aprender', 'u1-praticar', 'u1-ouvir'].forEach(s => E.completeStep(E.STEP[s], 10, 10));
+          out.midUnit = id();                       // continuing the unit comes first
+          done('u1-aprender'); out.side = id();     // unit played, 5 grammar runs: Carga 1's station
+          E.completeStep(E.STEP['u0-aprender-1'], 10, 10); out.cont = id();   // a started station is continued
+          done('u0-aprender-1'); out.back = id();   // station played: back to grammar, the unit after its own
+          return out; }})()""")
+        c.ok(r["fresh"] == "u1-aprender", f"a new player should start with Unidade 1: {r}")
+        c.ok(r["midUnit"] == "u1-revisar", f"a half-played unit should be continued before a side turn: {r}")
+        c.ok(r["side"] == "u0-aprender-1", f"after a played unit Jogar should offer the station beside it: {r}")
+        c.ok(r["cont"] == "u0-aprender-2" and r["back"] == "u2-aprender", f"a station should be continued, then grammar again: {r}")
+        page.evaluate(f"{E}.showScreen('hub')")
+        c.ok("Unidade 2" in page.inner_text("#hubinfo"), f"Jogar should be back on grammar: {page.inner_text('#hubinfo')}")
+        # the station beside a unit not reached yet is not offered; Carga 2 comes once Unidade 2 is played
+        r = page.evaluate(f"""(() => {{ const E = {E}; E.STEP['u2-aprender'].unit.steps.forEach(st => E.completeStep(st, 10, 10));
+          const a = E.recommend().step.id; window.ESTELAR_CONTENT.trail.RECOMMEND.sideEvery = 99; const b = E.recommend().step.id;
+          window.ESTELAR_CONTENT.trail.RECOMMEND.sideEvery = 3; return [a, b]; }})()""")
+        c.ok(r == ["c2-aprender-1", "u3-aprender"], f"after Unidade 2: Carga 2; with sideEvery 99: Unidade 3: {r}")
+        page.evaluate(f"{E}.showScreen('hub')")
+        c.ok("Carga" in page.inner_text("#hubinfo") and "Carga 2" in page.inner_text("#hubinfo"), f"Jogar should name the side turn: {page.inner_text('#hubinfo')}")
+        # due words still come back first (Revisão), Carga words included
+        rv = page.evaluate(f"""(() => {{ const E = {E}, S = E.save, past = Date.now() - 2 * 864e5;
+          ['v:carro', 'v:casa', 'v:porta', 'v:cama', 'v:livro', 'v:bolsa'].forEach(f => {{ S.forms[f] = {{att: 3, cor: 3, box: 2, hist: [1, 1, 1], rtSum: 6, rtN: 3,
+            m: {{ivl: 1, due: past, streak: 2, lapses: 0, last: past, relearn: 0}}}}; }}); return E.recommend(); }})()""")
+        c.ok(rv["kind"] == "review" and rv["game"] == "objects", f"due Carga words should still make Jogar a Carga review: {rv}")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 7. CS3, upright phone: a Carga step card says Carga is played sideways; the run waits behind "Gire o celular",
+    #    which now has Voltar (back into the station). Grammar cards don't show the line; landscape doesn't either.
+    with game_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as (page, errors):
+        page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u2')")
+        page.evaluate("document.querySelector('#path [data-step=\"u2-aprender\"]').click()")
+        c.ok(page.is_visible("#s-step") and not page.is_visible("#sc-turn"), "a grammar card should not ask to turn the phone")
+        page.evaluate("document.querySelector('#s-step [data-back]').click()")
+        page.evaluate(f"{E}.openSide('c2')")
+        page.evaluate("document.querySelector('#path [data-step=\"c2-praticar\"]').click()")
+        c.ok(page.is_visible("#sc-turn") and "deitado" in page.inner_text("#sc-turn"), "a Carga card upright should say it is played sideways")
+        page.evaluate("document.getElementById('sc-go').click()")
+        c.ok(wait_until(page, "!document.getElementById('rotate').classList.contains('hidden')") and page.is_visible("#rotback"),
+             "upright, the Carga run should wait behind Gire o celular with Voltar")
+        page.tap("#rotback")
+        c.ok(wait_until(page, f"{E}.G.state !== 'play' && {E}.G.state !== 'paused'") and page.is_visible("#s-trail")
+             and page.evaluate(f"{E}.mapSide") == "c2" and page.is_hidden("#rotate"), "Voltar should end the run and go back into the station")
+        c.ok(not errors, f"upright: JS errors: {errors}")
+    with game_page(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True) as (page, errors):
+        page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.openSide('c2')")
+        page.evaluate("document.querySelector('#path [data-step=\"c2-praticar\"]').click()")
+        c.ok(page.is_visible("#s-step") and not page.is_visible("#sc-turn"), "landscape: no turn-the-phone line")
+        c.ok(not errors, f"landscape: JS errors: {errors}")
+
     return c.done()
 
 

@@ -51,12 +51,11 @@ def main():
             page.wait_for_function("document.activeElement && document.activeElement.dataset.step", timeout=2000)
         except Exception:
             pass
-        # a new player's suggestion is Carga 1 (u0): the trail opens beside it, on Unidade 1, the station glowing and focused
-        wait_until(page, "document.activeElement && document.activeElement.dataset.side")
-        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.side") == "u0",
-             "the suggested Carga 1 station is not focused on the trail")
-        c.ok(page.evaluate(f"{E}.mapUnit") == "u1" and page.locator("#path [data-side=u0].cur").count() == 1
-             and page.locator("#path .node.cur").count() == 0, "the trail should open on Unidade 1 with Carga 1 glowing (and no step)")
+        # a new player's suggestion is Unidade 1's first step (CS3); Carga 1 waits beside it, not glowing
+        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "u1-aprender",
+             "the suggested step (Unidade 1) is not focused on the trail")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u1" and page.locator("#path [data-side=u0]").count() == 1
+             and page.locator("#path [data-side=u0].cur").count() == 0, "the trail should open on Unidade 1 with Carga 1 beside it")
         c.ok(page.locator("#path .node.lock").count() == 0 and page.locator("#fog").count() == 0 and "🔒" not in page.inner_text("#s-trail"),
              "a new player sees locked steps or fog")
         c.ok("bloqueado" not in page.inner_text("#s-trail"), "a step is labelled bloqueado")

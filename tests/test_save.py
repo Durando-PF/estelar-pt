@@ -118,8 +118,8 @@ def main():
         # H1: nothing is locked, whatever the old campaign level; the campaign level itself is kept as it was
         c.ok(page.locator("#path .node.lock").count() == 0 and page.locator("#fog").count() == 0, "an old save shows locked steps or fog")
         c.ok(st["unlocked"] == 3, "the campaign level was changed")
-        # no step history and Unidade 0's words are all new to this player, so Jogar suggests Unidade 0
-        c.ok(page.evaluate("window.__estelar.recommend().step.id") == "u0-aprender-1", "a v2 player should be sent to the first unit with new material")
+        # no step history and the grammar forms are not in memory, so Jogar suggests Unidade 1 (CS3: Carga is the side game)
+        c.ok(page.evaluate("window.__estelar.recommend().step.id") == "u1-aprender", "a v2 player should be sent to the first unit with new material")
         # dashboard numbers unchanged
         page.evaluate("window.__estelar.showScreen('dash')")
         dash = page.inner_text("#dash")
