@@ -51,6 +51,8 @@ C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
 - Atirador = words only (owner, 2026-12-01): every shooter question is a gap with word tiles; orders (which object,
   by distance / colour / name tag) belong to Estação, so C1–C2 also bring back that practice. The order generators
   stay in `js/game/questions.js` for it.
+- P ✅ (owner, 2026-12-01): varied unit paths, the planet on the road, a reward moment after each step and a full-screen
+  Unidade completa (DEVELOPMENT_LOG). Developer mode `?dev` for testing without playing.
 - CS added and put before C1 (owner, 2026-12-01): Carga stops being a hub place and becomes the Atirador's side game;
   its units sit beside the grammar units they go with, optional, still with stars. Carga's gameplay doesn't change
   (no tap-to-answer: getting round the wrong bubbles is part of the skill). Plan: `docs/plans/CS_CARGA_SIDE_PLAN.md`.

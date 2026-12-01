@@ -149,10 +149,27 @@ function celebrateHTML(u){
 }
 function mapRand(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)/2147483646}}
 // a unit's step positions (dot centres) in the 360-px step column
+// P1: each unit has its own road shape (by its place in its game: wave, zigzag, swing, arc, then round again) and the
+// unit's planet sits on the road after the last step (L.planet). x stays within 80..280 so step buttons fit the column.
+const ROAD_SHAPES=['wave','zig','swing','arc'];
 function unitLayout(u){
-  const L={nodes:{},route:[]};
-  u.steps.forEach((st,i)=>{const x=PATH_MID+Math.round(Math.sin(i*1.05)*90),y=PATH_TOP+i*ROW;L.nodes[st.id]={x,y};L.route.push([x,y])});
-  L.H=PATH_TOP+(u.steps.length-1)*ROW+90;return L;
+  const L={nodes:{},route:[]},n=u.steps.length,k=Math.max(0,gameUnits(u.game).indexOf(u)),shape=ROAD_SHAPES[k%ROAD_SHAPES.length];
+  const fx=i=>shape==='zig'?PATH_MID+(i%2?100:-100):shape==='swing'?PATH_MID+Math.sin(i*0.75+1.2)*100:shape==='arc'?PATH_MID+Math.cos(i*Math.PI/Math.max(1,n-1))*100:PATH_MID+Math.sin(i*1.05)*90;
+  const cx=x=>Math.round(Math.min(280,Math.max(80,x)));
+  u.steps.forEach((st,i)=>{const x=cx(fx(i)),y=PATH_TOP+i*ROW;L.nodes[st.id]={x,y};L.route.push([x,y])});
+  const py=PATH_TOP+n*ROW+16;L.planet={x:shape==='zig'||shape==='arc'?PATH_MID:Math.round(Math.min(250,Math.max(110,fx(n)))),y:py};
+  L.shape=shape;L.H=py+120;return L;
+}
+// the road between two points: a smooth curve (zigzag: straight), as an SVG path piece
+function roadPiece(L,i){
+  const P=L.route.concat([[L.planet.x,L.planet.y]]),a=P[i],b=P[i+1];if(!b)return '';
+  if(L.shape==='zig')return `M${a[0]} ${a[1]} L${b[0]} ${b[1]}`;
+  const p0=P[i-1]||a,p3=P[i+2]||b,t=1/6;
+  return `M${a[0]} ${a[1]} C${(a[0]+(b[0]-p0[0])*t).toFixed(1)} ${(a[1]+(b[1]-p0[1])*t).toFixed(1)} ${(b[0]-(p3[0]-a[0])*t).toFixed(1)} ${(b[1]-(p3[1]-a[1])*t).toFixed(1)} ${b[0]} ${b[1]}`;
+}
+// the unit's planet on the road: plays the unit's next step; glows once every step is played
+function planetHTML(u,P,complete){
+  return `<button class="uplanet${complete?' done':''}" data-planet="${u.id}" style="left:${P.x-80}px;top:${P.y-62}px" aria-label="${esc(u.title+(complete?', completa':', jogar o próximo passo'))}">${planetPic(u)}<b>${esc(u.host?sideLabel(u):'Planeta · '+u.title)}</b><small>${complete?'completa ✓':'toque para jogar'}</small></button>`;
 }
 // a unit's picture (look.img) with its vector drawing as the fallback (shows if the picture is missing or fails)
 function planetPic(u){
@@ -219,10 +236,12 @@ function renderTrail(dir){
   // the step column: a few stars, the route (bright where played), a glow under the next step
   const W=PATH_W,H=L.H,g=[],rnd_=mapRand(7+ui*13);
   for(let i=0;i<16;i++){const r=rnd_()<.2?1.8:1;g.push(`<circle cx="${(rnd_()*W).toFixed(0)}" cy="${(rnd_()*H).toFixed(0)}" r="${r}" fill="#fff" opacity="${(.3+rnd_()*.5).toFixed(2)}"${!low&&i%5===0?' class="twinkle"':''}/>`)}
-  const pts=L.route.map(p=>p.join(' ')).join(' ');
-  g.push(`<polyline points="${pts}" fill="none" stroke="#1c1a36" stroke-width="18" stroke-linejoin="round" stroke-linecap="round"/>`);
-  g.push(`<polyline points="${pts}" fill="none" stroke="#3b3890" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
-  u.steps.forEach((st,i)=>{const a=L.route[i],b=L.route[i+1];if(b&&stepDone(st))g.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#3ff0ff" stroke-width="6" stroke-linecap="round" opacity=".85"/>`)});
+  // P1: the road in the unit's own colour and shape, bright where played, a dotted centre line, on to the planet
+  const lk=u.look||{},rc=lk.color||'#6b6bd0',rl=lk.light||'#c8c8ee',road=u.steps.map((_,i)=>roadPiece(L,i)).join(' ');
+  g.push(`<path class="road" d="${road}" fill="none" stroke="${rc}" stroke-opacity=".22" stroke-width="28" stroke-linejoin="round" stroke-linecap="round"/>`);
+  g.push(`<path d="${road}" fill="none" stroke="${rc}" stroke-opacity=".6" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
+  u.steps.forEach((st,i)=>{if(stepDone(st))g.push(`<path class="played" d="${roadPiece(L,i)}" fill="none" stroke="${rl}" stroke-width="6" stroke-linecap="round" opacity=".9"/>`)});
+  g.push(`<path d="${road}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.5" stroke-dasharray="2 12" stroke-linecap="round"/>`);
   if(cur){const N=L.nodes[cur.id];g.push(`<circle class="glow" cx="${N.x}" cy="${N.y}" r="54" fill="#9fe8ff" opacity=".14"/>`)}
   if(SP)g.push(`<path d="M${SP.from.x} ${SP.from.y} Q ${(SP.from.x+SP.x)/2} ${SP.y-44} ${SP.x} ${SP.y}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 6" opacity=".75"/>`);
   // the steps: real buttons in path order, so keyboard / controller / screen readers walk the path
@@ -235,8 +254,19 @@ function renderTrail(dir){
     html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(dn?' (feito)':'')+(st===cur?' (próximo)':''))}">${st.img?`<span class="dot pic${st.imgIcon?' ico':''}"><img src="${esc(st.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"><i>${st.icon}</i>${ok}</span>`:`<span class="dot">${st.icon}${ok}</span>`}<span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
     if(SP&&SP.at===st.id)html.push(sideHTML(st0,SP,rec)); // right after the step it sits beside: ↑ ↓ / D-pad reach it in order
   }
+  html.push(planetHTML(u,L.planet,complete)); // P1: the unit's planet on the road, after the last step
+  // a few asteroids beside the road (seeded per unit), between steps, away from the mascot and the side station
+  {const ar=mapRand(31+ui*17+(side?7:0)),near=SP?u.steps.findIndex(st=>st.id===SP.at):-9;
+   const R=L.route.concat([[L.planet.x,L.planet.y]]);let put=0;
+   for(let i=1;i<R.length-1&&put<3;i++){if(i===near||i+1===near)continue;put++;
+     const a=R[i],b=R[i+1],mx=(a[0]+b[0])/2,sz=26+Math.round(ar()*24),x=mx>PATH_MID?14:PATH_W-14-sz;
+     html.push(`<img class="aster" src="art/map/asteroid_${1+Math.floor(ar()*3)}.webp" alt="" onerror="this.remove()" style="left:${x}px;top:${Math.round((a[1]+b[1])/2-sz/2)}px;width:${sz}px">`)}}
   // the astronaut floats beside the first steps (thumbs up; cheering once the unit is finished); a missing picture just goes
-  html.push(`<img class="mascot${complete?' cheer':''}" src="art/map/mascot_${complete?'cheer':'idle'}.webp" alt="" onerror="this.remove()" style="top:${SP&&SP.x<PATH_MID?PATH_TOP-64:PATH_TOP+Math.round(ROW*0.9)}px">`);
+  // (on the side the road leaves free between the first two steps)
+  // (first step off to one side: level with it on the free side; else between the first two steps, away from the road)
+  {const n0=L.route[0],n1=L.route[1]||n0,off=Math.abs(n0[0]-PATH_MID)>=60,right=off?n0[0]<PATH_MID:(n0[0]+n1[0])/2<PATH_MID-20;
+   const top=off||SP&&SP.x<PATH_MID&&!right?PATH_TOP-64:PATH_TOP+Math.round(ROW*0.9);
+   html.push(`<img class="mascot${complete?' cheer':''}${right?' right':''}" src="art/map/mascot_${complete?'cheer':'idle'}.webp" alt="" onerror="this.remove()" style="top:${top}px">`)}
   html.push(`<div id="ship"><img src="art/map/ship.webp" alt="" onerror="this.parentNode.classList.add('noimg')"><svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,2 36,34 20,28 4,34" fill="#3ff0ff"/><polygon points="20,2 20,28 4,34" fill="#1fb3c4"/><polygon points="14,31 20,40 26,31" fill="#ff4fd8"/><circle cx="20" cy="17" r="4" fill="#fff"/></svg></div>`);
   const path=$('#path');path.style.height=H+'px';
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
@@ -246,6 +276,7 @@ function renderTrail(dir){
   const fs_=st0&&(sideFocus===st0.id||recSide===st0);sideFocus=null; // landing beside a Carga station: the ship waits at it
   moveShip(fs_?'side:'+st0.id:(cur||u.steps[u.steps.length-1]).id,true);
   $$('#path [data-step]').forEach(b=>{b.onclick=()=>openStep(STEP[b.dataset.step]);b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip(b.dataset.step,false,mapPress))});
+  $$('#path [data-planet]').forEach(b=>{b.onclick=()=>openUnit(b.dataset.planet)});
   $$('#path [data-side]').forEach(b=>{b.onclick=()=>openSide(b.dataset.side);b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip('side:'+b.dataset.side,false,mapPress))});
   $('#ship').onclick=()=>{if(!shipAt)return;if(shipAt.startsWith('side:'))openSide(shipAt.slice(5));else openStep(STEP[shipAt])};
 }
@@ -273,6 +304,7 @@ function stepUnit(d){
 }
 $('#uprev').onclick=()=>stepUnit(-1);$('#uback').onclick=()=>{sfx('ui');closeSide()};$('#unext').onclick=()=>stepUnit(1);$('#nextunit').onclick=()=>stepUnit(1);
 $('#upic').onclick=()=>{if(mapUnit)openUnit(mapSide||mapUnit)};
+$('#udgo').onclick=partyDone;$('#s-unitdone').addEventListener('click',e=>{if(!e.target.closest('#udgo'))partyDone()});
 // touch: a sideways swipe on the trail changes unit (the step column only scrolls up and down)
 (()=>{let sw=null;const el=$('#tbody');
   el.addEventListener('pointerdown',e=>{sw=e.pointerType==='mouse'?null:{x:e.clientX,y:e.clientY,id:e.pointerId}});
@@ -348,9 +380,15 @@ $('#sc-go').onclick=()=>{if(cardStep)startRun('step',cardStep.id)};
 // check the trail, Jogar and side turns quickly) and wipe the test save. Memory (known / due words) is not touched.
 const DEV=!!window.ESTELAR_DEV;
 if(DEV){$('#sc-dev').classList.remove('hidden');$('#devbadge').classList.remove('hidden')}
-const devDone=sts=>{if(!DEV)return;sts.forEach(st=>completeStep(st,st.n||10,st.n||10));sfx('ui');showScreen('trail')};
-$('#sc-devstep').onclick=()=>{if(cardStep)devDone([cardStep])};
-$('#sc-devunit').onclick=()=>{if(cardStep)devDone(cardStep.unit.steps.filter(st=>!stepDone(st)||starsOf(st)<3))};
+// A dev "run": every answer right, nothing played, then the real end of a run (reward screen; Unidade completa when it
+// finishes the unit). Only star XP is given (answers give their XP while playing).
+function devRun(st){if(!DEV)return;const n=st.n||10;mapUnit=(st.unit.host||st.unit).id;
+  sess={mode:'step',arg:st.id,step:st,cfg:{n},label:()=>gameTag(st.unit.game)+st.unit.title+' · '+st.name,xp:0,qi:n,N:n,score:0,combo:0,maxCombo:0,correct:n,answered:n,rts:[],hist:[],missed:{},retest:[],recentKeys:[],time:0};
+  endRun()}
+$('#sc-devstep').onclick=()=>{if(cardStep)devRun(cardStep)};
+// the whole unit: its other steps done quietly, then its last open step as a dev run (so Unidade completa shows)
+$('#sc-devunit').onclick=()=>{if(!cardStep||!DEV)return;const todo=cardStep.unit.steps.filter(st=>!stepDone(st)||starsOf(st)<3),last=todo.pop()||cardStep;
+  todo.forEach(st=>completeStep(st,st.n||10,st.n||10));devRun(last)};
 $('#sc-devreset').onclick=()=>{if(!DEV||!confirm('Apagar o progresso de teste? O progresso real não muda.'))return;
   try{localStorage.removeItem(EstelarSave.KEY)}catch(e){}location.reload()};
 // Jogar: one tap starts the recommendation

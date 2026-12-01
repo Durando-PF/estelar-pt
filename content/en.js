@@ -76,7 +76,7 @@ const ui={
  'Continuar':'Continue','Ouvir a instrução de novo':'Hear the order again','Sair':'Quit',
  'Fim da rodada':'End of run','Jogar de novo':'Play again','Repetir':'Repeat','Trilha':'Trail','Painel':'Dashboard',
  'Mapa · {s}':'Map · {s}','Mapa':'Map',
- 'Nova melhor marca!':'New personal best!','Passo concluído.':'Step complete.',
+ 'Nova melhor marca!':'New personal best!','Sua primeira estrela!':'Your first star!','toque para jogar':'tap to play','completa ✓':'complete ✓','Planeta · {s}':'Planet · {s}','{s}, jogar o próximo passo':'{s}, play the next step','{s}, completa':'{s}, complete','📦 {s} ao lado está esperando':'📦 {s} is waiting beside it','Continuar ▸':'Continue ▸','Primeiro ★★★!':'First ★★★!','+{n} XP':'+{n} XP','Passo concluído.':'Step complete.',
  'Quase! Você precisa de {n} % de acertos de primeira para vencer o chefe.':'Almost! You need {n} % right on the first try to beat the boss.',
  'Passo concluído. Jogue de novo para ganhar estrelas ({n} % = ★).':'Step complete. Play again to earn stars ({n} % = ★).',
  'Melhor: {s}':'Best: {s}',

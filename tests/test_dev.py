@@ -28,7 +28,9 @@ with game_page() as (page, errors):
     page.click("#path [data-step=u1-aprender]")
     c.ok(page.is_visible("#sc-dev"), "?dev should show the dev buttons on the step card")
     page.click("#sc-devstep")
-    c.ok(page.is_visible("#s-trail"), "Passo feito should go back to the trail")
+    c.ok(page.is_visible("#s-summary"), "Passo feito should end like a run: the summary (reward)")
+    page.click("#totrail")
+    c.ok(page.is_visible("#s-trail"), "Mapa should go back to the trail")
     c.ok(page.evaluate(f"{E}.save.trail.steps['u1-aprender'].stars") == 3, "Passo feito should give the step 3 stars")
     c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u1-praticar",
          "the trail should glow the next step after Passo feito")
@@ -40,6 +42,8 @@ with game_page() as (page, errors):
     c.ok(page.evaluate("localStorage.getItem('estelar_pt_v1')") == real, "dev actions must never change the real save")
 
     # 3. Apagar teste: wipes only the test save
+    c.ok(page.is_visible("#s-unitdone"), "Unidade feita should end on Unidade completa")
+    page.click("#udgo"); page.click("#totrail")
     page.once("dialog", lambda d: d.accept())
     page.click("#path [data-step=u1-aprender]")
     page.click("#sc-devreset")

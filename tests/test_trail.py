@@ -312,6 +312,10 @@ def main():
         c.ok(page.locator("#sumbody .unitdone").count() == 0, "replaying a step of an unfinished unit should not celebrate")
         page.evaluate(f"{E}.startRun('step', 'u1-chefe')")
         res = page.evaluate(PLAY_STEP, 12)
+        # P3: the full-screen Unidade completa comes first; Continuar goes on to the summary
+        c.ok(res["state"] == "summary" and page.is_visible("#s-unitdone") and "Unidade completa" in page.inner_text("#udbody"),
+             "finishing a unit's last step should first show Unidade completa! full screen")
+        page.click("#udgo")
         c.ok(res["state"] == "summary" and page.is_visible("#sumbody .unitdone") and "Unidade completa" in page.inner_text("#sumbody"),
              "finishing a unit's last step should say Unidade completa! on the summary")
         c.ok(page.inner_text("#next").startswith("Próxima unidade"), f"the next button should name the next unit: {page.inner_text('#next')}")

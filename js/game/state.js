@@ -367,14 +367,19 @@ function endRun(){
   let nxt=null;
   if(st){
     const wasOpen=st.unit.steps.some(x=>!stepDone(x));
+    // P2: what this run is a first for (read before completeStep records it)
+    const starsBefore=STEPS.reduce((a,x)=>a+starsOf(x),0),had3=STEPS.some(x=>starsOf(x)>=3),xpStart=S.player.xp-(sess.xp||0);
     const res=completeStep(st,sess.correct,sess.answered);
     // H2 slice 3: this run played the unit's last unplayed step → "Unidade completa!" here and once on the trail
     const unitDone=wasOpen&&st.unit.steps.every(x=>stepDone(x));if(unitDone){unitCelebrate=st.unit.id;setTimeout(()=>sfx('unlock'),350)}
     {const SS=gameUnits(st.unit.game).flatMap(u=>u.steps);nxt=SS[SS.indexOf(st)+1]||null} // the next step of the same game
-    const sts=[0,1,2].map(i=>i<res.stars?'★':'<span class="off">★</span>').join('');
+    const sts=[0,1,2].map(i=>i<res.stars?`<i style="--d:${250+i*300}ms">★</i>`:'<span class="off">★</span>').join('');
     let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para vencer o chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
-    top=(unitDone?celebrateHTML(st.unit):'')+`<div class="sumstars">${sts}</div><p class="sub" style="text-align:center;margin:4px 0 14px">${esc(st.unit.title)} · ${esc(st.name)} — <span>${msg}</span>${res.best>res.stars?' <span>Melhor: '+'★'.repeat(res.best)+'</span>':''}</p>`; // spans: each message is its own text (L2 translation)
-    foot=`<p class="sub">${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP <b style="color:var(--ok)">+${sess.xp}</b></p>`;
+    const R0=rankOf(xpStart),R1=rankOf(S.player.xp);
+    const first=R1.i>R0.i?'Nova patente: '+R1.r.name+'!':starsBefore===0&&res.stars>0?'Sua primeira estrela!':!had3&&res.stars>=3?'Primeiro ★★★!':'';
+    top=(unitDone?celebrateHTML(st.unit):'')+`<div class="sumstars pop">${sts}</div>${first?`<p class="sumfirst">${esc(first)}</p>`:''}<p class="sub" style="text-align:center;margin:2px 0 8px">${esc(st.unit.title)} · ${esc(st.name)} — <span>${msg}</span>${res.best>res.stars?' <span>Melhor: '+'★'.repeat(res.best)+'</span>':''}</p>`+rewardXP(xpStart,R0,R1,res.stars); // spans: each message is its own text (L2 translation)
+    foot='';lastReward={first,stars:res.stars,gained:S.player.xp-xpStart,unitDone};
+    for(let i=0;i<res.stars;i++)setTimeout(()=>sfx('get'),250+i*300);
   }
   $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent=nxt.unit!==st.unit?'Próxima unidade: '+nxt.unit.title+' ▸':'Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
   $('#again').textContent=st?'Repetir':'Jogar de novo';
@@ -387,7 +392,34 @@ function endRun(){
    <div class="card"><div class="big">x${sess.maxCombo}</div><div class="lab">maior combo</div></div></div>
    ${missed.length?`<h3>Para revisar</h3><table><tr><th>Estrutura</th><th>O que é</th><th class="n">Erros</th></tr>${missed.map(f=>{const x=isObj(f)?{eq:objName(f),txt:OBJ[f].en}:explain(f);return `<tr><td><b>${esc(x.eq)}</b></td><td>${esc(x.txt)}</td><td class="n">${sess.missed[f]}</td></tr>`}).join('')}</table>`:'<h3>Nenhum erro nesta rodada. Excelente!</h3>'}
    ${foot}`;
-  showScreen('summary');
+  // P3: a run that finishes a unit first shows the full-screen "Unidade completa!" (Continuar / tap → the summary)
+  if(st&&lastReward&&lastReward.unitDone){$('#udbody').innerHTML=unitPartyHTML(st.unit);showScreen('unitdone')}
+  else{showScreen('summary');countXP()}
+}
+function unitPartyHTML(u){
+  const got=u.steps.reduce((a,x)=>a+starsOf(x),0),burst=[...Array(14)].map((_,i)=>`<i style="--a:${i*26}deg;--d:${(i%4)*80}ms">★</i>`).join('');
+  const US=gameUnits(u.game),nx=!u.host&&US[US.indexOf(u)+1],wait=!u.host&&u.sides.find(s=>s.steps.some(x=>!stepDone(x)));
+  return `<div class="udparty" role="status"><span class="ud-burst" aria-hidden="true">${burst}</span><span class="udplanet">${planetPic(u)}</span><img class="udmascot" src="art/map/mascot_cheer.webp" alt="" onerror="this.remove()">`
+    +`<b>🎉 Unidade completa!</b><span class="udline">${esc(u.title)} · ${esc(u.name)} · ★ ${got} / ${u.steps.length*3}</span>`
+    +(wait?`<span class="udnext">📦 ${esc(wait.title)} ao lado está esperando</span>`:'')+(nx?`<span class="udnext">Próxima unidade: ${esc(nx.title)}</span>`:'')+`</div>`;
+}
+function partyDone(){if($('#s-unitdone').classList.contains('hidden'))return;sfx('ui');showScreen('summary');countXP()}
+// P2: the XP part of the reward: "+N XP" (counts up) and the rank bar filling from where the run started
+let lastReward=null; // the last step run's reward (tests)
+function rewardXP(xpStart,R0,R1,stars){
+  const pct=(xp,R)=>R.next?Math.round((xp-R.r.xp)/(R.next.xp-R.r.xp)*100):100,gained=S.player.xp-xpStart;
+  const from=R1.i>R0.i?0:pct(xpStart,R0),to=pct(S.player.xp,R1);
+  const line=R1.next?`<span>${S.player.xp} / ${R1.next.xp} XP → ${esc(R1.next.name)}</span>`:`<span>${S.player.xp} XP · patente máxima</span>`;
+  return `<div class="sumxp"><b class="xpgain" data-n="${gained}" data-d="${250+stars*300}">+${gained} XP</b><div class="xprank"><div><b>${esc(R1.r.name)}</b> ${line}</div><div class="xpbar"><i style="width:${from}%" data-to="${to}"></i></div></div></div>`;
+}
+function countXP(){
+  const el=$('#sumbody .xpgain'),bar=$('#sumbody .xpbar i');if(!el)return;
+  const n=+el.dataset.n,still=ST.quality==='low'||REDUCED();
+  if(still){if(bar)bar.style.width=bar.dataset.to+'%';return}
+  el.textContent='+0 XP';const t0=performance.now()+(+el.dataset.d);
+  const tick=t=>{if(!el.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/700));el.textContent='+'+Math.round(n*k)+' XP';
+    if(k>0&&bar&&!bar.dataset.go){bar.dataset.go=1;bar.style.width=bar.dataset.to+'%'}if(k<1)requestAnimationFrame(tick)};
+  requestAnimationFrame(tick);
 }
 function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');stopVoice()}
 function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}

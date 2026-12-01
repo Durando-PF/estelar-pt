@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-01 — P: varied paths, the planet on the road, rewards after a step and a unit
+
+Owner feedback (after trying dev mode): the paths all look the same; the planet should be on the path and tappable;
+no visible "you did it" after a step or a unit. Mockup approved ("build all"):
+https://claude.ai/artifact/V1WqjnexucJMXufrnAbvVr
+- **P1 paths** (screens.js `unitLayout`, `roadPiece`, `planetHTML`): each unit's road has its own shape by its place in
+  its game (wave, zigzag, swing, arc, then round again; Unidade 1 keeps today's wave), smooth curves (zigzag straight),
+  in the planet's colour, brighter where played, a dotted centre line. The unit's **planet sits on the road after the
+  last step**: tap / Enter opens the unit's next step; it glows "completa ✓" once every step is played. Up to three
+  asteroids beside the road per unit; the mascot moves to the free side. Step positions changed (x only); nothing saved.
+- **P2 after a step** (state.js `endRun`): the stars pop in one by one with a sound, a headline for firsts ("Sua
+  primeira estrela!", "Primeiro ★★★!", "Nova patente: …!" wins), "+N XP" counts up to what the run gave and the rank bar
+  fills from where the run started; the numbers stay below. Leves / reduced motion: the end state at once.
+- **P3 after a unit's last step**: a full-screen "Unidade completa!" first (planet, cheering mascot, star burst, the
+  unit's stars, the Carga station waiting beside it, the next unit); Continuar / a tap / Enter → the usual summary. Not
+  shown again when a finished unit is replayed.
+- **Dev mode** ⚡ Passo feito / Unidade feita now end like a real run (`devRun`: every answer right, no play), so the
+  reward and Unidade completa screens show. Only star XP is given (answers give XP while playing).
+- en: new texts translated. Test: `test_reward.py`. No save-format change.
+
 ## 2026-12-01 — Developer mode (`?dev`)
 
 - Owner asked for a way to test without playing whole units. Add `?dev` to the address (e.g.
