@@ -2,6 +2,32 @@
 
 Newest first.
 
+## 2026-12-01 — Faster, steadier tests
+
+Full test runs blocked the one building session for 30–40 minutes a turn (the suite took 3–15 minutes, run several
+times a turn). Measured on a quiet machine before the change: **160 s** at 4 files at a time (test_trail alone 155 s,
+test_memory 84 s); on a busy machine the same runs stretched to ~15 minutes, because the tests waited in real time.
+Where the time went: whole step runs played in real time (trail 85 s, memory 67 s, of which 65 s was a loop idling
+after the run had ended), a new browser + page load + reload for every case (~2.7 s each, ~40 s in trail), and ~60
+fixed sleeps that a busy machine could outrun.
+- Game: `window.__estelar.simSpeed` (render.js `SIMX`): game updates per frame, for tests only; 1 in normal play
+  (inert). Tests that play runs set 8: the same game time (same dt per update, `sess.time` unchanged), ~8x less wait.
+- `tests/helpers.py`: one browser per test file, a new page per case in a shared context; localStorage is reset by an
+  init script before the game loads (no reload). `context()` / `game_page(viewport=..., is_mobile=True)` for phones.
+  `wait_until` (wait for the condition a check tests, instead of a sleep), `pad_tap` (controller presses by frames),
+  `game_wait` (let game time pass at 8x). Every test file uses them; only `smoke_test.py` (one page) starts its own.
+- Every check is unchanged; sleeps before a check became waits for that check's condition (fails the same way after
+  a timeout). Waits that guard something *not* happening (no ghost click, no reload) stay real time.
+- `test_memory.py`'s hinted-Aprender loop now stops when the run ends (it idled 4,000 × 15 ms on the summary).
+- Split: `test_trail.py` → + `test_trail_more.py` (export / import, backup, unit picture, recommendation, v4);
+  `test_mobile.py` → + `test_mobile_touch.py` (desktop, Safari hint, play mode, map taps).
+- `run_all.py`: 8 files at a time by default (all 19 at once passed too: the timing tests no longer depend on the
+  wall clock), slowest first from measured `TIMES`; finds every `test_*.py` itself (a new file can't be left out); `--quick`
+  runs the core in ~30 s.
+- After: full suite **~50 s** at 8 at a time (67 s at 4), `--quick` ~28 s. Three full runs in a row: 44 s, 43 s, 46 s, all pass.
+- CLAUDE.md Testing: files you touched while working, `--quick` before handing back, the full suite once before a
+  push in the background; after a failure rerun only that file, then the full suite once.
+
 ## 2026-12-01 — Atirador: words only (gap questions with word tiles)
 
 Owner, playing: "it says destruir essa caixa but the objects are 3 platforms". Two kinds of question were mixed (fill

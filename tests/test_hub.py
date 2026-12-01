@@ -6,9 +6,7 @@ import json
 import pathlib
 import sys
 
-from playwright.sync_api import sync_playwright
-
-from helpers import PAGE, Checker, game_page
+from helpers import Checker, game_page, pad_tap, wait_until
 
 KEY = "estelar_pt_v1"
 E = "window.__estelar"
@@ -88,9 +86,10 @@ def main():
         c.ok(page.inner_text("#mlab").startswith("Atirador · "), "an Atirador run does not name its game")
         page.evaluate(f"{E}.sess.N = {E}.sess.qi")   # end after this question
         res = page.evaluate("""async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
+          E.simSpeed = 8;  // test-only: game time passes 8x faster
           for (let i = 0; i < 2000 && E.G.state === 'play'; i++) { const G = E.G, q = G.q;
             if (q && G.phase === 'active') { const t = G.objs.find(o => o.isT && !o.done && !o.dead); if (t) E.answer(t, q.scene.act === 'shoot' ? 'shot' : 'touch', t.x); }
-            await s(20); } return E.G.state; }""")
+            await s(20); } E.simSpeed = 1; return E.G.state; }""")
         c.ok(res == "summary", f"run did not finish: {res}")
         c.ok(page.inner_text("#totrail") == "Mapa · Atirador", f"the summary's map button should name the game: {page.inner_text('#totrail')}")
         nxt = page.evaluate("document.getElementById('next').dataset.step")
@@ -153,8 +152,7 @@ def main():
           navigator.getGamepads = () => [{connected: true, axes: [0, 0], buttons: window.__pad.b.map(p => ({pressed: p}))}]; })()""")
 
         def tap(i):
-            page.evaluate(f"window.__pad.b[{i}] = true"); page.wait_for_timeout(120)
-            page.evaluate(f"window.__pad.b[{i}] = false"); page.wait_for_timeout(120)
+            pad_tap(page, i)
 
         page.wait_for_function("document.activeElement && document.activeElement.id === 'hubplay'")
         tap(13)  # D-pad down → Atirador
@@ -169,15 +167,8 @@ def main():
         c.ok(not errors, f"JS errors: {errors}")
 
     # 6. Touch (iPhone landscape and portrait): places, Estação and Jogar by finger; the hub fits with nothing cut off.
-    with sync_playwright() as p:
-        for vp in ({"width": 844, "height": 390}, {"width": 390, "height": 844}):
-            b = p.chromium.launch()
-            page = b.new_context(viewport=vp, is_mobile=True, has_touch=True, device_scale_factor=3).new_page()
-            page.route("http*://**", lambda r: r.abort())
-            errors = []
-            page.on("pageerror", lambda e: errors.append(str(e)))
-            page.goto(PAGE); page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')"); page.reload()
-            page.wait_for_function("window.__estelar !== undefined")
+    for vp in ({"width": 844, "height": 390}, {"width": 390, "height": 844}):
+        with game_page(viewport=vp, is_mobile=True, has_touch=True, device_scale_factor=3) as (page, errors):
             tag = f"{vp['width']}x{vp['height']}"
             fit = page.evaluate("""(() => { const b = document.getElementById('box').getBoundingClientRect(), s = document.getElementById('s-hub');
               const cut = [...s.querySelectorAll('.place, #hubplay, .hub-ico, h1')].filter(e => { const r = e.getBoundingClientRect();
@@ -185,17 +176,16 @@ def main():
               return {cut, side: s.scrollWidth <= s.clientWidth + 1}; })()""")
             c.ok(fit["cut"] == 0 and fit["side"], f"{tag}: hub cut off or scrolls sideways: {fit}")
             page.tap("[data-place=estacao]")
-            page.wait_for_timeout(200)
+            wait_until(page, "document.getElementById('toasts').innerText.toLowerCase().includes('em breve')", timeout=3000)
             c.ok(page.is_visible("#s-hub") and "em breve" in page.inner_text("#toasts").lower(), f"{tag}: tapping Estação should say 'em breve'")
             page.tap("[data-place=atirador]")
             c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"{tag}: tapping Atirador should open its map")
             page.tap("#homebtn")
             page.tap("#hubplay")
-            page.wait_for_timeout(300)
+            wait_until(page, "!!window.__estelar.sess", timeout=3000)
             c.ok(page.evaluate("!!window.__estelar.sess") and page.evaluate(f"{E}.G.state") in ("play", "paused"),
                  f"{tag}: tapping Jogar should start the run (portrait: paused on 'Gire o celular')")
             c.ok(not errors, f"{tag}: JS errors: {errors}")
-            b.close()
 
     # 7. Gentle animation, off in Gráficos: Leves and with reduced motion.
     anim = "getComputedStyle(document.getElementById('hubplay')).animationName + '|' + getComputedStyle(document.querySelector('#s-hub .hub-float')).animationName"

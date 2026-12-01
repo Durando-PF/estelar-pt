@@ -2,9 +2,7 @@
 keyboard / controller / touch writing, a full step, existing players unaffected."""
 import sys
 
-from playwright.sync_api import sync_playwright
-
-from helpers import PAGE, Checker, game_page
+from helpers import PAGE, Checker, context, game_page, game_wait, pad_tap
 
 E = "window.__estelar"
 SPEEDUP = "(() => { const st = window.__estelar.ST; st.adv = 'auto'; st.gs = 3; st.readFull = 0; })()"
@@ -50,12 +48,12 @@ def run(c):
     with game_page() as (page, errors):
         page.evaluate(SPEEDUP)
         c.ok(page.evaluate(START, "u0-aprender-1") == "obj", "Unidade 0 does not use bubble questions")
-        page.wait_for_timeout(1500)
+        game_wait(page, 1.5)   # 1.5 s of game time (was a 1.5 s sleep)
         # keep references to the live bubbles and their positions, so the flow check follows the same bubbles
         snap = page.evaluate(f"(() => {{ const o = {E}.G.objs.filter(o => !o.dead && !o.done); window.__flow = o.map(x => [x, x.y]); return {{n: o.length, t: o.filter(x => x.isT).length}}; }})()")
         c.ok(4 <= snap["n"] <= 8, f"Aprender stream should keep up to 8 bubbles on screen, got {snap['n']}")
         c.ok(snap["t"] >= 1, "no target bubble in the stream")
-        page.wait_for_timeout(800)
+        game_wait(page, 0.8)
         flow = page.evaluate(f"""(() => {{ const live = {E}.G.objs.filter(o => !o.dead && !o.done);
           const kept = window.__flow.filter(([o]) => live.includes(o));
           return {{moved: kept.filter(([o, y]) => o.y > y).length, gone: window.__flow.length - kept.length,
@@ -109,7 +107,7 @@ def run(c):
     # 3. Flying at a wrong bubble is a Portuguese mistake; a bubble that drifts into a still ship just bounces.
     with game_page() as (page, errors):
         page.evaluate(START, "u0-praticar")
-        page.wait_for_timeout(2500)
+        game_wait(page, 2.5)
         c.ok(page.evaluate(f"{E}.G.objs.filter(o => !o.dead && !o.done).length") >= 8, "Praticar stream should be busy (up to 12)")
         n_log = page.evaluate(f"{E}.save.log.length")
         r = page.evaluate(f"""(() => {{ const E = {E}, w = E.G.objs.find(o => !o.isT && !o.dead && o.y > 100);
@@ -133,10 +131,7 @@ def run(c):
           navigator.getGamepads = () => [{connected: true, axes: [0, 0], buttons: window.__pad.b.map(p => ({pressed: p}))}]; })()""")
 
         def tap(i):
-            page.evaluate(f"window.__pad.b[{i}] = true")
-            page.wait_for_timeout(110)
-            page.evaluate(f"window.__pad.b[{i}] = false")
-            page.wait_for_timeout(110)
+            pad_tap(page, i)
 
         tap(13)  # any controller input: the write screen will use tiles
         page.evaluate(f"{E}.startRun('step', 'u0-escrever')")
@@ -188,9 +183,10 @@ def run(c):
         page.click(".node.cur")
         page.click("#sc-go")
         res = page.evaluate("""async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
+          E.simSpeed = 8;  // test-only: game time passes 8x faster
           for (let i = 0; i < 4000 && E.G.state === 'play'; i++) {
             if (E.G.q && E.G.phase === 'active' && !E.G.writeOpen) { const t = E.G.objs.find(o => o.isT && !o.dead && o.y > -20); if (t) E.answer(t, 'touch'); }
-            await s(20); } return E.G.state; }""")
+            await s(20); } E.simSpeed = 1; return E.G.state; }""")
         c.ok(res == "summary", f"Unidade 0 step did not finish: {res}")
         st = page.evaluate(f"{E}.save")
         c.ok(st["trail"]["steps"]["u0-aprender-1"]["stars"] == 3 and st["player"]["xp"] == 8 * 10 + 3 * 15, f"stars/XP wrong: {st['trail']['steps']} {st['player']}")
@@ -202,9 +198,7 @@ def run(c):
         c.ok(not errors, f"JS errors: {errors}")
 
     # 6. Phone (landscape): the write screen uses tiles and fits the screen.
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, device_scale_factor=3)
+    with context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, device_scale_factor=3) as ctx:
         page = ctx.new_page()
         page.route("http*://**", lambda r: r.abort())
         errs = []
@@ -224,7 +218,6 @@ def run(c):
         page.tap("#wr-cont")
         c.ok(not page.evaluate(f"{E}.G.writeOpen"), "could not continue on the phone")
         c.ok(not errs, f"phone JS errors: {errs}")
-        b.close()
 
     return c.done()
 

@@ -4,7 +4,7 @@ Each direction has its own save key; playing one never reads or writes the other
 import json
 import sys
 
-from helpers import PAGE, Checker, game_page
+from helpers import PAGE, Checker, game_page, wait_until
 
 PT, EN = "estelar_pt_v1", "estelar_en_v1"
 
@@ -110,7 +110,7 @@ def main():
         c.ok(en["lang"] == "en-US", f"en speech: {en}")  # en recordings: voice/en/ (its own index)
         c.ok(en["name"] == "car" and en["g"][:3] == [True, True, False] and en["g"][3] == "house = a casa", f"en writing: {en}")
         page.evaluate("startRun('step', 'en-c1-learn-1')")
-        page.wait_for_timeout(1200)
+        wait_until(page, "G.phase === 'active'")   # the first question is up (was a fixed 1200 ms)
         q = page.evaluate("({full: G.q.full, en: G.q.en, ans: G.q.ans, f: G.q.f, why: friendly(G.q)})")
         word = q["f"][2:]
         c.ok(q["ans"] == word and word in q["full"] and q["full"].endswith("!"), f"en order: {q}")
@@ -181,7 +181,7 @@ def main():
         c.ok("NEAR" in sc["zl"] and "FAR" in sc["zl"] and sc["zwhy"], f"en zone scene: {sc}")
         c.ok(sc["tags"].count("|") == 3 and sc["owhy"] and all(sc["en"]), f"en owner scene: {sc}")
         page.evaluate("startRun('step', 'en-u2-learn-1')")
-        page.wait_for_timeout(1200)
+        wait_until(page, "G.phase === 'active'")   # the first question is up (was a fixed 1200 ms)
         q = page.evaluate("({full: G.q.full, en: G.q.en, t: document.querySelector('#qtext').textContent, hint: document.querySelector('#qhint').textContent})")
         c.ok(q["en"] and q["en"] in q["hint"] and q["full"] not in q["t"], f"en gap question on screen: {q}")
         why = page.evaluate("friendly(G.q)")
@@ -267,7 +267,7 @@ def tour(page):
         page.evaluate(f"""(()=>{{const u=UNITS.filter(u=>(u.game||'shooter')==='{game}');
             for(const x of u.slice(0,3)) for(const st of x.steps) openStep(st)}})()""")
         page.evaluate(f"(()=>{{const u=UNITS.find(u=>(u.game||'shooter')==='{game}'); startRun('step', u.steps[0].id)}})()")
-        page.wait_for_timeout(1200)
+        wait_until(page, "G.phase === 'active'")   # the first question is up (was a fixed 1200 ms)
         page.evaluate("endRun()")
         page.wait_for_timeout(200)
     page.evaluate("showScreen('review')")

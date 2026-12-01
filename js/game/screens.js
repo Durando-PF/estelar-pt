@@ -434,4 +434,5 @@ window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
   PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
-  PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx}};
+  PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},
+  get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

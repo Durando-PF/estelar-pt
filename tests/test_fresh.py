@@ -6,9 +6,7 @@
 import mimetypes
 import sys
 
-from playwright.sync_api import sync_playwright
-
-from helpers import ROOT, Checker, game_page
+from helpers import ROOT, Checker, context, game_page
 
 HOST = "http://estelar.test/"
 # fetch stub: `changed` URL ends answer one ETag from the cache and another from the server
@@ -36,9 +34,8 @@ def main():
         c.ok(page.evaluate("EstelarFresh.check()") == "disk", "opened from disk, the check should do nothing")
         c.ok(not errors, f"JS errors: {errors}")
 
-    with sync_playwright() as p:
-        browser = p.chromium.launch()
-        page = browser.new_context(viewport={"width": 1280, "height": 720}).new_page()
+    with context(viewport={"width": 1280, "height": 720}) as ctx:
+        page = ctx.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("http*://estelar.test/**", serve)
@@ -73,7 +70,6 @@ def main():
         c.ok(page.evaluate("EstelarFresh.check()") == "same" and page.evaluate("window.__reloads") == 0,
              "no change → no reload")
         c.ok(not errors, f"JS errors: {errors}")
-        browser.close()
     return c.done()
 
 

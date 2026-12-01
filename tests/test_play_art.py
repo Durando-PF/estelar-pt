@@ -12,9 +12,7 @@ import mimetypes
 import re
 import sys
 
-from playwright.sync_api import sync_playwright
-
-from helpers import PAGE, ROOT, Checker, game_page
+from helpers import PAGE, ROOT, Checker, context, game_page
 
 E = "window.__estelar"
 HOST = "http://estelar.test/"
@@ -151,9 +149,8 @@ def run(c):
 
 def colour(c):
     # 5 + 6 over http (same origin, so the baked sprites can be read)
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        page = b.new_context(viewport={"width": 1280, "height": 720}).new_page()
+    with context(viewport={"width": 1280, "height": 720}) as b:
+        page = b.new_page()
         errors = []
         page.on("pageerror", lambda e: errors.append(str(e)))
         page.route("http*://estelar.test/**", serve)
@@ -203,7 +200,6 @@ def colour(c):
             c.ok(r["sizes"] and all(s == (96 if q == "low" else 192) for s in r["sizes"]), f"{q}: sprite sizes {r['sizes']}")
             page.evaluate(f"{E}.quitRun()")
         c.ok(not errors, f"JS errors over http: {errors}")
-        b.close()
 
 
 def main():

@@ -120,12 +120,13 @@ def main():
     # N1 (c): a whole Aprender run of right answers (hinted) never makes the unit known; Jogar keeps recommending it
     with game_page() as (page, errors):
         r = page.evaluate(f"""async () => {{ const E = {E}, G = E.G, s = ms => new Promise(r => setTimeout(r, ms));
-          E.ST.adv = 'auto'; E.ST.gs = 3; E.ST.readFull = 0;
+          E.ST.adv = 'auto'; E.ST.gs = 3; E.ST.readFull = 0; E.simSpeed = 8;  // test-only: game time passes 8x faster
           E.startRun('step', 'u1-aprender'); let n = 0, hinted = 0;
-          for (let k = 0; k < 4000 && n < 16 && E.sess && E.sess.mode === 'step'; k++) {{
+          for (let k = 0; k < 4000 && n < 16 && E.sess && E.sess.mode === 'step' && G.state === 'play'; k++) {{
             if (G.phase === 'active' && G.q && !G.q.recorded) {{ const t = G.objs.find(o => o.isT && !o.done && !o.dead);
               if (t) {{ hinted += G.q.hinted ? 1 : 0; G.trail = []; E.answer(t, G.q.scene.act === 'shoot' ? 'shot' : 'touch', t.x); n++; }} }}
             await s(15); }}
+          E.simSpeed = 1;
           const u1 = E.UNITS.find(u => u.id === 'u1'), S = E.save;
           return {{n, hinted, streaks: u1.forms.map(f => S.forms[f] && S.forms[f].m ? S.forms[f].m.streak : 0),
                    right: u1.forms.map(f => S.forms[f] ? S.forms[f].cor : 0), known: u1.forms.filter(f => S.forms[f] && E.MEM.known(S.forms[f].m)).length}}; }}""")

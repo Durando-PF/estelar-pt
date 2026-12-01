@@ -121,23 +121,41 @@ last, so it starts the game and sets `window.__estelar`). Each section keeps its
 | `UPDATE` / `RENDER` | per-frame logic and canvas drawing; PLAY PICTURES (`PLAYART` picture per object kind, a noun's `img` wins; `sprite` bakes each picture once per colour × quality: colour words tinted + glow, Leves smaller with an outline; `prepPics` from `buildObjs`; `drawPic`, else the vector drawing in `drawObj`); word tiles `drawTile` (painted frames, 9-slice `frameTile`, one colour per word); backdrop `bakeBg` (painted nebula + far planet, baked). Hit radii stay `BASER` (word tiles: `o.rw` wide) |
 | `LAYOUT / SCREENS` | hub `renderHub()` (places open `openMap(game)`; "em breve" places start nothing), `mapGame` (the open map's game; `recommend(game)` / `nextStep(game)` / `playRecommended(game)` stay in it; runs return to it via `runGame()`), `placeOf(game)` / `gameTag` (step card and run label name the game), `setPlaying()` (play mode: no browser gestures, no page-wide touchmove listener; set by `showScreen`), `fit()` scaling (landscape stage / portrait menus), rotate prompt, trail for one game, one unit at a time (H2: `mapUnit` (session only, never saved), `unitLayout(unit)`, `renderTrail(dir)`, `focalStep`, `showUnit` / `stepUnit` (‹ ›, ← →, PageUp/Down, LB/RB, D-pad ← →, sideways swipe, Próxima), `moveShip` (beside the focused step, column scrolls vertically), header ◂ / name / ⚙ only, progress panel `#tprog` (rank, XP, stars, Revisão; side panel in landscape, one line in portrait; no Jogar on the trail: the glowing step is next), the unit picture / ship open the unit's next step `openUnit`, touch tap tolerance `stepAt`, Jogar `playRecommended`) + step card, menus, dashboard, settings, export / import |
 
-`window.__estelar` exposes internals for tests. Keep it working.
+`window.__estelar` exposes internals for tests. Keep it working. `simSpeed` (render.js `SIMX`) is test-only: game
+updates per frame, 1 unless a test sets it.
 
 ## Testing
 
-Run `python tests/run_all.py` (must print ALL PASS) before every push. Setup once:
-`pip install playwright && python -m playwright install chromium`.
-It runs 4 test files at a time, slowest first, and prints each file's output and time as it finishes. While working,
-run only the files for what you touched: `python tests/run_all.py smoke content` (words match file names). `-j 1` runs
-them one at a time; don't go above 4 (6 at once made timing tests in test_mobile / test_listen fail). Don't time or
-judge the suite while `tools/make_voice.py` is running: it shares the machine.
+Setup once: `pip install playwright && python -m playwright install chromium`. The owner works with one building
+session at a time and waits while tests run, so keep test time short:
+
+1. **While working:** run only the files for what you touched: `python tests/run_all.py trail hub` (words match file
+   names; a few seconds to ~30 s).
+2. **Before handing work back:** `python tests/run_all.py --quick` (~30 s: questions, content, saves, misses, memory,
+   pictures, cargo, the trail and its runs).
+3. **Once before every push:** the full suite, `python tests/run_all.py` (~50 s, 8 files at a time, must print ALL
+   PASS). Run it in the background (Bash `run_in_background`) and keep working or wait for the notification.
+4. **After a failure:** fix it, rerun **only the failing file**, then the full suite once more. Never rerun the whole
+   suite after every fix, and don't run it before and after a change "to compare".
+
+How the tests stay fast (keep it that way when adding tests): `tests/helpers.py` starts one browser per file and a new
+page per case (`game_page()`; `game_page(viewport=..., is_mobile=True)` or `context(...)` for phones), with
+localStorage reset before the game loads; no new browser, no reload. Wait for what you check, never a fixed sleep:
+`wait_until(page, "<js condition>")` (returns False on timeout; the check after it reports), `pad_tap(page, i)` for
+controller buttons (frames, not ms), `game_wait(page, secs)` to let game time pass. Tests that play whole runs set
+`window.__estelar.simSpeed = 8` (8 game updates per frame; same game time, ~8x less waiting; always 1 in normal play)
+and set it back to 1. A file over ~30 s gets split (`test_trail_more.py`, `test_mobile_touch.py`); `run_all.py` finds
+every `test_*.py` by itself; add a slow new file's time to `TIMES` so it starts early. `-j 1` runs files one at a time; all 19 at once also passes.
+Don't time or judge the suite while `tools/make_voice.py` is running: it shares the machine.
 
 - `smoke_test.py` — page loads, all levels start, ~3,400 generated questions well formed.
 - `test_content.py` — every noun/form/template in the content files (shooter + trail) is valid and usable.
 - `test_save.py` — v1/v2/v3 → v4 migrations are lossless; unreadable/newer saves are backed up; a failed write shows one toast and never crashes.
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.
-- `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue, iPhone Safari hint (play from the icon, backups), play mode (no browser gestures during play, drag from the black bars, Por quê? still scrolls), trail taps (touch tolerance near step circles; the unit's picture opens its step).
-- `test_trail.py` — trail: one unit at a time (opens on the recommended / last-run unit; ‹ › / ← → / PageUp/Down / LB RB / D-pad / swipe / Próxima change unit; ✓, unit stars, progress bar; Leves: no slide; finishing a unit: "Unidade completa!" on the summary and once on the trail card), step runs, stars, XP, everything open, unit picture / ship open the next step (no circle covered), recommendation / Jogar (total due, units after the last one first, known = memory), step settings, keyboard/gamepad, export/import, backup reminder, v4 saves untouched.
+- `test_mobile.py` — iPhone/Android sizes: stage fits, portrait trail and menus, rotate prompt, drag, ATIRAR, tap to continue.
+- `test_mobile_touch.py` — desktop has no touch controls, iPhone Safari hint (play from the icon, backups), play mode (no browser gestures during play, drag from the black bars, Por quê? still scrolls), trail taps (touch tolerance near step circles; the unit's picture opens its step).
+- `test_trail.py` — trail: one unit at a time (opens on the recommended / last-run unit; ‹ › / ← → / PageUp/Down / LB RB / D-pad / swipe / Próxima change unit; ✓, unit stars, progress bar; Leves: no slide; finishing a unit: "Unidade completa!" on the summary and once on the trail card), step runs, stars, XP, everything open, step settings, keyboard/gamepad.
+- `test_trail_more.py` — trail, part 2: export/import, backup reminder, unit picture / ship open the next step (no circle covered), recommendation / Jogar (total due, units after the last one first, known = memory), v4 saves untouched.
 - `test_objects.py` — cargo units: bubble stream, destroy → write, grading, keyboard/controller/touch writing.
 - `test_memory.py` — spaced repetition rules (fake clock), hinted answers don't count, "known" = one real review, Dominado toast follows memory, item frequency, Revisão de hoje, dashboard.
 - `test_hub.py` — hub (H3a): home screen, places from data in order, Estação "em breve" starts nothing, each place opens only its game's map, Início / Esc / B back, Painel and Configurações, one-tap Jogar names the game, runs return to their game's map, step cards name their game, a new place in the data shows, keyboard / controller / touch, iPhone fit, animations off in Leves and reduced motion, v4 saves untouched.

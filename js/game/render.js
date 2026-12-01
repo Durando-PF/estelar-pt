@@ -268,6 +268,7 @@ function drawPlayer(t){
   ctx.restore();
 }
 let lastT=0;
+let SIMX=1; // tests only (window.__estelar.simSpeed): game steps per frame, so a run's game time passes faster; always 1 in play
 function render(dt,t){
   ctx.setTransform(K,0,0,K,0,0);
   const sh=G.shake>0?G.shake*14:0;
@@ -320,7 +321,7 @@ function loop(ts){
   const raw=(ts-lastT)/1000;perfCheck(raw);
   const dt=Math.min(0.05,raw||0.016);lastT=ts;
   pollPad(dt);
-  if(G.state==='play')update(dt);
+  for(let i=0;i<SIMX&&G.state==='play';i++)update(dt);
   render(dt,ts/1000);
   requestAnimationFrame(loop);
 }

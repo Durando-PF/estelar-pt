@@ -1,9 +1,9 @@
 """Run the tests, several at once. Exit code 0 = all pass.
 
-  python tests/run_all.py                 every test, 4 at a time (before every push)
-  python tests/run_all.py smoke content   only the tests whose file name contains one of these words
-  python tests/run_all.py -j 1            one at a time (the old way; use it if a timing test acts up)
-  python tests/run_all.py -j 6            more at a time
+  python tests/run_all.py                 every test, 8 at a time (~50 s; once before every push)
+  python tests/run_all.py --quick         the fast core checks (~30 s; before handing work back)
+  python tests/run_all.py smoke content   only the tests whose file name contains one of these words (while working)
+  python tests/run_all.py -j 1            one at a time
 
 Each test file opens its own headless browser and shares nothing with the others, so they can run side by side.
 A test's output is printed in one block when it finishes, with how long it took."""
@@ -16,10 +16,17 @@ import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 
 HERE = pathlib.Path(__file__).resolve().parent
-TESTS = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py", "test_mobile.py", "test_trail.py", "test_objects.py", "test_memory.py", "test_perf.py", "test_hub.py", "test_listen.py", "test_voice.py", "test_fresh.py", "test_art.py", "test_directions.py", "test_consistency.py", "test_play_art.py"]
-# started first, slowest first (2026-11-30, 4 at a time: trail 350 s, hub 226 s, listen 224 s, directions 103 s)
-SLOW = ["test_trail.py", "test_hub.py", "test_listen.py", "test_directions.py", "test_memory.py", "test_mobile.py", "test_voice.py"]
-DEFAULT_JOBS = 4 # some tests check timing (focus delays, speech); more at once can make them flaky on slow machines
+# every smoke_test.py / test_*.py in this folder: a new test file runs without being listed here
+TESTS = ["smoke_test.py"] + sorted(f.name for f in HERE.glob("test_*.py"))
+# seconds each file took (2026-12-01, 8 at a time): started slowest first, since the slowest set the total
+TIMES = {"test_trail.py": 28, "test_listen.py": 24, "test_hub.py": 24, "test_mobile.py": 24, "test_consistency.py": 21,
+         "test_play_art.py": 20, "test_directions.py": 19, "test_mobile_touch.py": 19, "test_trail_more.py": 16, "test_perf.py": 14,
+         "test_objects.py": 14, "test_memory.py": 13, "test_voice.py": 12, "test_save.py": 9, "smoke_test.py": 6, "test_fresh.py": 6}
+# --quick: the core (questions, content, saves, misses, memory, pictures, cargo, the trail and its runs) in ~30 s
+QUICK = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py", "test_memory.py", "test_art.py", "test_objects.py", "test_trail.py"]
+# Tests wait for what they check (not fixed sleeps) and play runs at 8x game speed (window.__estelar.simSpeed), so
+# running many at once is safe: all 19 at once passed (2026-12-01). 8 leaves the machine usable meanwhile.
+DEFAULT_JOBS = min(8, os.cpu_count() or 4)
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -28,7 +35,7 @@ except Exception:
 
 
 def parse(argv):
-    jobs, words, i = DEFAULT_JOBS, [], 0
+    jobs, words, quick, i = DEFAULT_JOBS, [], False, 0
     while i < len(argv):
         a = argv[i]
         if a in ("-j", "--jobs") and i + 1 < len(argv):
@@ -36,14 +43,16 @@ def parse(argv):
             continue
         if a.startswith("-j") and a[2:].isdigit():
             jobs = int(a[2:])
+        elif a in ("-q", "--quick"):
+            quick = True
         elif a in ("-h", "--help"):
             print(__doc__)
             sys.exit(0)
         else:
             words.append(a.lower())
         i += 1
-    tests = [t for t in TESTS if not words or any(w in t.lower() for w in words)]
-    tests.sort(key=lambda t: SLOW.index(t) if t in SLOW else len(SLOW))  # slowest first: they set the total time
+    tests = [t for t in (QUICK if quick else TESTS) if not words or any(w in t.lower() for w in words)]
+    tests.sort(key=lambda t: -TIMES.get(t, 0))  # slowest first: they set the total time
     if not tests:
         print(f"No test matches {words}. Tests: {', '.join(TESTS)}")
         sys.exit(2)

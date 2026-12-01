@@ -10,9 +10,7 @@
    and still tested directly."""
 import sys
 
-from playwright.sync_api import sync_playwright
-
-from helpers import PAGE, Checker, game_page
+from helpers import DESKTOP, PAGE, Checker, context, game_page
 
 E = "window.__estelar"
 REMOVED = ["Não toque", "Saia ", "Se afaste", "Cuide ", "Proteja", "Não faça"]
@@ -103,9 +101,8 @@ def run(c):
         c.ok(not errors, f"JS errors: {errors}")
 
     # direction en: the labels are translated
-    with sync_playwright() as p:
-        b = p.chromium.launch()
-        page = b.new_page(viewport={"width": 1280, "height": 720})
+    with context(**DESKTOP) as b:
+        page = b.new_page()
         errs = []
         page.on("pageerror", lambda e: errs.append(str(e)))
         page.route("http*://**", lambda r: r.abort())
@@ -123,7 +120,6 @@ def run(c):
         c.ok(cue and any(v in cue["qh"] for v in ["Shoot the target", "Fly to the target", "Fly to the energy"]),
              f"en action cue not translated: {cue}")
         c.ok(not errs, f"en JS errors: {errs}")
-        b.close()
 
 
 WORDS = f"""() => {{ const E = {E}, out = {{n: 0, other: []}}; E.save.settings.mix = 1;

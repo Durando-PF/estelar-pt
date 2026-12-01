@@ -8,9 +8,7 @@
    the Por quê? text says so."""
 import sys
 
-from playwright.sync_api import sync_playwright
-
-from helpers import PAGE, Checker, game_page
+from helpers import Checker, game_page, pad_tap
 
 E = "window.__estelar"
 # fake speech: mode 'never' = blocked (onstart never fires), 'start' = a working voice
@@ -121,22 +119,15 @@ def run(c):
         page.evaluate("""(() => { window.__pad = {b: new Array(17).fill(false)};
           navigator.getGamepads = () => [{connected: true, axes: [0, 0], buttons: window.__pad.b.map(p => ({pressed: p}))}]; })()""")
         page.evaluate(FAKE, "start")
-        page.evaluate("window.__pad.b[13] = true"); page.wait_for_timeout(110); page.evaluate("window.__pad.b[13] = false"); page.wait_for_timeout(110)
+        pad_tap(page, 13)
         page.evaluate(START, "c2-ouvir")
         page.evaluate(f"{E}.renderPanel('ask')")
         c.ok(page.inner_text("#showk") == "LB", f"controller key hint should be LB: {page.inner_text('#showk')}")
-        page.evaluate("window.__pad.b[4] = true"); page.wait_for_timeout(150); page.evaluate("window.__pad.b[4] = false"); page.wait_for_timeout(100)
+        pad_tap(page, 4)
         c.ok("Ouça" not in page.evaluate(QT) and page.evaluate(f"{E}.G.q.shown === 'button'"), "controller LB did not show the text")
         c.ok(not errors, f"JS errors: {errors}")
 
-    with sync_playwright() as p:   # touch: the hint names the 🔊 button
-        b = p.chromium.launch()
-        ctx = b.new_context(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, device_scale_factor=3)
-        page = ctx.new_page(); errors = []
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.route("http*://**", lambda r: r.abort())
-        page.goto(PAGE); page.evaluate("localStorage.clear(); localStorage.setItem('estelar_dir', 'pt')"); page.reload()
-        page.wait_for_function("window.__estelar !== undefined")
+    with game_page(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, device_scale_factor=3) as (page, errors):   # touch: the hint names the 🔊 button
         page.evaluate(FAKE, "start")
         page.evaluate(START, "u0-ouvir")
         qt = page.evaluate(QT)
@@ -145,7 +136,6 @@ def run(c):
         page.tap("#showtxt")
         c.ok("Ouça" not in page.evaluate(QT), "touch: tapping Mostrar texto did not show the text")
         c.ok(not errors, f"JS errors: {errors}")
-        b.close()
 
     # 5. keep-alive: each spoken sentence in a run is followed by a silent one; the next sentence, pause and quit
     #    cancel it; it re-queues only if it lasted > 2 s; none outside a run or in Só texto
