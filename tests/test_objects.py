@@ -16,8 +16,9 @@ SHOOT = """([which, aimAt]) => { const E = window.__estelar, objs = E.G.objs;
   E.G.lastBullet = {aim: a}; E.answer(o, 'shot', o.x); return o.word; }"""
 REC = f"(k => {{ const r = {E}.save.forms[k]; return r ? [r.att, r.cor] : [0, 0]; }})"
 # K1: turn the open order into a grab / shoot order for the same object (verbs tested)
-ORDER = """(act) => { const E = window.__estelar, q = E.G.q, n = E.genObj(q.f, act);
-  Object.assign(q, {act: n.act, verb: n.verb, verbs: true, parts: n.parts, en: n.en, key: n.key, scene: n.scene});
+ORDER = """(act) => { const E = window.__estelar, q = E.G.q, n = E.genObj(q.f, act, null);
+  Object.assign(q, {act: n.act, verb: n.verb, verbs: true, parts: n.parts, en: n.en, key: n.key, scene: n.scene, col: null, colAns: null});
+  E.G.objs.forEach(o => { if (o.kind === 'bubble') o.isT = o.fit === q.f; });
   q.full = q.parts[0] + q.ans + q.parts[1]; q.full = q.full[0].toUpperCase() + q.full.slice(1); E.renderPanel('ask'); return q.full; }"""
 
 

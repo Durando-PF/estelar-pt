@@ -50,7 +50,9 @@ C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
 
 - Atirador = words only (owner, 2026-12-01): every shooter question is a gap with word tiles; orders (which object,
   by distance / colour / name tag) belong to Estação, so C1–C2 also bring back that practice. The order generators
-  stay in `js/game/questions.js` for it.
+  stay in `js/game/questions.js` for it. **Changed by K (owner, 2026-12-01):** Carga orders now test the verb (grab /
+  shoot) and colours; positions (distance, "to the left of") stay with Estação.
+- K ✅ (owner, 2026-12-01): Carga orders mean something: verbs and colours. See the K section below.
 - P ✅ (owner, 2026-12-01): varied unit paths, the planet on the road, a reward moment after each step and a full-screen
   Unidade completa (DEVELOPMENT_LOG). Developer mode `?dev` for testing without playing.
 - CS added and put before C1 (owner, 2026-12-01): Carga stops being a hub place and becomes the Atirador's side game;
@@ -283,9 +285,21 @@ Approved 2026-12-01 (mockup option A: the cargo station beside the step column, 
 - **CS3** ✅ (`031b7dc`) Jogar suggests a station every 3 grammar runs (`RECOMMEND.sideEvery`); upright phone: Carga asks to turn the
   phone, with a way back.
 - **CS4** ✅ docs; full suite.
-No save-format change (stars by step id, memory by word: unchanged). Carga plays exactly as before.
+No save-format change (stars by step id, memory by word: unchanged). Carga plays exactly as before (until K: verbs and colours).
 Acceptance: the hub shows no Carga place; Carga units show beside Units 1, 2, 4 (pt) and 1, 2, 3 (en) with all old
 progress; Carga plays as before; keyboard, controller, touch; iPhone upright and landscape; all tests pass.
+
+## K — Carga orders that mean something ✅ (2026-12-01) — plan: `docs/plans/K_CARGA_ORDERS_PLAN.md`
+Owner: "shoot this bubble, grab that one… isn't that the whole point?" Chose verbs and colours (positions stay with
+Estação). Mockup: https://claude.ai/artifact/JYBASLxDDiA9x2W3MPBX3N.
+- **K1** ✅ (`5a58dd5`) verbs: grab orders (*Pegue / Busque / Recupere / Colete*) = fly into it, shoot orders (*Destrua /
+  Atire n- / Exploda*) = ATIRAR; Aprender and Escrever grab only, later steps half and half; the wrong verb is its own
+  memory item (`cmd:grab` / `cmd:shoot`), never the noun.
+- **K2** ✅ colours with agreement: filled colour bubbles from Praticar on, about one order in three names a colour with
+  the same object in another colour on screen; a wrong colour is its own item (`cor:<colour>`).
+- **K3** ✅ docs, full suite.
+Acceptance: both courses; the noun's memory only changes for noun mistakes; keyboard, controller, touch; all tests pass.
+Later: writing the colour (agreement in the write step); plural orders.
 
 ## S — Shooter content expansion (mostly data) ⏳
 New planets, mostly new rows in content files:

@@ -279,7 +279,7 @@ function drawObj(o,t){
       ctx.beginPath();ctx.arc(0,0,20*p,0,6.28);glow(c,1,a*0.4);break;}
     case 'bubble':{
       const p=1+Math.sin(t*2+o.ph)*0.03;ctx.scale(p,p);
-      ctx.beginPath();ctx.arc(0,0,42,0,6.28);fillA(c,0.10*a);glow(c,2.2,a);
+      ctx.beginPath();ctx.arc(0,0,42,0,6.28);fillA(c,(o.cname?0.5:0.10)*a);glow(c,2.2,a); // K2: a colour bubble is filled
       ctx.beginPath();ctx.arc(0,0,30,3.7,4.9);glow('#ffffff',2,a*0.5);
       ctx.globalAlpha=a;ctx.drawImage(emojiSprite(o.icon),-30,-27,60,60);ctx.globalAlpha=1;break;}
     case 'pod':

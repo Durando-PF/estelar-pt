@@ -40,7 +40,7 @@ Each topic with its main game and status. Levels are approximate. ✅ = playable
 | A1 | demonstratives + contractions | Atirador | ✅ |
 | A1 | articles, em / de contractions | Atirador | ✅ |
 | A1 | everyday nouns + gender | Carga | ✅ |
-| A1 | adjective agreement | Atirador / Carga | partial |
+| A1 | adjective agreement | Carga (colours: *o carro vermelho / a casa vermelha*, K2) / Atirador | partial |
 | A1 | ser / estar | Atirador (S), later Alfândega | planned |
 | A1 | present tense | Atirador (S) | planned |
 | A1 | possessives (*dele / dela* vs *seu*) | Atirador (S) | planned |

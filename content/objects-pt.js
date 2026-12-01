@@ -85,14 +85,30 @@ const OBJECTS={
    Aprender steps use grab orders only; later steps mix both (CFG().verbs). Keep row order: keys use the index.
    'Atire n{X}': em + o / a = no / na (the article contracts). */
 const ORDERS=[
- {t:'Pegue {X}!',en:'Grab the {n}!',act:'grab',v:'Pegue'},
+ {t:'Pegue {X}!',en:'Grab the {n}!',act:'grab',v:'Pegue',c:1},
  {t:'Busque {X}!',en:'Go get the {n}!',act:'grab',v:'Busque'},
  {t:'Recupere {X}!',en:'Recover the {n}!',act:'grab',v:'Recupere'},
  {t:'Colete {X}!',en:'Collect the {n}!',act:'grab',v:'Colete'},
  {t:'Destrua {X}!',en:'Destroy the {n}!',act:'shoot',v:'Destrua'},
- {t:'Atire n{X}!',en:'Shoot the {n}!',act:'shoot',v:'Atire'},
+ {t:'Atire n{X}!',en:'Shoot the {n}!',act:'shoot',v:'Atire',c:1},
  {t:'Exploda {X}!',en:'Blast the {n}!',act:'shoot',v:'Exploda'}
 ];
+/* K2: colours. The bubbles are filled with one of these from Praticar on; about one order in three names one
+   (Pegue o carro vermelho! / Atire na casa amarela!), with the same object in another colour on screen.
+   m / f = the word after a masculine / feminine noun (azul doesn't change); en = English; hex = the bubble's colour
+   (they differ in lightness too, not only hue). Colour orders use the rows with c:1 (one verb per act). */
+const COLORS={
+ vermelho:{m:'vermelho',f:'vermelha',en:'red',hex:'#ff4d4d'},
+ amarelo:{m:'amarelo',f:'amarela',en:'yellow',hex:'#ffd23f'},
+ roxo:{m:'roxo',f:'roxa',en:'purple',hex:'#a35bff'},
+ azul:{m:'azul',f:'azul',en:'blue',hex:'#3fa9ff'}
+};
+/* Por quê? for a colour order (English help). {m} {f} {en} {phrase} = the noun with its colour, {g} = masculine / feminine */
+const COLOR_TIP={
+ agree:'<b>{m} / {f}</b> = {en}. Colour words come <i>after</i> the noun and agree with it: <i>{phrase}</i> ({g}). <i>o carro vermelho</i>, <i>a casa vermelha</i>.',
+ same:'<b>azul</b> = blue, the same after <i>o</i> and <i>a</i> words: <i>o carro azul</i>, <i>a casa azul</i>. Colour words come after the noun: <i>{phrase}</i>.',
+ why:'Right object, wrong colour: the order said <b>{phrase}</b>.'
+};
 /* K1: verb feedback ({v} = the order's verb). Help is English. */
 const VERBS={
  intro:'Novo: Atire / Destrua / Exploda = use ATIRAR 🎯',
@@ -104,5 +120,5 @@ const VERBS={
 /* Shown in "Por quê?" for the article. */
 const GENDER_TIP='Every Portuguese noun is masculine (<b>o</b>) or feminine (<b>a</b>). Words ending in <b>-o</b> are usually masculine (o carro, o livro) and words ending in <b>-a</b> usually feminine (a casa, a mochila). Others, like <i>a chave</i> or <i>o celular</i>, you just learn together with their article.';
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
-window.ESTELAR_CONTENT.objects={OBJECTS,ORDERS,GENDER_TIP,VERBS};
+window.ESTELAR_CONTENT.objects={OBJECTS,ORDERS,GENDER_TIP,VERBS,COLORS,COLOR_TIP};
 })();

@@ -12,11 +12,27 @@ function streamWords(pool){ // what floats by: the run's words plus other object
   const extra=shuffle(Object.keys(OBJ).filter(k=>!pool.includes(k)));
   return pool.concat(extra.slice(0,Math.max(0,16-pool.length)));
 }
-function spawnBubble(k,y){
+/* K2: in colour steps every bubble is filled with a colour (o.cname). For a colour order the same object comes in the
+   asked colour (the target) and at least once in another (the decoy), so the colour word matters. */
+const colorsOn=()=>{const cf=CFG();return !!(cf&&cf.colors)&&Object.keys(OCOL).length>1};
+const isTarget=(o,q)=>!!q&&o.fit===q.f&&(!q.col||o.cname===q.col);
+function bubbleColor(k){
+  if(!colorsOn())return null;
+  const q=G.q,cs=Object.keys(OCOL);
+  if(q&&q.col&&k===q.f){
+    const same=G.objs.filter(o=>o.kind==='bubble'&&!o.dead&&!o.done&&o.fit===k);
+    if(!same.some(o=>o.cname===q.col))return q.col;              // the target first
+    if(!same.some(o=>o.cname&&o.cname!==q.col))return pick(cs.filter(c=>c!==q.col)); // then a decoy
+  }
+  return pick(cs);
+}
+function spawnBubble(k,y,cname){
   const near=G.objs.filter(o=>o.kind==='bubble'&&!o.dead&&o.y<y+110&&o.y>y-110);
   let x=0;for(let i=0;i<12;i++){x=110+rnd()*1060;if(near.every(o=>Math.abs(o.x0-x)>105))break}
-  const o={kind:'bubble',icon:OBJ[k].icon,color:'#7fd8ff',x,x0:x,y,ty:y,vy:STREAM_SPEED*(0.85+rnd()*0.3),fit:k,word:objName(k),desc:objName(k),
-    isT:!!(G.q&&k===G.q.f),touch:true,ph:rnd()*6.28,sc:1,r:BASER.bubble,ang:0,spin:0,bob:rnd()*6.28,dead:false,done:false,dim:false,flash:0,alpha:1,zone:'ai'};
+  const cn=cname!==undefined?cname:bubbleColor(k);
+  const o={kind:'bubble',icon:OBJ[k].icon,color:cn?OCOL[cn].hex:'#7fd8ff',cname:cn,x,x0:x,y,ty:y,vy:STREAM_SPEED*(0.85+rnd()*0.3),fit:k,word:objName(k),desc:cn?colPhrase(cn,k):objName(k),
+    isT:false,touch:true,ph:rnd()*6.28,sc:1,r:BASER.bubble,ang:0,spin:0,bob:rnd()*6.28,dead:false,done:false,dim:false,flash:0,alpha:1,zone:'ai'};
+  o.isT=isTarget(o,G.q);
   G.objs.push(o);if(o.isT)G.stream.lastTarget=G.stream.t;return o;
 }
 function streamStart(){
@@ -24,7 +40,7 @@ function streamStart(){
   G.stream={t:0,next:0,lastTarget:-99,max:(cf&&cf.bubbles)||12,words:streamWords(sess.poolFn())};
   G.objs=[];
   const n=Math.round(G.stream.max*0.6);
-  for(let i=0;i<n;i++)spawnBubble(i===0?G.q.f:pick(G.stream.words.filter(k=>k!==G.q.f)),-40+i*(420/n));
+  for(let i=0;i<n;i++)spawnBubble(i===0||(i===1&&G.q.col)?G.q.f:pick(G.stream.words.filter(k=>k!==G.q.f)),-40+i*(420/n));
 }
 function streamTick(dt){
   const S_=G.stream,q=G.q;S_.t+=dt;
@@ -33,7 +49,9 @@ function streamTick(dt){
   if(alive.length<S_.max&&S_.t>=S_.next){
     const hasT=alive.some(o=>o.isT&&o.y<520);
     let k;
+    const decoy=q.col&&!alive.some(o=>o.fit===q.f&&!o.isT&&o.y<520); // K2: the same object in another colour
     if(!hasT&&S_.t-S_.lastTarget>STREAM_TARGET_GAP)k=q.f;
+    else if(decoy)k=q.f;
     else{const n=w=>alive.filter(o=>o.fit===w).length,ws=S_.words.filter(w=>w!==q.f&&n(w)<2); // at most 2 of a word on screen
       k=ws.length?pick(ws.concat(ws.filter(memDue))):q.f} // due words float by more often
     spawnBubble(k,-50);
@@ -42,7 +60,7 @@ function streamTick(dt){
   G.objs=G.objs.filter(o=>o.y<H+70&&!(o.dead&&o.flash<=0));
 }
 function streamOrder(q){ // a new order: bubbles already on screen may now be targets
-  for(const o of G.objs)if(o.kind==='bubble'){o.isT=o.fit===q.f;o.dim=false;o.touch=true}
+  for(const o of G.objs)if(o.kind==='bubble'){o.isT=isTarget(o,q);o.dim=false;o.touch=true}
   if(!G.objs.some(o=>o.isT&&!o.dead&&o.y<520))G.stream.lastTarget=-99; // send one soon
 }
 function bounce(o){ // a bubble touched the ship by accident: it bounces off the shield, nothing is counted
@@ -68,11 +86,12 @@ function startRun(mode,arg){
     step=STEP[arg];mapUnit=step.unit.id;const p=stepPool(step);poolFn=()=>p;label=()=>gameTag(step.unit.game)+step.unit.title+' · '+step.name;
     cfg={n:step.n,hint:step.hint,opts:step.opts,mode:step.mode,write:step.write||0,bubbles:step.bubbles||null,
       verbs:step.unit.game==='objects'&&step.type!=='aprender'&&!((step.write||0)>=1)}; // K1: Carga orders mix grab / shoot after Aprender (Escrever: write, then grab)
+    cfg.colors=cfg.verbs; // K2: coloured bubbles and colour orders on the same steps
     if(cfg.mode==='audio'&&!hasVoice()){cfg.mode=null;setTimeout(()=>toast('Sem voz em português neste aparelho: o texto fica visível. Veja Configurações → Voz.'),300)}
   }
   else if(mode==='review'){
     const p=reviewPool(arg);poolFn=()=>p;label=()=>gameTag(arg)+'Revisão de hoje · '+GAME_NAME[arg];
-    cfg={n:Math.min(15,Math.max(6,p.length+2)),hint:'auto',opts:null,mode:null,write:arg==='objects'?0.2:0,verbs:arg==='objects'};
+    cfg={n:Math.min(15,Math.max(6,p.length+2)),hint:'auto',opts:null,mode:null,write:arg==='objects'?0.2:0,verbs:arg==='objects',colors:arg==='objects'};
   }
   else if(mode==='campaign'){poolFn=campaignPool;label=()=>'Campanha · Nível '+S.unlocked}
   else if(mode==='level'){const p=levelForms(arg);poolFn=()=>p;label=()=>'Nível '+arg+(arg===8?' · misturado':'')}
@@ -199,6 +218,7 @@ function answer(o,how,bx){
   if(!(o.isT&&actOk)){
     let kind='language';
     if(G.phase==='active'&&(q.type==='instr'||q.type==='obj')){kind=classifyMiss(missInfo(o,how,bx));if(kind==='aim'){aimMiss(o,how);return}}
+    if(kind==='language'&&q.type==='obj'&&q.col&&o.fit===q.f)kind='color'; // K2: right object, wrong colour
     if(q.firstRt==null)q.firstRt=rt;
     if(actOk&&isVariant(q,o)){ // este <-> esse: right for the run, no memory either way (E12)
       o.done=true;if(how==='shot'){boom(o.x,o.y,o.color,o.r);sfx('boom')}else{sparkle(o.x,o.y,o.color);sfx('get')}
@@ -222,7 +242,7 @@ function resolve(variant){
     logAttempt(q,variant?'variant':'ok',variant?G.variantObj:null);
     const wasM=knownForm(q.f);
     if(!variant)record(q.f,true,rt,null,q.hinted);else save(); // a variant changes no memory, stats or confusions
-    if(q.type==='obj')recordVerb(q,true,rt);
+    if(q.type==='obj'){recordVerb(q,true,rt);recordColor(q,true,rt)}
     gainXP(wasM?XP.mastered:XP.correct);
     sess.correct++;sess.answered++;sess.combo++;sess.maxCombo=Math.max(sess.maxCombo,sess.combo);sess.rts.push(rt);sess.hist.push(1);
     const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
@@ -250,11 +270,12 @@ function wrong(o,how,kind){
     logAttempt(q,kind,o);
     // only Portuguese errors (wrong form, or wrong action = misread verb) affect mastery
     if(kind==='timeout'){S.events.timeout++;save()}
+    else if(kind==='color'){q.colMiss=true;S.events.color=(S.events.color||0)+1;recordColor(q,false,rt)} // K2: never on the noun or the verb
     else if(kind==='verb'){q.verbMiss=true;S.events.verb=(S.events.verb||0)+1;recordVerb(q,false,rt)} // K1: right object, wrong verb: never on the noun
     else{if(kind==='action')S.events.action++;record(q.f,false,rt,kind==='language'&&o?o.fit||o.word:null)}
     sess.answered++;sess.combo=0;sess.rts.push(rt);sess.hist.push(0);
     sess.score=Math.max(0,sess.score-25);
-    if(kind!=='verb')sess.missed[q.f]=(sess.missed[q.f]||0)+1; // a verb miss: the word itself was right
+    if(kind!=='verb'&&kind!=='color')sess.missed[q.f]=(sess.missed[q.f]||0)+1; // a verb miss: the word itself was right
     sess.retest.push({f:q.f,due:sess.qi+2+Math.floor(rnd()*3),avoid:q.key});
     pop(o?o.x:640,(o?o.y:400)-30,'-25','#ff5a6e');
    }

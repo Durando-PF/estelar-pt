@@ -150,14 +150,23 @@ function genInstr(f,pool){
    The bubbles themselves come from the continuous stream (see STREAM in GAME STATE). */
 /* K1: each order is a grab (fly into it) or a shoot (ATIRAR at it). Steps with verbs (CFG().verbs: not Aprender)
    mix them half and half; act forces one (tests, voice lines). */
-function genObj(f,act){
+/* K2: steps with colours (CFG().colors) name a colour in about one order in three (col forces one: tests, voice). */
+function genObj(f,act,col){
   const cf=CFG(),tier=tierOf(f),verbs=!!(cf&&cf.verbs);
   if(!act)act=verbs&&rnd()<0.5?'shoot':'grab';
-  const rows=OBJC.ORDERS.map((T,i)=>i).filter(i=>(OBJC.ORDERS[i].act||'grab')===act);
+  if(col===undefined)col=cf&&cf.colors&&rnd()<1/3?pick(Object.keys(OCOL)):null;
+  if(col&&!OCOL[col])col=null;
+  const rows=OBJC.ORDERS.map((T,i)=>i).filter(i=>(OBJC.ORDERS[i].act||'grab')===act&&(!col||OBJC.ORDERS[i].c));
   const ti=rows.length?pick(rows):0,T=OBJC.ORDERS[ti],O=OBJ[f];act=T.act||'grab';
   const hint=MODE()==='audio'||(cf&&cf.hint==='none')||(!(cf&&cf.hint==='easy')&&tier>=2)?null:O.en;
   // hinted when the English word is on screen (it gives the whole answer away) or the step gives hints
-  return {type:'obj',f,parts:T.t.split('{X}'),ans:objName(f),en:T.en.replace('{n}',O.en),note:null,key:'O:'+f+':'+ti,hint,hinted:!!hint||!!(cf&&cf.hint==='easy'),
+  const parts=T.t.split('{X}');let en=T.en.replace('{n}',O.en);
+  if(col){ // pt: the colour after the noun (o carro vermelho); en: before it (the red car)
+    if(HASART)parts[1]=' '+colWord(col,f)+parts[1];else parts[0]=parts[0]+OCOL[col].en+' ';
+    en=T.en.replace('{n}',HASART?OCOL[col].en+' '+O.en:O.en+' '+OCOL[col][objG(f)]);
+  }
+  return {type:'obj',f,parts,ans:objName(f),en,note:null,key:'O:'+f+':'+ti+(col?':'+col:''),hint,hinted:!!hint||!!(cf&&cf.hint==='easy'),
+    col,colAns:col?colPhrase(col,f):null, // K2: the asked colour; the target is this noun in this colour
     act,verb:T.v||T.t.split(' ')[0],verbs, // verbs: the verb is being tested (its own memory item cmd:<act>)
     scene:{act:act==='shoot'?'shoot':'touch',zones:false,stream:true,objs:[],need:1}};
 }

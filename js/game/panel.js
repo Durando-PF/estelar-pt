@@ -45,8 +45,14 @@ function verbLine(q,p){
 const VB=OBJC.VERBS||null;
 const verbFill=(t,q)=>String(t||'').replace(/\{v\}/g,q.verb||'');
 const verbTip=q=>VB?verbFill(VB.tip[q.act||'grab'],q):'';
+/* K2: colour help: how the colour goes with this noun */
+function colorWhy(q){
+  const T=OBJC.COLOR_TIP,C=OCOL[q.col];if(!T||!C)return '';
+  const f={m:C.m,f:C.f,en:C.en,phrase:esc(q.colAns),g:objG(q.f)==='f'?'feminine':'masculine'},fill=t=>t.replace(/\{(\w+)\}/g,(m,k)=>f[k]!=null?f[k]:m);
+  return (q.colMiss?fill(T.why)+' ':'')+fill(C.m===C.f?T.same:T.agree);
+}
 function friendly(q){
-  if(q.type==='obj'){const O=OBJ[q.f],todo=VB?(q.verbMiss?verbFill(VB.why[q.act||'grab'],q)+' ':'')+verbFill(VB.todo[q.act||'grab'],q):''; // K1: what the verb asks
+  if(q.type==='obj'){const O=OBJ[q.f],todo=(q.col?colorWhy(q)+'</p><p>':'')+(VB?(q.verbMiss?verbFill(VB.why[q.act||'grab'],q)+' ':'')+verbFill(VB.todo[q.act||'grab'],q):''); // K1: what the verb asks; K2: the colour
     if(OBJC.WHY){const f={icon:O.icon,ans:esc(cap(q.ans)),full:esc(q.full),order:esc(q.en),w:esc(O.w),mean:esc(O.en),todo}; // the pack's own explanation
       return OBJC.WHY.replace(/\{(\w+)\}/g,(m,k)=>f[k]!=null?f[k]:m)}
     return `<h2>${O.icon} <span style="color:var(--ink)">${esc(cap(q.ans))}</span></h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>
@@ -140,7 +146,7 @@ function renderPanel(kind){
   } else if(kind==='bad'){
     p.className='bad';qt.innerHTML=hl(q);qh.textContent='';
     // one line: what went wrong and what is right (details live in "Por quê?")
-    const o=G.wrongObj,right=`<span class="g">✔ ${esc(q.ans)}</span>`,rule=q.note?` <span class="rule">· ${esc(q.note)}</span>`:'';let line;
+    const o=G.wrongObj,right=`<span class="g">✔ ${esc(q.colAns||q.ans)}</span>`,rule=q.note?` <span class="rule">· ${esc(q.note)}</span>`:'';let line;
     if(!o)line=`<span class="r">⏱ Tempo esgotado</span> &nbsp;${right}`;
     else if(G.wrongKind==='verb')line=`<span class="r">✘ ${esc(verbTip(q))}</span> &nbsp;${right}`; // K1: right object, wrong action
     else if(G.wrongKind==='action')line=`<span class="r">✘ Não atire — ${q.scene.objs.some(c=>c.kind==='orb'&&c.isT)?'voe até a energia':'voe até o alvo'}.</span>`;

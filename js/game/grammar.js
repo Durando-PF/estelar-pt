@@ -27,6 +27,13 @@ const OBJC=(window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.objects)||{OBJECTS:{}
 const OBJ={};for(const w in OBJC.OBJECTS){const O=OBJC.OBJECTS[w];OBJ['v:'+w]={w,...O,en:O.mean!=null?O.mean:O.en}}
 // the article written before an object's name, by gender (pt: o / a). {} = none (English: just the word)
 const OBJART=OBJC.ARTICLES||{m:'o',f:'a'},HASART=Object.keys(OBJART).length>0;
+/* K2: Carga colours (OCOL; the shooter has its own COLORS). objG(k) = the noun's gender (pt: g; en: from the Portuguese meaning's article); colWord(c,k) = the colour
+   word as it goes with that noun (pt: agrees; en: the English word); colPhrase(c,k) = the noun with its colour as the
+   order says it (o carro vermelho / red car). */
+const OCOL=OBJC.COLORS||{};
+const objG=k=>{const O=OBJ[k];return O.g||(/^a /.test(O.en)?'f':'m')};
+const colWord=(c,k)=>HASART?OCOL[c][objG(k)]:OCOL[c].en;
+const colPhrase=(c,k)=>HASART?objName(k)+' '+colWord(c,k):OCOL[c].en+' '+objName(k);
 const isObj=k=>!!OBJ[k];
 const objName=k=>(HASART?(OBJ[k].g==='f'?OBJART.f:OBJART.m)+' ':'')+OBJ[k].w;
 const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&FORMS[k].kind==='gap'?FORMS[k].label:k;

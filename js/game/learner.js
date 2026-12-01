@@ -81,8 +81,14 @@ function record(f,ok,rt,chosen,hinted){
    order when the step tests verbs (q.verbs). It never touches the noun, the global totals or the daily count. */
 const VERB_KEY=act=>'cmd:'+act;
 function recordVerb(q,ok,rt){
-  if(!q||!q.verbs||q.verbDone)return;q.verbDone=true;
-  const r=fs(VERB_KEY(q.act));
+  if(!q||!q.verbs||q.verbDone)return;q.verbDone=true;recordItem(VERB_KEY(q.act),ok,rt);
+}
+/* K2: a colour order's colour: its own item 'cor:<colour>' (pt: the masculine form; en: the English word), once. */
+function recordColor(q,ok,rt){
+  if(!q||!q.col||q.colDone)return;q.colDone=true;recordItem('cor:'+q.col,ok,rt);
+}
+function recordItem(key,ok,rt){
+  const r=fs(key);
   r.m=MEM.review(r.m,ok,Date.now(),false); // the verb is never hinted (the hint is the noun's English)
   r.att++;r.hist.push(ok?1:0);if(r.hist.length>20)r.hist.shift();r.rtSum+=rt||0;r.rtN++;
   if(ok){r.cor++;r.box=Math.min(5,r.box+1)}else r.box=Math.max(0,r.box-2);

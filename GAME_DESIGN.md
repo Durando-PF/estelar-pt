@@ -91,7 +91,7 @@ Each game is built around one way of using language.
 | Game | Core action | Language focus | Status |
 |---|---|---|---|
 | **Atirador** (shooter) | shoot the right word in a gap | word forms: demonstratives, contractions, articles, por / para; then ser / estar, present endings, possessives (ROADMAP S) | ✅ playable |
-| **Carga** (Atirador side game) | bubble stream: fly into the ordered object; destroy it → write its name | everyday nouns with o / a, first writing, spaced repetition | ✅ playable; side stations beside the Atirador trail (CS) |
+| **Carga** (Atirador side game) | bubble stream: do what the order says to the ordered object: *Pegue* = fly into it, *Atire / Destrua* = shoot it (K1); from Praticar on, coloured bubbles and colour orders (*o carro vermelho*, K2); a grab target shot → write its name | everyday nouns with o / a, order verbs, colour agreement, first writing, spaced repetition | ✅ playable; side stations beside the Atirador trail (CS) |
 | **Estação** | a visible crewmate shouts orders; move around a small station and carry them out | orders, place, pronouns: demonstratives and aqui / aí / ali / lá relative to the speaker, place prepositions, de / para / por, two-step orders, se, B1 polite requests | approved (C) |
 | **Reflexo** (WarioWare) | 5-second microgames with one-word orders; "O comandante mandou…" | quick mixed review; candidate daily warm-up behind Jogar | promising (R) |
 | **Testemunha** (memory party game) | watch a 10-second event, answer quick questions | perfeito vs imperfeito, estava + -ndo, tinha + particípio, quando / enquanto / antes / depois | promising (T) |

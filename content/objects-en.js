@@ -86,14 +86,26 @@ const OBJECTS={
 /* The order shown / spoken. {X} = the object's English word; en = its Portuguese translation, {n} = mean. */
 /* act (K1): 'grab' = fly into it, 'shoot' = SHOOT at it; v = the verb as shown in feedback. Keep row order. */
 const ORDERS=[
- {t:'Grab the {X}!',en:'Pegue {n}!',act:'grab',v:'Grab'},
+ {t:'Grab the {X}!',en:'Pegue {n}!',act:'grab',v:'Grab',c:1},
  {t:'Go get the {X}!',en:'Vá buscar {n}!',act:'grab',v:'Go get'},
  {t:'Find the {X}!',en:'Encontre {n}!',act:'grab',v:'Find'},
  {t:'Collect the {X}!',en:'Colete {n}!',act:'grab',v:'Collect'},
  {t:'Destroy the {X}!',en:'Destrua {n}!',act:'shoot',v:'Destroy'},
- {t:'Shoot the {X}!',en:'Atire n{n}!',act:'shoot',v:'Shoot'},
+ {t:'Shoot the {X}!',en:'Atire n{n}!',act:'shoot',v:'Shoot',c:1},
  {t:'Blast the {X}!',en:'Exploda {n}!',act:'shoot',v:'Blast'}
 ];
+/* K2: colours (the colour comes before the noun and never changes). m / f = the Portuguese word for the help line. */
+const COLORS={
+ red:{m:'vermelho',f:'vermelha',en:'red',hex:'#ff4d4d'},
+ yellow:{m:'amarelo',f:'amarela',en:'yellow',hex:'#ffd23f'},
+ purple:{m:'roxo',f:'roxa',en:'purple',hex:'#a35bff'},
+ blue:{m:'azul',f:'azul',en:'blue',hex:'#3fa9ff'}
+};
+const COLOR_TIP={
+ agree:'<b>{en}</b> = {m} / {f}. Em inglês a cor vem <i>antes</i> do objeto e nunca muda: <i>the {en} car</i>, <i>the {en} house</i>.',
+ same:'<b>{en}</b> = {m}. Em inglês a cor vem <i>antes</i> do objeto e nunca muda: <i>the {en} car</i>, <i>the {en} house</i>.',
+ why:'Objeto certo, cor errada: a ordem dizia <b>{phrase}</b>.'
+};
 /* K1: verb feedback ({v} = the order's verb). Help is Portuguese. */
 const VERBS={
  intro:'Novo: Shoot / Destroy / Blast = use o SHOOT 🎯',
@@ -111,5 +123,5 @@ const WHY='<h2>{icon} <span style="color:var(--ink)">{ans}</span></h2><p class="
  '<p>{todo}</p>'+
  '<p class="sum">{w} · {mean}</p>';
 const P=window.ESTELAR_PACKS=window.ESTELAR_PACKS||{};
-(P.en=P.en||{}).objects={OBJECTS,ORDERS,ARTICLES,WRITE_HINT,WHY,GENDER_TIP:'',VERBS};
+(P.en=P.en||{}).objects={OBJECTS,ORDERS,ARTICLES,WRITE_HINT,WHY,GENDER_TIP:'',VERBS,COLORS,COLOR_TIP};
 })();

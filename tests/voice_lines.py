@@ -22,7 +22,8 @@ LINES_JS = r"""(minRuns) => {
       if (T && T.scene && typeof genScene === 'function') gens.push(() => genScene(f));
       continue; }
     gens.push(() => genComp(f)); if (canInstr(f, pool)) gens.push(() => genInstr(f, pool)); }
-  for (const f of Object.keys(OBJ)) { gens.push(() => genObj(f, 'grab')); gens.push(() => genObj(f, 'shoot')); }  // K1: both verbs
+  for (const f of Object.keys(OBJ)) { gens.push(() => genObj(f, 'grab', null)); gens.push(() => genObj(f, 'shoot', null));  // K1: both verbs
+    for (const c of Object.keys(OBJC.COLORS || {})) for (const a of ['grab', 'shoot']) gens.push(() => genObj(f, a, c)); }  // K2: colour orders
   for (const g of gens) {
     let quiet = 0, n = 0;
     while ((n < minRuns || quiet < minRuns) && n < 60000) {

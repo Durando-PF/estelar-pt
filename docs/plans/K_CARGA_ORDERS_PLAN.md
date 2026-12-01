@@ -1,6 +1,6 @@
 # K — Carga orders that mean something: verbs and colours (plan)
 
-Status: **approved 2026-12-01** ("Yes, build K1 then K2"); K1 done 2026-12-01. Mockup: https://claude.ai/artifact/JYBASLxDDiA9x2W3MPBX3N (frames rendered from the real game).
+Status: **approved 2026-12-01** ("Yes, build K1 then K2"); K1, K2 and K3 done 2026-12-01 (see DEVELOPMENT_LOG). Mockup: https://claude.ai/artifact/JYBASLxDDiA9x2W3MPBX3N (frames rendered from the real game).
 
 
 Owner request (2026-12-01): Carga should make you do what the order says ("shoot this, grab that"), not just collect.

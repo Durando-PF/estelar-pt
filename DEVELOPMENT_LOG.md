@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-01 — K2: Carga colours with gender agreement (and K3 docs)
+
+Second slice of `docs/plans/K_CARGA_ORDERS_PLAN.md` (owner: "Yes, build K1 then K2").
+- **Colours** (`COLORS` / `COLOR_TIP` in content/objects-pt.js and objects-en.js; game code calls them `OCOL`, since
+  the shooter already has its own `COLORS`): vermelho / vermelha, amarelo / amarela, roxo / roxa, azul (the same for
+  both); en red / yellow / purple / blue. Colours differ in lightness too.
+- **Which steps** (`cfg.colors` = `cfg.verbs`): from Praticar on (not Aprender / Escrever) every bubble is **filled**
+  with a colour (`o.cname`; render.js fill 0.5 instead of 0.10) and about one order in three names one: *Pegue o carro
+  vermelho!*, *Atire na casa amarela!* (en *Grab the red car!*). Colour orders use one verb per action (rows with
+  `c:1`: Pegue / Atire n-, en Grab / Shoot) to keep the recordings to ~640 per course.
+- **Decoy** (state.js `bubbleColor` / `isTarget`): the target is the object in the asked colour; the stream always
+  brings the same object in another colour too, so the colour word matters.
+- **Rules**: the right object in the wrong colour, chosen on purpose = **colour mistake**, recorded on its own item
+  `cor:<colour>` (pt: the masculine form; en: the English word), never on the noun or the verb, not a missed word;
+  logged `r:'color'`, `S.events.color`. Right colour: noun, verb and colour all recorded right. The miss line shows
+  both ("✘ o carro azul ✔ o carro vermelho"); Por quê? explains the agreement (*o carro vermelho* / *a casa vermelha*;
+  *azul* doesn't change; en: the colour goes before and never changes). The write step stays the noun only.
+- Voice: the colour orders recorded (pt Azure, en Kokoro); `voice_lines.py` adds them. Tests: `test_verbs.py` parts 6–7.
+- **K3 docs**: GAME_DESIGN (Carga row and actions), LEARNING_DESIGN (adjective agreement), ROADMAP (K section; the CS
+  "Carga plays as before" and "orders belong to Estação" notes now say verbs and colours moved to Carga).
+- No save-format change.
+
 ## 2026-12-01 — K1: Carga orders mean something (verbs)
 
 Owner: Carga should make you do what the order says ("shoot this, grab that"), not just collect. Owner chose verbs and

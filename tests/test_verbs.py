@@ -8,7 +8,12 @@ shoot orders (Destrua / Atire n- / Exploda) = ATIRAR at it.
    A target drifting into a still ship just bounces; shooting a wrong bubble is a noun mistake (confusion counted).
 4. Grab order with verbs: shooting the target = verb mistake (cmd:grab), the name is still written and recorded right
    for the noun, the run counts a miss; flying in records cmd:grab right. Aprender: no verb items at all.
-5. The first shoot order shows a one-time line; English course: Shoot the backpack!, Portuguese help."""
+5. The first shoot order shows a one-time line; English course: Shoot the backpack!, Portuguese help.
+K2 colours: 6. orders agree (o carro vermelho, a casa vermelha, a casa azul, Atire na mochila amarela; en: the red
+   car); Praticar fills every bubble with a colour and names one in about a third of orders, with the same object in
+   another colour on screen; Aprender: no colours. 7. The wrong colour of the right object = colour mistake on
+   cor:<colour> (noun and verb untouched), Por quê? explains the agreement; the right colour records noun, verb and
+   colour right; a shoot order's wrong-colour shot too; en."""
 import sys
 
 from helpers import PAGE, Checker, game_page
@@ -18,16 +23,30 @@ START = """async (id) => { const E = window.__estelar, s = ms => new Promise(r =
   E.ST.adv = 'auto'; E.ST.readFull = 0;
   E.startRun('step', id); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); return E.G.q.type; }"""
 # turn the open order into a grab / shoot order for the same object (as genObj would make it)
-ORDER = """(act) => { const E = window.__estelar, q = E.G.q, n = E.genObj(q.f, act);
-  Object.assign(q, {act: n.act, verb: n.verb, verbs: E.sess.cfg.verbs, parts: n.parts, en: n.en, key: n.key, scene: n.scene});
+ORDER = """(act) => { const E = window.__estelar, q = E.G.q, n = E.genObj(q.f, act, null);
+  Object.assign(q, {act: n.act, verb: n.verb, verbs: E.sess.cfg.verbs, parts: n.parts, en: n.en, key: n.key, scene: n.scene, col: null, colAns: null});
+  E.G.objs.forEach(o => { if (o.kind === 'bubble') o.isT = o.fit === q.f; });
   q.full = q.parts[0] + q.ans + q.parts[1]; q.full = q.full[0].toUpperCase() + q.full.slice(1); E.renderPanel('ask'); return q.full; }"""
 TARGET = f"""(() => {{ const E = {E}; let t = E.G.objs.find(o => o.isT && !o.dead && !o.done);
   if (!t) {{ t = E.G.objs.find(o => !o.dead); t.fit = E.G.q.f; t.isT = true; }} t.y = 300; t.ghost = false; return E.G.objs.indexOf(t); }})()"""
 REC = f"(k => {{ const r = {E}.save.forms[k]; return r ? [r.att, r.cor] : [0, 0]; }})"
-FLY_INTO = """(i) => { const E = window.__estelar, t = E.G.objs[i], now = performance.now();
+# K2: make the open order a colour order; the first bubble = the target (that colour), the second = the same object in
+# another colour; other bubbles of that object are removed. Returns [full, target index, decoy index, help line].
+COLQ = """([act, col, other]) => { const E = window.__estelar, q = E.G.q, n = E.genObj(q.f, act, col), C = E.OBJC.COLORS;
+  Object.assign(q, {act: n.act, verb: n.verb, verbs: true, parts: n.parts, en: n.en, key: n.key, scene: n.scene, col: n.col, colAns: n.colAns});
+  q.full = q.parts[0] + q.ans + q.parts[1]; q.full = q.full[0].toUpperCase() + q.full.slice(1);
+  const away = Object.keys(E.OBJ).find(k => k !== q.f);  // other bubbles of this object become another object
+  E.G.objs.forEach(o => { if (o.kind === 'bubble' && o.fit === q.f) { o.fit = away; o.icon = E.OBJ[away].icon; } });
+  const bs = E.G.objs.filter(o => o.kind === 'bubble' && !o.dead && !o.done).slice(0, 2);
+  bs.forEach((o, k) => { const c = k ? other : col; Object.assign(o, {fit: q.f, icon: E.OBJ[q.f].icon, cname: c, color: C[c].hex, ghost: false, dim: false,
+    touch: true, y: 300, x: k ? 900 : 300, x0: k ? 900 : 300, desc: E.genObj(q.f, act, c).colAns}); });
+  E.G.objs.forEach(o => { if (o.kind === 'bubble') o.isT = o.fit === q.f && o.cname === col; });
+  window.__colq = {T: bs[0], D: bs[1]};  // by reference: the stream drops dead bubbles, so indices shift
+  E.renderPanel('ask'); return [q.full, 'T', 'D', q.en]; }"""
+FLY_INTO = """(i) => { const E = window.__estelar, t = typeof i === 'number' ? E.G.objs[i] : window.__colq[i], now = performance.now();
   E.G.player.x = t.x; E.G.player.y = t.y + 120; E.G.trail = [{x: t.x, y: t.y + 320, t: now - 200}, {x: t.x, y: t.y + 120, t: now}];
   E.answer(t, 'touch'); return E.G.phase; }"""
-SHOOT_T = """(i) => { const E = window.__estelar, t = E.G.objs[i]; E.G.lastBullet = {aim: t}; E.answer(t, 'shot', t.x); return E.G.phase; }"""
+SHOOT_T = """(i) => { const E = window.__estelar, t = typeof i === 'number' ? E.G.objs[i] : window.__colq[i]; E.G.lastBullet = {aim: t}; E.answer(t, 'shot', t.x); return E.G.phase; }"""
 
 
 def main():
@@ -96,7 +115,7 @@ def run(c):
         page.keyboard.press("e")
         ex = page.inner_text("#exbody")
         c.ok("Right object, wrong action" in ex and q["verb"] in ex, f"Por quê? should explain the verb: {ex[:300]}")
-        page.evaluate(f"{E}.G.explainOpen && document.querySelector('#exok') && document.querySelector('#exok').click()")
+        page.evaluate(f"{E}.G.explainOpen && document.querySelector('#exclose') && document.querySelector('#exclose').click()")
         # flying in again during the retry: just a bounce; shooting it resolves
         c.ok(page.evaluate(FLY_INTO, i) == "retry" and page.evaluate(REC, "cmd:shoot") == [1, 0], "a second fly-in should only bounce")
         page.evaluate(f"{E}.G.objs[{i}].ghost = false")
@@ -180,6 +199,77 @@ def run(c):
         c.ok("Objeto certo, ação errada" in ex and "O que fazer" in ex, f"English course: Portuguese verb help: {ex[:300]}")
         fulls = page.evaluate(f"(() => {{ const E = {E}, out = new Set(); for (let i = 0; i < 200; i++) out.add(E.genObj('v:backpack', 'shoot').en); return [...out]; }})()")
         c.ok("Atire na mochila!" in fulls, f"English course Portuguese help for Shoot: {fulls}")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 6. K2 colour orders: agreement, which steps, coloured bubbles, a decoy on screen
+    with game_page() as (page, errors):
+        page.evaluate(START, "u0-praticar")
+        r = page.evaluate(f"""(() => {{ const E = {E}, g = (f, a, c) => {{ const q = E.genObj(f, a, c); return (q.parts[0] + q.ans + q.parts[1]); }};
+          return [g('v:carro', 'grab', 'vermelho'), g('v:casa', 'grab', 'vermelho'), g('v:casa', 'grab', 'azul'), g('v:mochila', 'shoot', 'amarelo'),
+                  E.genObj('v:carro', 'grab', 'roxo').en, E.genObj('v:carro', 'grab', 'roxo').colAns]; }})()""")
+        c.ok(r[:4] == ["Pegue o carro vermelho!", "Pegue a casa vermelha!", "Pegue a casa azul!", "Atire na mochila amarela!"], f"colour orders should agree: {r}")
+        c.ok(r[4] == "Grab the purple car!" and r[5] == "o carro roxo", f"colour order English / phrase: {r[4:]}")
+        n = page.evaluate(f"(() => {{ const E = {E}; let s = 0; for (let i = 0; i < 600; i++) s += !!E.genObj('v:casa').col; return s; }})()")
+        c.ok(120 < n < 290, f"about one Praticar order in three should name a colour: {n}/600")
+        c.ok(page.evaluate(f"{E}.G.objs.filter(o => o.kind === 'bubble' && !o.dead).every(o => o.cname && o.color === {E}.OBJC.COLORS[o.cname].hex)"),
+             "Praticar bubbles should all have a colour")
+        r = page.evaluate(f"""(() => {{ const E = {E}; for (let i = 0; i < 80 && !E.G.q.col; i++) {{ E.quitRun(); E.startRun('step', 'u0-praticar'); }}
+          const q = E.G.q, same = E.G.objs.filter(o => o.fit === q.f && !o.dead);
+          return [q.col, same.filter(o => o.isT && o.cname === q.col).length, same.filter(o => !o.isT && o.cname !== q.col).length,
+                  same.every(o => o.isT === (o.cname === q.col))]; }})()""")
+        c.ok(r[0] and r[1] >= 1 and r[2] >= 1 and r[3], f"a colour order needs its target and the same object in another colour: {r}")
+        page.evaluate(f"{E}.quitRun()")
+        page.evaluate(START, "u0-aprender-1")
+        r = page.evaluate(f"(() => {{ const E = {E}; let s = 0; for (let i = 0; i < 200; i++) s += !!E.genObj('v:casa').col; return [s, E.G.objs.some(o => o.cname)]; }})()")
+        c.ok(r == [0, False], f"Aprender: no colours: {r}")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 7. colour mistakes
+    with game_page() as (page, errors):
+        page.evaluate(START, "u0-praticar")
+        full, i, j, _ = page.evaluate(COLQ, ["grab", "vermelho", "azul"])
+        f = page.evaluate(f"{E}.G.q.f")
+        c.ok(page.evaluate(FLY_INTO, j) == "retry", f"flying into the wrong colour should be a mistake ({full})")
+        c.ok(page.evaluate(REC, f) == [0, 0] and page.evaluate(REC, "cmd:grab") == [0, 0], "a colour mistake must not touch the noun or the verb")
+        c.ok(page.evaluate(REC, "cor:vermelho") == [1, 0] and page.evaluate(f"{E}.save.log.slice(-1)[0].r") == "color", "the colour miss should be on cor:vermelho")
+        fb = page.inner_text("#fb")
+        phrase = page.evaluate(f"{E}.G.q.colAns")
+        c.ok("azul" in fb and phrase in fb, f"the miss line should show both colours: {fb}")
+        page.keyboard.press("e")
+        ex = page.inner_text("#exbody")
+        c.ok("Right object, wrong colour" in ex and "agree" in ex, f"Por quê? should explain the colour: {ex[:400]}")
+        page.evaluate("document.querySelector('#exclose') && document.querySelector('#exclose').click()")
+        c.ok(page.evaluate(FLY_INTO, i) == "resolved" and page.evaluate(REC, "cor:vermelho") == [1, 0], "the retry must not record again")
+        c.ok(not page.evaluate(f"{E}.sess.missed['{f}']"), "a colour miss is not a missed word")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    with game_page() as (page, errors):
+        page.evaluate(START, "u0-praticar")
+        _, i, j, _ = page.evaluate(COLQ, ["grab", "roxo", "amarelo"])
+        f = page.evaluate(f"{E}.G.q.f")
+        c.ok(page.evaluate(FLY_INTO, i) == "resolved", "the right colour should be right")
+        c.ok(page.evaluate(REC, f) == [1, 1] and page.evaluate(REC, "cmd:grab") == [1, 1] and page.evaluate(REC, "cor:roxo") == [1, 1],
+             "noun, verb and colour should all be right")
+        page.evaluate(f"{E}.quitRun()")
+        page.evaluate(START, "u0-praticar")
+        _, i, j, _ = page.evaluate(COLQ, ["shoot", "amarelo", "vermelho"])
+        f = page.evaluate(f"{E}.G.q.f")
+        page.evaluate(f"{E}.G.objs.forEach(o => {{ if (o.isT) o.x = 1160; }})")
+        c.ok(page.evaluate(SHOOT_T, j) == "retry" and page.evaluate(REC, "cor:amarelo") == [1, 0] and page.evaluate(REC, f) == [0, 0],
+             "shooting the wrong colour on a shoot order: colour mistake")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    with game_page() as (page, errors):
+        page.goto(PAGE + "?lang=en")
+        page.wait_for_function("window.__estelar !== undefined")
+        step = page.evaluate(f"{E}.STEPS.find(s => s.unit.game === 'objects' && s.type === 'praticar').id")
+        page.evaluate(START, step)
+        full, i, j, pt = page.evaluate(COLQ, ["grab", "red", "blue"])
+        c.ok(full.startswith("Grab the red ") and pt.startswith("Pegue ") and ("vermelho" in pt or "vermelha" in pt), f"English colour order: {full} / {pt}")
+        page.evaluate(FLY_INTO, j)
+        page.keyboard.press("e")
+        ex = page.inner_text("#exbody")
+        c.ok("cor errada" in ex and "antes" in ex, f"English course: Portuguese colour help: {ex[:400]}")
         c.ok(not errors, f"JS errors: {errors}")
 
     return c.done()
