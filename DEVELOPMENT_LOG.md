@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-01 — Look-alike word tiles: dull shared part, bright differences
+
+Owner: tapping works well, but nessa / essa / esse look too alike at a glance. Now the letters every word tile of a
+question shares (longest common run of 2+ letters, any case) are drawn dull (`#9a93c4`) and the letters that differ
+bright, in the tile's own colour (cyan, gold, pink, green on the grey frame): d·**ess**·a, **ess**·e. A word that is
+only the shared part (essa next to dessa / nessa) and questions with nothing shared (do / da / no) stay plain white.
+render.js `markRoots` (from `prepPics`, once per question; `o.seg`), `tileText` (also the fallback tile); a tile's
+width, hit box and the retry flash are unchanged. Test: `tests/test_tile_roots.py`.
+- Owner to check on the iPhone: the differing letters are easy to see and the dull part still reads.
+
 ## 2026-12-01 — Tap a word to shoot it (touch)
 
 Owner's request: answer by tapping the word instead of steering under it. Landscape only for now; portrait play is a

@@ -154,7 +154,7 @@ function sprite(p,col,flash){ // baked once per picture × colour × quality; c.
   if(flash){x.globalCompositeOperation='source-atop';x.globalAlpha=0.7;x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}
   return p.spr[key]=c;
 }
-function prepPics(objs){const fr=shuffle([0,1,2,3]);let k=0;for(const o of objs){if(o.kind==='pod'){o.tf=fr[k++%4];frameTile(o);continue}if(o.kind==='bubble')continue;const p=pic(picSrc(o));if(p.ok)sprite(p,TINTS.has(o.color)?o.color:null,false)}} // bake before the objects fly in
+function prepPics(objs){markRoots(objs);const fr=shuffle([0,1,2,3]);let k=0;for(const o of objs){if(o.kind==='pod'){o.tf=fr[k++%4];frameTile(o);continue}if(o.kind==='bubble')continue;const p=pic(picSrc(o));if(p.ok)sprite(p,TINTS.has(o.color)?o.color:null,false)}} // bake before the objects fly in
 function drawPic(o,t,a,fl){ // inside drawObj's transform; false = no picture yet, draw the vector
   const src=picSrc(o),p=pic(src);if(!p.ok)return false;
   const c=sprite(p,TINTS.has(o.color)?o.color:null,fl),k=BASER[o.kind]*(PICFIT[o.kind]||2.2)/c.box;
@@ -179,19 +179,42 @@ function frameTile(o){ // the painted frame for a word tile, baked once per tile
   for(let i=0;i<3;i++)for(let j=0;j<3;j++)x.drawImage(img,sx[i],sy[j],sx[i+1]-sx[i],sy[j+1]-sy[j],dx[i],dy[j],dx[i+1]-dx[i],dy[j+1]-dy[j]);
   return o.tcv=c;
 }
+/* Look-alike words (2026-12-01, owner: nessa / essa / esse look the same at a glance): the letters every word tile
+   of the question shares (longest common run, 2+ letters, any case) are drawn dull and the letters that differ bright,
+   in the tile's own colour, so the difference jumps out. A word that is only the shared part (um next to uma) and
+   questions with nothing shared stay plain white. o.seg = [before, shared, after] of o.label. */
+const TILEHI=['#6ff8ff','#ffd54a','#ff86dc','#9dffb8'],TILEROOT='#9a93c4'; // per frame colour (cyan, gold, pink, grey)
+function commonRun(ws){
+  const a=ws[0];for(let n=a.length;n>=2;n--)for(let i=0;i+n<=a.length;i++){const r=a.slice(i,i+n);if(ws.every(w=>w.includes(r)))return r}
+  return '';
+}
+function markRoots(objs){
+  const tiles=objs.filter(o=>o.kind==='pod'&&o.label);for(const o of tiles)o.seg=null;
+  if(tiles.length<2)return;
+  const r=commonRun(tiles.map(o=>o.label.toLowerCase()));if(!r)return;
+  for(const o of tiles){const i=o.label.toLowerCase().indexOf(r);
+    if(o.label.length>r.length)o.seg=[o.label.slice(0,i),o.label.slice(i,i+r.length),o.label.slice(i+r.length)]}
+}
+function tileText(o,a,fl){ // the word, centred at (0,2): plain, or dull shared part + bright differing letters
+  ctx.globalAlpha=a;ctx.font=TILEFONT;ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='rgba(10,6,30,.8)';
+  if(fl||!o.seg){ctx.textAlign='center';ctx.strokeText(o.label,0,2);ctx.fillStyle=fl?'#140f33':'#fff';ctx.fillText(o.label,0,2);ctx.globalAlpha=1;return}
+  const hi=TILEHI[(o.tf||0)%TILEHI.length],ws=o.seg.map(t=>ctx.measureText(t).width);let x=-(ws[0]+ws[1]+ws[2])/2;
+  ctx.textAlign='left';
+  o.seg.forEach((t,i)=>{if(t){ctx.strokeText(t,x,2);ctx.fillStyle=i===1?TILEROOT:hi;ctx.fillText(t,x,2)}x+=ws[i]});
+  ctx.globalAlpha=1;
+}
 function drawTile(o,a,fl){
   const f=frameTile(o);
   if(f){const w=f.width/(HQ()?1.5:1),h=f.height/(HQ()?1.5:1);ctx.globalAlpha=a;ctx.drawImage(f,-w/2,-h/2,w,h);ctx.globalAlpha=1;
     if(fl){ctx.beginPath();ctx.roundRect?ctx.roundRect(-w/2+8,-h/2+8,w-16,h-16,10):ctx.rect(-w/2+8,-h/2+8,w-16,h-16);fillA('#ffffff',0.75*a)}
-    ctx.globalAlpha=a;ctx.font=TILEFONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=5;ctx.strokeStyle='rgba(10,6,30,.8)';ctx.strokeText(o.label,0,2);
-    ctx.fillStyle=fl?'#140f33':'#fff';ctx.fillText(o.label,0,2);ctx.globalAlpha=1;return}
+    tileText(o,a,fl);return}
   const w=tileW(o),h=62,x=-w/2,y=-h/2; // fallback until the frames load
   ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,16):ctx.rect(x,y,w,h);
   if(fl){fillA('#ffffff',0.85*a)}
   else{const g=ctx.createLinearGradient(0,y,0,y+h);g.addColorStop(0,'#3a2a7a');g.addColorStop(1,'#171035');ctx.globalAlpha=0.95*a;ctx.fillStyle=g;ctx.fill();ctx.globalAlpha=1}
   glow(fl?'#ffffff':'#a99bff',2.5,a);
   ctx.beginPath();ctx.moveTo(x+16,y+5);ctx.lineTo(x+w-16,y+5);glow('#3ff0ff',1.5,0.55*a); // light strip on top
-  ctx.globalAlpha=a;ctx.fillStyle=fl?'#140f33':'#fff';ctx.font=TILEFONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(o.label,0,2);ctx.globalAlpha=1;
+  tileText(o,a,fl);
 }
 function drawObj(o,t){
   const a=o.dim?0.3:o.alpha;
