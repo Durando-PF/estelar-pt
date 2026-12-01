@@ -75,11 +75,26 @@ CHECK_JS = r"""
   }
   for (const T of O.ORDERS) if (T.t.split('{X}').length !== 2 || !T.en.includes('{n}')) P.push(`object order "${T.t}": needs one {X} and {n} in English`);
   for (const f of forms) if (!taught.has(f)) P.push(`form ${f} is not on the trail`);
-  // space map: every unit in exactly one sector, sectors in path order
-  const inSec = T.SECTORS.flatMap(sc => sc.units), uids = T.UNITS.map(u => u.id);
-  for (const id of uids) if (inSec.filter(x => x === id).length !== 1) P.push(`unit ${id} must be in exactly one sector`);
-  if (inSec.join() !== uids.filter(id => inSec.includes(id)).join()) P.push('sectors must list units in path order');
-  for (const sc of T.SECTORS) if (!['orbit', 'belt', 'nebula', 'frontier'].includes(sc.look)) P.push(`sector ${sc.id}: unknown look ${sc.look}`);
+  const CEFR_RANGE = /^(A1|A2|B1|B2)(–(A1|A2|B1|B2))?$/;
+  // worlds (W), both courses: every grammar unit in exactly one world, in UNITS order; cargo units in none (they follow
+  // their host); a future world (soon) has no units and its own cefr; group units belong to their world; ids unique
+  for (const [tag, TT] of [['pt', T], ['en', window.ESTELAR_PACKS.en.trail]]) {
+    const W = TT.WORLDS || [], seen = new Set();
+    if (!W.length) P.push(`${tag}: WORLDS is empty`);
+    if (TT.SECTORS) P.push(`${tag}: SECTORS was replaced by WORLDS`);
+    const inW = W.flatMap(w => w.units || []), grammar = TT.UNITS.filter(u => !u.side && (u.game || 'shooter') === 'shooter').map(u => u.id);
+    for (const id of grammar) if (inW.filter(x => x === id).length !== 1) P.push(`${tag}: unit ${id} must be in exactly one world`);
+    for (const id of inW) if (!grammar.includes(id)) P.push(`${tag}: world lists ${id}, which is not a grammar unit`);
+    for (const w of W) {
+      if (!w.id || seen.has(w.id)) P.push(`${tag}: world ids must be unique (${w.id})`); seen.add(w.id);
+      if (!w.name || typeof w.line !== 'string') P.push(`${tag}: world ${w.id} needs a name and a line`);
+      const ord = (w.units || []).map(id => grammar.indexOf(id));
+      if (ord.some((x, i) => i && x < ord[i - 1])) P.push(`${tag}: world ${w.id} must list its units in UNITS order`);
+      if (w.soon && ((w.units || []).length || !CEFR_RANGE.test(w.cefr || ''))) P.push(`${tag}: future world ${w.id}: no units and a cefr range like A1–B1`);
+      if (!w.soon && !(w.units || []).length) P.push(`${tag}: world ${w.id} has no units (mark it soon)`);
+      for (const g of w.groups || []) for (const id of g.units) if (!(w.units || []).includes(id)) P.push(`${tag}: group ${g.name} lists ${id}, not in world ${w.id}`);
+    }
+  }
   for (const u of T.UNITS) if ((u.game || 'shooter') === 'shooter' && !u.look) P.push(`unit ${u.id}: grammar units need a planet look`);
   // level badges (H1): every unit has one; levels never go down along the path
   const CEFR = ['A1', 'A2', 'B1'];

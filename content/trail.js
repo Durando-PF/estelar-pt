@@ -25,12 +25,14 @@
            'boss' (unit forms + up to 3 weak forms from earlier units)
      write chance (0-1) that a bubble question starts by writing the pictured object's name (objects units)
      boss  true: the unit's boss (no hints); gives stars and XP like any step, opens nothing
-   Map (home screen): SECTORS group units into regions of the space map, in path order; every unit is in
-   exactly one sector. A unit's look: {color, shade, light, ring} for a planet (grammar units); cargo units
-   (game 'objects') are drawn as space stations. look on a sector: 'orbit' | 'belt' | 'nebula' | 'frontier'.
-   Pictures (art pass): img on a step type (its map node; imgIcon: also draw the step's icon on it), on a unit's look (its planet / station) and on a
-   sector (an optional background wash, stretched across the section: only use one ~1800 px wide or more; rocks:true draws
-   asteroid pictures in the belt). Missing or unknown pictures fall back to the vector drawing. */
+   Worlds (W, owner 2026-12-01: worlds by kind of grammar, each A1 → A2 → B1 inside): WORLDS are the Atirador's
+   worlds, in picker order. id (never saved, so it may change), name, line (a few example words), units (grammar unit
+   ids, in UNITS order), groups (optional: named runs of a world's units, shown on the unit card), soon:true + cefr
+   (a future world: shown dimmed, "em breve", no units). Every grammar unit is in exactly one world; cargo units are not
+   listed: a side station belongs to its host's world. The level range comes from the units' cefr.
+   A unit's look: {color, shade, light, ring} for a planet (grammar units); cargo units (game 'objects') are drawn as
+   space stations. Pictures (art pass): img on a step type (its map node; imgIcon: also draw the step's icon on it) and
+   on a unit's look (its planet / station). Missing or unknown pictures fall back to the vector drawing. */
 (function(){
 'use strict';
 const STEP_TYPES={
@@ -119,11 +121,13 @@ const UNITS=[
    {id:'c6-escrever',type:'escrever'},{id:'c6-chefe',type:'chefe',write:0.3}]},
  {id:'u8',cefr:'A2',level:8,name:'Tudo junto',steps:std('u8')}
 ];
-const SECTORS=[
- {id:'s1',name:'Órbita inicial',look:'orbit',units:['u0','u1','u2']},
- {id:'s2',name:'Cinturão de asteroides',look:'belt',rocks:true,units:['c2','u3','u4']},
- {id:'s3',name:'Nebulosa',look:'nebula',units:['c3','u5','c4','u6','c5']},
- {id:'s4',name:'Fronteira',look:'frontier',units:['u7','c6','u8']}
+const WORLDS=[
+ {id:'w-pequenas',name:'Palavras pequenas',line:'esse, este, aquele · no, na, do, da · por, para',
+  units:['u1','u2','u3','u4','u5','u6','u7','u8'],
+  groups:[{name:'Esse · este · aquele',units:['u1','u2','u3','u4','u5']},{name:'No · na · do · da',units:['u6']},
+          {name:'Por · para · pelo',units:['u7']},{name:'Tudo junto',units:['u8']}]},
+ {id:'w-verbos',name:'Verbos',line:'eu falo, você come, ele vai · ser e estar',cefr:'A1–B1',soon:true,units:[]},
+ {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',cefr:'A1–A2',soon:true,units:[]}
 ];
 const LOOKS={
  u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
@@ -139,5 +143,5 @@ const LOOKS={
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};
 UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id];else if(u.game==='objects')u.look=STATION});
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
-window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS,SECTORS,RECOMMEND};
+window.ESTELAR_CONTENT.trail={STEP_TYPES,STARS,XP,RANKS,UNITS,WORLDS,RECOMMEND};
 })();

@@ -161,6 +161,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .u-art.noimg img{display:none}.u-art.noimg svg{display:block}
 .u-txt{grid-area:txt;display:flex;flex-direction:column;gap:6px;align-items:center;min-width:0;width:100%}
 #utitle{font:700 17px Orbitron,sans-serif;color:var(--cy);letter-spacing:.04em}
+#ugroup{font:600 11px Orbitron,sans-serif;color:#b9b4ff;letter-spacing:.1em;opacity:.9}
 #uname{font-size:25px;font-weight:700;line-height:1.15}
 .u-prog{display:flex;align-items:center;gap:10px;width:100%;margin-top:4px}
 #ustars{font-family:Orbitron,sans-serif;color:var(--yl);font-size:16px;white-space:nowrap}
@@ -196,6 +197,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .portrait .u-txt{align-items:flex-start;gap:3px}
 .portrait #utitle{font-size:14px}
 .portrait #uname{font-size:20px}
+.portrait #mapname.long{font-size:19px}
 .portrait .uarrow{min-width:44px;min-height:76px;padding:2px 6px}
 /* progress (H2 slice 2): a side panel in landscape; one slim line above the unit card in portrait */
 #tprog{order:3;flex:none;width:250px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:18px;border:1px solid var(--line);background:rgba(20,16,70,.6)}

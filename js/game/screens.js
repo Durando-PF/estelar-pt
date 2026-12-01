@@ -220,14 +220,16 @@ function renderTrail(dir){
   if(!mapGame||!gameUnits(mapGame).length)mapGame=mapOf(recommend().step.unit.game);
   // the Atirador trail also counts its side stations' stars (CS2)
   const US=gameUnits(mapGame),SS=US.flatMap(u=>u.steps.concat(...u.sides.map(s=>s.steps))),pl=placeOf(mapGame);
-  $('#mapname').innerHTML=pl?`${esc(pl.icon||'')} ${esc(pl.name.toUpperCase())}`:'ESTELAR<span>//</span>PT';$('#mapname').title=pl?pl.rule||'':'';
   $('#starsum').textContent=SS.reduce((a,st)=>a+starsOf(st),0)+' / '+SS.length*3;
   const rec=recommend(mapGame===SIDE_GAME?undefined:mapGame),low=ST.quality==='low'; // the Atirador trail: both games (its stations)
   $('#revbtn').classList.toggle('reco',rec.kind==='review');
   document.body.classList.toggle('lowfx',low);
   // which unit: the one already on screen; else the unit of the game's recommended step
   if(!US.some(u=>u.id===mapUnit)){const ru=rec.step&&(rec.step.unit.host||rec.step.unit);mapUnit=ru&&ru.game===mapGame?ru.id:US[0].id}
-  const ui=US.findIndex(u=>u.id===mapUnit),host=US[ui];
+  const host=US.find(u=>u.id===mapUnit),WU=trailUnits(host),ui=WU.indexOf(host),wd=mapGame===SIDE_GAME?worldOf(host):null;
+  // W: the Atirador trail shows one world; the header names it (its game's icon), the arrows and the count stay in it
+  const hn=wd?wd.name:pl?pl.name:'';
+  $('#mapname').innerHTML=hn?`${esc(pl&&pl.icon||'')} ${esc(hn.toUpperCase())}`:'ESTELAR<span>//</span>PT';$('#mapname').title=pl?pl.rule||'':'';$('#mapname').classList.toggle('long',hn.length>12);
   if(mapSide&&(mapGame!==SIDE_GAME||!host.sides.some(x=>x.id===mapSide)))mapSide=null;
   const side=mapSide?host.sides.find(x=>x.id===mapSide):null,u=side||host,L=unitLayout(u);
   // the recommendation is this unit's side station: it glows instead of a step, and the ship waits at it (CS2)
@@ -241,19 +243,23 @@ function renderTrail(dir){
   const got=u.steps.reduce((a,st)=>a+starsOf(st),0),played=u.steps.filter(st=>stepDone(st)).length;
   $('#upic').innerHTML=planetPic(u);$('#upic').dataset.unit=u.id;
   $('#utitle').textContent=(side?sideLabel(u):u.title).toUpperCase()+(u.cefr?' · '+u.cefr:'');
+  // the header names the world; the card names the group in it
+  const gl=wd?host.group||'':'';$('#ugroup').textContent=gl.toUpperCase();$('#ugroup').classList.toggle('hidden',!gl);
   $('#uname').textContent=side?u.name+' · ao lado da '+host.title:u.name;
   $('#ustars').textContent='★ '+got+' / '+u.steps.length*3;
   $('#ubar').style.width=Math.round(played/u.steps.length*100)+'%';
   const complete=played===u.steps.length,party=complete&&unitCelebrate===u.id;if(party)unitCelebrate=null;
   $('#unitcard').classList.toggle('complete',complete);$('#unitcard').classList.toggle('party',party);
   $('#utitle').textContent+=complete?' · ✓':'';
-  $('#ucount').textContent=side?'':(ui+1)+' / '+US.length;
-  $('#uprev').disabled=ui===0;$('#unext').disabled=ui===US.length-1;
+  $('#ucount').textContent=side?'':(ui+1)+' / '+WU.length;
+  $('#uprev').disabled=ui===0;$('#unext').disabled=ui===WU.length-1;
   $('#uprev').classList.toggle('hidden',!!side);$('#unext').classList.toggle('hidden',!!side);$('#uback').classList.toggle('hidden',!side);
   if(side)$('#uback').setAttribute('aria-label','Voltar à '+host.title);
-  const nx=!side&&US[ui+1],nb=$('#nextunit');nb.classList.toggle('hidden',!nx);
-  nb.innerHTML=nx?`<small>PRÓXIMA · ${esc(nx.title.toUpperCase())}${nx.cefr?' · '+nx.cefr:''}</small><span>${esc(nx.name)}</span><i>›</i>`:'';
-  nb.setAttribute('aria-label',nx?'Próxima unidade: '+nx.title+', '+nx.name:'');nb.classList.toggle('hl',complete);
+  // Próxima: the next unit in this world; at a world's last unit, the next world that has units (W)
+  const nx=!side&&WU[ui+1],nw=!side&&!nx&&wd?nextWorld(wd):null,nb=$('#nextunit');nb.classList.toggle('hidden',!nx&&!nw);
+  nb.innerHTML=nx?`<small>PRÓXIMA · ${esc(nx.title.toUpperCase())}${nx.cefr?' · '+nx.cefr:''}</small><span>${esc(nx.name)}</span><i>›</i>`
+    :nw?`<small>PRÓXIMO MUNDO · ${esc(nw.cefr)}</small><span>${esc(nw.name)}</span><i>›</i>`:'';
+  nb.setAttribute('aria-label',nx?'Próxima unidade: '+nx.title+', '+nx.name:nw?'Próximo mundo: '+nw.name:'');nb.classList.toggle('hl',complete);
   // the step column: a few stars, the route (bright where played), a glow under the next step
   const W=PATH_W,H=L.H,g=[],rnd_=mapRand(7+ui*13);
   for(let i=0;i<16;i++){const r=rnd_()<.2?1.8:1;g.push(`<circle cx="${(rnd_()*W).toFixed(0)}" cy="${(rnd_()*H).toFixed(0)}" r="${r}" fill="#fff" opacity="${(.3+rnd_()*.5).toFixed(2)}"${!low&&i%5===0?' class="twinkle"':''}/>`)}
@@ -311,6 +317,15 @@ function openSide(id){const s=UNITS.find(u=>u.id===id&&u.host);if(!s)return;sfx(
   if(!IS_TOUCH){const f=$('#path .node.cur')||$('#path [data-step]');if(f)f.focus({preventScroll:true})}}
 function closeSide(){const id=mapSide;if(!id)return;mapSide=null;renderTrail(-1);
   const b=$(`#path [data-side="${id}"]`);if(b){if(!IS_TOUCH)b.focus({preventScroll:true});moveShip('side:'+id,true)}}
+// W: the units the trail's arrows walk: on the Atirador trail, the shown unit's world; else the game's units
+function trailUnits(host){const w=mapGame===SIDE_GAME&&worldOf(host);return w&&w.units.length?w.units:gameUnits(mapGame)}
+// the next world after w (picker order) that has units, or null
+function nextWorld(w){return WORLDS.slice(w.i+1).find(x=>!x.soon&&x.units.length)||null}
+// open a world's unit screen on its unit of the recommended step, else the last unit played there, else its first
+function openWorld(id){const w=WORLDS.find(x=>x.id===id);if(!w||w.soon||!w.units.length)return false;
+  const r=recommend().step,ru=r&&(r.unit.host||r.unit),L=lastUnit('shooter');
+  const u=ru&&ru.world===w?ru:L&&L.world===w?L:w.units[0];
+  mapGame=SIDE_GAME;mapUnit=u.id;mapSide=null;showScreen('trail');return true}
 // change the unit on screen: d = -1 / +1 (‹ ›, ← →, LB / RB, a sideways swipe, Próxima); false at either end
 function showUnit(id,dir){
   mapUnit=id;mapSide=null;renderTrail(dir);
@@ -319,11 +334,11 @@ function showUnit(id,dir){
 function stepUnit(d){
   if($('#s-trail').classList.contains('hidden'))return false;
   if(mapSide){if(d<0){sfx('ui');closeSide();return true}return false} // inside a side station: ← / LB / swipe go back
-  const US=gameUnits(mapGame),i=US.findIndex(u=>u.id===mapUnit),j=i+d;
+  const US=trailUnits(UNITS.find(u=>u.id===mapUnit)),i=US.findIndex(u=>u.id===mapUnit),j=i+d;
   if(i<0||j<0||j>=US.length)return false;
   sfx('ui');showUnit(US[j].id,d);return true;
 }
-$('#uprev').onclick=()=>stepUnit(-1);$('#uback').onclick=()=>{sfx('ui');closeSide()};$('#unext').onclick=()=>stepUnit(1);$('#nextunit').onclick=()=>stepUnit(1);
+$('#uprev').onclick=()=>stepUnit(-1);$('#uback').onclick=()=>{sfx('ui');closeSide()};$('#unext').onclick=()=>stepUnit(1);$('#nextunit').onclick=()=>{if(stepUnit(1))return;const h=UNITS.find(u=>u.id===mapUnit),w=h&&worldOf(h),nw=w&&nextWorld(w);if(nw&&!mapSide){sfx('ui');openWorld(nw.id)}};
 $('#upic').onclick=()=>{if(mapUnit)openUnit(mapSide||mapUnit)};
 $('#udgo').onclick=partyDone;$('#s-unitdone').addEventListener('click',e=>{if(!e.target.closest('#udgo'))partyDone()});
 // touch: a sideways swipe on the trail changes unit (the step column only scrolls up and down)
@@ -550,6 +565,6 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,record,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,genObj,OBJC,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},UP,placeTiles,get SAFE(){return SAFE},get W(){return W},get H(){return H},
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

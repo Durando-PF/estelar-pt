@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-01 — W1: grammar worlds inside the Atirador trail
+
+Plan `docs/plans/W_GRAMMAR_WORLDS_PLAN.md`, approved by the owner 2026-12-01 with every recommended answer (the picker
+always opens from the hub; three English worlds; future worlds "em breve"; Palavras pequenas stays one world with
+groups; unit titles kept; picker option A, world cards).
+- **Data:** `SECTORS` (unused since H2) replaced by `WORLDS` in `content/trail.js` and `trail-en.js`. pt: *Palavras
+  pequenas* (u1–u8; groups Esse · este · aquele / No · na · do · da / Por · para · pelo / Tudo junto), *Verbos* and
+  *De quem é?* "em breve". en: *Little words* (en-u1–u4), *Whose is it?* (en-u5), *Verbs* (en-u6). Carga units aren't
+  listed: a side station belongs to its host's world.
+- `js/game/trail.js`: `WORLDS` (unit objects, level range from the units' badges), `unit.world`, `unit.group`, `worldOf`.
+- **Unit screen** (screens.js): the header names the world (`🎯 PALAVRAS PEQUENAS`, smaller upright when long), the
+  unit card shows the group (`ESSE · ESTE · AQUELE`), ‹ › / ← → / LB RB / swipe and the `3 / 8` count stay in the
+  world (`trailUnits`), and a world's last unit offers the next world that has units (`PRÓXIMO MUNDO`, `nextWorld`,
+  `openWorld`). Jogar, Revisar and the dashboard are unchanged; Jogar goes on into the next world.
+- Tests: new `tests/test_worlds.py` (worlds in both courses, header / group / count, arrows stop at a world's ends, the
+  next-world card, Jogar across worlds, save untouched); `test_content.py` checks the `WORLDS` rules for both courses
+  instead of `SECTORS`; `test_hub.py` (the header names the world).
+- No save-format change; no step id changed.
+- Owner to check on the iPhone: the Atirador header says PALAVRAS PEQUENAS, the unit card shows the group above
+  UNIDADE N, ‹ › still walk u1–u8. (In English: the last unit of Little words offers "NEXT WORLD · Whose is it?".)
+
 ## 2026-12-01 — New order: the Atirador gets deeper first (W → V → H4 → N → PO → C1); iPhone confirmations
 
 **Owner decisions (hub chat, 2026-12-01)**, recorded in ROADMAP.md → Order:

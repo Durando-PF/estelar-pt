@@ -39,10 +39,10 @@ def main():
         page.wait_for_selector(".toast", timeout=2000)
         c.ok("em breve" in page.inner_text("#toasts").lower() and page.is_visible("#s-hub") and page.evaluate(f"{E}.G.state") != "play",
              "Estação should say it is coming soon and start nothing")
-        # Atirador: only grammar units; the header names the game
+        # Atirador: only grammar units; the header shows the game's icon and the world
         page.click("[data-place=atirador]")
         c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"Atirador's map shows other games: {page.evaluate(MAP_GAMES)}")
-        c.ok("ATIRADOR" in page.inner_text("#mapname"), f"the map header does not name the game: {page.inner_text('#mapname')}")
+        c.ok("🎯" in page.inner_text("#mapname") and "PALAVRAS PEQUENAS" in page.inner_text("#mapname"), f"the map header should show the game's icon and the world (W): {page.inner_text('#mapname')}")
         c.ok(page.evaluate(MAP_STEPS) == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').length"),
              "Atirador's map should show every grammar step")
         # Início goes back; Escape on the map does too

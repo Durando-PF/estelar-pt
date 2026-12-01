@@ -58,7 +58,7 @@ const ui={
  'Unidade anterior':'Previous unit','Próxima unidade':'Next unit',
  '{s} · ao lado da {s}':'{s} · beside {s}','Voltar à {s}':'Back to {s}','⚡ Passo feito ★★★':'⚡ Step done ★★★','⚡ Unidade feita':'⚡ Unit done','⚡ Apagar teste':'⚡ Reset test','DEV · progresso de teste':'DEV · test progress','{s}, estação lateral, {n} de {n} estrelas':'{s}, side station, {n} of {n} stars',
  'Abrir o próximo passo desta unidade':"Open this unit's next step",
- 'PRÓXIMA · {s}':'NEXT · {s}','Próxima unidade: {s} ▸':'Next unit: {s} ▸','Próxima unidade: {s}':'Next unit: {s}',
+ 'PRÓXIMA · {s}':'NEXT · {s}','PRÓXIMO MUNDO · {s}':'NEXT WORLD · {s}','Próximo mundo: {s}':'Next world: {s}','Próxima unidade: {s} ▸':'Next unit: {s} ▸','Próxima unidade: {s}':'Next unit: {s}',
  'Próximo: {s} ▸':'Next: {s} ▸','Próximo passo ▸':'Next step ▸',
  '🎉 Unidade completa!':'🎉 Unit complete!',
  'Palavras (cargas) ▸':'Words (cargo) ▸','Gramática ▸':'Grammar ▸','Palavras (cargas)':'Words (cargo)','Gramática':'Grammar',

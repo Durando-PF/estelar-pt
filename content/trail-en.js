@@ -93,8 +93,13 @@ UNITS.push(
    {id:'en-u6-practice',type:'praticar',n:12},{id:'en-u6-listen',type:'ouvir'},
    {id:'en-u6-review',type:'revisar'},{id:'en-u6-boss',type:'chefe'}]}
 );
-const SECTORS=[{id:'en-s1',name:'First orbit',look:'orbit',units:['en-c1','en-u1','en-c2','en-u2','en-c3','en-u3']},
- {id:'en-s2',name:'Asteroid belt',look:'belt',rocks:true,units:['en-c4','en-u4','en-c5','en-u5','en-c6','en-u6']}];
+// Worlds (W): the same three kinds as Portuguese; Verbs and Whose is it? grow in V and PO.
+const WORLDS=[
+ {id:'en-w-little',name:'Little words',line:'a / an / the · in / on / at · this / that',units:['en-u1','en-u2','en-u3','en-u4'],
+  groups:[{name:'a / an / the',units:['en-u1']},{name:'in / on / at',units:['en-u2','en-u3']},{name:'this / that',units:['en-u4']}]},
+ {id:'en-w-whose',name:'Whose is it?',line:'his / her / its / their',units:['en-u5']},
+ {id:'en-w-verbs',name:'Verbs',line:"do / does / don't / doesn't",units:['en-u6']}
+];
 const LOOKS={
  'en-u1':{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
  'en-u2':{color:'#f08a3c',shade:'#c0621f',light:'#ffd0a6',ring:'#ffe08a',img:'art/map/planet_purple_ringed.webp'},
@@ -106,5 +111,5 @@ const LOOKS={
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};
 UNITS.forEach(u=>{if(LOOKS[u.id])u.look=LOOKS[u.id];else if(u.game==='objects')u.look=STATION});
 const P=window.ESTELAR_PACKS=window.ESTELAR_PACKS||{};
-(P.en=P.en||{}).trail={STEP_TYPES,STARS,XP,RANKS,UNITS,SECTORS,RECOMMEND};
+(P.en=P.en||{}).trail={STEP_TYPES,STARS,XP,RANKS,UNITS,WORLDS,RECOMMEND};
 })();

@@ -17,6 +17,20 @@ const UNITS=TRAILC.UNITS.map((u,i)=>{
 // unit.host = the grammar unit it sits beside (or null); unit.sides = the side stations beside this unit.
 UNITS.forEach(u=>{const sd=TRAILC.UNITS[u.i].side;u.host=sd&&UNITS.find(h=>h.id===sd&&!TRAILC.UNITS[h.i].side)||null;u.sides=[]});
 UNITS.forEach(u=>{if(u.host)u.host.sides.push(u)});
+// Worlds (W): the Atirador's grammar worlds from trail.js WORLDS, in picker order. world.units = its grammar units
+// (UNITS order); unit.world = its world (a side station: its host's); unit.group = its group name in the world, or ''.
+// A grammar unit no world lists (shouldn't happen: test_content checks) gets an extra world so it stays reachable.
+const WORLDS=(TRAILC.WORLDS||[]).map((w,i)=>({id:w.id,i,name:w.name,line:w.line||'',soon:!!w.soon,cefr:w.cefr||'',
+  units:(w.units||[]).map(id=>UNITS.find(u=>u.id===id&&!u.host)).filter(Boolean),groups:w.groups||[]}));
+{const lost=UNITS.filter(u=>!u.host&&u.game==='shooter'&&!WORLDS.some(w=>w.units.includes(u)));
+ if(lost.length||!WORLDS.length)WORLDS.push({id:'w-other',i:WORLDS.length,name:'Mais',line:'',soon:false,cefr:'',units:lost,groups:[]})}
+WORLDS.forEach(w=>{w.units.sort((a,b)=>a.i-b.i);w.units.forEach(u=>{u.world=w;const g=w.groups.find(g=>g.units.includes(u.id));u.group=g?g.name:''})});
+UNITS.forEach(u=>{if(u.host){u.world=u.host.world||null;u.group=u.host.group||''}else if(!u.world){u.world=null;u.group=''}});
+// a world's level range from its units' badges ('A1–A2'), else its own cefr (a future world)
+const LV=['A1','A2','B1','B2'];
+WORLDS.forEach(w=>{const ls=w.units.map(u=>LV.indexOf(u.cefr)).filter(x=>x>=0);
+  if(ls.length){const a=LV[Math.min(...ls)],b=LV[Math.max(...ls)];w.cefr=a===b?a:a+'–'+b}});
+const worldOf=u=>u&&u.world||null;
 const STEPS=UNITS.flatMap(u=>u.steps);
 const STEP={};STEPS.forEach(st=>STEP[st.id]=st);
 const srec=st=>S.trail.steps[st.id]||null;
