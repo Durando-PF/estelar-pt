@@ -4,7 +4,7 @@
 /* ================= AUDIO ================= */
 const AU={ctx:null};
 function audioInit(){
-  if(AU.ctx){if(AU.ctx.state==='suspended')AU.ctx.resume();return}
+  if(AU.ctx){if(AU.ctx.state!=='running'&&AU.ctx.state!=='closed'&&!document.hidden)audioWake();return} // suspended, or iOS 'interrupted'
   try{
     const c=new (window.AudioContext||window.webkitAudioContext)();AU.ctx=c;
     AU.sfx=c.createGain();AU.mus=c.createGain();AU.sfx.connect(c.destination);AU.mus.connect(c.destination);
@@ -48,6 +48,27 @@ function musicTick(){
     AU.next+=0.135;AU.step++;
   }
 }
+
+/* Page hidden (phone locked, app switched, 2026-12-01): iOS slows timers to about once a second while the AudioContext
+   keeps playing, so musicTick (every 50 ms, 0.2 s ahead) only scheduled scraps: slow, broken music until unlock.
+   Hidden: pause a run, stop the voice, suspend the context. Visible: resume it (iOS may still want a tap: audioInit
+   on pointerdown / keydown does that, also from iOS's 'interrupted' state) and restart music from now. The run stays
+   paused. */
+function audioWake(){
+  const c=AU.ctx;if(!c)return;
+  const restart=()=>{AU.next=c.currentTime+0.05};
+  try{const r=c.resume();if(r&&r.then)r.then(restart,()=>{})}catch(e){}
+  restart();
+}
+function audioHide(){
+  if(typeof G!=='undefined'&&G.state==='play')pauseGame();
+  stopVoice();
+  const c=AU.ctx;if(c&&c.state!=='closed')try{const r=c.suspend();if(r&&r.catch)r.catch(()=>{})}catch(e){}
+}
+function audioShow(){if(AU.ctx&&AU.ctx.state!=='closed')audioWake()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)audioHide();else audioShow()});
+addEventListener('pagehide',audioHide);
+addEventListener('pageshow',()=>{if(!document.hidden)audioShow()});
 
 /* ================= SPEECH ================= */
 const TTS={ok:'speechSynthesis' in window,voices:[],voice:null,last:null,

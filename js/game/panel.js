@@ -92,8 +92,14 @@ function gapWhy(q){
   out.push(`<p class="sum">${esc(nm(q.ans))} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(T.name)}</span></p></div>`);
   return out.join('');
 }
-function openExplain(){if(!canExplain())return;$('#exbody').innerHTML=friendly(G.q);$('#explain').classList.remove('hidden');G.explainOpen=true;sfx('ui');setTimeout(()=>$('#exclose').focus({preventScroll:true}),20)}
-function closeExplain(){$('#explain').classList.add('hidden');G.explainOpen=false}
+/* Guard (2026-12-01): on the owner's iPhone (landscape, Home Screen app) "Got it" closed the box and a second one
+   opened. Not reproduced in Chromium or WebKit, so: no reopening while open or within 400 ms of a close, and the
+   closing tap / click stops there (it never reaches Por quê? or the page handlers). */
+const EX_REOPEN_MS=400;
+function openExplain(){if(!canExplain()||G.explainOpen||now()-(G.exClosedAt||-1e9)<EX_REOPEN_MS)return;$('#exbody').innerHTML=friendly(G.q);$('#explain').classList.remove('hidden');G.explainOpen=true;sfx('ui');setTimeout(()=>{if(G.explainOpen)$('#exclose').focus({preventScroll:true})},20)}
+function closeExplain(e){if(e&&e.cancelable)e.preventDefault();if(e)e.stopPropagation();
+  if(G.explainOpen)G.exClosedAt=now();$('#explain').classList.add('hidden');G.explainOpen=false;
+  const a=document.activeElement;if(a&&a.blur&&$('#explain').contains(a))a.blur()}
 $('#whyb').onclick=openExplain;
 $('#cont').onclick=()=>advance();$('#skipb').onclick=()=>skipRetry();
 $('#tb-pause').onclick=()=>pauseGame();$('#tb-say').onclick=()=>replay();$('#showtxt').onclick=()=>revealText();$('#tb-fs').onclick=()=>toggleFS();$('#exclose').onclick=closeExplain;
