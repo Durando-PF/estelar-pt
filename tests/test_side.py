@@ -180,12 +180,15 @@ def main():
     #    last Carga run) Jogar offers the station beside a unit already reached, continues it, then goes back to grammar.
     #    Revisão still comes first; sideEvery comes from the data.
     with game_page() as (page, errors):
-        r = page.evaluate(f"""(() => {{ const E = {E}, id = () => E.recommend().step.id, done = u => E.STEP[u].unit.steps.forEach(st => E.completeStep(st, 10, 10)), out = {{}};
+        r = page.evaluate(f"""(() => {{ const E = {E}, id = () => E.recommend().step.id, out = {{}};
+          // each run a second apart (runs in one millisecond would tie on "played last")
+          let T = Date.now() - 864e5; const play = st => {{ E.completeStep(st, 10, 10); E.save.trail.steps[st.id].last = T += 1000; }};
+          const done = u => E.STEP[u].unit.steps.forEach(play);
           out.fresh = id();
-          ['u1-aprender', 'u1-praticar', 'u1-ouvir'].forEach(s => E.completeStep(E.STEP[s], 10, 10));
+          ['u1-aprender', 'u1-praticar', 'u1-ouvir'].forEach(s => play(E.STEP[s]));
           out.midUnit = id();                       // continuing the unit comes first
           done('u1-aprender'); out.side = id();     // unit played, 5 grammar runs: Carga 1's station
-          E.completeStep(E.STEP['u0-aprender-1'], 10, 10); out.cont = id();   // a started station is continued
+          play(E.STEP['u0-aprender-1']); out.cont = id();   // a started station is continued
           done('u0-aprender-1'); out.back = id();   // station played: back to grammar, the unit after its own
           return out; }})()""")
         c.ok(r["fresh"] == "u1-aprender", f"a new player should start with Unidade 1: {r}")
