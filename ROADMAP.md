@@ -45,12 +45,15 @@ E Cargo run, F Battle replay).
 ## Order (updated 2026-11-30)
 
 **M2 → H1 → M3 (audit fixes) → H3a (choose your game) → V1 (art pass) → H2 (unit screen) → L (two directions:
-Estelar: English) → C1 (Estação prototype) → H3b (Estação on the hub) → H4 (streamline) → S (shooter content) →
+Estelar: English) → CS (Carga as an Atirador side game) → C1 (Estação prototype) → H3b (Estação on the hub) → H4 (streamline) → S (shooter content) →
 C2–C7 (Estação rungs) → R → T → AL**, then B (Shooter+).
 
 - Atirador = words only (owner, 2026-12-01): every shooter question is a gap with word tiles; orders (which object,
   by distance / colour / name tag) belong to Estação, so C1–C2 also bring back that practice. The order generators
   stay in `js/game/questions.js` for it.
+- CS added and put before C1 (owner, 2026-12-01): Carga stops being a hub place and becomes the Atirador's side game;
+  its units sit beside the grammar units they go with, optional, still with stars. Carga's gameplay doesn't change
+  (no tap-to-answer: getting round the wrong bubbles is part of the skill). Plan: `docs/plans/CS_CARGA_SIDE_PLAN.md`.
 - L added and put before C1 (owner, 2026-11-30): a second direction for Portuguese speakers learning English, same
   address and code. Plan: `docs/plans/L1_LANGUAGE_DIRECTIONS_PLAN.md`; learning design: `LEARNING_DESIGN_EN.md`.
 
@@ -218,6 +221,8 @@ controller and touch; nothing cut off on iPhone portrait or landscape; all tests
 Done 2026-11-29 (`content/hub.js`, `js/hub.js`, `tests/test_hub.py`). Also, so a map never sends you to another game:
 a map's own Jogar plays that game's recommendation, and the summary's "next step" stays in the same game.
 
+Superseded in part by CS (2026-12-01): Carga is no longer a hub place; its units are Atirador side stations.
+
 ### H3b — Estação on the hub ⏳ (after C1)
 Estação's place opens the prototype instead of "Em breve". Anything else from the old H3 plan still missing.
 
@@ -266,6 +271,19 @@ speaks the player's own. Each direction has its own save; direction pt (the owne
   Still open: the Brazilian friend's check of the Portuguese text (before telling Brazilian players about it); a
   Home Screen name per course (the manifest says Estelar: Português; one manifest per course would need a second
   file).
+
+## CS — Carga as an Atirador side game 🔜 (before C1) — plan: `docs/plans/CS_CARGA_SIDE_PLAN.md`
+Approved 2026-12-01 (mockup option A: the cargo station beside the step column, https://claude.ai/artifact/LopzDHAmwt8xgrxhoFkqBH).
+- **CS1** side stations on the Atirador trail (both courses): `side:'<unit>'` on each cargo unit, the cargo station
+  beside the step column, opening it shows the Carga unit's steps with ◂ back; focus order; ← → skip stations.
+- **CS2** the hub drops the Carga place; Atirador opens the merged trail and counts Carga stars; Carga runs return to
+  their station; Carga-only players land on the host unit with the station glowing.
+- **CS3** Jogar suggests a station every 3 grammar runs (`RECOMMEND.sideEvery`); upright phone: Carga asks to turn the
+  phone, with a way back.
+- **CS4** docs; full suite.
+No save-format change (stars by step id, memory by word: unchanged). Carga plays exactly as before.
+Acceptance: the hub shows no Carga place; Carga units show beside Units 1, 2, 4 (pt) and 1, 2, 3 (en) with all old
+progress; Carga plays as before; keyboard, controller, touch; iPhone upright and landscape; all tests pass.
 
 ## S — Shooter content expansion (mostly data) ⏳
 New planets, mostly new rows in content files:

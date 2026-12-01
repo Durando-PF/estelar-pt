@@ -43,7 +43,10 @@ Wrong → −25, target marked, short explanation, must hit the marked target (o
 the structure returns 2–4 questions later in a different sentence.
 
 **Structure (today):** the hub is the home screen (H3a): Atirador, Carga and Estação ("em breve") as places, plus
-Jogar. Each place opens the A4 trail map showing only that game's units; every step card and run names its game.
+Jogar. The Atirador opens its trail (H2, one unit at a time). **Carga is becoming the Atirador's side game** (CS,
+owner 2026-12-01): its units are optional side stations beside the grammar unit they go with (Carga perdida by
+Unit 1, Carga 2 by Unit 2, Carga 3 by Unit 4; in English by Units 1–3), with their own stars; tap one to see its
+steps; Jogar suggests one now and then; the Carga hub place goes away. Every step card and run names its game.
 The maps become per-game free-planet maps (ROADMAP H2). *Prática livre*: campaign
 (levels 1–8 unlock by readiness), level select, custom structure selection, "weak points" practice, progress dashboard, settings
 (text / audio / both, voice, speech rate, game speed, timer, sfx/music,
@@ -61,7 +64,8 @@ navigable with D-pad + A/B.
 ## Structure: hub and free-planet map (planned, ROADMAP H1–H4)
 
 **Hub (home screen), StarCraft-style.** Each game is a place in space:
-- your ship in its **Hangar** = the shooter games (Atirador + Carga); opens the planet map;
+- the **Atirador** (your ship) opens the trail; **Carga** lives inside it as side stations (like side games beside a
+  learning path): optional, never blocking, with their own stars; Jogar suggests one now and then (CS);
 - **Estação** = game 2, shown as "Em breve" until it exists; more places later;
 - a big **Jogar** button starts the recommended session in one tap;
 - small icons for **Painel** and **Configurações**.
@@ -87,7 +91,7 @@ Each game is built around one way of using language.
 | Game | Core action | Language focus | Status |
 |---|---|---|---|
 | **Atirador** (shooter) | shoot the right word in a gap | word forms: demonstratives, contractions, articles, por / para; then ser / estar, present endings, possessives (ROADMAP S) | ✅ playable |
-| **Carga** (shooter variant) | bubble stream: fly into the ordered object; destroy it → write its name | everyday nouns with o / a, first writing, spaced repetition | ✅ playable |
+| **Carga** (Atirador side game) | bubble stream: fly into the ordered object; destroy it → write its name | everyday nouns with o / a, first writing, spaced repetition | ✅ playable; side stations beside the Atirador trail (CS) |
 | **Estação** | a visible crewmate shouts orders; move around a small station and carry them out | orders, place, pronouns: demonstratives and aqui / aí / ali / lá relative to the speaker, place prepositions, de / para / por, two-step orders, se, B1 polite requests | approved (C) |
 | **Reflexo** (WarioWare) | 5-second microgames with one-word orders; "O comandante mandou…" | quick mixed review; candidate daily warm-up behind Jogar | promising (R) |
 | **Testemunha** (memory party game) | watch a 10-second event, answer quick questions | perfeito vs imperfeito, estava + -ndo, tinha + particípio, quando / enquanto / antes / depois | promising (T) |
