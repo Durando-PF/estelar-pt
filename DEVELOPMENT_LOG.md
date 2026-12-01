@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-11-30 — Recorded voice: Brazilian voice from Azure (Thalita HD)
+
+Owner: English (Kokoro Heart) is perfect, but the Brazilian voice (Kokoro Dora) still sounded bad. Free offline engines
+have nothing better for pt-BR, so the owner approved a **free Azure Speech resource** (their own account, tier F0,
+East US, resource group `estelar-voice`; 500k characters a month free, the whole pt set is ~40k). Only the recording
+step on the dev PC uses it; the game still just plays MP3s, offline. The key lives in the Windows user environment
+(`AZURE_SPEECH_KEY`, `AZURE_SPEECH_REGION`), never in the repo or chat.
+- Samples: 10 Brazilian female voices (Thalita HD, Francisca, Luana / Harper MAI, Giovanna, Yara, Leticia…), plain
+  and with the `ia` shimmer. Owner picked **Thalita HD** (`pt-BR-Thalita:DragonHDLatestNeural`); kept the shimmer
+  like English.
+- `tools/make_voice.py`: `--engine azure` (plain HTTPS, no SDK; waits and retries on 429 / 5xx), default engine per
+  language (pt azure, en kokoro); `--models` only needed for Kokoro / Piper. Portuguese re-recorded; English unchanged.
+
 ## 2026-11-30 — Play screen in the painted style (pictures instead of neon lines)
 
 Owner: the play screen looked like a different game from the painted hub and trail. Plan approved (all objects at

@@ -1,14 +1,17 @@
-"""Record every line the game can say with a free, offline voice (dev tool; the game itself needs nothing).
+"""Record every line the game can say (dev tool; the game itself needs nothing and only plays the MP3s).
 
 Setup once:  pip install kokoro-onnx lameenc numpy scipy playwright && python -m playwright install chromium
-             Kokoro model files (kokoro-v1.0.onnx, voices-v1.0.bin) from
-             https://github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0) into one folder.
+             pt (Azure): a free Azure Speech resource (owner's account, tier F0); its key and region in the Windows
+             user environment variables AZURE_SPEECH_KEY / AZURE_SPEECH_REGION (never in the repo).
+             en (Kokoro, free offline): kokoro-v1.0.onnx + voices-v1.0.bin from
+             https://github.com/thewh1teagle/kokoro-onnx/releases (model-files-v1.0) into one folder (--models).
              (Optional, older voices: pip install piper-tts; .onnx + .onnx.json from huggingface.co/rhasspy/piper-voices)
-Usage:       python tools/make_voice.py --models <folder> [--lang pt|en] [--engine kokoro|piper] [--voice NAME]
+Usage:       python tools/make_voice.py [--lang pt|en] [--engine azure|kokoro|piper] [--models <folder>] [--voice NAME]
              [--effect ia|comando|none] [--force]
 
-Defaults (owner's pick, 2026-11-30): Kokoro, pt = pf_dora (Brazilian female), en = af_heart (US female), effect "ia"
-(a light ship-AI shimmer). --lang en records the English direction (index.html?lang=en) into voice/en/.
+Defaults (owner's picks, 2026-11-30): pt = Azure pt-BR-Thalita:DragonHDLatestNeural (Brazilian female, HD),
+en = Kokoro af_heart (US female); effect "ia" (a light ship-AI shimmer) on both.
+--lang en records the English direction (index.html?lang=en) into voice/en/.
 Writes <folder>/<hash>.mp3 (mono MP3), index.js (window.ESTELAR_VOICE / ESTELAR_VOICE_EN: which lines have a recording)
 and lines.tsv (hash, text; for people). Only new lines are recorded unless --force or the voice / effect changes;
 files for lines the game no longer says are removed. Run it after adding content; test_voice.py fails until you do."""
@@ -27,9 +30,9 @@ from voice_lines import spoken_lines, vhash  # noqa: E402
 
 # per direction: page query, default voice per engine, folder, global name, speech language (= the pack's meta.speech)
 LANGS = {
-    "pt": {"query": "", "kokoro": "pf_dora", "kokoro_lang": "pt-br", "piper": "pt_BR-faber-medium",
+    "pt": {"query": "", "engine": "azure", "azure": "pt-BR-Thalita:DragonHDLatestNeural", "kokoro": "pf_dora", "kokoro_lang": "pt-br", "piper": "pt_BR-faber-medium",
            "out": "voice", "var": "ESTELAR_VOICE", "lang": "pt-BR"},
-    "en": {"query": "?lang=en", "kokoro": "af_heart", "kokoro_lang": "en-us", "piper": "en_US-ryan-medium",
+    "en": {"query": "?lang=en", "engine": "kokoro", "azure": "en-US-Ava:DragonHDLatestNeural", "kokoro": "af_heart", "kokoro_lang": "en-us", "piper": "en_US-ryan-medium",
            "out": "voice/en", "var": "ESTELAR_VOICE_EN", "lang": "en-US"},
 }
 KBPS = 32
@@ -88,9 +91,61 @@ def mp3(x, rate):
     return e.encode(pcm) + e.flush()
 
 
+def _user_env(name):
+    """An environment variable, else the Windows user setting (set after this shell started)."""
+    import os
+    if os.environ.get(name):
+        return os.environ[name]
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, "Environment") as k:
+            return winreg.QueryValueEx(k, name)[0]
+    except (ImportError, OSError):
+        return None
+
+
+def azure(voice, L):
+    """Azure text to speech over plain HTTPS (no SDK). The free tier allows a few requests a minute: waits and
+    retries when told to slow down."""
+    import time
+    import urllib.error
+    import urllib.request
+    from xml.sax.saxutils import escape
+    import numpy as np
+    key, region = _user_env("AZURE_SPEECH_KEY"), _user_env("AZURE_SPEECH_REGION")
+    if not key or not region:
+        sys.exit("set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (Windows user environment variables) first")
+    url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
+
+    def say(line):
+        ssml = f"<speak version='1.0' xml:lang='{L['lang']}'><voice name='{voice}'>{escape(line)}</voice></speak>"
+        req = urllib.request.Request(url, data=ssml.encode("utf-8"), headers={
+            "Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
+            "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm", "User-Agent": "estelar-make-voice"})
+        for attempt in range(12):
+            try:
+                data = urllib.request.urlopen(req, timeout=60).read()
+                break
+            except urllib.error.HTTPError as e:
+                if e.code not in (429, 500, 502, 503, 504):
+                    sys.exit(f"Azure refused {line!r}: {e.code} {e.read()[:300]!r}")
+                time.sleep(float(e.headers.get("Retry-After") or 0) or min(60, 3 * 2 ** attempt))
+            except urllib.error.URLError:
+                time.sleep(min(60, 3 * 2 ** attempt))
+        else:
+            sys.exit(f"Azure kept failing on {line!r}")
+        with wave.open(io.BytesIO(data)) as w:
+            return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768, w.getframerate()
+    return say
+
+
 def engine(kind, models, voice, L):
     """→ say(line) -> (float samples, sample rate)"""
     import numpy as np
+    if kind == "azure":
+        return azure(voice, L)
+    if not models:
+        sys.exit(f"--engine {kind} needs --models <folder>")
     models = pathlib.Path(models)
     if kind == "kokoro":
         from kokoro_onnx import Kokoro
@@ -111,15 +166,16 @@ def engine(kind, models, voice, L):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", "--voices", required=True, help="folder with the Kokoro (or Piper) model files")
+    ap.add_argument("--models", "--voices", help="folder with the Kokoro (or Piper) model files")
     ap.add_argument("--lang", default="pt", choices=sorted(LANGS))
-    ap.add_argument("--engine", default="kokoro", choices=["kokoro", "piper"])
+    ap.add_argument("--engine", choices=["azure", "kokoro", "piper"], help="default: per --lang (pt azure, en kokoro)")
     ap.add_argument("--voice", help="voice name (default: per --lang and --engine)")
     ap.add_argument("--effect", default="ia", choices=sorted(EFFECTS), help="sound effect on every line")
     ap.add_argument("--force", action="store_true", help="record every line again")
     a = ap.parse_args()
 
     L = LANGS[a.lang]
+    a.engine = a.engine or L["engine"]
     a.voice = a.voice or L[a.engine]
     OUT = ROOT / L["out"]
     with game_page() as (page, errors):
