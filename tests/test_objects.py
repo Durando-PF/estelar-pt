@@ -174,8 +174,8 @@ def run(c):
         c.ok(page.evaluate(f"{E}.curStep().id") == "u0-aprender-1", "new players should start at Unidade 0")
         page.click("[data-place=carga]")   # H3a: the hub is home; a new player's next step is on the Carga map
         # H2: the trail shows one unit at a time; a new player's Carga trail opens on Unidade 0, the first unit
-        c.ok(page.inner_text("#utitle").startswith("UNIDADE 0") and page.evaluate("document.getElementById('uprev').disabled"),
-             "Unidade 0 is not first on the Carga trail")
+        c.ok(page.inner_text("#utitle").startswith("CARGA 1") and page.evaluate("document.getElementById('uprev').disabled"),
+             "Carga 1 (Unidade 0) is not first on the Carga trail")
         c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEP['u0-aprender-1'].unit.steps.length") and page.locator("#path .node.lock").count() == 0,
              "every Unidade 0 step should be open (nothing is locked)")
         page.evaluate(SPEEDUP)

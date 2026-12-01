@@ -13,6 +13,10 @@ const UNITS=TRAILC.UNITS.map((u,i)=>{
   unit.steps=u.steps.map((st,j)=>{const T=STEP_TYPES[st.type];return {write:0,...T,...st,T,unit,j,forms:st.forms?st.forms.map(key):unit.forms.slice()}});
   return unit;
 });
+// Side stations (CS): a cargo unit with `side` sits beside that grammar unit on the Atirador trail.
+// unit.host = the grammar unit it sits beside (or null); unit.sides = the side stations beside this unit.
+UNITS.forEach(u=>{const sd=TRAILC.UNITS[u.i].side;u.host=sd&&UNITS.find(h=>h.id===sd&&!TRAILC.UNITS[h.i].side)||null;u.sides=[]});
+UNITS.forEach(u=>{if(u.host)u.host.sides.push(u)});
 const STEPS=UNITS.flatMap(u=>u.steps);
 const STEP={};STEPS.forEach(st=>STEP[st.id]=st);
 const srec=st=>S.trail.steps[st.id]||null;

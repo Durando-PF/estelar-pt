@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-01 — CS1: Carga side stations beside the Atirador trail
+
+Owner decisions (hub chat): Carga becomes the Atirador's side game, its units optional side stations beside the
+grammar unit they go with; Carga's gameplay doesn't change. Plan `docs/plans/CS_CARGA_SIDE_PLAN.md`, approved with
+mockup option A (https://claude.ai/artifact/LopzDHAmwt8xgrxhoFkqBH).
+- Data: `side:'<unit>'` on each cargo unit (pt: u0 → u1, c2 → u2, c3 → u4; en: en-c1..3 → en-u1..3); `game:'objects'`,
+  step ids and the order of `UNITS` unchanged. Titles: u0 is now "Carga 1" (was "Unidade 0"), en cargo units
+  "Cargo 1..3" (were "Unit 1..3", the same names as the grammar units). trail.js: `unit.host` / `unit.sides`.
+- Atirador trail: the station (station picture, vector fallback; `📦 CARGA 2`, its stars, ✓ when every step is played)
+  sits beside the step column, level with the first step from the 3rd on that swings away from the middle, on the free
+  side, tied to the path by a dashed line; the astronaut moves up when the station is on its side. It is a button right
+  after that step, so ↓ / D-pad reach it in order and the ship flies to it. Opening it (`openSide`) shows the cargo
+  unit's own steps (stars, progress bar, Unidade completa as any unit); the card says `📦 CARGA 2 · A1`, "… · ao lado da
+  Unidade 2" and has one ◂ button instead of ‹ ›; ◂, the header ◂, Esc, B, ← / LB and a swipe go back to the unit
+  (`closeSide`), with the focus on the station. ← → between units skip stations. A Carga run started from a station
+  returns to it. `mapSide` is session only: no save change.
+- The Carga hub place still works in this slice (it goes in CS2).
+- en: interface strings for the new lines. Tests: new `tests/test_side.py` (data, placement without covering a step on
+  desktop / iPhone upright / landscape, stars, keyboard / controller / touch, ways back, run returns, en);
+  `test_hub.py` / `test_objects.py` updated for the "Carga 1" title.
+- Owner to check on the iPhone: open Atirador, swipe to Unidade 2, find Carga 2 beside it, open it, play a step and
+  come back; also Carga 1 beside Unidade 1 and Carga 3 beside Unidade 4.
+
 ## 2026-12-01 — Look-alike word tiles: dull shared part, bright differences
 
 Owner: tapping works well, but nessa / essa / esse look too alike at a glance. Now the letters every word tile of a

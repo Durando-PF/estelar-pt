@@ -1,0 +1,151 @@
+"""Side stations (CS, docs/plans/CS_CARGA_SIDE_PLAN.md): Carga is the Atirador's side game. Each cargo unit sits beside
+a grammar unit on the Atirador trail (`side` in trail.js / trail-en.js): the station is drawn beside the step column
+without covering a step, shows its own stars, opens the cargo unit's steps, and ◂ / Esc / B / ← / LB / a swipe go back.
+← → between units skip stations; ↓ reaches the station right after the step it sits beside; a Carga run started there
+returns there. Both courses; desktop, iPhone upright and landscape."""
+import sys
+
+from helpers import FAKE_PAD, Checker, game_page, pad_tap, wait_until
+
+E = "window.__estelar"
+PT_SIDES = {"u0": "u1", "c2": "u2", "c3": "u4"}
+EN_SIDES = {"en-c1": "en-u1", "en-c2": "en-u2", "en-c3": "en-u3"}
+
+# where the station is, and which step buttons (if any) it overlaps; whether it is inside the trail's box
+PLACE = """() => { const b = document.querySelector('#path [data-side]'); if (!b) return null; const r = b.getBoundingClientRect();
+  const hit = [...document.querySelectorAll('#path [data-step]')].filter(n => { const q = n.getBoundingClientRect();
+    return !(q.right <= r.left || q.left >= r.right || q.bottom <= r.top || q.top >= r.bottom); }).map(n => n.dataset.step);
+  const m = document.getElementById('path').getBoundingClientRect();
+  return {side: b.dataset.side, hit, inside: r.left >= m.left - 1 && r.right <= m.right + 1, label: b.getAttribute('aria-label'),
+    text: b.innerText, prev: b.previousElementSibling && b.previousElementSibling.dataset.step}; }"""
+
+
+def data_checks(c, page, sides, course):
+    got = page.evaluate(f"{E}.UNITS.filter(u => u.host).map(u => [u.id, u.host.id, u.game])")
+    c.ok({a: b for a, b, _ in got} == sides, f"{course}: cargo units should sit beside {sides}: {got}")
+    c.ok(all(g == "objects" for _, _, g in got), f"{course}: side stations should be cargo units: {got}")
+    c.ok(page.evaluate(f"{E}.UNITS.filter(u => u.game === 'objects').every(u => u.host && u.host.game === 'shooter')"),
+         f"{course}: every cargo unit should have a grammar unit beside it")
+    c.ok(page.evaluate(f"{E}.UNITS.every(u => u.sides.length <= 1)"), f"{course}: at most one side station per unit")
+
+
+def stations(c, page, sides, course, view):
+    page.evaluate(f"{E}.openMap('shooter')")
+    for side, host in sides.items():
+        page.evaluate(f"{E}.showUnit('{host}')")
+        p = page.evaluate(PLACE)
+        c.ok(p and p["side"] == side, f"{course} {view}: {host} should show the station {side}: {p}")
+        if p:
+            c.ok(not p["hit"] and p["inside"], f"{course} {view}: the station {side} covers a step or leaves the trail: {p}")
+            c.ok("0 / " in p["text"] and p["prev"], f"{course} {view}: the station should show its stars and come after a step: {p}")
+    hosts = set(sides.values())
+    for u in page.evaluate(f"{E}.UNITS.filter(u => u.game === 'shooter').map(u => u.id)"):
+        if u not in hosts:
+            page.evaluate(f"{E}.showUnit('{u}')")
+            c.ok(page.evaluate(PLACE) is None, f"{course} {view}: {u} should have no station")
+            break
+
+
+def main():
+    c = Checker("side")
+
+    # 1. pt data, the station on desktop, its stars, opening it and every way back.
+    with game_page() as (page, errors):
+        data_checks(c, page, PT_SIDES, "pt")
+        stations(c, page, PT_SIDES, "pt", "desktop")
+        c.ok(page.evaluate(f"{E}.STEPS.every(s => !s.unit.host || s.unit.game === 'objects')"), "step ids / games changed")
+        # stars show on the station
+        page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['c2-aprender-1'], 10, 10); E.completeStep(E.STEP['c2-aprender-2'], 9, 10); }})()")
+        page.evaluate(f"{E}.showUnit('u2')")
+        p = page.evaluate(PLACE)
+        c.ok(p and "★ 5 / 24" in p["text"] and "5 de 24 estrelas" in p["label"], f"the station should count its stars: {p}")
+        # keyboard: ↓ walks the steps and reaches the station right after its step
+        page.evaluate(f"document.querySelector('#path [data-step=\"{p['prev']}\"]').focus()")
+        page.keyboard.press("ArrowDown")
+        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.side") == "c2", "↓ should reach the station after its step")
+        page.keyboard.press("Enter")
+        c.ok(page.evaluate(f"{E}.mapSide") == "c2" and page.evaluate("document.querySelectorAll('#path [data-step]').length") == 8,
+             "Enter on the station should open Carga 2's steps")
+        c.ok("CARGA 2" in page.inner_text("#utitle") and "ao lado da Unidade 2" in page.inner_text("#uname"),
+             f"the card should name the station and its unit: {page.inner_text('#utitle')} / {page.inner_text('#uname')}")
+        c.ok(page.is_visible("#uback") and not page.is_visible("#uprev") and not page.is_visible("#unext") and not page.is_visible("#nextunit"),
+             "inside a station: one back button, no ‹ › and no Próxima")
+        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.step") == "c2-aprender-3",
+             "inside a station the focus should start on its next step")
+        page.keyboard.press("ArrowRight")
+        c.ok(page.evaluate(f"{E}.mapSide") == "c2", "→ inside a station should not leave it")
+        page.keyboard.press("ArrowLeft")
+        c.ok(page.evaluate(f"{E}.mapSide") is None and page.evaluate(f"{E}.mapUnit") == "u2", "← inside a station should go back to its unit")
+        c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.side") == "c2", "back: the focus should be on the station")
+        page.click("#path [data-side]")
+        page.keyboard.press("Escape")
+        c.ok(page.evaluate(f"{E}.mapSide") is None and page.is_visible("#s-trail"), "Esc inside a station should go back to its unit, not the hub")
+        page.keyboard.press("Escape")
+        c.ok(page.is_visible("#s-hub"), "Esc on the unit should still go to the hub")
+        page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u2')"); page.click("#path [data-side]")
+        page.click("#uback")
+        c.ok(page.evaluate(f"{E}.mapSide") is None, "the ◂ button should go back")
+        page.click("#path [data-side]"); page.click("#homebtn")
+        c.ok(page.evaluate(f"{E}.mapSide") is None and page.is_visible("#s-trail"), "the header ◂ inside a station should go back to its unit")
+        # → between units skips stations; the unit count counts grammar units
+        page.evaluate(f"{E}.showUnit('u1')")
+        page.keyboard.press("ArrowRight")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u2" and page.evaluate(f"{E}.mapSide") is None, "→ should go to the next grammar unit")
+        c.ok(page.inner_text("#ucount").endswith("/ 8"), f"the unit count should count grammar units: {page.inner_text('#ucount')}")
+        # controller: A opens, LB and B go back
+        page.evaluate(FAKE_PAD)
+        page.evaluate("document.querySelector('#path [data-side]').focus()")
+        pad_tap(page, 0)
+        c.ok(wait_until(page, f"{E}.mapSide === 'c2'"), "A on the station should open it")
+        pad_tap(page, 4)
+        c.ok(wait_until(page, f"{E}.mapSide === null"), "LB inside a station should go back")
+        page.click("#path [data-side]")
+        pad_tap(page, 1)
+        c.ok(wait_until(page, f"{E}.mapSide === null") and page.is_visible("#s-trail"), "B inside a station should go back to its unit")
+        # the unit picture inside a station opens the station's next step; a step opens the card naming Carga
+        page.click("#path [data-side]")
+        page.click("#upic")
+        c.ok(page.is_visible("#s-step") and "Carga 2" in page.inner_text("#sc-title") and "Carga" in page.inner_text("#sc-game"),
+             f"the picture should open the station's next step: {page.inner_text('#sc-title')}")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 2. A Carga run started from a station returns to it (quit and Mapa).
+    with game_page() as (page, errors):
+        page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u4')"); page.click("#path [data-side]")
+        page.click("#path [data-step='c3-praticar']")
+        page.click("#sc-go")
+        c.ok(wait_until(page, f"{E}.G.state === 'play'"), "the Carga step should start")
+        page.evaluate(f"{E}.quitRun()")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapSide") == "c3" and page.evaluate(f"{E}.mapGame") == "shooter",
+             f"quitting a Carga run should return to its station: {page.evaluate(f'[{E}.mapGame, {E}.mapUnit, {E}.mapSide]')}")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # 3. iPhone upright and landscape: placement and a tap.
+    for view, vp in (("upright", {"width": 390, "height": 844}), ("landscape", {"width": 844, "height": 390})):
+        with game_page(viewport=vp, is_mobile=True, has_touch=True) as (page, errors):
+            stations(c, page, PT_SIDES, "pt", view)
+            page.evaluate(f"{E}.showUnit('u2')")
+            page.evaluate("document.querySelector('#path [data-side]').scrollIntoView({block: 'center'})")
+            page.tap("#path [data-side] .sdot")
+            c.ok(wait_until(page, f"{E}.mapSide === 'c2'") and not page.is_visible("#s-step"),
+                 f"{view}: a tap on the station should open it (not a step)")
+            c.ok(not errors, f"{view}: JS errors: {errors}")
+
+    # 4. English: the same stations beside Units 1-3, in English.
+    with game_page(storage={"estelar_dir": "en"}) as (page, errors):
+        c.ok(page.evaluate("window.ESTELAR_DIR") == "en", "the en course did not load")
+        data_checks(c, page, EN_SIDES, "en")
+        stations(c, page, EN_SIDES, "en", "desktop")
+        page.evaluate(f"{E}.showUnit('en-u2')"); page.click("#path [data-side]")
+        c.ok(page.evaluate(f"{E}.mapSide") == "en-c2" and "CARGO 2" in page.inner_text("#utitle") and "beside Unit 2" in page.inner_text("#uname"),
+             f"en: the station should open in English: {page.inner_text('#utitle')} / {page.inner_text('#uname')}")
+        page.click("#uback")
+        p = page.evaluate(PLACE)
+        c.ok(p and "side station" in p["label"], f"en: the station's label should be English: {p}")
+        c.ok(not errors, f"en: JS errors: {errors}")
+
+    return c.done()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

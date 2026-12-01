@@ -69,7 +69,7 @@ def main():
     with game_page() as (page, errors):
         page.evaluate(SPEEDUP)
         info = page.inner_text("#hubinfo")
-        c.ok("Carga" in info and "Unidade 0 · Aprender" in info, f"hub Jogar should say a new player's game and step: {info}")
+        c.ok("Carga" in info and "Carga 1 · Aprender" in info, f"hub Jogar should say a new player's game and step: {info}")
         page.click("#hubplay")
         c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u0-aprender-1", "one tap on Jogar did not start the recommended step")
         page.wait_for_function(f"{E}.G.phase === 'active' || {E}.G.writeOpen")

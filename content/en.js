@@ -55,6 +55,7 @@ const ui={
  '{n} / {n} XP → {s}':'{n} / {n} XP → {s}','{n} XP · patente máxima':'{n} XP · top rank',
  '{s} (próximo)':'{s} (next)','próximo':'next',
  'Unidade anterior':'Previous unit','Próxima unidade':'Next unit',
+ '{s} · ao lado da {s}':'{s} · beside {s}','Voltar à {s}':'Back to {s}','{s}, estação lateral, {n} de {n} estrelas':'{s}, side station, {n} of {n} stars',
  'Abrir o próximo passo desta unidade':"Open this unit's next step",
  'PRÓXIMA · {s}':'NEXT · {s}','Próxima unidade: {s} ▸':'Next unit: {s} ▸','Próxima unidade: {s}':'Next unit: {s}',
  'Próximo: {s} ▸':'Next: {s} ▸','Próximo passo ▸':'Next step ▸',

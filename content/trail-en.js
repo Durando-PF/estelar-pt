@@ -22,20 +22,20 @@ const RANKS=[
  {name:'Lieutenant',xp:1200},{name:'Captain',xp:2000},{name:'Commander',xp:3200}
 ];
 const UNITS=[
- {id:'en-c1',cefr:'A1',num:1,game:'objects',title:'Unit 1',name:'Lost cargo · first things',steps:[
+ {id:'en-c1',cefr:'A1',num:1,game:'objects',side:'en-u1',title:'Cargo 1',name:'Lost cargo · first things',steps:[
    {id:'en-c1-learn-1',type:'aprender',forms:['car','house','money','clothes','phone']},
    {id:'en-c1-learn-2',type:'aprender',forms:['key','book','chair','shoe','watch']},
    {id:'en-c1-learn-3',type:'aprender',forms:['backpack','bike','computer','bed','bag','cup']},
    {id:'en-c1-practice',type:'praticar',n:12},{id:'en-c1-listen',type:'ouvir'},
    {id:'en-c1-write',type:'escrever'},{id:'en-c1-boss',type:'chefe',write:0.3}]},
- {id:'en-c2',cefr:'A1',num:2,game:'objects',title:'Unit 2',name:'At home and food',steps:[
+ {id:'en-c2',cefr:'A1',num:2,game:'objects',side:'en-u2',title:'Cargo 2',name:'At home and food',steps:[
    {id:'en-c2-learn-1',type:'aprender',forms:['door','couch','TV','light bulb','shower','bathtub']},
    {id:'en-c2-learn-2',type:'aprender',forms:['candle','broom','gift','scissors','umbrella']},
    {id:'en-c2-learn-3',type:'aprender',forms:['apple','bread','coffee','cheese','egg','banana','cake']},
    {id:'en-c2-learn-4',type:'aprender',forms:['pizza','ice cream','carrot','tomato','grapes','milk','orange','strawberry']},
    {id:'en-c2-practice',type:'praticar',n:12},{id:'en-c2-listen',type:'ouvir'},
    {id:'en-c2-write',type:'escrever'},{id:'en-c2-boss',type:'chefe',write:0.3}]},
- {id:'en-c3',cefr:'A1',num:3,game:'objects',title:'Unit 3',name:'Clothes, getting around and nature',steps:[
+ {id:'en-c3',cefr:'A1',num:3,game:'objects',side:'en-u3',title:'Cargo 3',name:'Clothes, getting around and nature',steps:[
    {id:'en-c3-learn-1',type:'aprender',forms:['dress','pants','hat','sock','coat']},
    {id:'en-c3-learn-2',type:'aprender',forms:['cap','glove','tie','boot']},
    {id:'en-c3-learn-3',type:'aprender',forms:['bus','plane','boat','train','motorcycle','truck','taxi','helicopter']},

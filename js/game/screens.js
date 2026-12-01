@@ -75,6 +75,7 @@ function showScreen(id){
 let backTo='hub';
 document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');const back=e.target.closest('[data-back]');const act=e.target.closest('[data-act]');
+  if(back&&back.id==='homebtn'&&mapSide){sfx('ui');closeSide();return} // inside a side station: back to its unit first
   if(go){sfx('ui');const g=go.dataset.go;
     if(g==='campaign')startRun('campaign');else if(g==='weak')startRun('weak');
     else{const cur=visScreen()&&visScreen().id.slice(2);if(cur&&cur!==g&&cur!=='step'&&cur!=='import')backTo=cur;showScreen(g)}}
@@ -103,7 +104,10 @@ const HUB=window.EstelarHub||null,PLACES=(window.ESTELAR_CONTENT&&window.ESTELAR
 const placeOf=game=>HUB?HUB.placeFor(PLACES,game):null;
 const gameTag=game=>{const p=placeOf(game);return p?p.name+' · ':''};
 let mapGame=null; // the game whose map is open (each place opens the map showing only its game's units)
-function openMap(game){if(game&&game!==mapGame&&!UNITS.some(u=>u.id===mapUnit&&u.game===game))mapUnit=null; // keep a unit of this game (a run's)
+function openMap(game){
+  // a Carga run started from a side station on the Atirador trail returns there (CS1)
+  if(game==='objects'&&mapGame==='shooter'&&mapSide){const u=sess&&sess.step&&sess.step.unit;if(u&&u.host){mapSide=u.id;mapUnit=u.host.id}game='shooter'}
+  if(game&&game!==mapGame){mapSide=null;if(!UNITS.some(u=>u.id===mapUnit&&u.game===game))mapUnit=null} // keep a unit of this game (a run's)
   mapGame=game||mapGame;showScreen('trail')}
 const recText=rec=>rec.kind==='review'?'Revisão · '+rec.n+' '+(rec.game==='objects'?'palavras':'estruturas'):rec.step.unit.title+' · '+rec.step.name;
 const recGame=rec=>rec.kind==='review'?rec.game:rec.step.unit.game;
@@ -116,7 +120,7 @@ function renderHub(){
   $('#hubplay').onclick=()=>playRecommended();
   $$('#s-hub [data-place]').forEach(b=>b.onclick=()=>{const p=PLACES.find(x=>x.id===b.dataset.place);if(!p)return;sfx('ui');
     if(!HUB.playable(p)||!gameUnits(p.game).length){toast(p.soonText||p.name+': em breve.');return}
-    mapUnit=null;openMap(p.game)});
+    mapUnit=null;mapSide=null;openMap(p.game)});
 }
 /* ---------- trail screen (H2: one unit at a time) ---------- */
 /* Each game's trail shows one unit: a card (planet, title, level, stars, progress bar, ‹ ›) and the unit's steps going
@@ -124,6 +128,9 @@ function renderHub(){
    unit (a preview, never a lock). Nothing is locked. Drawn once per unit view; only the ship and the glow move. */
 const ROW=150,PATH_W=360,PATH_MID=180,PATH_TOP=84; // ROW: a step's picture + label never touch the next one
 let mapUnit=null; // the unit on screen (this session only, never saved)
+let mapSide=null; // CS: the side station (cargo unit) opened on the Atirador trail, or null (session only, never saved)
+const SIDE_GAME='shooter'; // the trail whose units carry the side stations
+const sideLabel=u=>'📦 '+u.title;
 let unitCelebrate=null; // H2 slice 3: a unit a run just completed; its trail card celebrates once (session only)
 // "Unidade completa!": a banner with a short star burst (no burst in Leves / reduced motion: CSS)
 function celebrateHTML(u){
@@ -171,20 +178,29 @@ function renderTrail(dir){
   document.body.classList.toggle('lowfx',low);
   // which unit: the one already on screen; else the unit of the game's recommended step
   if(!US.some(u=>u.id===mapUnit))mapUnit=rec.step&&rec.step.unit.game===mapGame?rec.step.unit.id:US[0].id;
-  const ui=US.findIndex(u=>u.id===mapUnit),u=US[ui],cur=focalStep(u,rec),L=unitLayout(u);
+  const ui=US.findIndex(u=>u.id===mapUnit),host=US[ui];
+  if(mapSide&&(mapGame!==SIDE_GAME||!host.sides.some(x=>x.id===mapSide)))mapSide=null;
+  const side=mapSide?host.sides.find(x=>x.id===mapSide):null,u=side||host,cur=focalStep(u,rec),L=unitLayout(u);
+  // CS1: a grammar unit's side station sits beside the step column, level with the first step from the 3rd on that
+  // swings away from the middle, on the side the path leaves free
+  const st0=!side&&mapGame===SIDE_GAME&&u.sides[0]||null;let SP=null;
+  if(st0){let k=u.steps.findIndex((st,i)=>i>=2&&Math.abs(L.nodes[st.id].x-PATH_MID)>40);if(k<0)k=Math.min(2,u.steps.length-1);
+    const N=L.nodes[u.steps[k].id];SP={at:u.steps[k].id,x:N.x>PATH_MID?70:290,y:N.y,from:N};L.nodes['side:'+st0.id]={x:SP.x,y:SP.y}}
   // the unit card
   const got=u.steps.reduce((a,st)=>a+starsOf(st),0),played=u.steps.filter(st=>stepDone(st)).length;
   $('#upic').innerHTML=planetPic(u);$('#upic').dataset.unit=u.id;
-  $('#utitle').textContent=u.title.toUpperCase()+(u.cefr?' · '+u.cefr:'');
-  $('#uname').textContent=u.name;
+  $('#utitle').textContent=(side?sideLabel(u):u.title).toUpperCase()+(u.cefr?' · '+u.cefr:'');
+  $('#uname').textContent=side?u.name+' · ao lado da '+host.title:u.name;
   $('#ustars').textContent='★ '+got+' / '+u.steps.length*3;
   $('#ubar').style.width=Math.round(played/u.steps.length*100)+'%';
   const complete=played===u.steps.length,party=complete&&unitCelebrate===u.id;if(party)unitCelebrate=null;
   $('#unitcard').classList.toggle('complete',complete);$('#unitcard').classList.toggle('party',party);
   $('#utitle').textContent+=complete?' · ✓':'';
-  $('#ucount').textContent=(ui+1)+' / '+US.length;
+  $('#ucount').textContent=side?'':(ui+1)+' / '+US.length;
   $('#uprev').disabled=ui===0;$('#unext').disabled=ui===US.length-1;
-  const nx=US[ui+1],nb=$('#nextunit');nb.classList.toggle('hidden',!nx);
+  $('#uprev').classList.toggle('hidden',!!side);$('#unext').classList.toggle('hidden',!!side);$('#uback').classList.toggle('hidden',!side);
+  if(side)$('#uback').setAttribute('aria-label','Voltar à '+host.title);
+  const nx=!side&&US[ui+1],nb=$('#nextunit');nb.classList.toggle('hidden',!nx);
   nb.innerHTML=nx?`<small>PRÓXIMA · ${esc(nx.title.toUpperCase())}${nx.cefr?' · '+nx.cefr:''}</small><span>${esc(nx.name)}</span><i>›</i>`:'';
   nb.setAttribute('aria-label',nx?'Próxima unidade: '+nx.title+', '+nx.name:'');nb.classList.toggle('hl',complete);
   // the step column: a few stars, the route (bright where played), a glow under the next step
@@ -195,6 +211,7 @@ function renderTrail(dir){
   g.push(`<polyline points="${pts}" fill="none" stroke="#3b3890" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>`);
   u.steps.forEach((st,i)=>{const a=L.route[i],b=L.route[i+1];if(b&&stepDone(st))g.push(`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="#3ff0ff" stroke-width="6" stroke-linecap="round" opacity=".85"/>`)});
   if(cur){const N=L.nodes[cur.id];g.push(`<circle class="glow" cx="${N.x}" cy="${N.y}" r="54" fill="#9fe8ff" opacity=".14"/>`)}
+  if(SP)g.push(`<path d="M${SP.from.x} ${SP.from.y} Q ${(SP.from.x+SP.x)/2} ${SP.y-44} ${SP.x} ${SP.y}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-dasharray="6 6" opacity=".75"/>`);
   // the steps: real buttons in path order, so keyboard / controller / screen readers walk the path
   const html=[];
   for(const st of u.steps){
@@ -203,9 +220,10 @@ function renderTrail(dir){
     const stars=dn?'★'.repeat(r.stars)+'<span style="color:#3b3890">'+'★'.repeat(3-r.stars)+'</span>':'';
     const ok=dn?'<em class="ok">✓</em>':'';
     html.push(`<button class="${cls}" style="left:${N.x-60}px;top:${N.y-(st.boss?36:32)}px" data-step="${st.id}" aria-label="${esc(u.title+', '+st.name+(dn?' (feito)':'')+(st===cur?' (próximo)':''))}">${st.img?`<span class="dot pic${st.imgIcon?' ico':''}"><img src="${esc(st.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"><i>${st.icon}</i>${ok}</span>`:`<span class="dot">${st.icon}${ok}</span>`}<span class="lab"><b>${esc(st.name)}</b>${stars?`<span class="st">${stars}</span>`:`<small>${st===cur?'próximo':'aberto'}</small>`}</span></button>`);
+    if(SP&&SP.at===st.id)html.push(sideHTML(st0,SP,rec)); // right after the step it sits beside: ↑ ↓ / D-pad reach it in order
   }
   // the astronaut floats beside the first steps (thumbs up; cheering once the unit is finished); a missing picture just goes
-  html.push(`<img class="mascot${complete?' cheer':''}" src="art/map/mascot_${complete?'cheer':'idle'}.webp" alt="" onerror="this.remove()" style="top:${PATH_TOP+Math.round(ROW*0.9)}px">`);
+  html.push(`<img class="mascot${complete?' cheer':''}" src="art/map/mascot_${complete?'cheer':'idle'}.webp" alt="" onerror="this.remove()" style="top:${SP&&SP.x<PATH_MID?PATH_TOP-64:PATH_TOP+Math.round(ROW*0.9)}px">`);
   html.push(`<div id="ship"><img src="art/map/ship.webp" alt="" onerror="this.parentNode.classList.add('noimg')"><svg viewBox="0 0 40 40" width="40" height="40"><polygon points="20,2 36,34 20,28 4,34" fill="#3ff0ff"/><polygon points="20,2 20,28 4,34" fill="#1fb3c4"/><polygon points="14,31 20,40 26,31" fill="#ff4fd8"/><circle cx="20" cy="17" r="4" fill="#fff"/></svg></div>`);
   const path=$('#path');path.style.height=H+'px';
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
@@ -213,21 +231,33 @@ function renderTrail(dir){
   if(dir&&!low&&!REDUCED()){path.offsetWidth;path.classList.add(dir>0?'slide-l':'slide-r')}
   mapLayout=L;$('#map').scrollTop=0;moveShip((cur||u.steps[u.steps.length-1]).id,true);
   $$('#path [data-step]').forEach(b=>{b.onclick=()=>openStep(STEP[b.dataset.step]);b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip(b.dataset.step,false,mapPress))});
-  $('#ship').onclick=()=>{if(shipAt)openStep(STEP[shipAt])};
+  $$('#path [data-side]').forEach(b=>{b.onclick=()=>openSide(b.dataset.side);b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip('side:'+b.dataset.side,false,mapPress))});
+  $('#ship').onclick=()=>{if(!shipAt)return;if(shipAt.startsWith('side:'))openSide(shipAt.slice(5));else openStep(STEP[shipAt])};
 }
+// a side station's button: the cargo station picture (vector fallback), its title, stars and ✓ when every step is played
+function sideHTML(s,P,rec){
+  const got=s.steps.reduce((a,st)=>a+starsOf(st),0),all=s.steps.length*3,done=s.steps.every(stepDone),reco=rec.step&&rec.step.unit===s;
+  return `<button class="sidest${reco?' cur':''}${done?' done':''}" data-side="${s.id}" style="left:${P.x-56}px;top:${P.y-44}px" aria-label="${esc(s.title+', '+s.name+', estação lateral, '+got+' de '+all+' estrelas')}"><span class="sdot"><img src="${esc(s.look&&s.look.img||'art/map/station.webp')}" alt="" onerror="this.parentNode.classList.add('noimg')"><svg viewBox="0 0 160 120" aria-hidden="true">${planetVector(s,80,60)}</svg></span><b>${esc(sideLabel(s).toUpperCase())}</b><span class="st">★ ${got} / ${all}${done?' <em class="ok">✓</em>':''}</span></button>`;
+}
+// open / close a side station (the trail then shows that cargo unit's steps; ◂, Esc, B, ← / LB, a swipe go back)
+function openSide(id){const s=UNITS.find(u=>u.id===id&&u.host);if(!s)return;sfx('ui');mapUnit=s.host.id;mapSide=id;renderTrail(1);
+  if(!IS_TOUCH){const f=$('#path .node.cur')||$('#path [data-step]');if(f)f.focus({preventScroll:true})}}
+function closeSide(){const id=mapSide;if(!id)return;mapSide=null;renderTrail(-1);
+  const b=$(`#path [data-side="${id}"]`);if(b){if(!IS_TOUCH)b.focus({preventScroll:true});moveShip('side:'+id,true)}}
 // change the unit on screen: d = -1 / +1 (‹ ›, ← →, LB / RB, a sideways swipe, Próxima); false at either end
 function showUnit(id,dir){
-  mapUnit=id;renderTrail(dir);
+  mapUnit=id;mapSide=null;renderTrail(dir);
   if(!IS_TOUCH){const f=$('#path .node.cur')||$('#path [data-step]');if(f)f.focus({preventScroll:true})}
 }
 function stepUnit(d){
   if($('#s-trail').classList.contains('hidden'))return false;
+  if(mapSide){if(d<0){sfx('ui');closeSide();return true}return false} // inside a side station: ← / LB / swipe go back
   const US=gameUnits(mapGame),i=US.findIndex(u=>u.id===mapUnit),j=i+d;
   if(i<0||j<0||j>=US.length)return false;
   sfx('ui');showUnit(US[j].id,d);return true;
 }
-$('#uprev').onclick=()=>stepUnit(-1);$('#unext').onclick=()=>stepUnit(1);$('#nextunit').onclick=()=>stepUnit(1);
-$('#upic').onclick=()=>{if(mapUnit)openUnit(mapUnit)};
+$('#uprev').onclick=()=>stepUnit(-1);$('#uback').onclick=()=>{sfx('ui');closeSide()};$('#unext').onclick=()=>stepUnit(1);$('#nextunit').onclick=()=>stepUnit(1);
+$('#upic').onclick=()=>{if(mapUnit)openUnit(mapSide||mapUnit)};
 // touch: a sideways swipe on the trail changes unit (the step column only scrolls up and down)
 (()=>{let sw=null;const el=$('#tbody');
   el.addEventListener('pointerdown',e=>{sw=e.pointerType==='mouse'?null:{x:e.clientX,y:e.clientY,id:e.pointerId}});
@@ -259,6 +289,7 @@ document.addEventListener('pointerdown',e=>{
   mapTap=null;
   if(e.pointerType==='mouse'||$('#s-trail').classList.contains('hidden'))return;
   const t=e.target;if(t&&t.closest&&t.closest('button,a,select,input,label')&&!t.closest('#path'))return; // a control outside the map
+  if(t&&t.closest&&t.closest('#path .sidest'))return; // the side station takes its own taps
   mapTap={x:e.clientX,y:e.clientY,t:now(),id:e.pointerId};
 },true);
 document.addEventListener('pointercancel',()=>{mapTap=null},true);
@@ -433,6 +464,6 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

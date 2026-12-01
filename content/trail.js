@@ -8,6 +8,9 @@
    - type: one of STEP_TYPES below. A step may override any field of its type (n, hint, opts, mode, pool, write).
    - game: 'objects' units (cargo units) use content/objects-pt.js words (forms = object words, e.g. 'carro')
      and the bubble stream; other units use the shooter grammar forms.
+   - side: cargo units only: the grammar unit they sit beside on the Atirador trail (CS, owner 2026-12-01: Carga is the
+     Atirador's side game). A side station is optional, blocks nothing and keeps its own stars; at most one per grammar unit.
+     Keep cargo units where they are in UNITS (earlier-unit pools use this order).
    - title: optional heading (default "Unidade N").
    - cefr: the unit's level badge, 'A1' | 'A2' | 'B1' (see LEARNING_DESIGN.md, coverage map).
    Nothing is locked: every unit and step is open. Pacing comes from the recommendation (RECOMMEND) and the badges.
@@ -57,7 +60,7 @@ const std=u=>[
  {id:u+'-revisar',type:'revisar'},{id:u+'-chefe',type:'chefe'}
 ];
 const UNITS=[
- {id:'u0',cefr:'A1',num:0,game:'objects',name:'Carga perdida · primeiras coisas',steps:[
+ {id:'u0',cefr:'A1',num:0,game:'objects',side:'u1',title:'Carga 1',name:'Carga perdida · primeiras coisas',steps:[
    {id:'u0-aprender-1',type:'aprender',forms:['carro','casa','dinheiro','roupa','celular']},
    {id:'u0-aprender-2',type:'aprender',forms:['chave','livro','cadeira','sapato','relógio']},
    {id:'u0-aprender-3',type:'aprender',forms:['mochila','bicicleta','computador','cama','bolsa','copo']},
@@ -65,7 +68,7 @@ const UNITS=[
    {id:'u0-escrever',type:'escrever'},{id:'u0-chefe',type:'chefe',write:0.3}]},
  {id:'u1',cefr:'A1',level:1,steps:[{id:'u1-aprender',type:'aprender'},...std('u1')]},
  {id:'u2',cefr:'A1',level:2,steps:[{id:'u2-aprender',type:'aprender'},...std('u2')]},
- {id:'c2',cefr:'A1',game:'objects',title:'Carga 2',name:'Em casa e comida',steps:[
+ {id:'c2',cefr:'A1',game:'objects',side:'u2',title:'Carga 2',name:'Em casa e comida',steps:[
    {id:'c2-aprender-1',type:'aprender',forms:['porta','sofá','televisão','lâmpada','chuveiro','banheira']},
    {id:'c2-aprender-2',type:'aprender',forms:['vela','vassoura','presente','tesoura','guarda-chuva']},
    {id:'c2-aprender-3',type:'aprender',forms:['maçã','pão','café','queijo','ovo','banana','bolo']},
@@ -77,7 +80,7 @@ const UNITS=[
    {id:'u4-aprender-1',type:'aprender',forms:['esta','nesta','desta']},
    {id:'u4-aprender-2',type:'aprender',forms:['este','neste','deste']},
    {id:'u4-aprender-3',type:'aprender',forms:['isto','nisto','disto']},...std('u4')]},
- {id:'c3',cefr:'A1',game:'objects',title:'Carga 3',name:'Roupa, transporte e natureza',steps:[
+ {id:'c3',cefr:'A1',game:'objects',side:'u4',title:'Carga 3',name:'Roupa, transporte e natureza',steps:[
    {id:'c3-aprender-1',type:'aprender',forms:['vestido','calça','chapéu','meia','casaco']},
    {id:'c3-aprender-2',type:'aprender',forms:['boné','luva','gravata','bota']},
    {id:'c3-aprender-3',type:'aprender',forms:['ônibus','avião','barco','trem','moto','caminhão','táxi','helicóptero']},
