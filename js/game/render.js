@@ -2,6 +2,22 @@
    Plain script sharing top-level names with the other js/game/ files; index.html loads them in order. */
 'use strict';
 /* ================= UPDATE ================= */
+/* Tap to shoot (2026-12-01, touch): a tap on a word tile fires a shot straight at it from where the ship is, so you
+   answer by tapping the word; dragging elsewhere still steers and ATIRAR still fires. Only word tiles (o.rw), only
+   while a gap question can be answered; a tile's hit area is its plate plus a finger's margin. */
+function tileAt(p){
+  const q=G.q;if(!q||!q.scene||q.scene.act!=='shoot'||!(G.phase==='active'||G.phase==='retry'))return null;
+  let best=null,bd=1e9;
+  for(const o of G.objs){if(!o.rw||o.dead||o.done||o.dim||o.y<20)continue;
+    if(Math.abs(p.x-o.x)<o.rw+14&&Math.abs(p.y-o.y)<o.r+18){const d=Math.hypot(p.x-o.x,p.y-o.y);if(d<bd){bd=d;best=o}}}
+  return best;
+}
+function tapShoot(p){
+  const o=tileAt(p);if(!o)return false;
+  if(G.cd>0||G.bullets.some(b=>b.to))return true; // one tapped shot at a time (a double tap is not two answers)
+  const P=G.player;G.cd=0.2/ST.gs;P.tilt=clamp((o.x-P.x)/300,-1,1);
+  G.bullets.push({x:P.x,y:P.y-30,v:1400*ST.gs,to:o,aim:o});sfx('laser');return true;
+}
 let saveT=0;
 function update(dt){
   const gs=ST.gs,q=G.q;
@@ -25,7 +41,13 @@ function update(dt){
   if(shoot&&G.cd<=0&&G.phase!=='arrive'&&G.phase!=='resolved'&&G.phase!=='leave'){G.cd=0.2/gs;G.fireTap=false;
     const aim=G.objs.filter(o=>!o.dead&&!o.done&&!o.dim&&Math.abs(o.x-P.x)<(o.rw||o.r)&&o.y<P.y).sort((a,b)=>b.y-a.y)[0]||null; // first thing in the line of fire
     G.bullets.push({x:P.x,y:P.y-30,v:1150*gs,aim});sfx('laser')}
-  for(const b of G.bullets){b.y-=b.v*dt;
+  for(const b of G.bullets){
+    if(b.to){ // a tapped word tile's shot: homes in on that tile only, never hits one in between
+      const o=b.to;if(o.dead||o.done||o.dim||!(G.phase==='active'||G.phase==='retry')){b.y=-99;continue}
+      const dx=o.x-b.x,dy=o.y-b.y,d=Math.hypot(dx,dy),st=b.v*dt;
+      if(d<=st+8){b.y=-99;G.lastBullet=b;answer(o,'shot',o.x)}else{b.dx=dx/d;b.dy=dy/d;b.x+=b.dx*st;b.y+=b.dy*st}
+      continue}
+    b.y-=b.v*dt;
     if(G.phase==='active'||G.phase==='retry')for(const o of G.objs){if(o.dead||o.done||o.dim||o.y<20)continue;
       if(Math.abs(b.x-o.x)<(o.rw||o.r)&&Math.abs(b.y-o.y)<o.r){b.y=-99;G.lastBullet=b;answer(o,'shot',b.x);break}}} // o.rw: a word tile's half width
   G.bullets=G.bullets.filter(b=>b.y>-50);
@@ -302,7 +324,7 @@ function render(dt,t){
   }
   // bullets
   ctx.globalCompositeOperation='lighter';
-  for(const b of G.bullets){ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x,b.y+22);glow('#ff3fd2',3)}
+  for(const b of G.bullets){const ux=b.dx||0,uy=b.dy||-1;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-ux*22,b.y-uy*22);glow('#ff3fd2',3)}
   for(const p of G.parts){const a=clamp(p.life/p.max,0,1);if(p.ring){ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.8-a),0,6.28);glow(p.col,3*a+0.5,a)}else{ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(G.state==='play'&&TP.id!=null&&TP.cx!=null){ctx.beginPath();ctx.arc(TP.cx,TP.cy,26,0,6.28);glow('#3ff0ff',2,0.55);ctx.beginPath();ctx.arc(TP.cx,TP.cy,6,0,6.28);fillA('#3ff0ff',0.5)}

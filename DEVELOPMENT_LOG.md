@@ -2,6 +2,22 @@
 
 Newest first.
 
+## 2026-12-01 — Tap a word to shoot it (touch)
+
+Owner's request: answer by tapping the word instead of steering under it. Landscape only for now; portrait play is a
+separate, later decision.
+- On a touch screen, a tap on a word tile fires a shot from the ship straight at that tile (render.js `tileAt` /
+  `tapShoot`; the shot homes in on the tapped tile only, so it never hits a word in between) and answers with it
+  through the usual `answer(o,'shot')`: same explosion, sounds, right / wrong feedback, retry and memory. A tapped
+  wrong word is a Portuguese answer, never an aim miss. The hit area is the tile's plate plus a finger's margin; one
+  tapped shot at a time (a double tap is one answer); nothing before the question can be answered.
+- Everything else stays: a touch away from the words still drags / steers (also "Seguir o dedo"), ATIRAR still fires,
+  keyboard and controller unchanged. First-play hint: "Toque numa palavra para atirar · arraste para mover" (en
+  translated); help text mentions tapping.
+- Tests: new `tests/test_tap_words.py`; `test_mobile.py`'s "Seguir o dedo" check now touches an empty spot (a touch on
+  a word shoots it).
+- Owner to check on the iPhone: tap words to answer, wrong and right; dragging still moves the ship.
+
 ## 2026-12-01 — iPhone: music after locking the phone; Por quê? second box
 
 Two bugs from the owner's iPhone (landscape, Home Screen app), after the words-only Atirador.

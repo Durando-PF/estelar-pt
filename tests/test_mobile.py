@@ -121,7 +121,10 @@ def main():
         # 'Seguir o dedo': touching a spot sends the ship there
         page.evaluate("window.__estelar.save.settings.touch = 'follow'")
         y0 = page.evaluate("window.__estelar.G.player.y")
-        fx, fy = r["x"] + r["w"] * 0.2, r["y"] + r["h"] * 0.5
+        # an empty spot on the left (a touch on a word tile shoots it instead: tap to shoot)
+        sx, sy = page.evaluate("""(() => { for (const y of [360, 300, 420, 260, 460]) for (const x of [256, 200, 320, 150])
+          if (!tileAt({x, y})) return [x, y]; return [256, 360]; })()""")
+        fx, fy = r["x"] + r["w"] * sx / 1280, r["y"] + r["h"] * sy / 720
         page.dispatch_event("#touch", "pointerdown", {"pointerId": 8, "clientX": fx, "clientY": fy, "isPrimary": True})
         wait_until(page, f"{E}.G.player.x < 400 && {E}.G.player.y < {y0 - 100}")   # was a fixed 600 ms
         page.dispatch_event("#touch", "pointerup", {"pointerId": 8, "clientX": fx, "clientY": fy, "isPrimary": True})

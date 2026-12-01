@@ -53,7 +53,9 @@ function startDrag(e){
   if(G.state!=='play')return;e.preventDefault();
   if(G.explainOpen){closeExplain();return}
   if(G.phase==='resolved'){advance();return}
-  const p=toStage(e);Object.assign(TP,{id:e.pointerId,fx:p.x,fy:p.y,px:G.player.x,py:G.player.y,tx:G.player.x,ty:G.player.y,cx:p.x,cy:p.y});
+  const p=toStage(e);
+  if(tapShoot(p)){hideHint();return} // a word tile under the finger: shoot it (render.js)
+  Object.assign(TP,{id:e.pointerId,fx:p.x,fy:p.y,px:G.player.x,py:G.player.y,tx:G.player.x,ty:G.player.y,cx:p.x,cy:p.y});
   if(ST.touch==='follow'){TP.tx=p.x;TP.ty=p.y-70} // fly to just above the finger, so the finger doesn't hide the ship
   hideHint();
   try{touchEl.setPointerCapture(e.pointerId)}catch(_){}
@@ -66,7 +68,7 @@ touchEl.addEventListener('pointerdown',startDrag);
 touchEl.addEventListener('pointermove',moveDrag);
 document.addEventListener('pointerdown',e=>{if(IS_TOUCH&&(e.target===document.body||e.target===document.documentElement))startDrag(e)});
 document.addEventListener('pointermove',moveDrag);
-function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=ST.touch==='follow'?'👆 Toque onde a nave deve ir':'👆 Arraste em qualquer lugar para mover';$('#hint').classList.remove('hidden')}
+function showHint(){if(!IS_TOUCH||S.meta.touchHinted)return;$('#hint').textContent=ST.touch==='follow'?'👆 Toque onde a nave deve ir':'👆 Toque numa palavra para atirar · arraste para mover';$('#hint').classList.remove('hidden')}
 function hideHint(){if($('#hint').classList.contains('hidden'))return;$('#hint').classList.add('hidden');S.meta.touchHinted=true;save()}
 const endDrag=e=>{if(e.pointerId===TP.id){TP.id=null;TP.tx=null}};
 touchEl.addEventListener('pointerup',endDrag);touchEl.addEventListener('pointercancel',endDrag);

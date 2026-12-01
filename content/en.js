@@ -37,7 +37,7 @@ const ui={
  'Acerte o alvo marcado, ou toque em Pular.':'Hit the marked target, or tap Skip.',
  'Acerte o alvo marcado para continuar.':'Hit the marked target to continue.',
  'Sem som? O texto apareceu.':'No sound? The text is showing.',
- '👆 Toque onde a nave deve ir':'👆 Tap where the ship should go','👆 Arraste em qualquer lugar para mover':'👆 Drag anywhere to move',
+ '👆 Toque onde a nave deve ir':'👆 Tap where the ship should go','👆 Arraste em qualquer lugar para mover':'👆 Drag anywhere to move','👆 Toque numa palavra para atirar · arraste para mover':'👆 Tap a word to shoot it · drag to move',
  // ---- writing screen (Carga)
  '💥 Você destruiu a carga!':'💥 You destroyed the cargo!','✍️ Escreva o nome':'✍️ Write the name',
  '⌫ Apagar':'⌫ Delete','▦ Usar blocos':'▦ Use tiles','o … / a …':'type the word…','✔ Confirmar':'✔ Confirm','⌨ Digitar':'⌨ Type',
@@ -190,7 +190,7 @@ const uiHtml={
  <div>
   <h3>Controles</h3>
   <p><span class="kbd">← → ↑ ↓</span> / <span class="kbd">WASD</span> mover · <span class="kbd">Espaço</span> atirar · <span class="kbd">R</span> ouvir de novo · <span class="kbd">Enter</span> pular depois de um erro · <span class="kbd">Esc</span> pausa · <span class="kbd">F</span> tela cheia</p>
-  <p><b>Celular / tablet:</b> segure de lado. Arraste em qualquer lugar para voar (a nave segue o dedo), segure <b>SHOOT</b> para atirar, toque numa mensagem destacada para continuar. ⏸ pausa, 🔊 repete, ⛶ tela cheia.</p>
+  <p><b>Celular / tablet:</b> segure de lado. Arraste em qualquer lugar para voar (a nave segue o dedo), toque numa palavra para atirar nela (ou segure <b>SHOOT</b>), toque numa mensagem destacada para continuar. ⏸ pausa, 🔊 repete, ⛶ tela cheia.</p>
   <p>Controle de Xbox: analógico esquerdo / D-pad move · <span class="kbd">A</span> atira · <span class="kbd">Y</span> ouvir de novo · <span class="kbd">B</span> pula · <span class="kbd">Start</span> pausa. D-pad e A também funcionam nos menus.</p>
   <h3>Aprendizado adaptativo</h3>
   <p>Cada palavra e forma é acompanhada separadamente: acertos, tempo de resposta e com quais palavras você confunde. As fracas voltam mais vezes; uma forma só conta como dominada quando você acerta de novo numa revisão, um dia ou mais depois (respostas dadas com a dica mostrando a resposta não contam), e as dominadas ainda voltam de vez em quando.</p>
