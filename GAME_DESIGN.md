@@ -27,7 +27,7 @@ ADHD-friendly rules for every mode:
 
 ## Current game (Mode 1, implemented)
 
-Fixed 1280×720 stage scaled to the window. Player ship at the bottom moves freely
+Fixed 1280×720 stage scaled to the window (upright: 560 wide × the screen height, see Upright below). Player ship at the bottom moves freely
 in the lower area and shoots upward.
 
 **Question type: words only** (owner, 2026-12-01: mixing two kinds of question was confusing)
@@ -52,18 +52,19 @@ The maps become per-game free-planet maps (ROADMAP H2). *Prática livre*: campai
 (text / audio / both, voice, speech rate, game speed, timer, sfx/music,
 graphics quality), pause, end-of-round summary.
 
-**Touch (phones, tablets, landscape):** drag anywhere to steer, also on the black bars beside the stage (relative
+**Touch, sideways (phones, tablets):** drag anywhere to steer, also on the black bars beside the stage (relative
 drag by default; Controle por toque → "Seguir o dedo" makes the ship fly to just above the finger),
 tap a word tile to shoot it (Atirador), hold ATIRAR to shoot, tap the highlighted message to continue, Pular to skip
-after a miss, ⏸ pause, 🔊 repeat, 🐢 slow, ⛶ full screen. In portrait, menus re-flow; play asks you to turn the phone.
+after a miss, ⏸ pause, 🔊 repeat, 🐢 slow, ⛶ full screen.
 
-**Upright (planned, ROADMAP UP, owner 2026-12-01; plan `docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`):** the Atirador
-also plays with the phone upright, on a tall stage (560 wide, as tall as the screen, inside the iPhone's safe areas):
-a top strip (⏸, score, question count, 🔊 🐢), the question panel full width, the word tiles in a column in the middle
-(below the panel's real height, so feedback never covers them), the ship fixed at the bottom. Tap a word to shoot it;
-no steering and no ATIRAR upright; keyboard / controller move a highlight between the tiles and fire at it. Turning
-the phone mid-run pauses and re-places the tiles. Carga stays sideways ("Gire o celular" with Voltar). Nothing changes
-in what counts as a mistake; decision times stay comparable.
+**Upright (UP, owner 2026-12-01, done; plan `docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`):** the Atirador also plays with
+the phone upright, on a tall stage (560 wide, as tall as the screen, inside the iPhone's safe areas): a top strip (⏸,
+score, question count, 🔊 🐢), the question panel full width, the word tiles in a column in the middle (below the
+panel's real height, so feedback never covers them), the ship fixed at the bottom. Tap a word to shoot it; no steering
+and no ATIRAR upright; keyboard / controller move a highlight between the tiles and fire at it. Toasts sit at the
+bottom; ⛶ is on the pause screen (where the browser can go full screen). Turning the phone mid-run pauses and
+re-places the tiles. Carga stays sideways ("Gire o celular" with Voltar). Menus re-flow upright. Nothing changes in
+what counts as a mistake; decision times stay comparable.
 
 **Controls:** arrows/WASD, Space shoot, R replay, E explain, Enter skip, Esc pause,
 F fullscreen. Xbox: stick/D-pad, A shoot, Y replay, B skip, X explain, Start pause; menus

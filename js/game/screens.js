@@ -54,7 +54,7 @@ function updRotate(){
   if(need&&G.state==='play')pauseGame();
 }
 addEventListener('resize',fit);
-// "Gire o celular" has a way out: Voltar ends the run and goes back to its map (CS3; a run can't be played upright)
+// "Gire o celular" (Carga upright) has a way out: Voltar ends the run and goes back to its map (CS3)
 $('#rotback').onclick=()=>{sfx('ui');if(G.state==='play'||G.state==='paused')quitRun()};
 addEventListener('orientationchange',()=>{setTimeout(fit,250);setTimeout(fit,800)});
 // no pinch / double-tap zoom inside the game (iOS ignores user-scalable=no)

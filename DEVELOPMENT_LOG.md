@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-01 — UP3: UP done (help text, docs)
+
+- **Help** (index.html Ajuda, en `uiHtml`): phones play the Atirador upright or sideways (tap the right word); sideways
+  also drag and ATIRAR; Carga is sideways; 🐢 and where ⛶ is upright. "Gire o celular" now says it is for Carga (en
+  translated).
+- **Docs:** CLAUDE.md hard constraint 5 (the Atirador upright or sideways, Carga sideways only), code map (`fit` /
+  `relayoutRun` / `needLandscape`, `UP` / `placeTiles` / `upSel`); GAME_DESIGN's touch section describes upright play
+  as done; ROADMAP marks UP ✅ (UP1 `53d60f1`, UP2 `9e392e0`, UP3); C1 (Estação) is next.
+- Full suite passes. No save-format change across UP.
+- Owner to check on the iPhone: the Ajuda text; play an Atirador unit upright from start to finish; turn the phone
+  mid-run; a Carga step still asks to turn the phone.
+
 ## 2026-12-01 — UP2: every Atirador step and screen upright
 
 Checked every step type and the end-of-run screens with the phone upright (iPhone 15 and SE sizes); two fixes.

@@ -314,19 +314,19 @@ New planets, mostly new rows in content files:
 Each is a planet on the map with its level badge. Where a topic needs a new question generator, that is
 the only code change, and it is kept small. Acceptance: content tests cover every new row; all tests pass.
 
-## UP — The Atirador with the phone upright 🔜 (next; before C1) — plan: `docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`
+## UP — The Atirador with the phone upright ✅ (2026-12-01) — plan: `docs/plans/UP_UPRIGHT_ATIRADOR_PLAN.md`
 Owner, 2026-12-01: sideways-only is frustrating. Upright, the Atirador plays on a tall stage (the 560-wide portrait box,
 as tall as the screen): question panel on top, word tiles in the middle, the ship at the bottom firing at the tapped
 word; tap only (no steering, no ATIRAR). Landscape and desktop unchanged; Carga still asks to turn the phone.
 - **UP1** ✅ upright stage and layout for normal runs; Carga-only rotate prompt; turning mid-run pauses and re-places.
 - **UP2** ✅ every step type and screen upright (Ouvir, Chefe, Revisar, Prática livre, English; summary, reward,
   Unidade completa).
-- **UP3** polish, docs (CLAUDE.md hard constraint 5), full suite.
+- **UP3** ✅ help text, docs (CLAUDE.md hard constraint 5, GAME_DESIGN), full suite.
 No save-format change; what counts as a mistake and decision times stay the same.
 Acceptance: an Atirador unit plays start to finish upright on the iPhone (every step type), landscape and desktop
 unchanged, keyboard and controller work, Carga asks to turn the phone, all tests pass.
 
-## C — Game 2: Estação 🔜 (approved; C1 after UP; C2–C7 after S)
+## C — Game 2: Estação 🔜 (approved; C1 next, after UP; C2–C7 after S)
 Overcooked-inspired: a computer crewmate shouts orders in Portuguese; you move around a small station and
 carry them out (*Leva essa caixa pra lá!*, *Pega aquilo atrás de você!*). The crewmate is visible and moves,
 so este / esse / aquele and aqui / aí / ali / lá depend on the speaker (fixes E7). Wrong actions visibly do

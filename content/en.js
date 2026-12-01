@@ -45,7 +45,7 @@ const ui={
  'Reconstruir e pegar ▸':'Rebuild and grab ▸','Pegar ▸':'Grab ▸','Watch the accent:':'Atenção ao acento:',
  // ---- phone
  'Gire o celular':'Turn your phone',
- 'Turn your phone sideways to play. The game is paused until then.':'Vire o celular de lado para jogar. O jogo fica pausado até lá.',
+ 'Turn your phone sideways to play Carga. The game is paused until then.':'Vire o celular de lado para jogar a Carga. O jogo fica pausado até lá.',
  // ---- hub and trail
  'Escolha o jogo':'Choose your game','▶ JOGAR':'▶ PLAY','Jogar':'Play','Em breve':'Coming soon','{s}: em breve':'{s}: coming soon',
  'Início':'Home','ESTELAR':'ESTELAR','PT':'EN','Configurações':'Settings','Painel de progresso':'Progress dashboard',
@@ -192,7 +192,7 @@ const uiHtml={
  <div>
   <h3>Controles</h3>
   <p><span class="kbd">← → ↑ ↓</span> / <span class="kbd">WASD</span> mover · <span class="kbd">Espaço</span> atirar · <span class="kbd">R</span> ouvir de novo · <span class="kbd">Enter</span> pular depois de um erro · <span class="kbd">Esc</span> pausa · <span class="kbd">F</span> tela cheia</p>
-  <p><b>Celular / tablet:</b> segure de lado. Arraste em qualquer lugar para voar (a nave segue o dedo), toque numa palavra para atirar nela (ou segure <b>SHOOT</b>), toque numa mensagem destacada para continuar. ⏸ pausa, 🔊 repete, ⛶ tela cheia.</p>
+  <p><b>Celular / tablet:</b> o Atirador se joga em pé ou de lado: toque na palavra certa para atirar nela. De lado você também pode arrastar em qualquer lugar para voar (a nave segue o dedo) e segurar <b>SHOOT</b>; a Carga se joga de lado. Toque numa mensagem destacada para continuar. ⏸ pausa, 🔊 repete, 🐢 devagar, ⛶ tela cheia (em pé: na tela de pausa).</p>
   <p>Controle de Xbox: analógico esquerdo / D-pad move · <span class="kbd">A</span> atira · <span class="kbd">Y</span> ouvir de novo · <span class="kbd">B</span> pula · <span class="kbd">Start</span> pausa. D-pad e A também funcionam nos menus.</p>
   <h3>Aprendizado adaptativo</h3>
   <p>Cada palavra e forma é acompanhada separadamente: acertos, tempo de resposta e com quais palavras você confunde. As fracas voltam mais vezes; uma forma só conta como dominada quando você acerta de novo numa revisão, um dia ou mais depois (respostas dadas com a dica mostrando a resposta não contam), e as dominadas ainda voltam de vez em quando.</p>
