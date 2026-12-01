@@ -68,7 +68,7 @@ function showScreen(id){
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
   if(id==='hub'){renderHub();backupNudge()}if(id==='trail'){renderTrail();backupNudge()}if(id==='review')renderReview();
   if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
-  if(!IS_TOUCH){const f=el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go,#hubplay')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
+  if(!IS_TOUCH){const f=(id==='trail'&&shipAt&&shipAt.startsWith('side:')&&el.querySelector(`[data-side="${shipAt.slice(5)}"]`))||el.querySelector('.node.cur')||el.querySelector('#sc-go,#im-go,#hubplay')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
   updRotate();
 }
 // Voltar: a button's data-back names its target; empty = the screen you came from.
@@ -104,9 +104,17 @@ const HUB=window.EstelarHub||null,PLACES=(window.ESTELAR_CONTENT&&window.ESTELAR
 const placeOf=game=>HUB?HUB.placeFor(PLACES,game):null;
 const gameTag=game=>{const p=placeOf(game);return p?p.name+' · ':''};
 let mapGame=null; // the game whose map is open (each place opens the map showing only its game's units)
+// CS2: Carga has no trail of its own: its units are side stations on the Atirador trail. openMap('objects') (a Carga
+// run's Mapa / quit) opens that trail: inside the station the run came from, else beside the recommended Carga unit's
+// grammar unit with that station focused.
+const mapOf=game=>game==='objects'?SIDE_GAME:game;
+let sideFocus=null; // a station to focus once when the trail opens (session only)
 function openMap(game){
-  // a Carga run started from a side station on the Atirador trail returns there (CS1)
-  if(game==='objects'&&mapGame==='shooter'&&mapSide){const u=sess&&sess.step&&sess.step.unit;if(u&&u.host){mapSide=u.id;mapUnit=u.host.id}game='shooter'}
+  if(game==='objects'){
+    const u=sess&&sess.step&&sess.step.unit,r=recommend('objects').step,s=u&&u.host?u:r&&r.unit.host?r.unit:null;
+    if(s){mapUnit=s.host.id;mapSide=u===s?s.id:null;sideFocus=u===s?null:s.id}
+    mapGame=SIDE_GAME;showScreen('trail');return;
+  }
   if(game&&game!==mapGame){mapSide=null;if(!UNITS.some(u=>u.id===mapUnit&&u.game===game))mapUnit=null} // keep a unit of this game (a run's)
   mapGame=game||mapGame;showScreen('trail')}
 const recText=rec=>rec.kind==='review'?'Revisão · '+rec.n+' '+(rec.game==='objects'?'palavras':'estruturas'):rec.step.unit.title+' · '+rec.step.name;
@@ -169,18 +177,21 @@ function renderTrail(dir){
   $('#revinfo').textContent=due?due+' para revisar':'em dia ✓';$('#revn').textContent=due||'✓';$('#revbtn').classList.toggle('main',due>0);
   $('#revbtn').setAttribute('aria-label','Revisão de hoje: '+(due?due+' para revisar':'em dia'));
   // one game's trail (H3a): only its units; the header names the game
-  if(!mapGame||!gameUnits(mapGame).length)mapGame=recommend().step.unit.game;
-  const US=gameUnits(mapGame),SS=US.flatMap(u=>u.steps),pl=placeOf(mapGame);
+  if(!mapGame||!gameUnits(mapGame).length)mapGame=mapOf(recommend().step.unit.game);
+  // the Atirador trail also counts its side stations' stars (CS2)
+  const US=gameUnits(mapGame),SS=US.flatMap(u=>u.steps.concat(...u.sides.map(s=>s.steps))),pl=placeOf(mapGame);
   $('#mapname').innerHTML=pl?`${esc(pl.icon||'')} ${esc(pl.name.toUpperCase())}`:'ESTELAR<span>//</span>PT';$('#mapname').title=pl?pl.rule||'':'';
   $('#starsum').textContent=SS.reduce((a,st)=>a+starsOf(st),0)+' / '+SS.length*3;
-  const rec=recommend(mapGame),low=ST.quality==='low';
+  const rec=recommend(mapGame===SIDE_GAME?undefined:mapGame),low=ST.quality==='low'; // the Atirador trail: both games (its stations)
   $('#revbtn').classList.toggle('reco',rec.kind==='review');
   document.body.classList.toggle('lowfx',low);
   // which unit: the one already on screen; else the unit of the game's recommended step
-  if(!US.some(u=>u.id===mapUnit))mapUnit=rec.step&&rec.step.unit.game===mapGame?rec.step.unit.id:US[0].id;
+  if(!US.some(u=>u.id===mapUnit)){const ru=rec.step&&(rec.step.unit.host||rec.step.unit);mapUnit=ru&&ru.game===mapGame?ru.id:US[0].id}
   const ui=US.findIndex(u=>u.id===mapUnit),host=US[ui];
   if(mapSide&&(mapGame!==SIDE_GAME||!host.sides.some(x=>x.id===mapSide)))mapSide=null;
-  const side=mapSide?host.sides.find(x=>x.id===mapSide):null,u=side||host,cur=focalStep(u,rec),L=unitLayout(u);
+  const side=mapSide?host.sides.find(x=>x.id===mapSide):null,u=side||host,L=unitLayout(u);
+  // the recommendation is this unit's side station: it glows instead of a step, and the ship waits at it (CS2)
+  const recSide=!side&&rec.step&&rec.step.unit.host===u?rec.step.unit:null,cur=recSide?null:focalStep(u,rec);
   // CS1: a grammar unit's side station sits beside the step column, level with the first step from the 3rd on that
   // swings away from the middle, on the side the path leaves free
   const st0=!side&&mapGame===SIDE_GAME&&u.sides[0]||null;let SP=null;
@@ -229,7 +240,9 @@ function renderTrail(dir){
   path.innerHTML=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${g.join('')}</svg>`+html.join('');
   path.classList.remove('slide-l','slide-r');
   if(dir&&!low&&!REDUCED()){path.offsetWidth;path.classList.add(dir>0?'slide-l':'slide-r')}
-  mapLayout=L;$('#map').scrollTop=0;moveShip((cur||u.steps[u.steps.length-1]).id,true);
+  mapLayout=L;$('#map').scrollTop=0;
+  const fs_=st0&&(sideFocus===st0.id||recSide===st0);sideFocus=null; // landing beside a Carga station: the ship waits at it
+  moveShip(fs_?'side:'+st0.id:(cur||u.steps[u.steps.length-1]).id,true);
   $$('#path [data-step]').forEach(b=>{b.onclick=()=>openStep(STEP[b.dataset.step]);b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip(b.dataset.step,false,mapPress))});
   $$('#path [data-side]').forEach(b=>{b.onclick=()=>openSide(b.dataset.side);b.addEventListener('pointerdown',()=>{mapPress=true});b.addEventListener('focus',()=>moveShip('side:'+b.dataset.side,false,mapPress))});
   $('#ship').onclick=()=>{if(!shipAt)return;if(shipAt.startsWith('side:'))openSide(shipAt.slice(5));else openStep(STEP[shipAt])};
@@ -308,7 +321,8 @@ const REDUCED=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: red
 function moveShip(id,instant,noScroll){
   const N=id&&mapLayout&&mapLayout.nodes[id],sh=$('#ship');if(!N||!sh)return;shipAt=id;
   if(instant)sh.style.transition='none';
-  sh.style.left=(N.x<=PATH_MID?N.x+42:N.x-42-52)+'px';sh.style.top=(N.y-26)+'px';
+  const off=id.startsWith('side:')?62:42; // a side station is wider than a step: the ship waits just past its edge
+  sh.style.left=(N.x<=PATH_MID?N.x+off:N.x-off-52)+'px';sh.style.top=(N.y-26)+'px';
   if(instant){sh.offsetWidth;sh.style.transition=''}
   if(noScroll)return;
   const m=$('#map');m.scrollTo({top:Math.max(0,$('#path').offsetTop+N.y-m.clientHeight/2),behavior:instant||ST.quality==='low'||REDUCED()?'auto':'smooth'});

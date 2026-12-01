@@ -144,6 +144,38 @@ def main():
         c.ok(p and "side station" in p["label"], f"en: the station's label should be English: {p}")
         c.ok(not errors, f"en: JS errors: {errors}")
 
+    # 5. CS2: no Carga place; the Atirador counts Carga stars; a Carga player lands beside their station; a Carga run
+    #    started from the hub's Jogar returns into its station; an en save's Carga stars show the same way.
+    with game_page() as (page, errors):
+        c.ok(page.locator("[data-place=carga]").count() == 0 and page.locator("#s-hub [data-place]").count() == 2,
+             "the hub should show Atirador and Estação only")
+        page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['c2-aprender-1'], 10, 10); E.completeStep(E.STEP['c2-aprender-2'], 10, 10); E.showScreen('hub'); }})()")
+        c.ok("★ 6 /" in page.inner_text("[data-place=atirador]"), f"the Atirador should count Carga stars: {page.inner_text('[data-place=atirador]')}")
+        c.ok("Carga" in page.inner_text("#hubinfo") and "Carga 2" in page.inner_text("#hubinfo"), f"Jogar should name the Carga step: {page.inner_text('#hubinfo')}")
+        page.click("[data-place=atirador]")
+        c.ok(page.evaluate(f"{E}.mapUnit") == "u2" and page.locator("#path [data-side=c2].cur").count() == 1,
+             "a Carga player's Atirador should open beside their station, glowing")
+        c.ok(wait_until(page, "document.activeElement && document.activeElement.dataset.side === 'c2'"), "the station should be focused")
+        c.ok("6 / " in page.inner_text("#starsum"), f"the trail's star count should include Carga: {page.inner_text('#starsum')}")
+        page.evaluate(f"{E}.showScreen('hub')")
+        page.click("#hubplay")
+        c.ok(page.evaluate(f"{E}.sess.step.id") == "c2-aprender-3", "Jogar should continue Carga 2")
+        page.evaluate(f"{E}.quitRun()")
+        c.ok(page.evaluate(f"[{E}.mapGame, {E}.mapUnit, {E}.mapSide]") == ["shooter", "u2", "c2"], "the run should return into its station")
+        # openMap('objects') after a grammar run (old callers): beside the recommended Carga unit, not opened
+        page.evaluate(f"{E}.startRun('step', 'u1-praticar')"); page.evaluate(f"{E}.quitRun()")
+        page.evaluate(f"{E}.openMap('objects')")
+        c.ok(page.evaluate(f"[{E}.mapGame, {E}.mapUnit, {E}.mapSide]") == ["shooter", "u2", None], "openMap('objects') should land beside the station")
+        c.ok(not errors, f"JS errors: {errors}")
+    with game_page(storage={"estelar_dir": "en"}) as (page, errors):
+        page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['en-c1-learn-1'], 10, 10); E.showScreen('hub'); }})()")
+        c.ok(page.locator("[data-place=carga]").count() == 0 and "★ 3 /" in page.inner_text("[data-place=atirador]"),
+             f"en: no Cargo place and the Shooter counts Cargo stars: {page.inner_text('#s-hub')[:200]}")
+        page.click("[data-place=atirador]"); page.evaluate(f"{E}.showUnit('en-u1')")
+        p = page.evaluate(PLACE)
+        c.ok(p and p["side"] == "en-c1" and "★ 3 / 21" in p["text"], f"en: the Cargo 1 station should show its stars: {p}")
+        c.ok(not errors, f"en: JS errors: {errors}")
+
     return c.done()
 
 

@@ -3,8 +3,8 @@
 (function(){
 'use strict';
 const PLACES=[
- {id:'atirador',game:'shooter',icon:'🎯',name:'Shooter',rule:'Grammar: shoot the right word.',art:'ship',img:'art/hub/rocket.webp',accent:'cyan'},
- {id:'carga',game:'objects',icon:'📦',name:'Cargo',rule:'Words: fly to the object they ask for.',art:'cargo',img:'art/hub/cargo.webp',accent:'gold'},
+ {id:'atirador',game:'shooter',icon:'🎯',name:'Shooter',rule:'Grammar: shoot the right word · word cargo on the side.',art:'ship',img:'art/hub/rocket.webp',accent:'cyan'},
+ {id:'carga',game:'objects',side:'atirador',icon:'📦',name:'Cargo',rule:'Words: fly to the object they ask for.',art:'cargo',img:'art/hub/cargo.webp',accent:'gold'},
  {id:'estacao',game:null,status:'soon',icon:'🛰️',name:'Station',rule:"Follow the crew's orders.",art:'station',img:'art/hub/station.webp',
   soonText:'Station: coming soon — still being built.'}
 ];

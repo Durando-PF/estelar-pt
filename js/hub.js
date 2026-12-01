@@ -50,9 +50,13 @@ const playable=p=>p.status!=='soon'&&!!p.game;
 const ICON_DASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
 const ICON_SET='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
 // info: {stars:{<game>:[got,max]}, play:'what Jogar starts' (text), playPlace: place or null}
+// A place with side:'<place id>' (Carga, CS2) is a side game inside that place: not drawn, its stars count there, and
+// when Jogar plays it, that place's pedestal is lit (the Jogar line still names the side game).
 function html(places,info){
-  info=info||{};const stars=info.stars||{};
-  const pp=info.playPlace;
+  info=info||{};const stars0=info.stars||{},stars={};
+  const shown=(places||[]).filter(p=>!p.side);
+  for(const p of shown){if(!p.game)continue;const a=[0,0];for(const q of places)if(q===p||q.side===p.id){const s=q.game&&stars0[q.game];if(s){a[0]+=s[0];a[1]+=s[1]}}stars[p.game]=a}
+  const pp0=info.playPlace,pp=pp0&&pp0.side?shown.find(p=>p.id===pp0.side)||pp0:pp0;
   // picture on a pedestal (the recommended game's pedestal is lit); the vector drawing stays as the fallback
   // and shows on its own when there is no img, or the img fails to load (onerror adds .noimg)
   const art=p=>p.img?`<span class="pl-art pl-pic">${ART[p.art]||ART.planet}`+
@@ -70,9 +74,9 @@ function html(places,info){
   return `<div class="hub-top"><h1 class="hub-logo"><img src="art/hub/logo.webp" alt="" ${fb}><span class="hub-logo-t">ESTELAR<span>//</span>PT</span></h1>`+
     `<div class="hub-icons"><button class="btn hub-ico art" data-go="dash" aria-label="Painel de progresso"><img src="art/hub/ico_stats.webp" alt="" ${fb}>${ICON_DASH}</button>`+
     `<button class="btn hub-ico art" data-go="settings" aria-label="Configurações"><img src="art/hub/ico_settings.webp" alt="" ${fb}>${ICON_SET}</button></div></div>`+
-    `<div class="hub-play"><button class="btn main" id="hubplay">▶ JOGAR<small id="hubinfo">${pp?esc((pp.icon?pp.icon+' ':'')+pp.name)+' · ':''}${esc(info.play||'')}</small></button></div>`+
+    `<div class="hub-play"><button class="btn main" id="hubplay">▶ JOGAR<small id="hubinfo">${pp0?esc((pp0.icon?pp0.icon+' ':'')+pp0.name)+' · ':''}${esc(info.play||'')}</small></button></div>`+
     `<div class="hub-label">Escolha o jogo</div>`+
-    `<div class="hub-places">${(places||[]).map(card).join('')}</div>`;
+    `<div class="hub-places">${shown.map(card).join('')}</div>`;
 }
 window.EstelarHub={ART,html,placeFor,playable,esc};
 })();

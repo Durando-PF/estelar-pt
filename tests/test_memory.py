@@ -102,7 +102,7 @@ def main():
         page.click("[data-rev=objects]")
         c.ok(page.evaluate(f"{E}.sess.mode") == "review" and "v:carro" in page.evaluate(f"{E}.sess.poolFn()"), "review run does not use the due words")
         page.evaluate(f"{E}.quitRun()")
-        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "objects", "quitting a review should return to its game's map")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "shooter", "quitting a Carga review should return to the Atirador trail (CS2)")
         page.evaluate(f"{E}.showScreen('dash')")
         dash = page.inner_text("#dash")
         c.ok("para revisar hoje" in dash and "revisar hoje" in dash and "próxima em" in dash, "dashboard does not show memory")

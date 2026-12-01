@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-01 — CS2: the hub without Carga; Carga lives in the Atirador
+
+- `content/hub.js` / `hub-en.js`: the Carga row gets `side:'atirador'`: js/hub.js doesn't draw it (the hub shows
+  Atirador and Estação), but it still names Carga steps and runs (step card, run label, Jogar line "📦 Carga · …").
+  The Atirador's star count and the trail's ★ count include its side stations; when Jogar plays Carga, the Atirador's
+  pedestal is lit. Atirador rule: "Gramática: atire na palavra certa · cargas de palavras ao lado." (en: "… · word cargo
+  on the side.").
+- No Carga map any more: `openMap('objects')` (a Carga run's Mapa / quit, a Carga Revisão) opens the Atirador trail,
+  inside the station the run came from, else beside the recommended Carga unit's grammar unit with that station
+  focused. The Atirador trail glows the overall recommendation: when it is a Carga station, the station glows instead
+  of a step and the ship waits beside it (a Carga-only player taps Atirador and lands on Unidade 2 with Carga 2
+  focused). The ship waits a little further out beside a station so it never covers it.
+- No save change (nothing about places was saved). `test_trail_more.py`'s v4 save check now also checks the hub's
+  Atirador counts every star, Carga's included.
+- Tests: `test_art.py` (two hub pictures); `test_side.py` part 5 (no Carga place, star counts pt and en, landing, Jogar → Carga run → back into the
+  station, openMap('objects')); tests that drove the Carga map now open the stations (`test_trail.py` keyboard /
+  controller and unit-screen cases moved to grammar units, `test_trail_more.py`, `test_hub.py`, `test_objects.py`,
+  `test_memory.py`, `test_mobile.py`, `test_mobile_touch.py`, `test_perf.py`).
+- Owner to check on the iPhone: the hub shows Atirador and Estação; your Carga stars are in the Atirador count and on
+  the stations; Jogar on a Carga step and quitting brings you back into that station.
+
 ## 2026-12-01 — CS1: Carga side stations beside the Atirador trail
 
 Owner decisions (hub chat): Carga becomes the Atirador's side game, its units optional side stations beside the

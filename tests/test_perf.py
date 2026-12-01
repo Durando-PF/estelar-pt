@@ -80,7 +80,7 @@ def main():
         page.route("http*://**", lambda r: r.abort())
         page.goto(PAGE + "?perf")
         page.wait_for_function("window.__estelar !== undefined && window.__perf && window.__perf.frames > 5")
-        page.evaluate("window.__estelar.openMap('objects')")   # H3a: the hub is home; u0 is on the Carga map
+        page.evaluate("window.__estelar.openMap('shooter'); window.__estelar.openSide('u0')")   # CS: u0 is Carga 1's station
         pt = page.evaluate("""(() => { const m = document.getElementById('map'), b = document.querySelector('[data-step="u0-praticar"]');
           m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2); const r = b.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
         page.touchscreen.tap(pt["x"], pt["y"])

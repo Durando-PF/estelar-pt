@@ -112,8 +112,8 @@ def main():
         def opened():
             page.wait_for_timeout(150)
             return page.inner_text("#sc-title") if page.is_visible("#sc-go") else None
-        def back():
-            page.evaluate(f"{E}.openMap('objects')"); page.wait_for_timeout(100)
+        def back(side='u0'):   # CS: Carga units are side stations on the Atirador trail
+            page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.openSide('{side}')"); page.wait_for_timeout(100)
         back()
         pt = centre('#upic'); page.mouse.click(pt["x"], pt["y"])
         c.ok(opened() and "Aprender" in opened() and page.evaluate("document.getElementById('sc-title').textContent.startsWith(window.__estelar.STEP['u0-aprender-1'].unit.title)"),
@@ -126,7 +126,7 @@ def main():
         c.ok(opened() and opened().endswith(want) and page.evaluate("window.__estelar.G.state") != "play",
              f"clicking the unit picture should open the unit's next unplayed step ({want}) without starting it: {opened()}")
         back()
-        page.evaluate(f"{E}.showUnit('c2')"); pt = centre('#upic'); page.mouse.click(pt["x"], pt["y"])
+        back('c2'); pt = centre('#upic'); page.mouse.click(pt["x"], pt["y"])
         c.ok(opened() and "Carga 2" in opened(), f"the Carga 2 picture should open a Carga 2 step: {opened()}")
         back()
         ship = page.evaluate(f"(() => {{ const r = document.getElementById('ship').getBoundingClientRect(); return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()")
@@ -259,8 +259,8 @@ def main():
         E = "window.__estelar"
         before = json.loads(v4)
         page.evaluate(f"{E}.showScreen('hub')")
-        page.evaluate(f"{E}.openMap('objects')")
-        done = len(page.evaluate(WALK, "#path .node.done"))
+        page.evaluate(f"{E}.openMap('shooter')")   # CS: Carga steps are inside the side stations
+        done = page.evaluate(f"(() => {{ const E = {E}; let n = 0; for (const u of E.UNITS.filter(u => u.host)) {{ E.openSide(u.id); n += document.querySelectorAll('#path .node.done').length; }} E.closeSide(); return n; }})()")
         page.evaluate(f"{E}.recommend()")
         page.evaluate(f"{E}.showScreen('levels')")
         page.evaluate(f"{E}.openMap('shooter')")
@@ -271,6 +271,11 @@ def main():
         c.ok(after["unlocked"] == before["unlocked"], "campaign level changed")
         c.ok(all(after["forms"][f] == r for f, r in before["forms"].items()), "a form's stats or memory changed")
         c.ok(done == len(before["trail"]["steps"]), "played steps not shown as done on their game's map")
+        # CS2: the hub's Atirador counts every star, Carga's included (no Carga place)
+        page.evaluate(f"{E}.showScreen('hub')")
+        total = sum(r["stars"] for r in before["trail"]["steps"].values())
+        c.ok(f"★ {total} /" in page.inner_text("[data-place=atirador]") and page.locator("[data-place=carga]").count() == 0,
+             f"the hub's Atirador should count all {total} stars: {page.inner_text('[data-place=atirador]')}")
         c.ok("bloqueado" not in page.inner_text("#lvlgrid"), "level select still marks levels as locked")
         c.ok(not errors, f"JS errors: {errors}")
 

@@ -8,13 +8,15 @@
    - status: 'soon' = not playable yet: tapping says so (soonText) and starts nothing. Omit when playable.
    - art: vector drawing, one of js/hub.js ART ('ship' | 'cargo' | 'station'); anything else, or none,
      draws a plain planet. Shown when there is no img, or the img fails to load.
+   - side: '<place id>': a side game inside that place (CS, 2026-12-01: Carga lives beside the Atirador trail). Not drawn on
+     the hub; still names its steps and runs; its stars count in that place.
    - img: optional picture (art/hub/…) standing on a pedestal; accent: optional card colour 'cyan' | 'gold'.
    Adding a place needs only a row here. */
 (function(){
 'use strict';
 const PLACES=[
- {id:'atirador',game:'shooter',icon:'🎯',name:'Atirador',rule:'Gramática: atire na palavra certa.',art:'ship',img:'art/hub/rocket.webp',accent:'cyan'},
- {id:'carga',game:'objects',icon:'📦',name:'Carga',rule:'Palavras: voe até o objeto que pedirem.',art:'cargo',img:'art/hub/cargo.webp',accent:'gold'},
+ {id:'atirador',game:'shooter',icon:'🎯',name:'Atirador',rule:'Gramática: atire na palavra certa · cargas de palavras ao lado.',art:'ship',img:'art/hub/rocket.webp',accent:'cyan'},
+ {id:'carga',game:'objects',side:'atirador',icon:'📦',name:'Carga',rule:'Palavras: voe até o objeto que pedirem.',art:'cargo',img:'art/hub/cargo.webp',accent:'gold'},
  {id:'estacao',game:null,status:'soon',icon:'🛰️',name:'Estação',rule:'Siga as ordens da tripulação.',art:'station',img:'art/hub/station.webp',
   soonText:'Estação: em breve — ainda em construção.'}
 ];

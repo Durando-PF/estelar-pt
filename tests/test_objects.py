@@ -172,10 +172,10 @@ def run(c):
     # 5. A whole step: new player starts here, earns stars and XP; dashboard lists objects; light graphics OK.
     with game_page() as (page, errors):
         c.ok(page.evaluate(f"{E}.curStep().id") == "u0-aprender-1", "new players should start at Unidade 0")
-        page.click("[data-place=carga]")   # H3a: the hub is home; a new player's next step is on the Carga map
-        # H2: the trail shows one unit at a time; a new player's Carga trail opens on Unidade 0, the first unit
-        c.ok(page.inner_text("#utitle").startswith("CARGA 1") and page.evaluate("document.getElementById('uprev').disabled"),
-             "Carga 1 (Unidade 0) is not first on the Carga trail")
+        page.click("[data-place=atirador]")   # CS2: Carga 1 is a side station beside Unidade 1 on the Atirador trail
+        page.click("#path [data-side=u0]")
+        c.ok("CARGA 1" in page.inner_text("#utitle") and page.is_visible("#uback"),
+             "Carga 1's station should open its steps")
         c.ok(page.locator("#path .node").count() == page.evaluate(f"{E}.STEP['u0-aprender-1'].unit.steps.length") and page.locator("#path .node.lock").count() == 0,
              "every Unidade 0 step should be open (nothing is locked)")
         page.evaluate(SPEEDUP)

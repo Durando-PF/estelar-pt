@@ -92,7 +92,7 @@ def main():
         page.wait_for_function("window.__estelar !== undefined")
         page.wait_for_timeout(300)
         def centre(step):
-            page.evaluate(f"window.__estelar.showUnit(window.__estelar.STEP['{step}'].unit.id)")
+            page.evaluate(f"(E => {{ const u = E.STEP['{step}'].unit; if (u.host) E.openSide(u.id); else E.showUnit(u.id); }})(window.__estelar)")
             return page.evaluate(f"""(() => {{ const m = document.getElementById('map'), b = document.querySelector('[data-step="{step}"]');
               m.scrollTop = Math.max(0, document.getElementById('path').offsetTop + b.offsetTop + b.offsetHeight / 2 - m.clientHeight / 2); const r = b.getBoundingClientRect();
               return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()""")
@@ -104,11 +104,11 @@ def main():
         title = lambda: page.inner_text("#sc-title")
         tag = f"{vp['width']}x{vp['height']}"
         for step in ("u0-praticar", "c2-ouvir", "u1-aprender"):   # each on its own game's map (H3a)
-            page.evaluate(f"window.__estelar.openMap(window.__estelar.STEP['{step}'].unit.game)"); page.wait_for_timeout(100)
+            page.evaluate(f"(E => {{{{ const u = E.STEP['{step}'].unit; E.openMap(u.host ? 'shooter' : u.game); if (u.host) E.openSide(u.id); else E.showUnit(u.id); }}}})(window.__estelar)"); page.wait_for_timeout(100)
             bug_tap(centre(step))
             want = page.evaluate(f"window.__estelar.STEP['{step}'].name")
             c.ok(card() and want in title(), f"{tag}: a tap delivered to the map background should open {step}: {card() and title()}")
-        page.evaluate("window.__estelar.openMap('objects')"); page.wait_for_timeout(100)
+        page.evaluate("window.__estelar.openMap('shooter'); window.__estelar.openSide('u0')"); page.wait_for_timeout(100)
         bug_tap(centre("u0-praticar"), dx=40)
         c.ok(not card(), f"{tag}: a swipe should not open a step")
         empty = page.evaluate("""(() => { const m = document.getElementById('map').getBoundingClientRect(), bs = [...document.querySelectorAll('#path [data-step]')].map(b => b.getBoundingClientRect());
@@ -119,7 +119,7 @@ def main():
             bug_tap(empty)
             c.ok(not card(), f"{tag}: a tap on empty map space should not open a step")
         # a real finger tap: the card opens, the browser's follow-up click doesn't start the run by itself
-        page.evaluate("window.__estelar.openMap('objects')"); page.wait_for_timeout(100)
+        page.evaluate("window.__estelar.openMap('shooter'); window.__estelar.openSide('u0')"); page.wait_for_timeout(100)
         pt = centre("u0-praticar"); page.touchscreen.tap(pt["x"], pt["y"])
         wait_until(page, VIS.format("#sc-go")); page.wait_for_timeout(300)   # time for a stray follow-up click to start the run
         c.ok(card() and page.evaluate("window.__estelar.G.state") != "play", f"{tag}: a real tap should open the card and not start the run by itself")
@@ -132,8 +132,8 @@ def main():
         page.touchscreen.tap(r["x"], r["y"]); wait_until(page, f"!!{E}.sess")
         c.ok(page.evaluate("!!window.__estelar.sess") and not card(), f"{tag}: Jogar should still start the recommended run (portrait: paused on 'Gire o celular')")
         # a finger tap on the Carga perdida satellite opens the unit's next step (owner's tap, screenshot 2026-11-29)
-        page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.openMap('objects')")
-        page.evaluate("window.__estelar.showUnit('u0')")
+        page.evaluate("window.__estelar.quitRun()"); page.evaluate("window.__estelar.openMap('shooter')")
+        page.evaluate("window.__estelar.openSide('u0')")
         page.locator("#upic").click(trial=True)   # visible and still (was a fixed 900 ms)
         pt = page.evaluate("""(() => { const r = document.getElementById('upic').getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
         page.touchscreen.tap(pt["x"], pt["y"]); wait_until(page, VIS.format("#sc-go"))

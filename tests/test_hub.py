@@ -27,10 +27,10 @@ def main():
     with game_page() as (page, errors):
         c.ok(page.is_visible("#s-hub") and not page.is_visible("#s-trail"), "the hub is not the home screen")
         ids = page.evaluate("[...document.querySelectorAll('#s-hub [data-place]')].map(b => b.dataset.place)")
-        want = page.evaluate("window.ESTELAR_CONTENT.hub.PLACES.map(p => p.id)")
-        c.ok(ids == want == ["atirador", "carga", "estacao"], f"places should come from content/hub.js in order: {ids} vs {want}")
+        want = page.evaluate("window.ESTELAR_CONTENT.hub.PLACES.filter(p => !p.side).map(p => p.id)")
+        c.ok(ids == want == ["atirador", "estacao"], f"places should come from content/hub.js in order, no Carga (CS2): {ids} vs {want}")
         txt = page.inner_text("#s-hub")
-        for p in page.evaluate("window.ESTELAR_CONTENT.hub.PLACES"):
+        for p in page.evaluate("window.ESTELAR_CONTENT.hub.PLACES.filter(p => !p.side)"):
             c.ok(p["name"] in txt and p["rule"] in txt, f"place {p['id']} does not show its name and rule")
         c.ok(page.is_visible("#hubplay") and page.is_visible("#s-hub [data-go=dash]") and page.is_visible("#s-hub [data-go=settings]"),
              "Jogar, Painel or Configurações missing on the hub")
@@ -48,8 +48,7 @@ def main():
         # Início goes back; Escape on the map does too
         page.click("#homebtn")
         c.ok(page.is_visible("#s-hub"), "Início does not go back to the hub")
-        page.click("[data-place=carga]")
-        c.ok(page.evaluate(MAP_GAMES) == ["objects"] and "CARGA" in page.inner_text("#mapname"), f"Carga's map shows other games: {page.evaluate(MAP_GAMES)}")
+        page.click("[data-place=atirador]")
         page.keyboard.press("Escape")
         c.ok(page.is_visible("#s-hub"), "Escape on the map should go back to the hub")
         # Painel and Configurações open from the hub; Voltar comes back to the hub
@@ -75,7 +74,8 @@ def main():
         page.wait_for_function(f"{E}.G.phase === 'active' || {E}.G.writeOpen")
         c.ok(page.inner_text("#mlab").startswith("Carga · "), f"the run does not name its game: {page.inner_text('#mlab')}")
         page.evaluate(f"{E}.quitRun()")
-        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "objects", "quitting a Carga run should return to the Carga map")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "shooter" and page.evaluate(f"{E}.mapSide") == "u0",
+             "quitting a Carga run should return to its station on the Atirador trail (CS2)")
         # a grammar player: Jogar on the hub plays Atirador; finishing returns to Atirador's map
         page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['u1-aprender'], 8, 8); }})()")
         page.evaluate(f"{E}.showScreen('hub')")
@@ -100,10 +100,10 @@ def main():
         c.ok(page.evaluate(f"{E}.recommend('shooter').step.unit.game") == "shooter" and page.evaluate(f"{E}.recommend('objects').step.unit.game") == "objects",
              "a game's recommendation left its game")
         c.ok(not errors, f"JS errors: {errors}")
-    with game_page() as (page, errors):   # a brand-new player on Atirador's map: Jogar starts grammar, not Unidade 0
+    with game_page() as (page, errors):   # a brand-new player on Atirador's map: Carga 1's station glows beside Unidade 1
         page.click("[data-place=atirador]")
-        c.ok(page.evaluate("document.querySelector('#path .node.cur').dataset.step") == "u1-aprender", "Atirador's trail should glow its own first step")
-        page.click("#path .node.cur"); page.click("#sc-go")
+        c.ok(page.locator("#path [data-side=u0].cur").count() == 1, "Atirador's trail should glow the suggested Carga 1 station")
+        page.click("#path [data-step=u1-aprender]"); page.click("#sc-go")
         c.ok(page.evaluate(f"{E}.sess.step.unit.game") == "shooter", "Atirador's next step started another game")
         page.evaluate(f"{E}.quitRun()")
         c.ok(not errors, f"JS errors: {errors}")
@@ -113,12 +113,15 @@ def main():
         for game, place, step in (("objects", "carga", "c2-ouvir"), ("shooter", "atirador", "u3-chefe")):
             p = page.evaluate(f"window.ESTELAR_CONTENT.hub.PLACES.find(p => p.id === '{place}')")
             page.click("#homebtn") if page.is_visible("#s-trail") else None
-            page.click(f"[data-place={place}]")
-            page.evaluate(f"window.__estelar.showUnit(window.__estelar.STEP['{step}'].unit.id)")
+            page.click("[data-place=atirador]")   # CS2: Carga steps are in the side stations
+            page.evaluate(f"(u => u.host ? window.__estelar.openSide(u.id) : window.__estelar.showUnit(u.id))(window.__estelar.STEP['{step}'].unit)")
             page.click(f"#path [data-step={step}]")
             g = page.inner_text("#sc-game")
             c.ok(page.is_visible("#s-step") and p["name"] in g and p["rule"] in g and p["icon"] in g, f"the {step} card does not name its game: {g}")
             page.click("#s-step [data-back]")
+            page.click("#homebtn")
+            if page.is_visible("#s-trail"):
+                page.click("#homebtn")   # inside a station the first ◂ goes back to its unit
         c.ok(not errors, f"JS errors: {errors}")
 
     # 4. A new place added to content/hub.js shows without code changes (a playable one opens its game's map; one
@@ -128,7 +131,7 @@ def main():
           P.push({id: 'teste', game: 'shooter', icon: '🧪', name: 'Teste', rule: 'Um lugar novo.', art: 'nenhuma'});
           P.push({id: 'futuro', game: 'futuro', icon: '🚀', name: 'Futuro', rule: 'Ainda sem passos.'});
           window.__estelar.showScreen('hub'); })()""")
-        c.ok(page.locator("#s-hub [data-place]").count() == 5 and "Teste" in page.inner_text("#s-hub") and page.locator("[data-place=teste] svg").count() == 1,
+        c.ok(page.locator("#s-hub [data-place]").count() == 4 and "Teste" in page.inner_text("#s-hub") and page.locator("[data-place=teste] svg").count() == 1,
              "a new place in the data is not drawn")
         page.click("[data-place=futuro]")
         page.wait_for_selector(".toast", timeout=2000)
@@ -143,9 +146,10 @@ def main():
         page.keyboard.press("ArrowDown")
         c.ok(page.evaluate("document.activeElement.dataset.place") == "atirador", "ArrowDown from Jogar should reach the first place")
         page.keyboard.press("ArrowRight")
-        c.ok(page.evaluate("document.activeElement.dataset.place") == "carga", "ArrowRight should move to the next place")
+        c.ok(page.evaluate("document.activeElement.dataset.place") == "estacao", "ArrowRight should move to the next place")
+        page.keyboard.press("ArrowLeft")
         page.keyboard.press("Enter")
-        c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["objects"], "Enter on Carga should open its map")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "Enter on Atirador should open its map")
         page.keyboard.press("Escape")
         c.ok(page.is_visible("#s-hub"), "Escape should go back to the hub")
         page.evaluate("""(() => { window.__pad = {b: new Array(17).fill(false)};
@@ -205,7 +209,7 @@ def main():
         v4 = page.evaluate(f"localStorage.getItem('{KEY}')")
     with game_page({KEY: v4}) as (page, errors):
         before = json.loads(v4)
-        stars = page.inner_text("[data-place=carga]") + page.inner_text("[data-place=atirador]")
+        stars = page.inner_text("[data-place=atirador]")
         c.ok("★" in stars, "the places should show their stars")
         for g in ("shooter", "objects"):
             page.evaluate(f"{E}.openMap('{g}')"); page.evaluate(f"{E}.showScreen('hub')")
