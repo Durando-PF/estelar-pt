@@ -2,6 +2,27 @@
 
 Newest first.
 
+## 2026-12-02 — V3: Verbos 4–6 (irregular verbs)
+
+- **12 irregular verbs** in `content/verbs-pt.js`, each with its four forms and an English note for Por quê? (what is
+  irregular, what stays regular, e.g. *fazer*: faço, ele faz without -e, then fazemos / fazem): ser, estar, ter, ir ·
+  fazer, poder, querer, dizer · vir, ver, dar, saber. 141 new sentences, pronoun subjects, 3 per verb form.
+- Units: **Verbos 4** *Ser, estar, ter, ir* (A1) and **Verbos 5** *Fazer, poder, querer, dizer* (A1) after Verbos 3,
+  before Unidade 7; **Verbos 6** *Vir, ver, dar, saber* (A2) after Unidade 8 (badges never go down). Steps: Aprender 1
+  and 2 (two verbs each), Praticar, Ouvir, Revisar, Chefe. Group *Irregulares*; planets moon / purple ringed / earth.
+  *Nós vimos* (vir) is not asked: it is also the past of *ver*, and people say *a gente vem*; it still shows as a tile.
+- Memory items `vb:<verb>:<person>`. **Fix before it shipped:** the verb *ir* would have shared `vb:ir:<person>` with
+  the regular -ir group; it is `vb:verbo-ir:<person>`, and `test_verbos.py` now checks every sentence's form belongs
+  to its own verb or group.
+- Por quê? for an irregular verb: "The rule: *ser* is irregular: learn its forms by heart", then the verb's note.
+- Tests: `test_verbos.py` covers the new steps (a verb repeating in a row is only counted where the form allows another
+  verb; the right / wrong answer checks count this answer only); `test_worlds.py` pin (six units, A1–A2).
+- Recordings: 278 new lines with the new parallel tool (4 jobs): 231 s = **0.83 s a line** (V2: 2.99); 289 requests,
+  11 answered 429 (the shared back-off waited 54 s in all), effect + MP3 0.05 s a line.
+- Full suite: ALL PASS except the timing-sensitive `test_perf.py` (passed alone).
+- Owner to check on the iPhone: Verbos 4 Aprender 1 (*Eu ___ de Curitiba* → sou; *Eu ___ em casa agora* → estou) and
+  Verbos 5 Praticar; open Por quê? after picking *faz* for *Eu ___ o almoço*.
+
 ## 2026-12-02 — Faster recording: make_voice.py sends Azure requests in parallel
 
 - **Measured first** (V2 batch, old tool): 195 lines in 579 s = **2.99 s a line**, no 429 and no retry waits. Each
@@ -18,7 +39,8 @@ Newest first.
   recording are still skipped, so existing files never change. Azure's HD voice itself returns slightly different
   audio each time it's asked for the same line, so a line re-recorded with `--force` was never byte-identical, before
   or now.
-- Before → after: 2.99 → ~0.85 s a line with the default 4 jobs (~3.5x); `--jobs 8` ~0.43.
+- Before → after: 2.99 → ~0.85 s a line with the default 4 jobs (~3.5x); `--jobs 8` ~0.43 in a burst. The first real
+  run (V3, 278 lines) came in at 0.83 s a line, with 11 429 answers absorbed by the shared back-off (see V3).
 - Owner's Azure resource unchanged.
 
 ## 2026-12-02 — V2: Verbos 2 (-er / -ir) and Verbos 3 (Quem faz?)

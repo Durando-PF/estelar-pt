@@ -44,6 +44,8 @@ CONTENT = f"""() => {{ const E = {E}, V = E.VERBDATA, P = [], ids = new Set(), p
     if (E.conj(it.v, it.p) !== forms[V.ORDER.indexOf(it.p)]) P.push(tag + ': answer mismatch');
     const f = E.vFormOf(it); per[f] = (per[f] || 0) + 1;
     if (!E.FORMS[f] || E.FORMS[f].kind !== 'verb') P.push(tag + ': no form ' + f);
+    else if (E.FORMS[f].v !== (V.VERBS[it.v].irr ? it.v : null) || E.FORMS[f].g !== (V.VERBS[it.v].irr ? null : it.v.slice(-2)))
+      P.push(tag + ': form ' + f + ' belongs to another verb or group');  // e.g. the verb ir vs the -ir group
     const u = E.UNITS.find(x => x.id === it.u); if (!u) P.push(tag + ': unknown unit ' + it.u);
     else if (!u.forms.includes(f)) P.push(tag + ': unit ' + it.u + ' does not teach ' + f);
   }}
@@ -65,7 +67,7 @@ GEN = f"""(stepId) => {{ const E = {E}, V = E.VERBDATA, bad = [], kinds = {{}}; 
     if (tiles.some(o => !all.includes(o.word))) bad.push('a tile from another verb: ' + tiles.map(o => o.word));
     if (q.full !== (q.vb.it.s.replace('{{_}}', q.ans))) bad.push('full: ' + q.full);
     if (q.f !== f || E.vFormOf(q.vb.it) !== f) bad.push('form: ' + f + ' ' + q.key);
-    if (last && last === q.vb.v && pool.length > 1) rep++; last = q.vb.v;
+    if (q.vb.g && last && last === q.vb.v && pool.length > 1) rep++; last = q.vb.v;  // regular forms: a choice of verbs
     if (q.vb.it.ag && !tiles.some(o => o.word === E.conj(q.vb.v, 'nos'))) bad.push('a gente without the nós tile: ' + q.full);
     if (q.hinted) hinted++; if (!q.hint) noHint++; kinds[tiles.length] = (kinds[tiles.length] || 0) + 1; }}
   const why = E.friendly(E.makeQuestion(pool[0], pool, null)); E.quitRun();
@@ -75,7 +77,7 @@ ANSWER = f"""async (right) => {{ const E = {E}, s = ms => new Promise(r => setTi
   E.save.meta.touchHinted = true; E.startRun('step', 'v1-praticar');
   for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20);
   const q = E.G.q, att = () => Object.fromEntries(Object.entries(E.save.forms).map(([k, r]) => [k, r.att])), before = att(), o = E.G.objs.find(o => o.kind === 'pod' && !!o.isT === right);
-  E.answer(o, 'shot'); const r = E.save.forms[q.f] || {{}};
+  const r0 = Object.assign({{att: 0, cor: 0}}, E.save.forms[q.f]); E.answer(o, 'shot'); const r1 = E.save.forms[q.f] || {{}}, r = {{att: r1.att - r0.att, cor: r1.cor - r0.cor, m: r1.m}};
   const now = att(), after = Object.keys(now).filter(k => now[k] !== (before[k] || 0));
   const out = {{f: q.f, word: o.word, att: r.att, cor: r.cor, mem: !!r.m, newKeys: after, conf: Object.keys(E.save.conf), phase: E.G.phase}};
   E.quitRun(); return out; }}"""

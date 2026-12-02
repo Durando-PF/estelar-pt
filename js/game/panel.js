@@ -97,7 +97,7 @@ function verbWhy(q){
   const out=[`<h2>Por que <span style="color:var(--ink)">${esc(ans)}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`,
     `<p><b>Who?</b> ${who}</p>`];
   if(R)out.push(`<p><b>The rule:</b> regular <b>${R.name}</b> verbs drop <i>${R.name}</i> (<i>${esc(v.slice(0,-2))}-</i>) and add the person's ending: ${esc(P.label)} <b>-${R.end[i]}</b> → <b>${esc(ans)}</b>.</p>`);
-  else out.push(`<p><b>${esc(v)}</b> (${esc(V.en||'')}) is irregular: learn its forms by heart.</p>`);
+  else out.push(`<p><b>The rule:</b> <b>${esc(v)}</b> (${esc(V.en||'')}) is irregular: learn its forms by heart.</p>`);
   if(V.note)out.push(`<p>${esc(V.note)}</p>`);
   if(it.why)out.push(`<p>${esc(it.why)}</p>`);
   out.push(`<p>${VD.ORDER.map(x=>`${esc(VD.PERSONS[x].label)} <b${x===p?' style="color:var(--ink)"':''}>${esc(conj(v,x))}</b>`).join(' · ')}</p>`);

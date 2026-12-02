@@ -11,8 +11,8 @@ import sys
 from helpers import FAKE_PAD, Checker, game_page, pad_tap, wait_until
 
 E = "window.__estelar"
-VERBOS = ["v1", "v2", "v3"]  # the Verbos world's units (V); grows slice by slice
-VERBOS_CEFR = "A1"
+VERBOS = ["v1", "v2", "v3", "v4", "v5", "v6"]  # the Verbos world's units (V); grows slice by slice
+VERBOS_CEFR = "A1–A2"
 WORLDS = f"{E}.WORLDS.map(w => [w.id, w.name, w.soon, w.cefr, w.units.map(u => u.id)])"
 
 

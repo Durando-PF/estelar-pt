@@ -29,7 +29,9 @@ const vGroup=v=>VERBDATA.VERBS[v]&&VERBDATA.VERBS[v].irr?null:v.slice(-2); // 'a
 // conj(v,p): the present-tense form of verb v for person p ('eu' | 'ele' | 'nos' | 'eles')
 function conj(v,p){const V=VERBDATA.VERBS[v],i=VERBDATA.ORDER.indexOf(p);if(!V||i<0)return null;
   return V.irr?V.irr[i]:v.slice(0,-2)+VERBDATA.RULES[vGroup(v)].end[i]}
-const vFormOf=it=>'vb:'+(vGroup(it.v)||it.v)+':'+it.p;
+// memory item: the ending group for a regular verb, the verb itself for an irregular one; the irregular verb ir is
+// 'verbo-ir', since 'vb:ir:<person>' is the regular -ir group (V1, saved)
+const vFormOf=it=>{const g=vGroup(it.v);return 'vb:'+(g||(VERBDATA.RULES[it.v]?'verbo-'+it.v:it.v))+':'+it.p};
 const VFORMS=[];
 VERBDATA.ITEMS.forEach(it=>{const f=vFormOf(it);if(FORMS[f])return;
   const g=vGroup(it.v),P=VERBDATA.PERSONS[it.p],i=VERBDATA.ORDER.indexOf(it.p);

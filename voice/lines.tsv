@@ -7,6 +7,7 @@
 007f59bb	Destrua a borboleta!
 0083932e	O inimigo está naquela lua.
 008cafe6	Exploda a estrela!
+0099eae4	Ela vai para a escola de bicicleta.
 00ad22cc	Ela fez isso
 00bd4b83	mapa!
 00d461b5	Eu gosto desse anel.
@@ -15,6 +16,7 @@
 00ea3099	Este portal é enorme.
 00fc90b2	Destrua o relógio!
 0105e096	Pegue a energia daquela estação.
+010d6c47	Ele não
 01250225	Busque a médica!
 012838d5	Esse planeta é enorme.
 013cac19	O piloto entrou nos túneis.
@@ -26,16 +28,20 @@
 01c84818	Eles ajudam a mãe em casa.
 01d95387	em casa hoje.
 01ed5144	Atire nos objetos azuis.
+01fb8aba	cansado hoje.
 0207f01a	Atire no coelho vermelho!
 022a8d1a	Atire na banana amarela!
 025f2bd0	Você assiste futebol na TV?
 025f8fb4	Atire na meia!
 02680dbe	Atire na nuvem amarela!
 029036a8	Pegue o sangue!
+02bbf289	aquela estrela?
 02f7d3b6	o mecânico
 0302db52	Atire no trem azul!
+030d3921	Ela dá aula de inglês.
 034b4efd	Você vê
 034bc992	Pegue o olho amarelo!
+0362c185	muita risada.
 036e617b	Pegue o peixe amarelo!
 037018b6	Colete o bombeiro!
 0385630c	Pegue o bombeiro!
@@ -43,6 +49,7 @@
 03980e2d	Eu gosto daquele cometa.
 0398e9b9	a mãe em casa.
 039fc272	Pegue a estrela amarela!
+03b166f2	"bom dia" para todo mundo.
 03c1f4cb	Exploda a laranja!
 03dfc9a4	Atire no computador!
 03f2354f	Atire na banana roxa!
@@ -60,6 +67,7 @@
 04d6b0d4	Atire no macaco vermelho!
 04dc4863	Pegue o cabelo!
 04e99acd	Exploda o pé!
+04f8874f	Nós vamos para casa agora.
 04faa6bb	O inimigo está no túnel.
 050f8fef	Pegue a cama roxa!
 05192c1f	Eu moro num apartamento pequeno.
@@ -79,6 +87,7 @@
 0628f20d	Colete a cantora!
 0648d673	Destrua a professora!
 06518f86	Atire na cadeira amarela!
+0656e721	O que ele diz?
 067fc1d9	Atire na chave azul!
 06812ce7	Pegue a cantora!
 06b470bd	Atire no tomate amarelo!
@@ -100,6 +109,7 @@
 07f0d36b	A nave voou
 07fa76f8	Destrua o aluno!
 07fcbe43	Eu estudo português com um aplicativo.
+0807c5df	Ela vê muita TV.
 0808b51a	Eu e você dividimos a conta.
 080b9d05	Pegue o sofá amarelo!
 080c78db	Pegue a vela!
@@ -110,6 +120,7 @@
 085f94a9	Pegue o sol!
 08811f00	Colete a mochila!
 0893f74d	Eu nasci
+08971faf	Eles vêm para o jantar?
 08a0ee1c	o pato
 08a1a729	Atire no trem amarelo!
 08d7ccca	Pegue o combustível nesta caixa.
@@ -121,11 +132,13 @@
 093bd17e	Destrua o gato!
 09413060	Atire no pão vermelho!
 09578acf	o leite
+095f866f	Nós damos um presente para ela.
 09740c1c	Colete o aluno!
 09753a93	Eu gosto dos foguetes.
 0977481a	Exploda a lua!
 0993f65e	Destrua o leão!
 09abc9e8	Tenho medo desse portal.
+09c5a508	Nós dizemos a verdade.
 09ec6f23	a flor
 0a1d35ad	pão todo dia.
 0a55aea4	Busque o cérebro!
@@ -135,7 +148,9 @@
 0ac7a2cc	Eu me lembro dessa nave.
 0b067717	Destrua essa nave.
 0b06ed8b	a cadeira
+0b432a55	Você sabe nadar?
 0b4845b3	Colete o sol!
+0b571046	Eu te vejo amanhã.
 0b72a5c3	muito bem.
 0b939c1c	Exploda o celular!
 0b946723	Pegue a vela roxa!
@@ -176,6 +191,8 @@
 0e189986	Pegue o barco azul!
 0e1db34d	Atire na tesoura roxa!
 0e204c12	Recupere a maçã!
+0e4212dd	aprender português.
+0e460b8e	Nós fazemos compras no sábado.
 0e5fdbd8	Atire nos asteroides verdes.
 0e60838b	Pegue a língua!
 0e6ac318	Atire no mar azul!
@@ -194,6 +211,7 @@
 0fcc03f3	Pegue a girafa azul!
 0ffcc5c2	Pegue a laranja!
 0fff383c	A energia da nave está baixa.
+1000ba55	muita TV.
 100deec1	Destrua o cozinheiro!
 1014937c	Pegue o leão!
 1019fb1b	Pegue a energia disto!
@@ -215,14 +233,20 @@
 118c654b	o chuveiro
 118cbb1d	Pegue o pão vermelho!
 11ae7519	Recupere a cenoura!
+11c79532	um cachorro.
+11cac37f	no ônibus.
+11db9b2d	Nós vemos a praia daqui.
 11ef1289	Atire no carro azul!
+120fa573	isso para todo mundo!
 12184eda	Atire no pão!
 12214f12	Destrua a cadeira!
 1225a209	Vamos pousar nos planetas.
 122c15d3	Precisamos deste satélite.
+124d40c4	Ela está no trabalho.
 1256b305	Eu confio naquela cápsula.
 12679f11	Atire no cachorro!
 12852ef9	Atire nisso!
+128c21b1	em casa agora.
 128e1790	Destrua o pé!
 129513eb	Pegue o helicóptero azul!
 12a119d1	Atire neste cometa!
@@ -247,6 +271,7 @@
 1440716f	Colete o computador!
 145332e0	Atire neste satélite.
 1453b989	Atire no café vermelho!
+146a88c2	trinta anos.
 146e3705	Exploda o cantor!
 146eb7f1	Recupere o sofá!
 1499a6ff	o bebê
@@ -264,6 +289,7 @@
 1568fc28	Pegue o ônibus!
 157acd99	Atire no porco vermelho!
 15a505b3	Atire na cobra azul!
+15bc4fe6	sair às oito.
 15ca1c56	Eu me lembro deste cometa.
 15cdff81	Precisamos das cápsulas.
 15d5c3fe	Eu quero aquela nave.
@@ -275,6 +301,7 @@
 163e5598	o nariz
 1643929a	Eu me lembro daquele cometa.
 166b1eef	Atire na abelha roxa!
+166b93fd	Elas dizem que o filme é bom.
 1670485c	Coloque o cristal nos foguetes.
 169191b7	Eu quero esta cápsula.
 16a61839	Exploda o avô!
@@ -283,14 +310,17 @@
 1709bca3	Recupere o gato!
 170a871a	Esta nebulosa é enorme.
 171511ec	Atire no cavalo vermelho!
+1734ef6f	Eu tenho dois irmãos.
 17831b4e	Pegue o piloto!
 179957d6	Tenho medo desse asteroide.
+17bc5475	onde fica a estação.
 17be4919	Pegue o helicóptero vermelho!
 180075cc	Pegue a energia daquela nave.
 18058ce6	O cometa passou pela lua.
 181d50cf	Exploda o porco!
 182a4701	Exploda o peixe!
 183aac6e	Eu gosto das luas.
+1861f680	Eles são brasileiros.
 18789877	Atire no sofá!
 187ea376	Exploda o olho!
 1885d160	satélite.
@@ -308,13 +338,17 @@
 19649072	O inimigo está nas naves.
 196c0429	Atire no barco!
 19722d3f	Atire no leite!
+197d3379	Eu estou em casa agora.
 199b7153	Colete o guarda-chuva!
 199c98d7	Eu me lembro da estação.
 19c32922	Eu gosto daquele portal.
+19c3ae22	Eu não sei.
 1a01afb6	Exploda o casaco!
 1a2cd968	Eu me lembro do planeta.
 1a3102dd	Pegue o chapéu azul!
 1a31f4ba	Pegue o pé azul!
+1a35ce2f	tudo daqui.
+1a3bd5fb	O que você faz?
 1a44fb92	Ela precisa de ajuda.
 1a668bbf	Pegue o dente!
 1a7e178d	Pegue o chapéu roxo!
@@ -331,6 +365,8 @@
 1b58f82c	Atire na pizza azul!
 1b92e3e7	Eu me lembro da nave.
 1ba48e7b	Exploda o bebê!
+1bb823a5	bem sem óculos.
+1bc6b96c	Elas têm aula à tarde.
 1bccb274	Atire na banheira!
 1be60caa	cinco minutos.
 1bf2576d	Paguei vinte reais por esse livro.
@@ -352,12 +388,14 @@
 1d3f04f2	Ele está pensando naquele planeta.
 1d5e5ec8	Meu cachorro come tudo!
 1d5f2375	Precisamos da sonda.
+1d71b59a	Elas estão na praia.
 1d7cf630	Com os meus amigos, eu
 1d897247	Atire na laranja azul!
 1d9098ed	Colete a língua!
 1dbd6137	Atire no cachorro roxo!
 1dcfdddd	Busque a chave!
 1dd59db2	Pegue o morango roxo!
+1de52623	Eu não
 1e0e14a8	Recupere o ovo!
 1e215b9c	Exploda a luva!
 1e3aca76	Atire nos asteroides!
@@ -366,6 +404,7 @@
 1eab4f28	Pegue a maçã amarela!
 1eae96cc	Atire no caminhão roxo!
 1eae985b	Minhas amigas me escrevem todo dia.
+1eb85b2f	O que ele
 1ebb0fc9	Pegue a energia da estação amarela.
 1ebc7094	Você se lembra daquilo?
 1ebe62ba	Pegue a cama amarela!
@@ -386,6 +425,7 @@
 1ff6690a	Atire no nariz roxo!
 201fb71b	Exploda o pássaro!
 203390b5	Coloque o cristal nesta caixa.
+205031c8	Você diz isso para todo mundo!
 2052b4e5	Busque o relógio!
 2054fc55	Exploda o queijo!
 20571e4a	Eu quero esta nave.
@@ -395,12 +435,17 @@
 20bc24df	A nave voou pelos túneis.
 20c7282a	Ligue para mim amanhã.
 20df7f29	Atire no carro roxo!
+21195c99	Vocês querem sobremesa?
 2135e004	O piloto entrou neste túnel.
+2139984d	o novo vizinho.
 213a4af1	Atire na nave azul.
+213fd882	Vocês vêm amanhã?
+214c09d1	Vocês sabem o endereço?
 215b130b	Pegue a lua roxa!
 21707fbb	Atire no avião amarelo!
 2179e537	Você vê este portal?
 21c1068d	Atire na mão!
+21c189db	um presente para a mãe.
 21c1e2a0	Atire no nariz vermelho!
 21c53f14	o computador
 21dd0a8e	Atire na bicicleta roxa!
@@ -411,12 +456,16 @@
 222c9f63	O motor desse foguete quebrou.
 2233b723	Recupere a ovelha!
 2236b5e9	Exploda a nuvem!
+223748ee	irmãos.
 228906c2	Recupere a cantora!
 228d33c7	Pegue o cabelo vermelho!
+22b8c396	Eu não vejo nada!
 22c55ab9	Atire no cavalo amarelo!
+22c5b868	vir.
 22cb0867	às sete.
 22cba3d4	Exploda a menina!
 22fb2e55	Eu nunca discuto com ninguém.
+231b8692	filmes juntos.
 23282790	Vá para esta base.
 23534a7d	Atire neste satélite!
 236d0b97	Colete a televisão!
@@ -466,6 +515,7 @@
 26fc70a7	nebulosa!
 271f63fd	Pegue o dedo!
 272c596e	Pegue a bicicleta amarela!
+275c73a3	cozinhar.
 275df4fa	Atire no asteroide amarelo.
 2763fde1	Pegue o boné!
 27854f57	Meus pais moram no interior.
@@ -502,8 +552,10 @@
 2901f781	Pegue o pão!
 291878c0	o caminhão
 291a6afe	Pegue o pato amarelo!
+291ccf0c	de São Paulo.
 2926b2fd	Pegue a boca amarela!
 2928e92a	Busque a uva!
+29317d20	Eu sou o novo vizinho.
 293be08c	Atire na casa azul!
 29439763	Colete o presente!
 294cc7b2	Eu moro nesta base.
@@ -512,12 +564,14 @@
 297d113d	Pegue o sapato!
 297ec010	Busque o tomate!
 2986448a	Atire na televisão vermelha!
+29a17514	Elas veem novela todo dia.
 29a6f657	Pegue o coelho roxo!
 29be5cbb	Vocês precisam de ajuda?
 29c08d4f	Pegue o sol roxo!
 29f0cdea	Pegue a energia das naves amarelas.
 2a201668	Atire na lâmpada amarela!
 2a3a4304	muito nessa aula.
+2a67524c	Ela tem um gato.
 2a714798	Pegue a barba amarela!
 2a749814	Atire na maçã vermelha!
 2a79ee29	Pegue a maçã!
@@ -551,6 +605,7 @@
 2bfecd71	Eu moro nesta nave.
 2c112c88	Atire na casa!
 2c1ca707	Atire no barco azul!
+2c23dd56	Nós somos amigos.
 2c31970e	Nós moramos no centro da cidade.
 2c583f24	Atire no osso vermelho!
 2c5d8d7e	O cometa passou pela estação.
@@ -576,19 +631,23 @@
 2dde13ec	Você vê esse anel?
 2e07689c	Atire nas caixas vermelhas.
 2e08750c	Atire na porta vermelha!
+2e1521ae	Vocês vão para o Rio?
 2e29f857	Atire no satélite!
 2e2f0f50	Colete o pássaro!
 2e4091d8	a conta?
 2e531d67	Exploda a mochila!
+2e536dec	Você me dá o sal?
 2e575052	O piloto entrou na base.
 2e66a347	Pegue a vassoura!
 2e7ed01a	Busque a porta!
 2ed282d1	o copo
 2f25109e	Pegue o porco azul!
 2f2751cb	Eles estudam inglês à noite.
+2f4dcc96	falar com você.
 2f560ed6	Você vê esta nebulosa?
 2f67df01	Você vê aquela nave?
 2f90946e	Busque o livro!
+2f99faff	Eles veem tudo daqui.
 2fbc543e	o cozinheiro
 2fc593d5	Atire no coração amarelo!
 2fc7b5b9	Destrua o avião!
@@ -600,6 +659,7 @@
 3070a0db	Atire no dente amarelo!
 307d25fb	nave está baixa.
 30900fcf	Tenho medo dos asteroides.
+309cfdae	um bolo delicioso.
 30a87c23	Destrua o cérebro!
 30fadf71	Atire no pássaro!
 311aaf81	Pegue o coração vermelho!
@@ -610,10 +670,12 @@
 31e0bb57	Minha irmã
 31e385f5	Atire na abelha azul!
 31e48fe9	Atire na laranja!
+31f5efda	Ele vai viajar amanhã.
 31f971a4	Pegue os cristais nas caixas azuis.
 320f0e66	juntos.
 32110f72	Precisamos desta nave.
 3215da73	Atire nesta caixa.
+3245eede	Eu sou de Curitiba.
 325033da	Destrua a orelha!
 3255dff7	Recupere o cachorro!
 326d589b	Busque a flor!
@@ -631,6 +693,7 @@
 33d33d4a	a porta
 33d80903	Pegue a banana amarela!
 3400cfff	Atire na ovelha azul!
+34237ffb	Eu quero um café, por favor.
 345a6c1c	Pegue a flor azul!
 345da626	Pegue o pássaro roxo!
 3468bd51	Busque o professor!
@@ -659,16 +722,19 @@
 36260442	Atire no rato roxo!
 3674e87b	tarde.
 36768135	Pegue o sol vermelho!
+36860a01	que sim.
 36aa39e1	Exploda a cenoura!
 36b33bd1	Atire no ônibus!
 370a8c00	Atire na vassoura roxa!
 371c7f8d	Atire na ovelha roxa!
+373bf5bf	Eu venho de ônibus.
 37431fd9	Coloque o cristal naquela caixa.
 3752ee18	Atire neste contêiner!
 379a1549	Vamos
 37a321b7	Eu gosto do planeta.
 37c2f7aa	Pegue o barco roxo!
 37d8fe7a	No sábado, eu acordo tarde.
+37e64e2d	Nós não sabemos nada.
 37e89f40	O filme começa em cinco minutos.
 383b89cd	Atire na orelha!
 3843b605	o barco
@@ -684,6 +750,7 @@
 39237654	Atire no vestido roxo!
 392db1a2	Atire
 392fe485	Tenho medo do asteroide.
+39368c8e	Eu faço ioga de manhã.
 394eac9a	Atire no celular!
 396845bf	Tenho medo daquele portal.
 39723c56	Exploda a bicicleta!
@@ -708,6 +775,7 @@
 3ac71174	Pense
 3ade573b	Pegue o caminhão azul!
 3ae4307d	Pegue o morango amarelo!
+3aed08d0	nadar?
 3af93c3b	Recupere o ônibus!
 3b1076a4	Tenho medo deste cometa.
 3b149845	Atire no nariz amarelo!
@@ -721,12 +789,15 @@
 3b67c62b	O inimigo está naquele foguete.
 3b74343d	Pegue o queijo amarelo!
 3b769946	Atire nos satélites amarelos.
+3bb8ec62	muito inteligentes.
 3bd0f3d0	Eu moro nessa lua.
 3c011b83	O inimigo está no planeta.
+3c0705c4	ir.
 3c0cc1c6	Eu moro
 3c113d29	Destrua a luva!
 3c11f8ae	Atire na cama!
 3c27343e	o osso
+3c403045	para o Rio?
 3c5568b5	Busque a cadeira!
 3c74fa42	Atire no helicóptero roxo!
 3ca2cef4	Pegue a chave vermelha!
@@ -747,14 +818,17 @@
 3dd99221	Destrua o livro!
 3deef0a0	Pegue a cenoura azul!
 3df4c522	Atire no cavalo azul!
+3dfd5363	o pôr do sol na praia.
 3e086464	Pegue o trem amarelo!
 3e199243	Eu gosto das nebulosas.
 3e2cb8db	Pegue o osso vermelho!
 3e7babd1	frutas na feira?
 3e8060d6	Pegue a energia disso!
 3e850d22	Pegue o porco!
+3e87216b	Nós dizemos "obrigado" o tempo todo.
 3ea183b8	O inimigo está nessa base.
 3eb0133c	Destrua aquela nave.
+3eb2ade4	ficar aqui.
 3eb8aa35	Tenho medo daquela nave.
 3ebdbbce	Pegue o caminhão amarelo!
 3eccb53d	Colete o avião!
@@ -763,6 +837,7 @@
 3ef8440e	O piloto entrou nos portais.
 3f15eeea	Atire nesta caixa!
 3f176e6a	Exploda o presente!
+3f21f709	com a gente?
 3f2f2808	Pegue a unha amarela!
 3f3c2e37	Este presente é para você.
 3f40ac9b	a conta.
@@ -770,10 +845,12 @@
 3f6d729f	Atire no ônibus azul!
 3f7a1b6b	Colete a avó!
 3f9ff2ee	Pegue os cristais nas caixas amarelas.
+3fb67c5f	para o trabalho a pé.
 3fc2dc45	Passe pela nebulosa!
 3fe9649e	Colete a praia!
 40327351	Pegue o trem roxo!
 40367b94	Atire na orelha amarela!
+405de535	O que vocês fazem no fim de semana?
 407c7fc6	o dinheiro
 40cf066d	informação!
 40d6d7f8	Pegue o porco vermelho!
@@ -799,6 +876,7 @@
 427243ba	Atire no sangue amarelo!
 4298e5ce	Atire no gato amarelo!
 429e0466	Atire na vassoura azul!
+42f15dd9	amigos.
 42f2687d	de música brasileira.
 42f9c783	Recupere o aluno!
 4316db82	Atire na cama azul!
@@ -835,6 +913,7 @@
 45305f67	Pegue o cavalo vermelho!
 454285b8	Pegue o sangue roxo!
 454d10b1	Destrua a bicicleta!
+4565e491	Eu vou de ônibus.
 45762d35	Atire naquele foguete!
 457c4055	Destrua a pizza!
 45a0dc75	Vamos pousar naquele planeta.
@@ -853,9 +932,11 @@
 467c4599	Pegue a bicicleta azul!
 4681afb1	Pegue o cristal na caixa verde.
 46885fb5	Colete o mecânico!
+469949a8	Eu dou comida para o gato.
 46b4669b	A nave voou pelo anel.
 46b91056	Atire na cenoura amarela!
 46b9df98	Pegue o avô!
+46dd6d60	Eu faço o almoço.
 46ecb80e	O motor da cápsula quebrou.
 46fd75f4	Atire na professora!
 470761df	Atire na roupa azul!
@@ -870,6 +951,7 @@
 4771c805	Atire no relógio azul!
 477f1410	Exploda o macaco!
 478187f9	Pegue a estrela vermelha!
+4795313d	uma volta no parque.
 47a15704	Pegue os cristais nos contêineres vermelhos.
 47b9cbf2	O inimigo está nesse foguete.
 47cc51af	Eu
@@ -882,6 +964,7 @@
 4897e6c1	Pegue o guarda-chuva vermelho!
 489d8057	a nuvem
 48bc1ed7	Recupere o porco!
+48bcb554	que não.
 48be0480	Atire no caminhão azul!
 48c2dcfd	Atire naquela nave.
 48ee8a4e	Pegue a mão vermelha!
@@ -896,6 +979,7 @@
 49b1229c	e-mails o dia todo.
 49b4a470	Eu trabalho de segunda a sexta.
 49c81060	Exploda o dinheiro!
+49d5ba70	ir hoje.
 49e9825e	Pegue a orelha roxa!
 4a045169	O inimigo está na base.
 4a0705df	Vá para a estação vermelha.
@@ -907,10 +991,12 @@
 4a5d8dfd	Colete o trem!
 4a67b98d	Atire na aranha!
 4a72f5ac	Todo mundo
+4a798f1c	Nós queremos pizza hoje.
 4a876eb6	Pegue o cristal na caixa amarela.
 4aa6d8ea	asteroide!
 4aea1168	Atire nesse foguete!
 4aeaa82a	Atire na calça vermelha!
+4af795a6	Eu não quero ir.
 4b23881a	Atire na galinha!
 4b2a7dbf	Eu me lembro do portal.
 4b3d9170	Atire no casaco roxo!
@@ -923,11 +1009,13 @@
 4bbe702b	Precisamos dos mapas.
 4bc1bdaf	Pegue o mar vermelho!
 4bf0caa5	Destrua o mar!
+4bfad63a	Elas vão para a praia todo fim de semana.
 4c03d6a9	Atire na pizza amarela!
 4c085661	Pegue o pulmão vermelho!
 4c127424	a unha
 4c20714a	Pegue a vassoura amarela!
 4c275be3	Atire no porco roxo!
+4c3ca654	viajar para o Japão.
 4c5d5775	carne?
 4c5fd726	Vocês bebem cerveja?
 4c71fbc9	Pegue o bolo vermelho!
@@ -947,6 +1035,7 @@
 4dc6a898	Colete o morango!
 4ddb1ba6	Pegue o dedo amarelo!
 4df6447e	Ele está pensando neste planeta.
+4e03e06f	Vocês estão bem?
 4e07fa23	Eu gosto dessa lua.
 4e13f5f2	Atire na porta roxa!
 4e271eed	Pegue a bicicleta vermelha!
@@ -956,6 +1045,7 @@
 4e54b961	Você vê essa nebulosa?
 4e690f6d	Pegue a avó!
 4e72fba4	Atire no dedo roxo!
+4e77fd89	o mar da minha janela.
 4e78b5df	A energia daquela base está baixa.
 4e82d5cf	Exploda o cachorro!
 4e9c0448	Atire no dedo azul!
@@ -976,7 +1066,9 @@
 4f810311	Pegue a vassoura vermelha!
 4f921572	O motor da sonda quebrou.
 4fc78438	Ele joga futebol com os amigos.
+4ff07674	aula de inglês.
 4ffbb4ea	Pegue a bolsa vermelha!
+4ffc48e3	a resposta.
 4ffcaf96	Destrua o bebê!
 50193420	Atire naquele contêiner!
 5042fc53	Pegue o chuveiro amarelo!
@@ -998,12 +1090,16 @@
 51a0d1b9	Recupere o relógio!
 51e40916	a luva
 51f79602	Exploda o boné!
+52077662	tempo.
+523e4313	a praia daqui.
 524a987a	Exploda a maçã!
 5258c0b9	Exploda o médico!
 525efffd	Eu moro nesta estação.
+527eb469	ajudar?
 5292c643	Colete o sapato!
 52962bee	Pegue o combustível naquela caixa.
 52b709fa	Pegue a árvore!
+52dae8b5	dois irmãos.
 52ea58b8	Pegue a praia vermelha!
 530832bf	Atire na tesoura azul!
 531784e7	Atire na vaca roxa!
@@ -1035,10 +1131,13 @@
 549733ba	Ele está pensando neste cometa.
 549803f0	Atire no olho!
 54aca451	No Brasil, eu
+54b94fad	Eu vou para o trabalho a pé.
 54bcee50	Destrua o piloto!
 54c18002	O inimigo está nesse planeta.
 54d6398b	Pegue a bicicleta roxa!
 54f2d1c6	Exploda a perna!
+5564779a	uma casa na praia.
+55700df8	bem?
 55912b3b	Atire no presente amarelo!
 559c90fa	Colete a aranha!
 55a5fbcf	Atire no barco roxo!
@@ -1046,6 +1145,8 @@
 55c108cb	Recupere o café!
 55c2fe7b	Colete o homem!
 55ccad03	Exploda o ônibus!
+55d42725	cansado?
+55db2f26	tudo juntos.
 55df539a	Colete o peixe!
 55e1f285	Atire nos objetos vermelhos.
 561ed4c0	Atire no asteroide!
@@ -1055,15 +1156,18 @@
 5636b381	Aquela estação é enorme.
 56556063	o café
 567ba45f	Atire na vaca!
+56948b58	atrasados!
 56b279f5	Atire no gato!
 56c42159	Tenho medo do portal.
 56c4ee40	o sol
 56c72b6b	Pegue o cristal nesta caixa.
+56e296ae	doente hoje.
 56f00735	A energia daquele satélite está baixa.
 5729f123	Pegue o celular azul!
 5733e62f	Atire na praia!
 57375c37	Pegue o rato!
 573a03da	Pegue a energia da estação verde.
+5759a695	Ela diz que está cansada.
 575f97d0	Pegue o avião amarelo!
 57636917	Busque o café!
 577e7444	Destrua a tesoura!
@@ -1075,6 +1179,8 @@
 583e7f42	base.
 5843810f	Pegue o vestido vermelho!
 586b4739	sobre futebol.
+587a385a	tudo com calma.
+58803381	Eles dizem que vai chover.
 588fa4e1	Passe pelos portais!
 58918464	Atire na bolsa amarela!
 58a62af7	Ele está pensando nesse planeta.
@@ -1099,6 +1205,7 @@
 5a27a30e	Precisamos dessa sonda.
 5a287c60	Pegue a árvore roxa!
 5a319ea3	Atire na bolsa vermelha!
+5a4c9c89	Eu sempre
 5a6fe1d6	Recupere a unha!
 5a7b1ff6	Atire no sorvete!
 5a879f3f	caixa.
@@ -1137,6 +1244,7 @@
 5d5eb1cc	Atire no carro amarelo!
 5d8df411	Atire na boca roxa!
 5db31e51	Pegue o combustível na caixa amarela.
+5deb3077	comer açúcar.
 5e108a9c	Colete a árvore!
 5e144de8	No Brasil, eu aprendo muito.
 5e31cac1	Atire no macaco amarelo!
@@ -1154,6 +1262,7 @@
 5f0e4fdd	Minha família e eu vivemos em Recife.
 5f15e830	Atire na maçã!
 5f2c91ee	Pegue a lua amarela!
+5f53fac0	Eu tenho trinta anos.
 5f5c1a83	Vocês falam muito rápido!
 5f6ee5e6	Colete o professor!
 5f7444e3	Pegue o rato vermelho!
@@ -1163,6 +1272,8 @@
 5fcfe948	Atire nesta nave!
 5fe1c99f	Atire na mulher!
 5fe790c5	Pegue o tomate roxo!
+60067649	Nós damos uma volta no parque.
+6026427c	pagar com cartão?
 6043d6ed	Atire no chuveiro!
 604edd9b	Colete o coelho!
 604f6497	Atire na abelha!
@@ -1178,6 +1289,8 @@
 60f3ff6a	cápsula.
 60f47b70	Pegue o café!
 61196c63	Exploda a aluna!
+611d828a	Elas são muito inteligentes.
+61942534	Ele vem de São Paulo.
 61a0cd1f	o peixe
 61bdcfb8	O cometa passou pelas estações.
 61ccf91c	Atire nos asteroides vermelhos.
@@ -1189,14 +1302,17 @@
 624479fb	Recupere o morango!
 624636b3	Atire no queijo vermelho!
 624da947	Você vê esse planeta?
+6259baa1	de Curitiba.
 62694bf7	Atire no pé!
 628044b1	Passe pelo túnel!
+6283c993	de longe.
 629d1684	Pegue o macaco amarelo!
 62aa3408	Atire no leite amarelo!
 62bfff5e	Atire no trem!
 62c22bdc	Destrua a vaca!
 62c47685	Pegue o helicóptero!
 62dceb73	Atire no guarda-chuva amarelo!
+62f5d69a	aniversário em maio.
 633a58ae	Exploda o pato!
 633adaea	Atire no cabelo azul!
 63412d43	Destrua o computador!
@@ -1211,6 +1327,7 @@
 63d9d0d3	o relógio
 643ba4f9	Eu moro nesse planeta.
 6460c921	Busque o piloto!
+646839b2	amanhã?
 6475a4ec	Busque a televisão!
 649c12c9	Exploda o sofá!
 649ec84d	Atire no copo roxo!
@@ -1228,10 +1345,12 @@
 6564eec2	Pegue o pássaro azul!
 658c0d4c	Eu me lembro do cometa.
 65945401	Atire na girafa amarela!
+65a2ce54	Ele sabe onde fica a estação.
 65b0a3b3	Atire no gato roxo!
 65b1e99a	Recupere o livro!
 65f9df35	a loja às nove.
 661f5c98	Recupere o chapéu!
+66447910	Nós vemos filmes juntos.
 664a80b1	Pegue a calça!
 666880c1	Atire no cabelo amarelo!
 6677691f	Pegue a bolsa amarela!
@@ -1241,12 +1360,14 @@
 66909ca5	Eu economizo dinheiro para comprar uma casa.
 66ab5ef7	Atire na ovelha vermelha!
 66c64165	cápsulas.
+66cd02eb	Elas sabem dançar forró.
 66e1704b	Pegue a pizza roxa!
 66e94bca	A energia dessa base está baixa.
 670f0ccd	esse livro.
 671c259c	o helicóptero
 67498521	Atire no braço roxo!
 674b694c	Vamos pousar nas estações.
+675025f8	para a escola de bicicleta.
 676951c0	altura.
 677341cf	Atire na flor azul!
 67999bca	De manhã, eu como pão com manteiga.
@@ -1256,6 +1377,7 @@
 67c90c6b	Pegue a porta roxa!
 67d02981	Destrua a língua!
 67de790f	Atire na laranja vermelha!
+67fe878d	Eles dão comida para o gato.
 680642ce	Atire na cozinheira!
 6807d8d0	Colete o copo!
 6816c616	Atire no cozinheiro!
@@ -1275,11 +1397,15 @@
 69c73211	Colete a pizza!
 69d54e6c	foguete está baixa.
 69dcacc5	Atire no queijo roxo!
+6a000bed	Nós dizemos que não.
 6a175452	Passe pelos anéis amarelos.
 6a3452c0	Pegue a meia amarela!
 6a39a910	Exploda o cérebro!
+6a4fc8f1	sobremesa?
 6a5d3356	o dente
 6a5d9bc9	Eu confio no satélite.
+6aa6fc95	Eu posso ajudar?
+6ac99763	Vocês têm tempo hoje?
 6ad5a5ea	Exploda a bota!
 6ad97c2b	A energia dos foguetes está baixa.
 6afa91ae	Atire no táxi roxo!
@@ -1318,6 +1444,8 @@
 6db225a0	Nós corremos juntos na praia.
 6dd1bf95	O piloto entrou naquela estação.
 6dd6304e	Atire nas caixas verdes.
+6ddc7314	comida para o gato.
+6dfedb7f	no trabalho.
 6e1cf4b5	Atire no sofá roxo!
 6e271404	O inimigo está no asteroide.
 6e4bc2fa	Atire no satélite vermelho.
@@ -1325,6 +1453,7 @@
 6e63a1a5	Colete o dinheiro!
 6e6baacc	na mesma escola.
 6e776090	Pegue a abelha roxa!
+6ea0fdd7	para a praia todo fim de semana.
 6ea5357e	Atire no presente vermelho!
 6ebef5a5	Destrua o chapéu!
 6ebf62e8	Pegue a televisão amarela!
@@ -1357,16 +1486,21 @@
 7051bb05	a moto
 705a5183	Pegue o cavalo!
 707993e9	Eu moro nessa base.
+7084bf45	Você é brasileiro?
 70a73978	Atire na estrela!
 70d06ffc	Atire no pato roxo!
 70d5ea4d	Busque o copo!
 70e728f8	Colete a mulher!
 70e85857	Pegue a energia do satélite verde.
+7115a1be	esperar um pouco?
 712904cb	Você e o Pedro
+71555323	uma mesa para dois.
 71836ccf	Recupere a aranha!
 7187613a	Pegue a moto vermelha!
 71ad1ce1	Recupere a nuvem!
+71c87b1c	Nós queremos uma mesa para dois.
 71dac582	Vamos pousar na lua.
+71f592ba	Eu venho aqui toda semana.
 72026a53	O inimigo está naquela base.
 720df7b6	Vamos pousar no asteroide.
 7214556d	Precisamos daquele foguete.
@@ -1374,6 +1508,7 @@
 7233c789	Pegue o cabelo roxo!
 725a5b84	Atire na montanha roxa!
 725d3b46	Eu gosto deste anel.
+7265a169	Ela vem amanhã.
 726c565d	Pegue a girafa!
 727dddc2	Busque o avião!
 727e2ac2	Pegue a flor roxa!
@@ -1381,6 +1516,7 @@
 72cefdda	Atire nessa sonda!
 72cff324	Atire no pato!
 72dcb9a2	Pegue a cobra vermelha!
+7318bbd8	água?
 7322d268	Ele está pensando nessa nave.
 73242319	Atire na estrela amarela!
 7333d7a9	Aquela lua é enorme.
@@ -1406,9 +1542,11 @@
 74a7a483	Atire na mão azul!
 74f49471	Pegue a vela azul!
 74fc8a63	Eu confio no foguete.
+7515516c	Eles vão para casa agora.
 7518e8e2	Pegue a lâmpada!
 751a77cd	o sofá
 753c340c	Pegue a vaca roxa!
+75685475	amanhã.
 756928f4	Recupere a barba!
 756bf77a	Eu gosto daquela lua.
 756c24ad	Pegue o cristal no contêiner vermelho.
@@ -1417,6 +1555,7 @@
 75a8480b	O piloto entrou neste portal.
 75a8eee3	num hospital.
 75b389ca	O motor daquele foguete quebrou.
+75b5cd19	Ele está doente hoje.
 75b82249	Atire nos satélites!
 75da1bfe	Eu quero aquela caixa.
 75f9920c	Atire nas naves vermelhas.
@@ -1426,6 +1565,7 @@
 762920ff	Atire no coelho amarelo!
 764d272d	O inimigo está nos contêineres.
 7651d627	Pegue o tomate!
+76709d98	Ele tem muito trabalho hoje.
 767902a4	Atire no táxi vermelho!
 7679380e	sobre tudo.
 769f56ed	Pegue a banheira roxa!
@@ -1452,6 +1592,7 @@
 785401b1	Os meus vizinhos discutem muito.
 7856e4d4	amor.
 786b9fb3	Pegue o coração azul!
+7870755d	Ela é médica.
 788876c4	Vamos pousar naquela lua.
 788a0443	Pegue o dinheiro!
 788f45c0	O piloto entrou nas nebulosas.
@@ -1468,11 +1609,14 @@
 7958dac5	Eu moro na estação.
 795b7bd5	Atire no peixe roxo!
 7965ff2d	Atire na meia amarela!
+796d860f	Nós estamos no ônibus.
 7976f0b8	Ele está pensando no cometa.
+7978814c	Você pode falar mais devagar?
 797bb17e	Atire no cérebro azul!
 7984e389	Atire na caixa verde.
 7998e7b8	Pegue o leão azul!
 79a90288	Busque o táxi!
+79bcbe97	que vai chover.
 79c41ec0	Recupere a vela!
 79fbea06	Atire no cavalo roxo!
 7a027153	Ele está pensando na nave.
@@ -1483,6 +1627,7 @@
 7a45e612	O motor das sondas quebrou.
 7a49829d	Ele está pensando neste portal.
 7a4ff434	Pegue a galinha amarela!
+7a526d66	médica.
 7a629d2f	Atire no braço vermelho!
 7a8061fe	Recupere o casaco!
 7a92b3d6	Pegue o chuveiro vermelho!
@@ -1490,6 +1635,7 @@
 7aa177a0	o jantar.
 7ab16a95	Nós dividimos a conta.
 7ac50faa	Tenho medo dos portais.
+7ac51218	Nós vamos sair às oito.
 7ac880f8	Busque a cama!
 7af4e365	Colete a estrela!
 7afe1ee2	Recupere a banheira!
@@ -1506,11 +1652,16 @@
 7c128244	Destrua o pássaro!
 7c18f3c6	Atire na avó!
 7c1b5011	Pegue o pé amarelo!
+7c2d2ab9	a verdade.
 7c345ad4	Destrua este asteroide.
+7c385bc9	Nós somos irmãos.
 7c3ceb09	Destrua a vassoura!
 7c44aae4	Recupere o tomate!
+7c5343e8	Eu sei cozinhar.
 7c5839d9	inglês e espanhol.
 7c60e65e	Atire nas naves verdes.
+7c72c3de	muito trabalho hoje.
+7c94b308	novela todo dia.
 7cc4a006	o táxi
 7cc6d6dc	Exploda o coração!
 7cdb98b5	Busque a vaca!
@@ -1532,18 +1683,21 @@
 7dba5109	Recupere o leite!
 7dbb59af	Nós
 7dc4c749	Depois da aula, eu
+7dc5f7d4	Elas dão muita risada.
 7de077b5	Gosto muito
 7df01a71	Exploda o copo!
 7df9cb77	Destrua a avó!
 7e02b32c	Destrua o cantor!
 7e3f9e18	Recupere a calça!
 7e662483	Pegue o cristal naquela caixa.
+7e69d095	Nós vemos o pôr do sol na praia.
 7e6b00ed	Pegue a galinha!
 7e74f0b0	Busque o sol!
 7e954b3f	Vá para esta estação.
 7e97006f	Eu preciso disto aqui.
 7ead4eca	Passe pelos túneis!
 7eb120fe	a cantora
+7ebca571	Você vai com a gente?
 7ee49955	Ela escreve cartas para a avó.
 7f1a5008	O piloto entrou nessa estação.
 7f2dad4a	Vá para este planeta.
@@ -1578,12 +1732,14 @@
 80d82cb1	Colete a uva!
 80e7a05e	Atire no bolo vermelho!
 80f69c02	Pegue o combustível na caixa verde.
+812dcc7d	Nós vamos de carro.
 8132551b	Exploda o gato!
 81375d02	Destrua a praia!
 8138f541	contêineres.
 815aa171	Passe pela nebulosa amarela.
 81709a7a	Você vê aquela nebulosa?
 819b6f92	Atire no sol roxo!
+81ab9965	Nós sabemos o caminho.
 81bd484f	Pegue o sorvete azul!
 81ccb219	Destrua o dente!
 81d634e8	a avó
@@ -1623,6 +1779,7 @@
 844549a6	Atire no leão amarelo!
 8458912c	Busque o ovo!
 845ba931	o queijo
+845cbd7c	dançar forró.
 845d19d9	Colete a lua!
 845d85fe	Nós gostamos muito de café.
 8464fa5f	Pegue o trem vermelho!
@@ -1634,7 +1791,9 @@
 84de23e6	Atire na calça azul!
 8502e673	Destrua aquilo!
 85244334	Recupere o osso!
+8533d35f	Você quer água?
 858b4b74	O motor deste satélite quebrou.
+859119f8	Eu dou aula de inglês.
 8591dd23	Pegue o pato roxo!
 85bb13d3	O inimigo está neste planeta.
 85c36eb2	a cozinheira
@@ -1695,6 +1854,7 @@
 8a468db5	Você gosta de chocolate?
 8a4f057a	Nós jantamos às oito.
 8a51387b	Pegue o pulmão roxo!
+8a5b0326	ir para a praia.
 8a5ed568	Busque a luva!
 8a66ac44	o jantar hoje.
 8a6a9f63	Elas abrem a loja às nove.
@@ -1704,10 +1864,12 @@
 8ad53f3c	Exploda o cozinheiro!
 8adc480a	Pegue a abelha!
 8ae1a11b	Atire no bolo amarelo!
+8affd47e	um gato.
 8b259552	Atire no caminhão vermelho!
 8b391f0d	O inimigo está naquela cápsula.
 8b42182a	Precisamos terminar isso para sexta-feira.
 8b4e5ce9	o bolo?
+8b5f404f	o caminho.
 8b7c4264	Pegue o chuveiro azul!
 8b843e46	Atire no boné vermelho!
 8b87e309	Eu decido tudo sozinho.
@@ -1741,6 +1903,7 @@
 8dcd86b1	Atire no braço azul!
 8df3e363	Pegue a energia das naves vermelhas.
 8dfdaa0b	O inimigo está naquele túnel.
+8e0a33f7	Eu sou professor.
 8e42d59f	bases está baixa.
 8e4fb3d1	O motor daquela nave quebrou.
 8e6672bc	A professora
@@ -1765,6 +1928,8 @@
 8f974b6a	O piloto entrou naquela base.
 8fbc0164	Atire na unha vermelha!
 8fbdcc3f	Atire nesta cápsula!
+8fc24745	Nós sabemos a resposta.
+8fc52da0	Ela sabe falar três línguas.
 8fd92110	juntas.
 8fdc6b0f	Você vê aquela lua?
 8fe09c95	Eu moro na lua.
@@ -1772,6 +1937,7 @@
 900abde7	Eu confio
 903ebabe	Pegue o peixe vermelho!
 90417fdb	Colete o pão!
+90554c49	Você tem carro?
 905c10c5	Pegue o pato!
 9064c711	a tesoura
 906c38e9	Atire na bolsa roxa!
@@ -1783,6 +1949,7 @@
 908f6980	Busque o pão!
 90a8d2bc	Obrigado por tudo!
 90d5da58	Atire no dente roxo!
+910745df	Elas vêm de longe.
 91ab35f7	Atire na banana!
 91e17034	nebulosas!
 91e2b399	a abelha
@@ -1823,6 +1990,7 @@
 937fb6c9	Busque o cantor!
 93886988	Exploda a língua!
 93902bce	O piloto entrou naquela nebulosa.
+93903652	Eles podem ficar aqui.
 93c2fd5d	o porco
 93c9e91b	Pegue o mar!
 93dca537	Salvador.
@@ -1834,8 +2002,11 @@
 940f285e	sonda.
 942107b4	Coloque o cristal nesta cápsula.
 9422ed42	Atire no barco amarelo!
+9426b73e	Eu vou para a praia no sábado.
 94279089	Pegue a casa roxa!
+9427f919	Eu vejo o mar da minha janela.
 94800ea3	Você me
+9482e378	Vocês podem esperar um pouco?
 94852409	Vamos pousar neste planeta.
 948769f0	Coloque o cristal
 94993e4f	Pegue o boné azul!
@@ -1845,7 +2016,9 @@
 94fac307	Colete o pato!
 94ff4c2c	O motor daquela sonda quebrou.
 9500eef9	Eu quero aquele mapa.
+95050d1a	Elas querem falar com você.
 951ed8c7	o carro
+952491cb	Nós fazemos uma festa no sábado.
 954675a8	Atire no avião!
 9551664c	Atire no dente azul!
 955e7d9c	o ovo
@@ -1860,6 +2033,7 @@
 95bca3d2	Atire na borboleta vermelha!
 95d4dff6	Recupere a uva!
 95ec9333	Colete o caminhão!
+95ff1d4c	muito simpático.
 962b4ea1	o cantor
 9643a730	Recupere o cavalo!
 9651afe4	Atire no elefante azul!
@@ -1900,6 +2074,7 @@
 98ffc75a	Exploda o caminhão!
 990de6c4	o olho
 994aefb6	Eu me lembro
+995a7dfa	Eles sabem tudo sobre futebol.
 99695647	Atire nos foguetes!
 999ae2b1	Pegue o cérebro!
 99a90c25	Atire na árvore vermelha!
@@ -1913,15 +2088,18 @@
 9a424e70	Busque a borboleta!
 9a4b7b43	planetas.
 9a5333ce	Exploda o avião!
+9a903fa0	vir amanhã.
 9a9fa255	ajuda!
 9aa0cd6b	Você bebe café?
 9abe2f35	Atire no pé roxo!
 9ae7d04d	Atire no helicóptero amarelo!
 9af10725	Pegue a barba roxa!
+9afeac66	brasileiro?
 9b19243f	Busque o aluno!
 9b193e5d	Pegue o táxi azul!
 9b21594f	Pegue o casaco azul!
 9b2a415c	Recupere o homem!
+9b2b7cbb	Ele não vê bem sem óculos.
 9b327166	Pegue o sapato amarelo!
 9b3b83be	Atire na montanha vermelha!
 9b45007c	Precisamos desse foguete.
@@ -1934,12 +2112,14 @@
 9b9ba437	Em casa, eu só bebo água.
 9b9fa3e8	ajuda.
 9ba9d351	O João e a Maria
+9bba2548	Nós estamos atrasados!
 9bc14c40	Eu me lembro dos portais.
 9bc3f814	num apartamento pequeno.
 9be2764b	Atire na árvore!
 9bfe81f8	Exploda o cavalo!
 9c0188d4	Atire na aranha amarela!
 9c39551c	Destrua este satélite!
+9c439037	Nós queremos ir para a praia.
 9c4df5a5	Destrua a vela!
 9c67ef97	Atire no asteroide vermelho.
 9c7496f7	Atire no sangue roxo!
@@ -1971,6 +2151,7 @@
 9e77f5a8	a maçã
 9e7ee5ce	Um copo
 9e9ceb2e	Recupere a girafa!
+9eafe825	o almoço.
 9eb0029f	Exploda o bombeiro!
 9ed2d6f6	Recupere a porta!
 9ed5649d	Exploda o braço!
@@ -1990,11 +2171,13 @@ a04e1975	Colete a vassoura!
 a082dfb5	Os meninos jogam bola na rua.
 a0855de2	Eu nunca
 a08dab59	Pegue a pizza azul!
+a0a73118	exercício todo dia.
 a1080072	Minha família e eu
 a118726d	Atire na vaca azul!
 a1188a9d	Pegue a casa!
 a144958d	A energia desta sonda está baixa.
 a1700681	Esta lua é enorme.
+a17d9fc2	Eu estou cansado hoje.
 a1aa1401	satélites está baixa.
 a1d374ef	O Pedro e eu
 a1df7214	Destrua aquele asteroide.
@@ -2003,6 +2186,7 @@ a20a9bc3	Atire na caixa vermelha.
 a21014b0	Pegue a mochila roxa!
 a213e8c6	Eu gosto desse planeta.
 a257887b	Vá para esse planeta.
+a25aa05c	entrar?
 a269db7a	a vela
 a27738e9	túneis!
 a27df8a0	Destrua essa caixa!
@@ -2010,6 +2194,7 @@ a2870400	Atire na girafa!
 a29c6327	Atire na mochila vermelha!
 a2b079b2	Atire no helicóptero!
 a2ca0225	Pegue a luva azul!
+a3123e34	o seu nome.
 a315aa6f	Pegue o computador azul!
 a321a1c9	O motor dessa sonda quebrou.
 a3396021	Destrua este satélite.
@@ -2022,6 +2207,7 @@ a3a12413	O inimigo está naquele planeta.
 a3bf161a	portal é enorme.
 a3d687b8	Pegue a ovelha!
 a3e67a84	Obrigado pelas informações!
+a3ed43a4	muito barulho.
 a3eef846	Ela trabalha num hospital.
 a3fa988b	Pegue o chapéu vermelho!
 a44021f0	Exploda a televisão!
@@ -2033,12 +2219,15 @@ a4adf3da	Exploda o sapato!
 a4cf7eff	Pegue a calça azul!
 a4eab6f7	juntos na biblioteca.
 a501b91c	Exploda o helicóptero!
+a50995eb	o sal?
 a516a22b	Recupere o leão!
 a51f9868	Nós vivemos em Salvador.
+a5828821	uma reunião às dez.
 a591f26f	Atire no copo!
 a599f674	Atire no mar roxo!
 a5b77d75	Coloque o cristal nessa cápsula.
 a5dbf43e	Eu gosto desse foguete.
+a5e2f63f	Eu sei o seu nome.
 a5f53bbd	Atire no leite roxo!
 a5fef0ba	Atire na girafa roxa!
 a6087ca8	A nave voou pelos portais.
@@ -2060,6 +2249,7 @@ a7eb2e8d	Pegue a calça roxa!
 a80e1c6a	Pegue o relógio vermelho!
 a8374cb3	O motor
 a83c1ff5	Precisamos deste mapa.
+a8472b66	o jogo hoje?
 a85be5ee	Eu me lembro desse portal.
 a85c9046	Pegue o cristal nessa caixa.
 a88cb657	Vá para o planeta amarelo.
@@ -2075,6 +2265,7 @@ a9267284	Destrua a abelha!
 a939f15f	Atire na cápsula!
 a97130cb	Atire na cadeira!
 a97bc943	Você vê aquele portal?
+a97d37f0	Elas não
 a983dc7e	Pegue o queijo azul!
 a9958587	A camisa é de algodão.
 a9d74d4e	Recupere o dedo!
@@ -2092,6 +2283,9 @@ aa64dc3a	Busque o pato!
 aa7031d0	Busque o celular!
 aa85931a	com calma.
 aa8d82b8	Atire no avião roxo!
+aa98e985	compras no sábado.
+aaadeea0	de Minas.
+aac14d48	Eles querem morar no Brasil.
 aac6b806	Pegue a tesoura!
 aadc0b99	Pegue o nariz vermelho!
 aafa378d	com ninguém.
@@ -2112,14 +2306,18 @@ abd04ad8	Pegue a energia das naves azuis.
 abde1f5b	Atire na moto roxa!
 abde7fd7	Busque a laranja!
 abe7a106	a estrela
+abeccfc9	um café, por favor.
 abf4a7b2	Atire no rato!
 ac09bf3a	Atire no táxi azul!
 ac2696f1	Pegue a cadeira amarela!
 ac3903c4	Pegue a chave azul!
+ac5a92da	uma carona.
 ac684544	o jogo na TV.
 ac72adfa	Vá para a base vermelha.
+ac852dfc	Eu digo que sim.
 ac85efb7	avisos!
 ac8f7d42	o chapéu
+ac91fc41	Ela quer viajar para o Japão.
 aca61767	Destrua o elefante!
 acde9385	Pegue a vassoura azul!
 ace227b8	Busque o osso!
@@ -2138,12 +2336,15 @@ ad886eaf	Eu gosto daquela nebulosa.
 ad9e7e4d	Você vê esta nave?
 adabdc97	Eu me lembro desta estação.
 adafe13c	A nave voou pelos anéis.
+adb312da	trabalhar de bicicleta?
 adbb6fa6	O inimigo está nesta estação.
 adc98196	Atire na língua vermelha!
+adee9c77	O que você
 ae3e6e0a	Atire no vestido vermelho!
 ae52ad3b	Atire no foguete!
 ae6cec92	Tenho medo da nebulosa.
 ae747822	Recupere a bota!
+ae96b9f2	Nós temos tempo.
 aead44a8	O que é
 aec17a91	Pegue a banheira!
 aecc6d1c	Precisamos desse satélite.
@@ -2158,6 +2359,7 @@ af259eb5	Pegue a energia dos satélites azuis.
 af619fe8	Leia
 af66fed7	Pegue o cozinheiro!
 afb4ab72	Passe pela nebulosa azul.
+afd06667	Ele quer um cachorro.
 afd5bed5	Atire no pé azul!
 b01899d4	Pegue o copo vermelho!
 b0193ba3	Vocês vendem frutas na feira?
@@ -2168,8 +2370,10 @@ b0a97350	a galinha
 b0aad720	Destrua a árvore!
 b0c0e170	Atire no boné roxo!
 b0c27662	Atire na borboleta!
+b0f1b400	Eles fazem muito barulho.
 b116c5c1	Destrua aquela caixa!
 b12ce52b	Busque a bolsa!
+b13175ab	três filhos.
 b13f8420	Recupere a língua!
 b146f701	Atire na mochila!
 b1487205	Exploda a banana!
@@ -2200,6 +2404,7 @@ b25ff446	Recupere a pizza!
 b2729c1b	O piloto entrou nas estações.
 b273c192	Pegue o gato vermelho!
 b27856a4	Recupere o coração!
+b2835e57	de ônibus.
 b29ade8b	Destrua isto!
 b29dc628	Atire na bicicleta vermelha!
 b2e810aa	Atire na vassoura vermelha!
@@ -2212,12 +2417,14 @@ b32fd964	Atire no coelho roxo!
 b338b967	Passe
 b33f9da1	Pegue o mar roxo!
 b341eff7	água com gás.
+b36e1f99	Nós não podemos sair hoje.
 b384a131	Pegue o coelho!
 b38e47ba	Atire na abelha amarela!
 b3baa42e	Pegue a cobra azul!
 b3c6ab31	Atire na nave vermelha.
 b3cb953b	Atire no gato azul!
 b3e23791	Ele corre muito rápido.
+b3e801fc	uma festa no sábado.
 b3e97d65	tudo sozinho.
 b3ee5f2d	Eu moro nesta lua.
 b4292155	a árvore
@@ -2230,6 +2437,7 @@ b4a6cbb2	Destrua o braço!
 b4b48ae4	Recupere a borboleta!
 b4bb9c03	Exploda a boca!
 b4cf574d	Pegue a orelha amarela!
+b4d561c0	Eles estão ocupados agora.
 b4f66d60	Exploda o nariz!
 b4fb9bda	Ele está pensando nessa lua.
 b5183cdc	Tenho medo dos cometas.
@@ -2261,9 +2469,11 @@ b64180c2	Atire naquele asteroide!
 b64a28b2	Passe pela nebulosa vermelha.
 b65a919a	O piloto entrou no túnel.
 b6730782	Pegue a médica!
+b677201a	Elas fazem aniversário em maio.
 b67c9cfd	Pegue o pulmão!
 b67d73cc	Busque o macaco!
 b67ebb73	Atire nos contêineres!
+b685d657	de carro.
 b68e2579	Vamos pousar nesta base.
 b69e535b	Recupere a aluna!
 b6a8eaf9	O piloto entrou nas naves.
@@ -2278,9 +2488,11 @@ b7755157	Pegue o combustível nessa caixa.
 b79160bb	Pegue o sangue amarelo!
 b7a4fc17	O piloto entrou nessa cápsula.
 b7cc494e	Atire na uva roxa!
+b7d718b8	Eu não posso ir hoje.
 b7e21498	Destrua o sofá!
 b7e66b6d	Passe pelos anéis verdes.
 b7fc9bb6	Busque o sapato!
+b7ff046b	Nós podemos começar?
 b81f9690	Pegue a moto roxa!
 b82ce30d	Atire no satélite amarelo.
 b845d8cb	planeta?
@@ -2303,12 +2515,14 @@ b950aea2	Eu acordo às seis da manhã.
 b95f2649	Vamos pousar
 b96fbaff	Pegue a vassoura roxa!
 b97a138f	Recupere a mochila!
+b98bf473	um presente para ela.
 b98c3e1f	Pegue o combustível nas caixas vermelhas.
 b99c0530	Colete o queijo!
 b99dce49	rápido!
 b9ab294d	Atire no leite azul!
 b9b7d74c	a televisão
 b9c97ed8	Pegue a cenoura vermelha!
+b9e2e0fa	aula à tarde.
 b9e4c6fb	Colete a bota!
 b9eed9cf	Atire na vela amarela!
 ba06987f	Eu gosto deste planeta.
@@ -2320,22 +2534,26 @@ ba41096a	Vamos pousar na estação.
 ba48ff86	Passe pelo anel!
 ba51501e	Exploda a pizza!
 ba5d72c8	Recupere o macaco!
+ba65cde7	falar três línguas.
 ba9deec9	Eu gosto
 baca57f8	Coloque o cristal naquela cápsula.
 baf901a4	Destrua aquela sonda!
 bb03d1ea	Pegue o copo azul!
+bb2c7f38	uma pergunta.
 bb3bf8d8	Colete a cobra!
 bb412d4c	A gente bebe pouco café.
 bb8ec6d6	Essa estação é enorme.
 bba8f4c0	Atire no boné!
 bbd4129f	Ninguém confia naquilo.
 bbd61f0e	Exploda o elefante!
+bbe9272d	para casa agora.
 bbefc1c2	séries juntos?
 bbfe0f66	Atire no cabelo!
 bc059d8d	Tenho medo da nave.
 bc13d0e1	Colete o vestido!
 bc1b7818	Recupere a televisão!
 bc1fe70f	Atire nessa caixa!
+bc323b27	com fome.
 bc356529	Atire na bota amarela!
 bc3a559e	Colete a cadeira!
 bc3fadce	Busque o mar!
@@ -2343,6 +2561,7 @@ bc4611ec	Recupere o pão!
 bc8edb33	Ele
 bc9ea7d2	Atire na bota roxa!
 bce94834	Busque o cabelo!
+bd11cada	o endereço?
 bd1bee46	Atire no casaco vermelho!
 bd490dbe	Eu moro no planeta.
 bd4aef49	Eu moro na nave.
@@ -2359,6 +2578,7 @@ bdefa4f1	Atire na perna amarela!
 bdf6eb76	Meus pais
 be0e8791	de chocolate?
 be16f133	Eu gosto dessa estação.
+be192c9d	no fim de semana?
 be2dc6db	Pegue o guarda-chuva roxo!
 be3f1a54	Colete a lâmpada!
 be69e4af	Pegue o táxi!
@@ -2375,6 +2595,7 @@ bf37cab2	Pegue a roupa!
 bf3f66fd	Pegue o sorvete vermelho!
 bf71b21e	O motor das cápsulas quebrou.
 bf8362e8	a girafa
+bf979253	Ele não pode comer açúcar.
 bf9e2ad6	Destrua a ovelha!
 bf9fb281	Recupere a cadeira!
 bfa8ab05	As lojas abrem às dez.
@@ -2417,10 +2638,12 @@ c288e97c	Pegue o leite azul!
 c28c1774	Eu me lembro dos planetas.
 c29ddc74	rápido.
 c2a265a9	Destrua o trem!
+c2ab04ac	daqui?
 c2b06cf6	Você e eu aprendemos rápido!
 c2d31d4e	Pegue a porta amarela!
 c2d800f3	Pegue o guarda-chuva azul!
 c2dec6f3	Exploda o sangue!
+c2fd6b17	para o jantar?
 c3439da2	Você vê essa estação?
 c34c41f7	O inimigo está nessa nave.
 c35f9329	o morango
@@ -2428,11 +2651,14 @@ c360b6d8	A Ana e eu moramos juntas.
 c36d9ff5	às oito.
 c384f599	cedo para trabalhar.
 c3945b97	Atire no peixe!
+c39b1972	nada!
 c3a23235	O cometa passou pelos planetas.
 c3b87ad6	Atire no osso!
 c3d40e30	Busque o mecânico!
 c3e7aa2c	Pegue o ônibus azul!
 c410a08e	Atire no dinheiro roxo!
+c42053ff	Eu faço tudo com calma.
+c426fecf	Eu quero aprender português.
 c4309e4b	Exploda a ovelha!
 c4337b0c	Colete a bolsa!
 c43c3d42	Atire no pato vermelho!
@@ -2442,6 +2668,7 @@ c47292ad	Pegue o osso azul!
 c48aa85a	Atire no pássaro amarelo!
 c4a87f13	Pegue o bolo roxo!
 c4c96286	Eles decidem na hora.
+c53b3be8	para a praia no sábado.
 c54d955d	Pegue o guarda-chuva!
 c5503794	Atire no livro!
 c560e05c	aqui perto?
@@ -2458,8 +2685,11 @@ c621a16e	Pegue o combustível no contêiner verde.
 c62bd173	Pegue a galinha vermelha!
 c65806ce	Precisamos das caixas.
 c661657d	Recupere a moto!
+c668b02c	brasileiros.
 c669e7c6	Atire na televisão azul!
 c67847ef	Eu confio nessa nave.
+c69b1e2b	nada.
+c6a823db	Eu te dou uma carona.
 c6ac9a07	Atire na flor vermelha!
 c6c30005	Atire no porco!
 c6e4a3b1	Destrua a montanha!
@@ -2472,6 +2702,7 @@ c745f068	planeta.
 c7776abf	portal.
 c77ebfeb	Pegue o trem!
 c79e6863	Atire na nuvem!
+c7a0a835	Nós fazemos tudo juntos.
 c7a9dbf2	Eu moro naquela base.
 c7ad603e	Atire na meia roxa!
 c7ae6998	Eu escrevo no meu caderno.
@@ -2503,6 +2734,7 @@ c9a70dbf	Pegue a árvore amarela!
 c9ae113c	Exploda a cama!
 c9bc99ff	Eu nasci em 1995.
 c9c04c81	O cometa passou pelo planeta.
+c9d1dfe0	Vocês são daqui?
 c9dee43a	Paguei vinte reais
 ca0ec3ae	Atire na chave amarela!
 ca36a3df	Atire na galinha amarela!
@@ -2549,12 +2781,14 @@ ccb3efe7	Busque o pássaro!
 ccbf287b	Ele está pensando nesta nave.
 ccd386cb	Atire na chave roxa!
 ccd77377	A Bia e eu
+ccdd5f62	Vocês dão aula aqui?
 cce34e1a	Pegue a energia das estações amarelas.
 cd3d082e	Atire nesse asteroide.
 cd94c73b	O inimigo está nesse contêiner.
 cd9b2c2a	Pegue a chave roxa!
 cd9cc7f3	Recupere o pássaro!
 cdcd1804	Atire no guarda-chuva azul!
+cdf7260e	Vocês veem o jogo hoje?
 ce0dbbd8	Exploda o sorvete!
 ce1e84c0	Atire no casaco!
 ce1f7795	Colete o rato!
@@ -2576,12 +2810,14 @@ cf060af6	Exploda o coelho!
 cf082f72	Atire na praia amarela!
 cf091ba7	Pegue o cristal no contêiner azul.
 cf2ed12e	Eu gosto das naves.
+cf42654a	viajar amanhã.
 cf428c15	Precisamos das sondas.
 cf6f3965	Destrua a porta!
 cfa7433a	Exploda a casa!
 cfc7eb05	Passe pelos anéis!
 cfef434d	O filme começa
 cff19831	A energia daquela sonda está baixa.
+d00c4208	morar no Brasil.
 d0252476	Precisamos daquela caixa.
 d02570a0	Precisamos da caixa.
 d026c511	Atire no osso amarelo!
@@ -2604,6 +2840,7 @@ d14fa962	Ele está pensando naquele foguete.
 d150af5c	portais!
 d159e11b	Atire na boca vermelha!
 d19b09ea	Pegue a montanha amarela!
+d1d172e4	falar mais devagar?
 d1d3ac93	Atire na aranha vermelha!
 d1de3036	O inimigo está nesse satélite.
 d1e8e7ef	Eu aprendo uma palavra nova por dia.
@@ -2624,6 +2861,8 @@ d2579be9	Pegue o cristal no contêiner verde.
 d26f0e37	Eu me lembro da lua.
 d28df3c4	Pegue a cadeira azul!
 d29a5b56	Precisamos daquela nave.
+d29f9a4c	O que vocês
+d2c4a34a	Você vem trabalhar de bicicleta?
 d2d9975a	Recupere o pulmão!
 d2e76864	Atire na uva!
 d2f5f12c	Busque a calça!
@@ -2636,6 +2875,7 @@ d3627f6a	Vá para o planeta azul.
 d39fc67f	foguete quebrou.
 d3a3a713	Pegue o dedo azul!
 d3a4b603	Pegue a vaca amarela!
+d3b66433	Nós somos de Minas.
 d3d70f96	Eu me lembro dessa estação.
 d4064af6	a vassoura
 d412f676	Colete a orelha!
@@ -2653,8 +2893,10 @@ d4e14967	Pegue a montanha!
 d503d182	Colete a boca!
 d5224538	Pegue o bebê!
 d52fdf21	Destrua o táxi!
+d55b544d	Nós damos uma festa todo ano.
 d562e2a6	Vamos pousar naquele asteroide.
 d575fdf7	Pegue a calça vermelha!
+d57e0a1a	começar?
 d580dcdf	Pegue o cristal na caixa azul.
 d5ab82cc	Atire na casa vermelha!
 d5b55f4d	Vamos pousar nos cometas.
@@ -2669,6 +2911,7 @@ d676b9cc	Atire na porta azul!
 d677825c	portal?
 d682a590	pão na padaria.
 d6a21f63	Pegue o helicóptero roxo!
+d6a717d6	O que vocês dizem?
 d6e5fb72	Atire nesse cometa!
 d6ec5fb4	Busque a língua!
 d6faa376	a cama
@@ -2679,6 +2922,7 @@ d79d15d9	Pegue a ovelha amarela!
 d7a30020	Atire na banheira azul!
 d7a30ebf	Exploda a flor!
 d7b85dcd	Recupere o piloto!
+d7bbe83a	Você está cansado?
 d7c7908d	Pegue a borboleta!
 d7ea2765	Atire no relógio roxo!
 d8004404	O que é isto aqui?
@@ -2694,6 +2938,7 @@ d847708a	cerveja?
 d850ba61	portais.
 d851d800	Pegue a praia azul!
 d862a007	Essa nebulosa é enorme.
+d874c75d	Eu venho amanhã.
 d8cdb6ac	Atire no avião azul!
 d9128f67	O inimigo está nessa lua.
 d915ae4f	Colete o coração!
@@ -2702,9 +2947,11 @@ d922c72e	Pegue o pé roxo!
 d935b875	Vá para a estação verde.
 d93ef4a5	Pegue a montanha azul!
 d95d988b	Exploda o barco!
+d961a0bd	tempo hoje?
 d9642727	Vamos pousar na base.
 d96fc0c0	Atire no livro azul!
 d97e1685	muita água.
+d993f4ad	Ele faz exercício todo dia.
 d99a5a6a	Atire neste asteroide!
 d99d3f61	é meu.
 d9a87e90	Vamos pousar nesta estação.
@@ -2740,6 +2987,7 @@ dbc57dcc	A gente fala português em casa.
 dbe1c9b9	Esta estação é enorme.
 dbe69fdc	Atire na boca amarela!
 dbe7aeb0	Atire na uva azul!
+dbe8d81c	sair hoje.
 dbff21b5	Os meus vizinhos
 dc0d5c34	Destrua o copo!
 dc157e75	Pegue a televisão roxa!
@@ -2761,6 +3009,7 @@ de86db46	Destrua isso!
 ded5304c	Eu preciso
 def29657	O inimigo está nos planetas.
 defb7082	o tomate
+df316bff	Eu estou com fome.
 df373afe	Atire no avião vermelho!
 df3d37f4	Recupere a luva!
 df67c863	Atire no morango azul!
@@ -2768,6 +3017,7 @@ df845d58	Pegue o relógio azul!
 df84a4cd	Pegue o dente azul!
 df951fad	Recupere a banana!
 df9ea913	Atire no olho amarelo!
+dfb42cd2	Eu tenho uma pergunta.
 dfd33241	Eu confio naquela sonda.
 e0004d19	Atire no bebê!
 e011cb3a	Pegue a abelha vermelha!
@@ -2828,9 +3078,16 @@ e3ef7a98	estação é enorme.
 e46551e9	a cobra
 e468938f	asteroides!
 e47b965f	Eu confio nas sondas.
+e4b3a8d2	"obrigado" o tempo todo.
 e4f87433	Pegue a lua!
+e4faa102	aqui toda semana.
 e4fd950c	Atire na lua!
+e515b6f1	uma festa todo ano.
 e535c196	Atire na vela azul!
+e596c5b0	Eles têm uma casa na praia.
+e5a3fa77	Nós estamos com fome.
+e5bcae23	Nós não
+e5be2043	Você vê aquela estrela?
 e5c12372	Eu gosto desse cometa.
 e5c2ea20	Atire na flor amarela!
 e5e2df51	Atire na cenoura azul!
@@ -2851,8 +3108,12 @@ e730edee	O inimigo está nesta lua.
 e750a608	Pegue a energia dos satélites verdes.
 e77401a4	a borboleta
 e7a8fb53	A energia das bases está baixa.
+e7c46fb9	aula aqui?
 e7d3a108	Você vê esse portal?
+e7e58dcd	Ela faz um bolo delicioso.
 e7f39680	Pegue a orelha azul!
+e826ce79	tudo sobre futebol.
+e85d5cef	Eu digo "bom dia" para todo mundo.
 e8897f38	Pegue a orelha vermelha!
 e88f0658	Atire na banheira vermelha!
 e88f4312	satélites!
@@ -2860,6 +3121,7 @@ e8a9b750	Atire nas naves!
 e8d0c815	Atire na boca!
 e8d90551	cometa!
 e8e77d38	Tenho medo de altura.
+e900154f	que o filme é bom.
 e9204c31	Eu confio nesta sonda.
 e92f1d89	Atire na cobra roxa!
 e9306898	TV à noite.
@@ -2867,6 +3129,7 @@ e93337ef	Esta nave é enorme.
 e93cbad2	Ela fez isso por amor.
 e9402fb5	Pegue o cristal naquele contêiner.
 e9689b6e	asteroides.
+e98c2c1f	pizza hoje.
 e98fe4e6	Atire na luva!
 e99dfa0b	Pegue o leite amarelo!
 e9a95745	Tenho medo desse planeta.
@@ -2888,6 +3151,7 @@ eaef3c5f	Atire no cachorro azul!
 eaf49e76	Eu não acredito
 eb0734fc	nave!
 eb0e3ce3	Recupere a lâmpada!
+eb149f36	que está cansada.
 eb3eec90	Pegue a aranha!
 eb41467b	Eu quero aquela cápsula.
 eb45fe96	Busque a lua!
@@ -2915,6 +3179,7 @@ ed0a40e6	Colete o café!
 ed20cef7	Eu me lembro desta lua.
 ed27fb32	Pegue a laranja vermelha!
 ed408291	em Recife.
+ed4d0040	Eu posso entrar?
 ed578619	Destrua o menino!
 ed59487b	Destrua o helicóptero!
 ed64ff16	Ele está pensando naquele cometa.
@@ -2939,9 +3204,11 @@ eed7c8f4	Atire na perna vermelha!
 eefc7a67	Atire no carro vermelho!
 ef212d0c	Pegue o dinheiro amarelo!
 ef3a0fe2	foguetes!
+ef3aec0e	Eu sempre digo a verdade.
 ef4327e6	Atire no celular azul!
 ef56bef4	Pegue a cadeira vermelha!
 ef72226c	Pegue o peixe azul!
+ef7a483b	Nós temos três filhos.
 ef95657b	O piloto entrou naquele portal.
 efb03967	A nave voou pelo portal.
 efb23370	Pegue a nuvem azul!
@@ -2951,11 +3218,14 @@ eff80163	o professor
 effc3e47	Atire na lâmpada azul!
 f02b1336	o bolo agora.
 f032ce9e	Exploda a uva!
+f040bbd5	ocupados agora.
 f0519652	O cometa passou
 f0982329	Recupere o peixe!
 f0be6280	A energia desse foguete está baixa.
 f0dfd69e	Atire no macaco roxo!
 f14c05f0	Pegue a banheira amarela!
+f15275dc	professor.
+f1564e71	Nós temos uma reunião às dez.
 f156cefe	Busque o caminhão!
 f168b887	A energia das sondas está baixa.
 f17f6f0c	a calça
@@ -2972,6 +3242,7 @@ f2327f2a	O piloto entrou nessa nave.
 f23a149b	foguetes.
 f243732c	O inimigo está nessa cápsula.
 f24b14ae	Passe pelos portais amarelos.
+f26cb45e	Ele dá um presente para a mãe.
 f2981fec	Colete a banana!
 f29abbdd	Pegue a estrela azul!
 f2a0d578	Você e a Bia partem o bolo?
@@ -2994,6 +3265,7 @@ f3831a7b	Eu me lembro daquela estação.
 f384bc2d	Você viu aquilo?
 f3855bf9	Exploda a cadeira!
 f38cebad	Pegue o cristal neste contêiner.
+f3902f43	Nós podemos pagar com cartão?
 f3a3b90c	Pegue o pássaro vermelho!
 f3a4c930	Atire no elefante!
 f3a501fe	Pegue a cenoura roxa!
@@ -3069,6 +3341,7 @@ f9a4911f	Precisamos desta sonda.
 f9a8cdc6	Destrua o peixe!
 fa0674a6	Pegue o pulmão amarelo!
 fa0b3d38	Busque a montanha!
+fa190b6a	Eu te
 fa1b8337	Pegue a barba azul!
 fa2ae3d1	Destrua a menina!
 fa365dcd	Colete o cozinheiro!
@@ -3079,6 +3352,7 @@ fa7326b7	Ele está pensando naquela lua.
 fae2dd70	Atire na gravata!
 fae850d3	O motor desse satélite quebrou.
 fafa077e	Atire na moto amarela!
+fb00b4bc	Ela pode vir amanhã.
 fb0d50c1	O inimigo está naquele satélite.
 fb1387fd	Pegue o casaco vermelho!
 fb13c4da	Atire no objeto azul.
@@ -3088,6 +3362,7 @@ fb2db9ef	Você vê aquela estação?
 fb38644a	Atire na maçã roxa!
 fb578994	Vamos pousar nas luas.
 fb7898d4	Atire no caminhão!
+fb7bc106	Elas não podem vir.
 fb800679	Precisamos deste foguete.
 fb85f952	Este planeta é enorme.
 fb878e88	Pegue a energia das estações azuis.
@@ -3108,6 +3383,7 @@ fc90831b	Ele está pensando nesta estação.
 fcc3ae6b	Pegue o nariz azul!
 fcce76be	O piloto entrou nesta nebulosa.
 fcd84f24	Recupere a avó!
+fcedbb7d	Ele é muito simpático.
 fd185a55	Atire no bombeiro!
 fd1cb79d	Recupere o queijo!
 fd236e2a	Pegue o casaco amarelo!
@@ -3122,6 +3398,7 @@ fde2e2dd	Atire na praia azul!
 fdfa8694	Destrua a mulher!
 fe09c24a	Atire no coração!
 fe1d612f	Pegue a bota vermelha!
+fe212b37	carro?
 fe32c758	Pegue o chapéu amarelo!
 fe3d776b	Destrua a banheira!
 fe576598	contêiner!
@@ -3146,5 +3423,6 @@ ff873a27	de segunda a sexta.
 ffa0d10a	Atire no celular roxo!
 ffbc4aee	Eu gosto do anel.
 ffcee7db	sondas está baixa.
+ffd66b79	ioga de manhã.
 ffef796f	O mercado
 fff0ee73	Busque a aranha!
