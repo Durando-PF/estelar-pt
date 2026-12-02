@@ -96,13 +96,20 @@ function verbWhy(q){
     :`The subject is <b>${esc(sub)}</b>`+(VD.PRON_EN[sub.toLowerCase()]?` (${esc(VD.PRON_EN[sub.toLowerCase()])}).`:` → <b>${esc(P.label)}</b>.`);
   const out=[`<h2>Por que <span style="color:var(--ink)">${esc(ans)}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`,
     `<p><b>Who?</b> ${who}</p>`];
-  if(R)out.push(`<p><b>The rule:</b> regular <b>${R.name}</b> verbs drop <i>${R.name}</i> (<i>${esc(v.slice(0,-2))}-</i>) and add the person's ending: ${esc(P.label)} <b>-${R.end[i]}</b> → <b>${esc(ans)}</b>.</p>`);
+  const U=FORMS[q.f].se&&VD.USES[FORMS[q.f].se];
+  if(U){const o=v==='ser'?'estar':'ser';  // Verbos 7: which verb, then the person
+    out.push(`<p><b>Ser or estar?</b> This is ${esc(U.en)} → <b>${esc(v)}</b>.</p>`,
+      v==='ser'?`<p>How or where someone is <i>right now</i> would be <b>estar</b> (<i>${esc(conj(o,p))}</i>).</p>`
+               :`<p>What someone <i>is</i> (name, job, origin, personality) would be <b>ser</b> (<i>${esc(conj(o,p))}</i>).</p>`)}
+  else if(R)out.push(`<p><b>The rule:</b> regular <b>${R.name}</b> verbs drop <i>${R.name}</i> (<i>${esc(v.slice(0,-2))}-</i>) and add the person's ending: ${esc(P.label)} <b>-${R.end[i]}</b> → <b>${esc(ans)}</b>.</p>`);
   else out.push(`<p><b>The rule:</b> <b>${esc(v)}</b> (${esc(V.en||'')}) is irregular: learn its forms by heart.</p>`);
-  if(V.note)out.push(`<p>${esc(V.note)}</p>`);
+  if(V.note&&!U)out.push(`<p>${esc(V.note)}</p>`);
   if(it.why)out.push(`<p>${esc(it.why)}</p>`);
   out.push(`<p>${VD.ORDER.map(x=>`${esc(VD.PERSONS[x].label)} <b${x===p?' style="color:var(--ink)"':''}>${esc(conj(v,x))}</b>`).join(' · ')}</p>`);
   const others=q.scene.objs.map(o=>o.word).filter(w=>w!==ans);
-  if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>{const x=VD.ORDER.find(y=>conj(v,y)===w);return `<li><b>${esc(w)}</b> goes with ${esc(x?VD.PERSONS[x].label:'another person')}.</li>`}).join('')}</ul>`);
+  if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>{const x=VD.ORDER.find(y=>conj(v,y)===w);if(!x&&U){const o=v==='ser'?'estar':'ser',y=VD.ORDER.find(z=>conj(o,z)===w);
+      return `<li><b>${esc(w)}</b> is <b>${o}</b>${y&&y!==p?`, and it goes with ${esc(VD.PERSONS[y].label)}`:''}.</li>`}
+    return `<li><b>${esc(w)}</b> goes with ${esc(x?VD.PERSONS[x].label:'another person')}.</li>`}).join('')}</ul>`);
   if(p==='ele'&&!it.ag)out.push(`<p class="ex-s">In parts of Brazil you'll hear <i>tu</i>; in everyday speech it usually takes this same form (<i>tu ${esc(ans)}</i>). The game uses <i>você</i>.</p>`);
   out.push(`<p class="sum">${esc(FORMS[q.f].label)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(v)}, present tense</span></p>`);
   return out.join('');

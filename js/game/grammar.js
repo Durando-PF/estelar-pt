@@ -22,18 +22,20 @@ const ALLFORMS=Object.keys(FORMS); // the small-word forms (u8, the campaign, Pr
 
 /* Verbos (V, content/verbs-pt.js; pt engine only: the en pack borrows pt's content but not its verbs).
    A form is what memory tracks: a regular verb 'vb:<ar|er|ir>:<person>' (the ending rule), an irregular verb
-   'vb:<verb>:<person>' (each form its own fact). Only forms that have sentences exist. */
+   'vb:<verb>:<person>' (each form its own fact), ser or estar 'se:<use>'. Only forms that have sentences exist. */
 const VC=!GAPS&&window.ESTELAR_CONTENT.verbs||null;
-const VERBDATA=VC||{PERSONS:{},ORDER:[],RULES:{},VERBS:{},ITEMS:[]};
+const VERBDATA=VC||{PERSONS:{},ORDER:[],RULES:{},VERBS:{},USES:{},ITEMS:[]};
 const vGroup=v=>VERBDATA.VERBS[v]&&VERBDATA.VERBS[v].irr?null:v.slice(-2); // 'ar' | 'er' | 'ir', or null (irregular)
 // conj(v,p): the present-tense form of verb v for person p ('eu' | 'ele' | 'nos' | 'eles')
 function conj(v,p){const V=VERBDATA.VERBS[v],i=VERBDATA.ORDER.indexOf(p);if(!V||i<0)return null;
   return V.irr?V.irr[i]:v.slice(0,-2)+VERBDATA.RULES[vGroup(v)].end[i]}
 // memory item: the ending group for a regular verb, the verb itself for an irregular one; the irregular verb ir is
 // 'verbo-ir', since 'vb:ir:<person>' is the regular -ir group (V1, saved)
-const vFormOf=it=>{const g=vGroup(it.v);return 'vb:'+(g||(VERBDATA.RULES[it.v]?'verbo-'+it.v:it.v))+':'+it.p};
+// a ser / estar sentence (V4): 'se:<use>', the question is which verb
+const vFormOf=it=>{if(it.use)return 'se:'+it.use;const g=vGroup(it.v);return 'vb:'+(g||(VERBDATA.RULES[it.v]?'verbo-'+it.v:it.v))+':'+it.p};
 const VFORMS=[];
 VERBDATA.ITEMS.forEach(it=>{const f=vFormOf(it);if(FORMS[f])return;
+  if(it.use){const U=VERBDATA.USES[it.use];FORMS[f]={kind:'verb',se:it.use,v:U.v,g:null,p:null,lvl:0,tag:'V',label:U.label};VFORMS.push(f);return}
   const g=vGroup(it.v),P=VERBDATA.PERSONS[it.p],i=VERBDATA.ORDER.indexOf(it.p);
   FORMS[f]={kind:'verb',v:g?null:it.v,g,p:it.p,lvl:0,tag:'V',
     label:g?'-'+g+' · '+P.label+' → -'+VERBDATA.RULES[g].end[i]:it.v+' · '+P.label+' → '+conj(it.v,it.p)};

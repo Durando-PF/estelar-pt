@@ -239,16 +239,21 @@ function genVerb(f){
   const it=pick(items),ans=conj(it.v,it.p);
   const others=VD.ORDER.filter(p=>p!==it.p),first=it.ag?'nos':it.p==='eu'?'ele':it.p==='ele'?'eu':null; // the likeliest slip first
   const rest=shuffle(others.filter(p=>p!==first)),wrongP=(first?[first]:[]).concat(rest).slice(0,nOpt);
-  const options=shuffle([ans,...wrongP.map(p=>conj(it.v,p))]);
+  // ser ou estar? (se:<use>): the other verb in the same person, then the right verb and the other verb in another person
+  const o=F.se&&(it.v==='ser'?'estar':'ser');
+  const wrong=F.se?[conj(o,it.p),conj(it.v,wrongP[0]),conj(o,wrongP[0])].slice(0,nOpt):wrongP.map(p=>conj(it.v,p));
+  const options=shuffle([ans,...wrong]);
   const parts=it.s.split('{_}');
   const xs=options.length===3?[330,640,950]:[250,505,775,1030];
   const objs=options.map((w,i)=>({kind:'pod',color:NEUTRALCOL,x:xs[i],zone:'ai',label:w,word:w,isT:w===ans,fit:w,desc:w,y:340+(i%2)*26}));
   const P=VD.PERSONS[it.p],i=VD.ORDER.indexOf(it.p),R=F.g&&VD.RULES[F.g];
-  let hint=tier===0?P.label+' → '+(R?'-'+R.end[i]:ans):tier===1?(R?VD.ORDER.map((p,j)=>(p==='nos'?'nós':p)+': -'+R.end[j]).join(' · '):'quem? → '+(it.ag?'a gente = ele':P.label)):null;
+  const U=F.se&&VD.USES[F.se];
+  let hint=U?(tier===0?U.cue:tier===1?'ser = o que é · estar = como / onde está agora':null)
+    :tier===0?P.label+' → '+(R?'-'+R.end[i]:ans):tier===1?(R?VD.ORDER.map((p,j)=>(p==='nos'?'nós':p)+': -'+R.end[j]).join(' · '):'quem? → '+(it.ag?'a gente = ele':P.label)):null;
   if(cf&&cf.hint==='none')hint=null;
   const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
   const full=cap((parts[0]+ans+parts[1]).replace(/\s+/g,' ').trim());
-  return {type:'comp',vb:{it,ans,v:it.v,p:it.p,g:F.g},f,parts,ans,en:it.en,note:P.label+' → '+(R?'-'+R.end[i]+' ('+ans+')':ans),
+  return {type:'comp',vb:{it,ans,v:it.v,p:it.p,g:F.g},f,parts,ans,en:it.en,note:U?U.label+' → '+ans:P.label+' → '+(R?'-'+R.end[i]+' ('+ans+')':ans),
     key:'V:'+it.id,hint,hinted,full,scene:{act:'shoot',zones:false,objs,need:1}};
 }
 /* The Atirador is a word game: every question is "shoot the right word" in a gap (owner, 2026-12-01). The order

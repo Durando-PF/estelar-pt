@@ -44,6 +44,7 @@ CONTENT = f"""() => {{ const E = {E}, V = E.VERBDATA, P = [], ids = new Set(), p
     if (E.conj(it.v, it.p) !== forms[V.ORDER.indexOf(it.p)]) P.push(tag + ': answer mismatch');
     const f = E.vFormOf(it); per[f] = (per[f] || 0) + 1;
     if (!E.FORMS[f] || E.FORMS[f].kind !== 'verb') P.push(tag + ': no form ' + f);
+    else if (it.use && (!V.USES[it.use] || V.USES[it.use].v !== it.v)) P.push(tag + ': use ' + it.use + ' is not a ' + it.v + ' use');
     else if (E.FORMS[f].v !== (V.VERBS[it.v].irr ? it.v : null) || E.FORMS[f].g !== (V.VERBS[it.v].irr ? null : it.v.slice(-2)))
       P.push(tag + ': form ' + f + ' belongs to another verb or group');  // e.g. the verb ir vs the -ir group
     const u = E.UNITS.find(x => x.id === it.u); if (!u) P.push(tag + ': unknown unit ' + it.u);
@@ -64,7 +65,10 @@ GEN = f"""(stepId) => {{ const E = {E}, V = E.VERBDATA, bad = [], kinds = {{}}; 
     if (q.type !== 'comp' || tiles.some(o => o.kind !== 'pod')) bad.push('not word tiles: ' + q.full);
     if (right.length !== 1 || right[0].word !== q.ans || q.ans !== E.conj(q.vb.v, q.vb.p)) bad.push('right tile: ' + q.full);
     if (tiles.length < 3 || tiles.length > 4 || new Set(tiles.map(o => o.word)).size !== tiles.length) bad.push('tiles: ' + tiles.map(o => o.word));
-    if (tiles.some(o => !all.includes(o.word))) bad.push('a tile from another verb: ' + tiles.map(o => o.word));
+    const se = E.FORMS[f].se, other = se && (q.vb.v === 'ser' ? 'estar' : 'ser');  // Verbos 7: the other verb is the question
+    const allowed = se ? all.concat(V.ORDER.map(p => E.conj(other, p))) : all;
+    if (tiles.some(o => !allowed.includes(o.word))) bad.push('a tile from another verb: ' + tiles.map(o => o.word));
+    if (se && (V.USES[se].v !== q.vb.v || !tiles.some(o => o.word === E.conj(other, q.vb.p)))) bad.push('ser / estar: ' + q.full + ' ' + tiles.map(o => o.word));
     if (q.full !== (q.vb.it.s.replace('{{_}}', q.ans))) bad.push('full: ' + q.full);
     if (q.f !== f || E.vFormOf(q.vb.it) !== f) bad.push('form: ' + f + ' ' + q.key);
     if (q.vb.g && last && last === q.vb.v && pool.length > 1) rep++; last = q.vb.v;  // regular forms: a choice of verbs
@@ -106,7 +110,7 @@ def main():
                 c.ok(g["noHint"] == g["n"] and set(g["kinds"]) == {"4"}, f"{st}: the boss has no hint and 4 tiles: {g['kinds']}")
             if st.endswith("praticar"):
                 why = g["why"]
-                c.ok("Who?" in why and "The rule" in why and ("regular <b>-" in why or "irregular" in why) and "Why not the others?" in why,
+                c.ok("Who?" in why and ("The rule" in why or "Ser or estar?" in why) and ("regular <b>-" in why or "irregular" in why or "Ser or estar?" in why) and "Why not the others?" in why,
                      f"Por quê? should name the subject, the rule and the other tiles: {why[:300]}")
         ag = page.evaluate(f"""(() => {{ const E = {E}; E.startRun('step', 'v3-praticar'); let q;
           for (let i = 0; i < 400; i++) {{ q = E.makeQuestion('vb:ar:ele', ['vb:ar:ele'], null); if (q.vb.it.ag) break; }}

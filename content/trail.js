@@ -138,7 +138,11 @@ const UNITS=[
  {id:'u8',cefr:'A2',level:8,name:'Tudo junto',steps:std('u8')},
  {id:'v6',cefr:'A2',title:'Verbos 6',name:'Vir, ver, dar, saber',forms:['vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles'],steps:[
    {id:'v6-aprender-1',type:'aprender',forms:['vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles']},
-   {id:'v6-aprender-2',type:'aprender',forms:['vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles']},...std('v6')]}
+   {id:'v6-aprender-2',type:'aprender',forms:['vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles']},...std('v6')]},
+ {id:'v7',cefr:'A2',title:'Verbos 7',name:'Ser ou estar? · a tripulação',forms:['se:quem','se:jeito','se:humor','se:lugar'],steps:[
+   {id:'v7-aprender-1',type:'aprender',forms:['se:quem','se:jeito']},
+   {id:'v7-aprender-2',type:'aprender',forms:['se:humor','se:lugar']},...std('v7')]},
+ {id:'v8',cefr:'A2',title:'Verbos 8',name:'Tudo junto',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles','vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles','vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles','vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles','se:quem','se:jeito','se:humor','se:lugar'],steps:std('v8')}
 ];
 const WORLDS=[
  {id:'w-pequenas',name:'Palavras pequenas',line:'esse, este, aquele · no, na, do, da · por, para',
@@ -146,8 +150,9 @@ const WORLDS=[
   groups:[{name:'Esse · este · aquele',units:['u1','u2','u3','u4','u5']},{name:'No · na · do · da',units:['u6']},
           {name:'Por · para · pelo',units:['u7']},{name:'Tudo junto',units:['u8']}]},
  {id:'w-verbos',name:'Verbos',line:'eu falo, você come, ele vai · ser e estar',
-  units:['v1','v2','v3','v4','v5','v6'],
-  groups:[{name:'Regulares',units:['v1','v2','v3']},{name:'Irregulares',units:['v4','v5','v6']}]},
+  units:['v1','v2','v3','v4','v5','v6','v7','v8'],
+  groups:[{name:'Regulares',units:['v1','v2','v3']},{name:'Irregulares',units:['v4','v5','v6']},
+          {name:'Ser ou estar?',units:['v7']},{name:'Tudo junto',units:['v8']}]},
  {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',cefr:'A1–A2',soon:true,units:[]}
 ];
 const LOOKS={
@@ -164,7 +169,9 @@ const LOOKS={
  v3:{color:'#c08bff',shade:'#8a55cf',light:'#ead8ff',ring:'#7dffb0',img:'art/map/planet_green_ringed.webp'},
  v4:{color:'#ffd23f',shade:'#c9a00f',light:'#fff2b8',img:'art/map/planet_moon.webp'},
  v5:{color:'#ff6fb5',shade:'#c43f83',light:'#ffd0e8',ring:'#9fe8ff',img:'art/map/planet_purple_ringed.webp'},
- v6:{color:'#4fe0a0',shade:'#22a86e',light:'#c4f7df',img:'art/map/planet_earth.webp'}
+ v6:{color:'#4fe0a0',shade:'#22a86e',light:'#c4f7df',img:'art/map/planet_earth.webp'},
+ v7:{color:'#ff9f43',shade:'#c46f17',light:'#ffe0bd',img:'art/map/planet_mars.webp'},
+ v8:{color:'#7d8cff',shade:'#4b58c9',light:'#d3d8ff',ring:'#ffd23f',img:'art/map/planet_pink.webp'}
 };
 // cargo units (game 'objects') are drawn as the cargo satellite
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};

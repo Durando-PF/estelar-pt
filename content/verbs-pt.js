@@ -14,7 +14,8 @@
      en    a natural English translation
      why   optional extra English line for Por quê?
    Memory items (forms): a regular verb 'vb:<ar|er|ir>:<person>' (the ending rule); an irregular verb
-   'vb:<verb>:<person>' (each form its own fact; the verb ir is 'vb:verbo-ir:<person>', since 'vb:ir:…' is the -ir group). */
+   'vb:<verb>:<person>' (each form its own fact; the verb ir is 'vb:verbo-ir:<person>', since 'vb:ir:…' is the -ir group);
+   a ser / estar sentence (use) 'se:<use>' (which verb, not which person). */
 (function(){
 'use strict';
 const PERSONS={
@@ -54,6 +55,13 @@ const VERBS={
  ver:{en:'to see / to watch',irr:['vejo','vê','vemos','veem'],note:'Ver: vejo, vê, vemos, veem (two e\'s in the plural).'},
  dar:{en:'to give',irr:['dou','dá','damos','dão'],note:'Dar: dou, dá, damos, dão — like estar without the est-.'},
  saber:{en:'to know (a fact / how to)',irr:['sei','sabe','sabemos','sabem'],note:'Saber is irregular only in eu: sei. The rest is regular: sabe, sabemos, sabem. Saber + a verb = know how to: sei nadar.'}
+};
+// Ser ou estar? (Verbos 7): a sentence with use is a "which verb?" question; memory item 'se:<use>'
+const USES={
+ quem:{v:'ser',label:'ser · quem é',cue:'quem é → ser',en:'who or what someone is: name, job, where they are from'},
+ jeito:{v:'ser',label:'ser · como é',cue:'como é → ser',en:'what someone or something is like: personality, looks; not just for today from day to day'},
+ humor:{v:'estar',label:'estar · como está',cue:'agora → estar',en:'how someone or something is right now: a feeling, a state that will pass'},
+ lugar:{v:'estar',label:'estar · onde está',cue:'onde → estar',en:'where someone or something is'}
 };
 const ITEMS=[
  // Verbos 1 · -ar · eu
@@ -333,8 +341,49 @@ const ITEMS=[
  {id:'v6-saber-nos-3',u:'v6',v:'saber',p:'nos',s:'Nós não {_} nada.',en:'We don\'t know anything.'},
  {id:'v6-saber-eles-1',u:'v6',v:'saber',p:'eles',s:'Vocês {_} o endereço?',en:'Do you know the address?'},
  {id:'v6-saber-eles-2',u:'v6',v:'saber',p:'eles',s:'Eles {_} tudo sobre futebol.',en:'They know everything about football.'},
- {id:'v6-saber-eles-3',u:'v6',v:'saber',p:'eles',s:'Elas {_} dançar forró.',en:'They can dance forró.'}
+ {id:'v6-saber-eles-3',u:'v6',v:'saber',p:'eles',s:'Elas {_} dançar forró.',en:'They can dance forró.'},
+ // Verbos 7 · ser ou estar? (the crew: capitã Lia, Rui the pilot, Bia the mechanic, Téo the cook); use = the memory item
+ {id:'v7-quem-1',u:'v7',use:'quem',v:'ser',p:'ele',subj:'A Bia',s:'A Bia {_} mecânica.',en:'Bia is a mechanic.'},
+ {id:'v7-quem-2',u:'v7',use:'quem',v:'ser',p:'ele',subj:'O Rui',s:'O Rui {_} de Recife.',en:'Rui is from Recife.'},
+ {id:'v7-quem-3',u:'v7',use:'quem',v:'ser',p:'eles',subj:'O Rui e o Téo',s:'O Rui e o Téo {_} amigos de infância.',en:'Rui and Téo are childhood friends.'},
+ {id:'v7-quem-4',u:'v7',use:'quem',v:'ser',p:'eu',s:'Eu {_} brasileira.',en:'I\'m Brazilian.'},
+ {id:'v7-quem-5',u:'v7',use:'quem',v:'ser',p:'nos',s:'Nós {_} a tripulação da Estelar.',en:'We are the Estelar\'s crew.'},
+ {id:'v7-quem-6',u:'v7',use:'quem',v:'ser',p:'ele',subj:'O Téo',s:'O Téo {_} o cozinheiro da nave.',en:'Téo is the ship\'s cook.'},
+ {id:'v7-quem-7',u:'v7',use:'quem',v:'ser',p:'eles',s:'Vocês {_} de onde?',en:'Where are you from?'},
+ {id:'v7-quem-8',u:'v7',use:'quem',v:'ser',p:'ele',subj:'A capitã Lia',s:'A capitã Lia {_} de Manaus.',en:'Captain Lia is from Manaus.'},
+ {id:'v7-quem-9',u:'v7',use:'quem',v:'ser',p:'eu',s:'Eu {_} o piloto desta nave.',en:'I\'m the pilot of this ship.'},
+ {id:'v7-quem-10',u:'v7',use:'quem',v:'ser',p:'eles',subj:'As duas',s:'As duas {_} engenheiras.',en:'They\'re both engineers.'},
+ {id:'v7-jeito-1',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'A capitã Lia',s:'A capitã Lia {_} uma pessoa calma.',en:'Captain Lia is a calm person.'},
+ {id:'v7-jeito-2',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'O Téo',s:'O Téo {_} um cara engraçado.',en:'Téo is a funny guy.'},
+ {id:'v7-jeito-3',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'O Rui',s:'O Rui {_} muito alto.',en:'Rui is very tall.'},
+ {id:'v7-jeito-4',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'A Bia',s:'A Bia {_} tímida, mas muito inteligente.',en:'Bia is shy, but very smart.'},
+ {id:'v7-jeito-5',u:'v7',use:'jeito',v:'ser',p:'nos',s:'Nós {_} pessoas organizadas.',en:'We\'re organised people.'},
+ {id:'v7-jeito-6',u:'v7',use:'jeito',v:'ser',p:'eles',s:'Vocês {_} sempre tão simpáticos!',en:'You\'re always so nice!'},
+ {id:'v7-jeito-7',u:'v7',use:'jeito',v:'ser',p:'eu',s:'Eu {_} uma pessoa curiosa.',en:'I\'m a curious person.'},
+ {id:'v7-jeito-8',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'A nave',s:'A nave {_} grande e rápida.',en:'The ship is big and fast.'},
+ {id:'v7-jeito-9',u:'v7',use:'jeito',v:'ser',p:'eles',subj:'Os robôs da base',s:'Os robôs da base {_} muito antigos.',en:'The base\'s robots are very old.'},
+ {id:'v7-jeito-10',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'O café do Téo',s:'O café do Téo {_} o melhor da galáxia.',en:'Téo\'s coffee is the best in the galaxy.'},
+ {id:'v7-humor-1',u:'v7',use:'humor',v:'estar',p:'ele',subj:'o Rui',s:'Hoje o Rui {_} cansado.',en:'Today Rui is tired.'},
+ {id:'v7-humor-2',u:'v7',use:'humor',v:'estar',p:'ele',subj:'A Bia',s:'A Bia {_} feliz agora: o motor funciona!',en:'Bia is happy now: the engine works!'},
+ {id:'v7-humor-3',u:'v7',use:'humor',v:'estar',p:'eu',s:'Eu {_} com fome.',en:'I\'m hungry.'},
+ {id:'v7-humor-4',u:'v7',use:'humor',v:'estar',p:'eles',s:'Vocês {_} nervosos hoje?',en:'Are you nervous today?'},
+ {id:'v7-humor-5',u:'v7',use:'humor',v:'estar',p:'ele',subj:'A capitã',s:'A capitã {_} preocupada com a tempestade.',en:'The captain is worried about the storm.'},
+ {id:'v7-humor-6',u:'v7',use:'humor',v:'estar',p:'nos',s:'Nós {_} animados com a viagem!',en:'We\'re excited about the trip!'},
+ {id:'v7-humor-7',u:'v7',use:'humor',v:'estar',p:'ele',subj:'O Téo',s:'O Téo {_} doente hoje.',en:'Téo is sick today.'},
+ {id:'v7-humor-8',u:'v7',use:'humor',v:'estar',p:'eu',s:'Eu {_} com frio.',en:'I\'m cold.'},
+ {id:'v7-humor-9',u:'v7',use:'humor',v:'estar',p:'ele',subj:'O café',s:'O café já {_} frio.',en:'The coffee is already cold.'},
+ {id:'v7-humor-10',u:'v7',use:'humor',v:'estar',p:'eles',subj:'As crianças',s:'As crianças {_} com sono.',en:'The children are sleepy.'},
+ {id:'v7-lugar-1',u:'v7',use:'lugar',v:'estar',p:'ele',subj:'O Téo',s:'O Téo {_} na cozinha.',en:'Téo is in the kitchen.'},
+ {id:'v7-lugar-2',u:'v7',use:'lugar',v:'estar',p:'nos',s:'Nós {_} perto de Marte.',en:'We\'re near Mars.'},
+ {id:'v7-lugar-3',u:'v7',use:'lugar',v:'estar',p:'eles',subj:'As naves',s:'As naves {_} na base.',en:'The ships are at the base.'},
+ {id:'v7-lugar-4',u:'v7',use:'lugar',v:'estar',p:'eu',s:'Eu {_} na ponte de comando.',en:'I\'m on the bridge.'},
+ {id:'v7-lugar-5',u:'v7',use:'lugar',v:'estar',p:'ele',s:'Onde você {_}?',en:'Where are you?'},
+ {id:'v7-lugar-6',u:'v7',use:'lugar',v:'estar',p:'ele',subj:'A Bia',s:'A Bia {_} embaixo da nave.',en:'Bia is under the ship.'},
+ {id:'v7-lugar-7',u:'v7',use:'lugar',v:'estar',p:'eles',s:'Vocês {_} no hangar?',en:'Are you in the hangar?'},
+ {id:'v7-lugar-8',u:'v7',use:'lugar',v:'estar',p:'ele',subj:'A capitã',s:'A capitã {_} na sala dela.',en:'The captain is in her office.'},
+ {id:'v7-lugar-9',u:'v7',use:'lugar',v:'estar',p:'eles',subj:'O Rui e a Bia',s:'O Rui e a Bia {_} lá fora.',en:'Rui and Bia are outside.'},
+ {id:'v7-lugar-10',u:'v7',use:'lugar',v:'estar',p:'eles',subj:'As chaves',s:'As chaves {_} em cima da mesa.',en:'The keys are on the table.'}
 ];
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
-window.ESTELAR_CONTENT.verbs={PERSONS,ORDER,PRON_EN,RULES,VERBS,ITEMS};
+window.ESTELAR_CONTENT.verbs={PERSONS,ORDER,PRON_EN,RULES,VERBS,USES,ITEMS};
 })();
