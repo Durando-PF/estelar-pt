@@ -207,7 +207,7 @@ function mapRand(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)
 // unit's planet sits on the road after the last step (L.planet). x stays within 80..280 so step buttons fit the column.
 const ROAD_SHAPES=['wave','zig','swing','arc'];
 function unitLayout(u){
-  const L={nodes:{},route:[]},n=u.steps.length,k=Math.max(0,gameUnits(u.game).indexOf(u)),shape=ROAD_SHAPES[k%ROAD_SHAPES.length];
+  const L={nodes:{},route:[]},n=u.steps.length,k=Math.max(0,(u.world&&!u.host&&u.world.units.includes(u)?u.world.units:gameUnits(u.game)).indexOf(u)),shape=ROAD_SHAPES[k%ROAD_SHAPES.length];
   const fx=i=>shape==='zig'?PATH_MID+(i%2?100:-100):shape==='swing'?PATH_MID+Math.sin(i*0.75+1.2)*100:shape==='arc'?PATH_MID+Math.cos(i*Math.PI/Math.max(1,n-1))*100:PATH_MID+Math.sin(i*1.05)*90;
   const cx=x=>Math.round(Math.min(280,Math.max(80,x)));
   u.steps.forEach((st,i)=>{const x=cx(fx(i)),y=PATH_TOP+i*ROW;L.nodes[st.id]={x,y};L.route.push([x,y])});
@@ -511,14 +511,14 @@ function backupNudge(){ // once per page session, when the map opens and a backu
 function renderDash(){
   const acc=S.answered?Math.round(S.correct/S.answered*100):0;
   const avg=S.rtN?(S.rtSum/S.rtN).toFixed(1)+'s':'—';
-  const mastered=ALLFORMS.filter(knownForm);
+  const mastered=ALLFORMS.concat(VFORMS).filter(knownForm);
   const conf=Object.entries(S.conf).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([k,S.daily[k]||{q:0,c:0,t:0}])}
   const maxQ=Math.max(1,...days.map(d=>d[1].q));
   // grammar forms this direction's trail teaches (pt: all of them; en has no grammar units yet, L4)
-  const rows=ALLFORMS.filter(f=>STEPS.some(st=>st.forms.includes(f))).map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
+  const rows=ALLFORMS.concat(VFORMS).filter(f=>STEPS.some(st=>st.forms.includes(f))).map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
     const st=memLabel(f);
-    return `<tr><td><b>${esc(formLabel(f))}</b> <span style="color:#6f70a3">N${FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
+    return `<tr><td><b>${esc(formLabel(f))}</b> <span style="color:#6f70a3">${FORMS[f].tag||'N'+FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
   $('#dash').innerHTML=`<p id="bkline" class="${backupDue()?'bkdue':'sub'}">💾 Último backup: ${backupLine()}${backupDue()?' — exporte para não perder o progresso.':''}</p><div class="grid">
     <div class="card"><div class="big">${fmtTime(S.time)}</div><div class="lab">tempo total de prática</div></div>
     <div class="card"><div class="big">${S.answered}</div><div class="lab">perguntas respondidas · ${acc}% de primeira</div></div>
@@ -529,7 +529,7 @@ function renderDash(){
     <div><h3>Últimos 14 dias</h3><div class="bars">${days.map(([k,d])=>`<div title="${k}: ${d.q} perguntas, ${Math.round(d.t/60)} min"><span>${d.q||''}</span><i style="height:${d.q/maxQ*90}%"></i>${k.slice(8)}</div>`).join('')}</div>
      <h3>Palavras que você mais confunde</h3>${conf.length?`<table>${conf.map(([k,n])=>{const [a,b]=k.split('>');return `<tr><td>esperado <b>${esc(formLabel(a))}</b></td><td>você escolheu <b style="color:var(--bad)">${esc(formLabel(b))}</b></td><td class="n">×${n}</td></tr>`}).join('')}</table>`:'<p class="sub">Nada ainda.</p>'}</div>
     <div><h3>Recordes</h3>${S.highs.length?`<table>${S.highs.map((h,i)=>`<tr><td class="n">${i+1}.</td><td class="n"><b>${h.score}</b></td><td class="n">${h.acc}%</td><td>${esc(h.mode)}</td><td class="n">${esc(h.date)}</td></tr>`).join('')}</table>`:'<p class="sub">Jogue uma rodada para registrar.</p>'}
-     <h3>Dominadas</h3><p>${mastered.length?mastered.map(esc).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura fica dominada quando você acerta de novo numa revisão, um dia ou mais depois.</span>'}</p></div>
+     <h3>Dominadas</h3><p>${mastered.length?mastered.map(f=>esc(formLabel(f))).join(', '):'<span class="sub">Ainda nenhuma — uma estrutura fica dominada quando você acerta de novo numa revisão, um dia ou mais depois.</span>'}</p></div>
    </div>
    ${rows?`<h3>Precisão por estrutura</h3>
    <table><tr><th>Estrutura</th><th class="n">Tentativas</th><th>Precisão</th><th class="n">Total</th><th class="n">Últimas 10</th><th class="n">Tempo médio</th><th>Nível de memória</th><th>Memória</th></tr>${rows}</table>`:''}
@@ -601,4 +601,5 @@ window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
   PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,renderWorlds,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},UP,placeTiles,get SAFE(){return SAFE},get W(){return W},get H(){return H},
+  genVerb,VERBDATA,VFORMS,ALLFORMS,conj,vFormOf,
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

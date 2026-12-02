@@ -110,6 +110,11 @@ const UNITS=[
    {id:'c5-aprender-3',type:'aprender',forms:['leão','girafa','macaco','elefante','borboleta','abelha']},
    {id:'c5-praticar',type:'praticar',n:12},{id:'c5-ouvir',type:'ouvir'},
    {id:'c5-escrever',type:'escrever'},{id:'c5-chefe',type:'chefe',write:0.3}]},
+ // Verbos world (V): A1 verb units after world 1's A1 part, A2 ones after u8, so Jogar mixes the worlds by level
+ // and the level badges never go down along UNITS. forms: content/verbs-pt.js memory items ('vb:ar:eu'…).
+ {id:'v1',cefr:'A1',title:'Verbos 1',name:'Verbos em -ar',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles'],steps:[
+   {id:'v1-aprender-1',type:'aprender',forms:['vb:ar:eu','vb:ar:ele']},
+   {id:'v1-aprender-2',type:'aprender',forms:['vb:ar:nos','vb:ar:eles']},...std('v1')]},
  {id:'u7',cefr:'A2',level:7,steps:[
    {id:'u7-aprender-1',type:'aprender',forms:['pelo','pela','pelos','pelas']},
    {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
@@ -126,7 +131,9 @@ const WORLDS=[
   units:['u1','u2','u3','u4','u5','u6','u7','u8'],
   groups:[{name:'Esse · este · aquele',units:['u1','u2','u3','u4','u5']},{name:'No · na · do · da',units:['u6']},
           {name:'Por · para · pelo',units:['u7']},{name:'Tudo junto',units:['u8']}]},
- {id:'w-verbos',name:'Verbos',line:'eu falo, você come, ele vai · ser e estar',cefr:'A1–B1',soon:true,units:[]},
+ {id:'w-verbos',name:'Verbos',line:'eu falo, você come, ele vai · ser e estar',
+  units:['v1'],
+  groups:[{name:'Regulares',units:['v1']}]},
  {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',cefr:'A1–A2',soon:true,units:[]}
 ];
 const LOOKS={
@@ -137,7 +144,8 @@ const LOOKS={
  u5:{color:'#4aa3f0',shade:'#2a73b8',light:'#c4e3ff',img:'art/map/planet_moon.webp'},
  u6:{color:'#8fd14f',shade:'#5f9c2a',light:'#dcf5bf',ring:'#ffb3ef',img:'art/map/planet_green_ringed.webp'},
  u7:{color:'#e0603a',shade:'#a83f20',light:'#ffc3a8',img:'art/map/planet_lava.webp'},
- u8:{color:'#9b6cff',shade:'#6a42c9',light:'#dccbff',ring:'#ffd23f',img:'art/map/planet_pink.webp'}
+ u8:{color:'#9b6cff',shade:'#6a42c9',light:'#dccbff',ring:'#ffd23f',img:'art/map/planet_pink.webp'},
+ v1:{color:'#ff7a59',shade:'#c4502f',light:'#ffd2c2',img:'art/map/planet_lava.webp'}
 };
 // cargo units (game 'objects') are drawn as the cargo satellite
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};

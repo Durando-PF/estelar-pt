@@ -16,6 +16,7 @@ LINES_JS = r"""(minRuns) => {
   const pool = Object.keys(FORMS), gens = [];
   const gaps = typeof GAPS !== 'undefined' && GAPS;  // engine 'gaps' (English Shooter): makeQuestion uses genGap only
   for (const f of pool) { if (isObj(f)) continue;
+    if (FORMS[f] && FORMS[f].kind === 'verb') { gens.push(() => genVerb(f)); continue; }  // Verbos (V): genVerb, as makeQuestion
     if (gaps) {  // as makeQuestion: genGap, and also genScene for topics with a scene table (L5: dem / poss orders)
       const T = CONTENT.TOPICS && FORMS[f] && CONTENT.TOPICS[FORMS[f].topic];
       gens.push(() => genGap(f));

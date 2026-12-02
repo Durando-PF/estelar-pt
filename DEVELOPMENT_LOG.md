@@ -2,6 +2,37 @@
 
 Newest first.
 
+## 2026-12-02 — V1: the Verbos world opens with Verbos 1 (-ar)
+
+Plan `docs/plans/V_VERBOS_PLAN.md`, approved by the owner 2026-12-02 with every recommended answer (memory items:
+regular = conjugation × person, irregular = verb × person, ser / estar = use; A1 verb units after u6 and A2 ones after
+u8; *a gente* on the ele form; real forms only as tiles; no Carga stations in Verbos; eight units; English Por quê?).
+- **Content** `content/verbs-pt.js` (new, loaded after shooter-pt.js): persons, the -ar / -er / -ir endings, verbs
+  (irregular ones list their four forms) and gap sentences (`ITEMS`: verb, person, sentence, English; the answer and
+  the tiles are computed). Verbos 1: 14 -ar verbs, 36 sentences, pronoun subjects.
+- **Engine:** `grammar.js` builds the verb forms (`VFORMS`: `vb:ar:eu`…, labels like "-ar · eu → -o"), `conj(v,p)`;
+  `ALLFORMS` stays the 43 small words (u8, campaign, Prática livre unchanged). `questions.js` `genVerb`: the subject
+  decides the form, tiles = the same verb's other persons (the likeliest slip first: eu → the ele form), a step prefers
+  its unit's own sentences and never repeats the last verb when it can. Hint: tier 0 "eu → -o" (hinted), tier 1 the
+  endings, then nothing. `panel.js` `verbWhy`: who the subject is, the ending rule, the four forms, what each other tile
+  goes with, a line on *tu*. The right-answer line says "Falo · eu → -o (falo)".
+- **Trail:** unit v1 *Verbos 1 · Verbos em -ar* (A1) after Carga 5, before u7 (badges still never go down; Jogar reaches
+  it after Unidade 6). Steps: Aprender 1 (eu, você / ele / ela), Aprender 2 (nós, vocês / eles / elas), Praticar,
+  Ouvir, Revisar, Chefe. `w-verbos` is live (group *Regulares*); De quem é? stays "em breve". Revisar / Chefe pools
+  now take earlier units **of the same world** (a verb Chefe never pulls *nessa*, u8 never pulls *falo*). Road shapes
+  count within the world, so world 1's roads don't change.
+- **Dashboard:** verb forms listed after the small words (tag V); Dominadas shows labels.
+- **Tests:** new `test_verbos.py` (every sentence: one gap, subject before it and matching the person, four different
+  real forms, one right tile; generator, hints, Chefe 4 tiles, no verb twice in a row; memory on the verb form only,
+  confusions; pools stay in their world; a step by taps upright and sideways; save untouched). Changed for a live
+  Verbos world: `test_worlds.py`, `test_trail.py`, `test_hub.py`, `test_content.py` (43 small-word forms; verb forms
+  checked in test_verbos), `test_variety.py` (Verbos steps), `tests/voice_lines.py` (genVerb).
+- Recordings: 81 new lines recorded with `tools/make_voice.py` (Azure Thalita HD).
+- Full suite: ALL PASS except `test_perf.py` once under load (timing-sensitive; passed alone).
+- No save-format change (new form keys and step ids only).
+- Owner to check on the iPhone: Atirador → Verbos (now open) → Verbos 1 → Aprender 1, upright and sideways: tap the
+  right form (*Eu ___ português em casa* → falo), open Por quê? after a miss; play Ouvir once.
+
 ## 2026-12-02 — Fix: the run label beside the question panel is no longer cut off
 
 - Sideways and on desktop, the run label under PERGUNTA ("Atirador · Unidade 1 · Aprender") was wider than the space

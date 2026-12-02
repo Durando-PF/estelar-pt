@@ -38,6 +38,7 @@ CHECK_JS = r"""
   const forms = Object.keys(E.FORMS);
   for (const f of forms) {
     const F = E.FORMS[f];
+    if (F.kind === 'verb') continue;  // Verbos forms: checked in test_verbos.py
     if (F.kind === 'prep') { if (!C.PREPITEMS.some(i => i.a === f)) P.push(`no sentence for ${f}`); continue; }
     if (C.BASES[F.b].g === 'n') { if (!C.NEUTRAL.some(i => i.a === f)) P.push(`no neutral sentence for ${f}`); continue; }
     const pl = !!C.BASES[F.b].pl, g = C.BASES[F.b].g;
@@ -102,7 +103,7 @@ CHECK_JS = r"""
   for (let i = 1; i < T.UNITS.length; i++) if (CEFR.indexOf(T.UNITS[i].cefr) < CEFR.indexOf(T.UNITS[i - 1].cefr)) P.push(`unit ${T.UNITS[i].id}: level badge lower than the unit before it`);
   if (!(T.RECOMMEND && Number.isInteger(T.RECOMMEND.reviewDue) && T.RECOMMEND.reviewDue >= 1)) P.push('RECOMMEND.reviewDue must be a whole number >= 1');
   for (let i = 1; i < T.RANKS.length; i++) if (T.RANKS[i].xp <= T.RANKS[i - 1].xp) P.push(`rank ${T.RANKS[i].name}: XP must increase`);
-  return { problems: P, nForms: forms.length };
+  return { problems: P, nForms: forms.filter(f => E.FORMS[f].kind !== 'verb').length };
 }
 """
 
@@ -113,7 +114,7 @@ def main():
         r = page.evaluate(CHECK_JS)
         for p in r["problems"]:
             c.ok(False, p)
-        c.ok(r["nForms"] == 43, f"expected 43 word forms, got {r['nForms']}")
+        c.ok(r["nForms"] == 43, f"expected 43 small-word forms (Verbos forms apart), got {r['nForms']}")
         c.ok(not errors, f"JS errors: {errors}")
     return c.done()
 

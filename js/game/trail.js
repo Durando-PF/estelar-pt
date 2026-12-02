@@ -97,19 +97,20 @@ function gainXP(n){
   if(!n)return;const before=rankOf(S.player.xp).i;S.player.xp+=n;if(sess)sess.xp=(sess.xp||0)+n;
   const R=rankOf(S.player.xp);if(R.i>before){toast('Nova patente: '+R.r.name+'!','gold');sfx('unlock')}
 }
-const unitForms=(n,game)=>UNITS.slice(0,n).filter(u=>u.game===game).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
+// earlier units' forms; w (optional): only units of that world (V: a verb Chefe never pulls nessa, u8 never pulls falo)
+const unitForms=(n,game,w)=>UNITS.slice(0,n).filter(u=>u.game===game&&(!w||worldOf(u)===w)).flatMap(u=>u.forms).filter((f,i,a)=>a.indexOf(f)===i);
 const weakScore=f=>{const r=fs(f);return recentAcc(r,10)*0.7+r.box/5*0.3-Math.min(0.3,confCount(f)/20)};
 // The forms a step's run draws from (fixed for the run).
 function stepPool(st){
   if(st.pool==='review'){
     const mine=st.unit.forms.slice().sort((a,b)=>weakScore(a)-weakScore(b));
     const out=mine.slice(0,2);
-    unitForms(st.unit.n,st.unit.game).filter(f=>!out.includes(f)&&(fs(f).att>0||mine.includes(f))).sort((a,b)=>weakScore(a)-weakScore(b)).forEach(f=>{if(out.length<6)out.push(f)});
+    unitForms(st.unit.n,st.unit.game,st.unit.game==='shooter'&&worldOf(st.unit)).filter(f=>!out.includes(f)&&(fs(f).att>0||mine.includes(f))).sort((a,b)=>weakScore(a)-weakScore(b)).forEach(f=>{if(out.length<6)out.push(f)});
     return out;
   }
   if(st.pool==='boss'){
     const own=st.forms.slice();
-    const earlier=unitForms(st.unit.i,st.unit.game).filter(f=>!own.includes(f)&&fs(f).att>0&&!knownForm(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
+    const earlier=unitForms(st.unit.i,st.unit.game,st.unit.game==='shooter'&&worldOf(st.unit)).filter(f=>!own.includes(f)&&fs(f).att>0&&!knownForm(f)).sort((a,b)=>weakScore(a)-weakScore(b)).slice(0,3);
     return own.concat(earlier);
   }
   if(st.unit.game==='objects'&&st.type!=='aprender'){ // due words from earlier cargo units ride along

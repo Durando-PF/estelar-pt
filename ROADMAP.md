@@ -325,9 +325,10 @@ Done: W1 `WORLDS` data + the unit screen inside a world, W2 the picker (option A
 pequenas (u1–u8) + Verbos / De quem é? "em breve"; en: Little words / Whose is it? / Verbs. No save change.
 **Next: V** (adds units to Verbos: flip `soon` off and list them; see the plan's section 5 for pools and Jogar order).
 
-## V — Verbos world 🔜 (next; absorbs the verb part of S)
+## V — Verbos world 🚧 (in progress; absorbs the verb part of S) — plan: `docs/plans/V_VERBOS_PLAN.md`
 Goal: a Verbos world in the Atirador: present tense regular -ar / -er / -ir, then common irregulars (ser, estar, ter,
-ir, fazer…), then ser vs estar.
+ir, fazer…), then ser vs estar. Approved 2026-12-02 (all recommended answers). Slices: V1 generator + Verbos 1 (-ar) ✅ ·
+V2 Verbos 2–3 · V3 Verbos 4–6 · V4 Verbos 7–8 · V5 close.
 
 ## N — Nouns toward ~1,000 ⏳ (after H4)
 Goal: the ~1,000 most common nouns in batches, from an openly licensed frequency list (licence checked): picturable

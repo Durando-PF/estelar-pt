@@ -54,7 +54,7 @@ def main():
 
 def run(c):
     # 1. simulated rounds
-    for step in ("u0-aprender-1", "u0-praticar", "u0-chefe", "u1-praticar", "u1-revisar", "u1-chefe"):
+    for step in ("u0-aprender-1", "u0-praticar", "u0-chefe", "u1-praticar", "u1-revisar", "u1-chefe", "v1-aprender-1", "v1-praticar", "v1-chefe"):
         for miss in ([], ["v:carro", "v:casa", "essa", "nessa"]):
             with game_page() as (page, errors):
                 rs = page.evaluate(SIM, [step, miss, 0.7, 150])

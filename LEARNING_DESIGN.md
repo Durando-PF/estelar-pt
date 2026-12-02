@@ -46,14 +46,14 @@ Each topic with its main game and status. Levels are approximate. ✅ = playable
 | A1 | articles, em / de contractions | Atirador | ✅ |
 | A1 | everyday nouns + gender | Carga | ✅ |
 | A1 | adjective agreement | Carga (colours: *o carro vermelho / a casa vermelha*, K2) / Atirador | partial |
-| A1 | ser / estar | Atirador (S), later Alfândega | planned |
-| A1 | present tense | Atirador (S) | planned |
-| A1 | possessives (*dele / dela* vs *seu*) | Atirador (S) | planned |
+| A1–A2 | ser / estar: the forms (A1, Verbos 4), which one (A2, Verbos 7: who / what someone is vs how / where they are now) | Atirador (Verbos world, V), later Alfândega | planned (V) |
+| A1 | present tense, regular -ar / -er / -ir (eu, você / ele / ela, nós, vocês / eles / elas; *a gente*) | Atirador (Verbos 1–3, V) | planned (V) |
+| A1 | possessives (*dele / dela* vs *seu*) | Atirador (De quem é? world, PO) | planned |
 | A1 | *tem* = there is | Estação | planned |
 | A1 | question words | Alfândega | promising |
 | A1 | informal commands | Estação, Reflexo | planned |
 | A1 | numbers, prices (*quanto custa*), telling time, days and dates | Mercado, Alfândega (arrival times) | idea |
-| A1 | common irregular present (*ter, ir, fazer, poder, querer, dar, vir*) | Atirador (S), Estação | idea |
+| A1–A2 | common irregular present (*ser, estar, ter, ir · fazer, poder, querer, dizer · vir, ver, dar, saber*) | Atirador (Verbos 4–6, V), Estação | planned (V) |
 | A1 | present progressive (*estou fazendo*) | Estação (what the crewmate is doing), Testemunha | idea |
 | A1 | negation, double negation (*não tem nada*, *não vi ninguém*) | Alfândega | idea |
 | A2 | place prepositions, aqui / aí / ali / lá | Estação | planned |
@@ -82,6 +82,31 @@ Each topic with its main game and status. Levels are approximate. ✅ = playable
 
 "Planned" = in an approved milestone; "promising" = its game is not yet confirmed (ROADMAP R / T / AL);
 "idea" = gap found 2026-11-30, not yet in any milestone (its game may itself be parked, e.g. Mercado).
+
+## Verbos ladder (Atirador world 2, ROADMAP V; plan `docs/plans/V_VERBOS_PLAN.md`)
+
+Present tense only, A1–A2 (past tenses and *ir* + infinitive come later). Every question is a gap sentence whose
+**subject decides the form**; the tiles are the same verb in the other persons (Verbos 7: ser vs estar).
+
+| Unit | Badge | What the player decides | Memory items (forms) |
+|---|---|---|---|
+| Verbos 1 · -ar | A1 | the ending for the person: *falo / fala / falamos / falam* | `vb:ar:<person>` (4) |
+| Verbos 2 · -er / -ir | A1 | the same with -er / -ir (*nós comemos* / *nós abrimos*) | `vb:er:…`, `vb:ir:…` (8) |
+| Verbos 3 · Quem faz? | A1 | the person from any subject: names, nouns, *a gente*, *a Ana e eu*, *você e o Pedro* | the 12 regular forms |
+| Verbos 4 · ser, estar, ter, ir | A1 | the irregular form | `vb:<verb>:<person>` (16) |
+| Verbos 5 · fazer, poder, querer, dizer | A1 | the irregular form | 16 |
+| Verbos 6 · vir, ver, dar, saber | A2 | the irregular form (*vem / vêm*, *vê / veem*) | 16 |
+| Verbos 7 · Ser ou estar? | A2 | which verb: who / what someone is or is like (ser) vs how / where they are now (estar) | `se:quem`, `se:jeito`, `se:humor`, `se:lugar` |
+| Verbos 8 · Tudo junto | A2 | everything mixed | all |
+
+- **Persons:** eu · você / ele / ela · nós · vocês / eles / elas. *Tu* and *vós* are not taught (never a tile).
+  *A gente* (from Verbos 3) takes the *ele* form and is recorded on it; *a gente falamos* is a wrong tile.
+- **Why these memory items:** for a regular verb the skill is the ending rule, so one item per conjugation and person;
+  each irregular form is its own fact, so one item per verb and person; ser vs estar is a choice of verb, so one item
+  per use. A wrong tile is a language error on the question's item.
+- **Exactly one right tile** (content-tested): an explicit subject before the gap, tiles = the same verb's other
+  persons, computed from the verb table; only Verbos 7 offers the other verb, always with a clear cue (*hoje*, *agora*,
+  *uma pessoa…*, *de Recife*, *na cozinha*). Real forms only, no non-words.
 
 ## Ways of communicating (gaps found 2026-11-30)
 

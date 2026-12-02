@@ -69,8 +69,8 @@ def main():
         page.click("[data-place=atirador]"); page.click("#wlist .wcard.cur")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u1", "a new player's Atirador trail should open on Unidade 1")
         walked = page.evaluate(WALK, "#path [data-step]")
-        c.ok(sorted(walked) == sorted(page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').map(s => s.id)")),
-             "the Atirador trail's units should hold every grammar step and nothing else")
+        c.ok(sorted(walked) == sorted(page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter' && {E}.worldOf(s.unit).id === 'w-pequenas').map(s => s.id)")),
+             "the world's units should hold every grammar step of the world and nothing else")
         page.evaluate(f"{E}.showUnit('u1')")
         tops = page.evaluate("[...document.querySelectorAll('.thead > *')].map(e => e.getBoundingClientRect().bottom)")
         c.ok(max(tops) < 110, f"Atirador's map header wraps onto a second row on desktop: {tops}")
@@ -253,7 +253,7 @@ def main():
         page.evaluate(f"{E}.showUnit('u6')")
         page.keyboard.press("PageDown"); page.keyboard.press("PageDown"); page.keyboard.press("PageDown")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u8" and page.evaluate("document.getElementById('unext').disabled")
-             and page.is_hidden("#nextunit"), "PageDown should reach the last unit; › and Próxima off there")
+             and "Verbos" in page.inner_text("#nextunit"), "PageDown should reach the world's last unit; › off, Próxima offers the next world")
         page.click("#uprev")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u7", "‹ should go back a unit")
         page.click("#nextunit")

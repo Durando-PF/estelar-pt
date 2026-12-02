@@ -18,7 +18,25 @@ else LEVELS.forEach(L=>L.batches.flat().forEach(f=>{
   if(['em','de','por','para'].includes(f)){FORMS[f]={kind:'prep',p:f,b:null,lvl:L.n};return}
   for(const p of ['','em','de','por'])for(const b in BASES)if(C(p,b)===f&&!FORMS[f])FORMS[f]={kind:'word',p,b,lvl:L.n};
 }));
-const ALLFORMS=Object.keys(FORMS);
+const ALLFORMS=Object.keys(FORMS); // the small-word forms (u8, the campaign, Prática livre); verbs are VFORMS
+
+/* Verbos (V, content/verbs-pt.js; pt engine only: the en pack borrows pt's content but not its verbs).
+   A form is what memory tracks: a regular verb 'vb:<ar|er|ir>:<person>' (the ending rule), an irregular verb
+   'vb:<verb>:<person>' (each form its own fact). Only forms that have sentences exist. */
+const VC=!GAPS&&window.ESTELAR_CONTENT.verbs||null;
+const VERBDATA=VC||{PERSONS:{},ORDER:[],RULES:{},VERBS:{},ITEMS:[]};
+const vGroup=v=>VERBDATA.VERBS[v]&&VERBDATA.VERBS[v].irr?null:v.slice(-2); // 'ar' | 'er' | 'ir', or null (irregular)
+// conj(v,p): the present-tense form of verb v for person p ('eu' | 'ele' | 'nos' | 'eles')
+function conj(v,p){const V=VERBDATA.VERBS[v],i=VERBDATA.ORDER.indexOf(p);if(!V||i<0)return null;
+  return V.irr?V.irr[i]:v.slice(0,-2)+VERBDATA.RULES[vGroup(v)].end[i]}
+const vFormOf=it=>'vb:'+(vGroup(it.v)||it.v)+':'+it.p;
+const VFORMS=[];
+VERBDATA.ITEMS.forEach(it=>{const f=vFormOf(it);if(FORMS[f])return;
+  const g=vGroup(it.v),P=VERBDATA.PERSONS[it.p],i=VERBDATA.ORDER.indexOf(it.p);
+  FORMS[f]={kind:'verb',v:g?null:it.v,g,p:it.p,lvl:0,tag:'V',
+    label:g?'-'+g+' · '+P.label+' → -'+VERBDATA.RULES[g].end[i]:it.v+' · '+P.label+' → '+conj(it.v,it.p)};
+  VFORMS.push(f)});
+const isVerbForm=f=>!!(FORMS[f]&&FORMS[f].kind==='verb');
 const levelForms=n=>n===8?ALLFORMS.slice():LEVELS[n-1].batches.flat();
 
 /* Everyday objects (Unidade 0): keys 'v:<word>' share the learner (boxes, weights, confusions) with grammar forms. */
@@ -36,7 +54,7 @@ const colWord=(c,k)=>HASART?OCOL[c][objG(k)]:OCOL[c].en;
 const colPhrase=(c,k)=>HASART?objName(k)+' '+colWord(c,k):OCOL[c].en+' '+objName(k);
 const isObj=k=>!!OBJ[k];
 const objName=k=>(HASART?(OBJ[k].g==='f'?OBJART.f:OBJART.m)+' ':'')+OBJ[k].w;
-const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&FORMS[k].kind==='gap'?FORMS[k].label:k;
+const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&(FORMS[k].kind==='gap'||FORMS[k].kind==='verb')?FORMS[k].label:k;
 const NEUTRALCOL='#c9c4ee';
 const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];
 
@@ -44,6 +62,7 @@ function explain(f){
   const F=FORMS[f];
   if(!F) return {eq:cap(f),txt:''};
   if(F.kind==='gap') return {eq:F.label,txt:CONTENT.TOPICS[F.topic].name};
+  if(F.kind==='verb') return {eq:F.label,txt:'present tense'};
   if(F.kind==='prep') return {eq:cap(f),txt:PREPGLOSS[f]};
   const B=BASES[F.b],fam=FAMS[B.fam];
   let m;

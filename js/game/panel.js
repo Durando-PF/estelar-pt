@@ -59,6 +59,7 @@ function friendly(q){
       <p><b>${esc(O.w)}</b> = ${esc(O.en)}. It's ${O.g==='f'?'feminine':'masculine'}, so “the ${esc(O.en)}” is <b>${esc(q.ans)}</b>.</p><p>${OBJC.GENDER_TIP}</p>
       <p>${todo||'<b>What to do:</b> fly into it to collect it. You can shoot the other bubbles, but shooting this one destroys it.'}</p><p class="sum">${esc(q.ans)} · ${esc(O.en)}</p>`}
   if(q.gap||q.scn)return gapWhy(q);
+  if(q.vb)return verbWhy(q);
   const a=q.ans,F=FORMS[a],out=[];
   out.push(`<h2>Por que <span style="color:var(--ink)">${esc(cap(a))}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`);
   if(q.type==='instr'){const v=q.full.split(' ')[0];if(ACTION[v])out.push(`<p><b>What to do:</b> ${ACTION[v]}</p>`)}
@@ -84,6 +85,26 @@ function friendly(q){
     if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>'<li>'+whyWrong(w,q)+'</li>').join('')}</ul>`);
   }
   const x=explain(a);out.push(`<p class="sum">${esc(x.eq)}${x.txt?` <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(x.txt)}</span>`:''}</p>`);
+  return out.join('');
+}
+/* Verbos (V): who the subject is, the ending rule (regular) or the verb's note (irregular), its four forms, and what
+   each other tile goes with. Built from content/verbs-pt.js, in English like the rest of the pt course. */
+function verbWhy(q){
+  const VD=VERBDATA,{it,ans,v,p,g}=q.vb,P=VD.PERSONS[p],V=VD.VERBS[v]||{},R=g&&VD.RULES[g],i=VD.ORDER.indexOf(p);
+  const sub=it.subj||P.pron.find(w=>new RegExp('(^|[^\\p{L}])'+w+'(?![\\p{L}])','iu').test(it.s.split('{_}')[0]))||P.label;
+  const who=it.ag?`The subject is <b>a gente</b>: it means <i>we</i>, but grammatically it's like <i>ele</i>, so it takes the <b>você / ele / ela</b> form. Brazilians say it more than <i>nós</i> in conversation.`
+    :`The subject is <b>${esc(sub)}</b>`+(VD.PRON_EN[sub.toLowerCase()]?` (${esc(VD.PRON_EN[sub.toLowerCase()])}).`:` → <b>${esc(P.label)}</b>.`);
+  const out=[`<h2>Por que <span style="color:var(--ink)">${esc(ans)}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`,
+    `<p><b>Who?</b> ${who}</p>`];
+  if(R)out.push(`<p><b>The rule:</b> regular <b>${R.name}</b> verbs drop <i>${R.name}</i> (<i>${esc(v.slice(0,-2))}-</i>) and add the person's ending: ${esc(P.label)} <b>-${R.end[i]}</b> → <b>${esc(ans)}</b>.</p>`);
+  else out.push(`<p><b>${esc(v)}</b> (${esc(V.en||'')}) is irregular: learn its forms by heart.</p>`);
+  if(V.note)out.push(`<p>${esc(V.note)}</p>`);
+  if(it.why)out.push(`<p>${esc(it.why)}</p>`);
+  out.push(`<p>${VD.ORDER.map(x=>`${esc(VD.PERSONS[x].label)} <b${x===p?' style="color:var(--ink)"':''}>${esc(conj(v,x))}</b>`).join(' · ')}</p>`);
+  const others=q.scene.objs.map(o=>o.word).filter(w=>w!==ans);
+  if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>{const x=VD.ORDER.find(y=>conj(v,y)===w);return `<li><b>${esc(w)}</b> goes with ${esc(x?VD.PERSONS[x].label:'another person')}.</li>`}).join('')}</ul>`);
+  if(p==='ele'&&!it.ag)out.push(`<p class="ex-s">In parts of Brazil you'll hear <i>tu</i>; in everyday speech it usually takes this same form (<i>tu ${esc(ans)}</i>). The game uses <i>você</i>.</p>`);
+  out.push(`<p class="sum">${esc(FORMS[q.f].label)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(v)}, present tense</span></p>`);
   return out.join('');
 }
 /* engine 'gaps': the explanation is written in the item (why) and the topic (gloss per word, tip), in the player's
@@ -142,7 +163,7 @@ function renderPanel(kind){
     fb.innerHTML=`<div class="eq g">✔ ${esc(cap(w))} também vale <span class="en">· a frase usa ${esc(q.ans)}</span></div><div class="en">${esc(q.en)}</div>`;
   } else if(kind==='ok'||kind==='retryok'){
     p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
-    fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.colAns||q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div><div class="en">${esc(q.en)}</div>`:`<div class="eq g">✔ ${esc(explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`; // the sentence stays above; here the word and the whole sentence's translation
+    fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.colAns||q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div><div class="en">${esc(q.en)}</div>`:`<div class="eq g">✔ ${esc(q.vb?cap(q.ans)+' · '+q.note:explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`; // the sentence stays above; here the word and the whole sentence's translation
   } else if(kind==='bad'){
     p.className='bad';qt.innerHTML=hl(q);qh.textContent='';
     // one line: what went wrong and what is right (details live in "Por quê?")

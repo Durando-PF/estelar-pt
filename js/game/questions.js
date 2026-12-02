@@ -62,7 +62,7 @@ function genComp(f){
   return {...extra,type:'comp',f,parts,ans:f,en,note,key,hint,hinted,scene:{act:'shoot',zones:false,objs,need:1}};
 }
 function zonesAvail(pool){const z=new Set();pool.forEach(x=>{const F=FORMS[x];if(F.b&&BASES[F.b].fam!=='art')z.add(FAMS[BASES[F.b].fam].zone)});return z}
-function canInstr(f,pool){const F=FORMS[f];if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
+function canInstr(f,pool){const F=FORMS[f];if(F.kind==='verb')return false;if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
 
 
 function genDem(f,pool){
@@ -225,13 +225,40 @@ function genScene(f){
     hint,hinted:!!hint,full:cap(parts[0]+w+parts[1]),noun:N.w,pl,zone:SC.type==='zones'?objs[0].zone:null,
     scene:{act:O.act,zones:true,zl:SC.zoneLabels||[],objs,need}}; // owners: one row (zone 'ai'), no zone lines
 }
+/* Verbos (V): a gap sentence whose subject decides the form; the tiles are the same verb in the other persons, all
+   computed from the verb table (conj), so exactly one tile fits the subject. A step prefers its own unit's sentences
+   and avoids the verb of the last question. Hint: tier 0 the person's ending / form (hinted), tier 1 the endings
+   (regular) or who the subject is (irregular), tier 2 nothing. */
+function genVerb(f){
+  const F=FORMS[f],cf=CFG(),VD=VERBDATA;let tier=tierOf(f);
+  if(cf&&cf.hint==='easy')tier=Math.min(tier,1);else if(cf&&cf.hint==='none')tier=2;
+  const nOpt=cf&&cf.opts?cf.opts-1:(tier===2?3:2);
+  let items=VD.ITEMS.filter(it=>vFormOf(it)===f);
+  const uid=sess&&sess.step&&sess.step.unit.id,own=items.filter(it=>it.u===uid);if(own.length)items=own;
+  const fresh=items.filter(it=>!sess||it.v!==sess.lastVerb);if(fresh.length)items=fresh;
+  const it=pick(items),ans=conj(it.v,it.p);
+  const others=VD.ORDER.filter(p=>p!==it.p),first=it.ag?'nos':it.p==='eu'?'ele':it.p==='ele'?'eu':null; // the likeliest slip first
+  const rest=shuffle(others.filter(p=>p!==first)),wrongP=(first?[first]:[]).concat(rest).slice(0,nOpt);
+  const options=shuffle([ans,...wrongP.map(p=>conj(it.v,p))]);
+  const parts=it.s.split('{_}');
+  const xs=options.length===3?[330,640,950]:[250,505,775,1030];
+  const objs=options.map((w,i)=>({kind:'pod',color:NEUTRALCOL,x:xs[i],zone:'ai',label:w,word:w,isT:w===ans,fit:w,desc:w,y:340+(i%2)*26}));
+  const P=VD.PERSONS[it.p],i=VD.ORDER.indexOf(it.p),R=F.g&&VD.RULES[F.g];
+  let hint=tier===0?P.label+' → '+(R?'-'+R.end[i]:ans):tier===1?(R?VD.ORDER.map((p,j)=>(p==='nos'?'nós':p)+': -'+R.end[j]).join(' · '):'quem? → '+(it.ag?'a gente = ele':P.label)):null;
+  if(cf&&cf.hint==='none')hint=null;
+  const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
+  const full=cap((parts[0]+ans+parts[1]).replace(/\s+/g,' ').trim());
+  return {type:'comp',vb:{it,ans,v:it.v,p:it.p,g:F.g},f,parts,ans,en:it.en,note:P.label+' → '+(R?'-'+R.end[i]+' ('+ans+')':ans),
+    key:'V:'+it.id,hint,hinted,full,scene:{act:'shoot',zones:false,objs,need:1}};
+}
 /* The Atirador is a word game: every question is "shoot the right word" in a gap (owner, 2026-12-01). The order
    generators (genInstr: genDem / genColor / genPara; genScene) are kept, unused, for Estação, the orders game. */
 function makeQuestion(f,pool,avoid){
-  if(GAPS&&!isObj(f)){let q;
-    for(let i=0;i<8;i++){q=genGap(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
+  if((GAPS||isVerbForm(f))&&!isObj(f)){let q;const gen=isVerbForm(f)?genVerb:genGap;
+    for(let i=0;i<8;i++){q=gen(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
     {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true}
+    if(q.vb)sess.lastVerb=q.vb.v;
     return q}
   if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();q.full=cap(q.parts[0]+q.ans+q.parts[1]);return q}

@@ -45,8 +45,8 @@ def main():
         page.click("#wlist .wcard.cur")
         c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"Atirador's map shows other games: {page.evaluate(MAP_GAMES)}")
         c.ok("🎯" in page.inner_text("#mapname") and "PALAVRAS PEQUENAS" in page.inner_text("#mapname"), f"the map header should show the game's icon and the world (W): {page.inner_text('#mapname')}")
-        c.ok(page.evaluate(MAP_STEPS) == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter').length"),
-             "Atirador's map should show every grammar step")
+        c.ok(page.evaluate(MAP_STEPS) == page.evaluate(f"{E}.STEPS.filter(s => s.unit.game === 'shooter' && {E}.worldOf(s.unit).id === 'w-pequenas').length"),
+             "the world's map should show every grammar step of the world")
         # ◂ goes back: the trail → the picker → the hub; Escape does too
         page.click("#homebtn")
         c.ok(page.is_visible("#s-worlds"), "the trail's ◂ should go back to the world picker")
