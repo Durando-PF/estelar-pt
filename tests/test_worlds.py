@@ -8,7 +8,7 @@ except in Leves / reduced motion, "em breve" starts nothing), a card opens its w
 import json
 import sys
 
-from helpers import FAKE_PAD, Checker, game_page, pad_tap, wait_until
+from helpers import FAKE_PAD, PAGE, Checker, game_page, pad_tap, wait_until
 
 E = "window.__estelar"
 VERBOS = ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8"]  # the Verbos world's units (V); grows slice by slice
@@ -186,7 +186,57 @@ def main():
                  f"{scr}: the top-left button should be the thing under a tap")
         c.ok(not errors, f"safe area: page errors: {errors}")
 
+    next_in_world(c)
     return c.done()
+
+
+def next_in_world(c):
+    """B4 (owner 2026-12-02, "Same world"): the end screen's Próximo stays in the run's world, like the trail's ‹ ›; at a
+    world's end it offers the world picker; a Carga station walks its own steps, then goes back to its grammar unit."""
+    SUMMARY = "!document.getElementById('s-summary').classList.contains('hidden')"
+    NEXT = "[document.getElementById('next').innerText, document.getElementById('next').dataset.step, document.getElementById('next').dataset.end, !document.getElementById('next').classList.contains('hidden')]"
+    with game_page() as (page, errors):
+        page.goto(PAGE + "?dev")
+        page.wait_for_function("window.__estelar !== undefined")
+        nx = lambda sid: page.evaluate(f"(nextStepOf(STEP['{sid}']) || {{}}).id || null")
+        c.ok(nx("u6-chefe") == "u7-aprender-1", f"after Unidade 6 comes Unidade 7 (same world), not Verbos 1: {nx('u6-chefe')}")
+        c.ok(nx("v5-chefe") == "v6-aprender-1", f"after Verbos 5 comes Verbos 6, not Unidade 7: {nx('v5-chefe')}")
+        c.ok(nx("u4-chefe") == "u5-aprender-1", f"the stations beside a unit are not in the walk: {nx('u4-chefe')}")
+        c.ok(nx("u8-chefe") is None and nx("v8-chefe") is None, "a world's last step has no next step")
+        c.ok(nx("u0-aprender-1") == "u0-aprender-2" and nx("u0-chefe") is None, "a Carga station walks only its own steps")
+        # the end screen itself (devRun: the real summary without playing)
+        t7, t6v = page.evaluate("[UNITS.find(u => u.id === 'u7').title, UNITS.find(u => u.id === 'v6').title]")
+        page.evaluate("devRun(STEP['u6-chefe'])"); wait_until(page, SUMMARY)
+        n = page.evaluate(NEXT)
+        c.ok(n[3] and n[0].startswith("Próxima unidade: " + t7) and n[1] == "u7-aprender-1", f"u6's end screen: {n}")
+        page.evaluate("devRun(STEP['v5-chefe'])"); wait_until(page, SUMMARY)
+        n = page.evaluate(NEXT)
+        c.ok(n[3] and n[0].startswith("Próxima unidade: " + t6v) and n[1] == "v6-aprender-1", f"v5's end screen: {n}")
+        page.evaluate("devRun(STEP['u8-chefe'])"); wait_until(page, SUMMARY)
+        n = page.evaluate(NEXT)
+        c.ok(n[3] and n[0].startswith("Mundos") and n[1] == "" and n[2] == "worlds", f"a world's last step offers the world picker: {n}")
+        c.ok("main" in page.get_attribute("#next", "class"), "the world-picker button should be the main one")
+        page.click("#next")
+        c.ok(page.is_visible("#s-worlds"), "Mundos should open the world picker")
+        page.evaluate("devRun(STEP['u0-chefe'])"); wait_until(page, SUMMARY)
+        n = page.evaluate(NEXT)
+        c.ok(n[3] and n[0].startswith("Voltar: Unidade 1") and n[2] == "host", f"a station's last step goes back to its unit: {n}")
+        page.click("#next")
+        c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapUnit") == "u1" and page.evaluate(f"{E}.mapSide") is None,
+             "Voltar should show the station's grammar unit on the trail")
+        # Unidade completa names the same next unit
+        party = lambda uid: page.evaluate(f"unitPartyHTML(UNITS.find(u => u.id === '{uid}'))")
+        c.ok("Próxima unidade: " + t7 in party("u6") and "Próxima unidade: " + t6v in party("v5") and "Próxima unidade" not in party("u8"),
+             "Unidade completa should name the next unit of the same world")
+        c.ok(not errors, f"next in world: page errors: {errors}")
+    with game_page() as (page, errors):  # en: the same, translated
+        page.goto(PAGE + "?lang=en&dev")
+        page.wait_for_function("window.__estelar !== undefined")
+        page.evaluate("(() => { const w = WORLDS.find(x => x.units.length), u = w.units[w.units.length - 1]; devRun(u.steps[u.steps.length - 1]); })()")
+        wait_until(page, SUMMARY)
+        n = page.evaluate(NEXT)
+        c.ok(n[3] and n[0].startswith("Worlds"), f"en: a world's last step offers the world picker: {n}")
+        c.ok(not errors, f"next in world (en): page errors: {errors}")
 
 
 if __name__ == "__main__":

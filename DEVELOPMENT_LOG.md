@@ -2,6 +2,29 @@
 
 Newest first.
 
+## 2026-12-02 — B4: the end screen's "Próxima unidade" stays in its world
+
+Owner's decision on AUDIT_2026-12-02 B4: "Same world". No save change; Jogar unchanged (it still crosses worlds).
+- Before: the summary's Próximo and the Unidade completa line followed the units' overall order, which interleaves the
+  worlds: finishing Unidade 6 offered Verbos 1, finishing Verbos 5 offered Unidade 7, while the trail's ‹ › stayed in
+  the world.
+- Now (`trail.js` `runUnits` / `nextStepOf`, used by `endRun` and `unitPartyHTML`): the next step in the run's world,
+  in world order (Unidade 6 → Unidade 7, Verbos 5 → Verbos 6). At a world's last step the button is **Mundos ▸** and
+  opens the world picker (the trail's own Próxima still offers the next world card there, as before).
+- **Carga side stations:** a station is a stop beside one grammar unit, so Próximo walks only the station's own steps;
+  after its last one the button is **Voltar: Unidade N ▸**, which shows that unit on the trail (station closed). It never
+  jumps to another station: that one sits beside another unit, maybe in another world.
+- English course: "Worlds ▸" / "Back: … ▸" (`content/en.js`).
+- Found on the way: the page's global click router treats any `data-go` attribute as a screen name, so the button keeps
+  its target in `data-end`.
+- Test: `test_worlds.py` (the walk for u4 / u6 / v5 / u8 / v8 / a station, the real end screen via dev `devRun`: next unit
+  named, Mundos opens the picker, Voltar shows the unit, Unidade completa names the same unit; en).
+- Inspector: no errors (12 warnings, unchanged). Full suite (111 s, machine busy): ALL PASS except `test_trail.py`
+  "a step changed the saved settings" (a check before anything this slice touches; passed alone). Likely audit B3:
+  under load `perfCheck` switches Gráficos to Leves and saves it. Worth fixing with B3.
+- Owner to check on the iPhone: finish a unit's Chefe in Palavras pequenas (e.g. Unidade 6): the end screen offers
+  Unidade 7; at the last unit of a world it offers Mundos; after a Carga station's last step, Voltar returns to its unit.
+
 ## 2026-12-02 — Audit fixes A1, A2, A3, B1, B2 (AUDIT_2026-12-02)
 
 Owner approved ("Yes, fix them"). No save-format change, no gameplay change.

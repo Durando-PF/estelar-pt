@@ -413,7 +413,7 @@ function endRun(){
     const res=completeStep(st,sess.correct,sess.answered);
     // H2 slice 3: this run played the unit's last unplayed step → "Unidade completa!" here and once on the trail
     const unitDone=wasOpen&&st.unit.steps.every(x=>stepDone(x));if(unitDone){unitCelebrate=st.unit.id;setTimeout(()=>sfx('unlock'),350)}
-    {const SS=gameUnits(st.unit.game).flatMap(u=>u.steps);nxt=SS[SS.indexOf(st)+1]||null} // the next step of the same game
+    nxt=nextStepOf(st); // the next step in the same world (B4), or in the same Carga station
     const sts=[0,1,2].map(i=>i<res.stars?`<i style="--d:${250+i*300}ms">★</i>`:'<span class="off">★</span>').join('');
     let msg=res.stars?(res.newStars?'Nova melhor marca!':'Passo concluído.'):st.boss?'Quase! Você precisa de '+STARS[0]+' % de acertos de primeira para vencer o chefe.':'Passo concluído. Jogue de novo para ganhar estrelas ('+STARS[0]+' % = ★).';
     const R0=rankOf(xpStart),R1=rankOf(S.player.xp);
@@ -422,10 +422,15 @@ function endRun(){
     foot='';lastReward={first,stars:res.stars,gained:S.player.xp-xpStart,unitDone};
     for(let i=0;i<res.stars;i++)setTimeout(()=>sfx('get'),250+i*300);
   }
-  $('#next').classList.toggle('hidden',!nxt);if(nxt){$('#next').textContent=nxt.unit!==st.unit?'Próxima unidade: '+nxt.unit.title+' ▸':'Próximo: '+nxt.name+' ▸';$('#next').dataset.step=nxt.id}
+  // at the end of a world: back to the world picker; at the end of a Carga station: back to its grammar unit (B4)
+  const endGo=!st||nxt?'':st.unit.host?'host':WORLDS.length&&worldOf(st.unit)&&st.unit.game===SIDE_GAME?'worlds':'';
+  $('#next').classList.toggle('hidden',!nxt&&!endGo);$('#next').dataset.step=nxt?nxt.id:'';$('#next').dataset.end=endGo;
+  if(nxt)$('#next').textContent=nxt.unit!==st.unit?'Próxima unidade: '+nxt.unit.title+' ▸':'Próximo: '+nxt.name+' ▸';
+  else if(endGo==='host')$('#next').textContent='Voltar: '+st.unit.host.title+' ▸';
+  else if(endGo==='worlds')$('#next').textContent='Mundos ▸';
   $('#again').textContent=st?'Repetir':'Jogar de novo';
   {const pl=placeOf(runGame()||mapGame);$('#totrail').textContent=pl?'Mapa · '+pl.name:'Mapa'}
-  $('#again').classList.toggle('main',!nxt);
+  $('#again').classList.toggle('main',!nxt&&!endGo);
   $('#tomenu').classList.toggle('hidden',!(FREE_OK&&FREE_MODES.includes(sess.mode))); // H4: only after a Prática livre run
   $('#sumbody').innerHTML=top+`<div class="grid">
    <div class="card"><div class="big">${sess.score}</div><div class="lab">pontos${isHigh?' · <b style="color:var(--yl)">novo recorde!</b>':''}</div></div>
@@ -440,7 +445,7 @@ function endRun(){
 }
 function unitPartyHTML(u){
   const got=u.steps.reduce((a,x)=>a+starsOf(x),0),burst=[...Array(14)].map((_,i)=>`<i style="--a:${i*26}deg;--d:${(i%4)*80}ms">★</i>`).join('');
-  const US=gameUnits(u.game),nx=!u.host&&US[US.indexOf(u)+1],wait=!u.host&&u.sides.find(s=>s.steps.some(x=>!stepDone(x)));
+  const US=runUnits(u),nx=!u.host&&US[US.indexOf(u)+1],wait=!u.host&&u.sides.find(s=>s.steps.some(x=>!stepDone(x)));
   return `<div class="udparty" role="status"><span class="ud-burst" aria-hidden="true">${burst}</span><span class="udplanet">${planetPic(u)}</span><img class="udmascot" src="art/map/mascot_cheer.webp" alt="" onerror="this.remove()">`
     +`<b>🎉 Unidade completa!</b><span class="udline">${esc(u.title)} · ${esc(u.name)} · ★ ${got} / ${u.steps.length*3}</span>`
     +(wait?`<span class="udnext">📦 ${esc(wait.title)} ao lado está esperando</span>`:'')+(nx?`<span class="udnext">Próxima unidade: ${esc(nx.title)}</span>`:'')+`</div>`;

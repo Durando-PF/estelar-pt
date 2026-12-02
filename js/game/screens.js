@@ -600,7 +600,9 @@ function setMore(open,focus){const b=$('#moreopts');$('#set-more').classList.tog
   if(open&&focus){const f=[...$$('#set-more select,#set-more input')].find(e=>e.offsetParent!==null);if(f){f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}}}
 $('#moreopts').onclick=()=>{sfx('ui');setMore($('#set-more').classList.contains('hidden'),true)};
 $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());
-$('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',id)};
+$('#next').onclick=()=>{const b=$('#next'),id=b.dataset.step;if(id){startRun('step',id);return}
+  if(b.dataset.end==='worlds'){sfx('ui');mapUnit=null;mapSide=null;showScreen('worlds')} // the world's last step was played (B4)
+  else if(b.dataset.end==='host'){const u=sess&&sess.step&&sess.step.unit;if(u&&u.host){sfx('ui');mapGame=SIDE_GAME;mapUnit=u.host.id;mapSide=null;showScreen('trail')}}}; // a Carga station's last step: its grammar unit
 
 if(IS_TOUCH)$('#cont').textContent='Toque para continuar ▸';
 if(!CAN_FS){$('#tb-fs').style.display='none';$('#pfs').classList.add('hidden')}

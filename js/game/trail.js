@@ -91,6 +91,12 @@ function recommend(game){
   return n.objects+n.shooter>=RECO.reviewDue?{kind:'review',game:g,n:n[g],step}:{kind:'step',step};
 }
 const curStep=nextStep;
+// The end screen's "Próximo" (B4, owner 2026-12-02: "Same world"): it walks the units the trail's ‹ › walk, never into
+// another world. A grammar unit: its world's units (world order); a Carga side station: only itself (it is a stop
+// beside one grammar unit; the next station sits beside another unit, maybe in another world); a unit in no world:
+// its game's units. nextStepOf(st): the step after st there, or null at the end (the world's or the station's).
+const runUnits=u=>{if(u.host)return [u];const w=worldOf(u);return w&&w.units.includes(u)?w.units:gameUnits(u.game)};
+function nextStepOf(st){const SS=runUnits(st.unit).flatMap(u=>u.steps);return SS[SS.indexOf(st)+1]||null}
 const starsFor=acc=>STARS.filter(t=>acc>=t).length;
 function rankOf(xp){let i=0;while(i+1<RANKS.length&&xp>=RANKS[i+1].xp)i++;return {i,r:RANKS[i],next:RANKS[i+1]||null}}
 function gainXP(n){

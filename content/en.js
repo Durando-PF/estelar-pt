@@ -63,7 +63,7 @@ const ui={
  '{n} unidades':'{n} units','{n} unidade':'{n} unit','{n} cargas':'{n} cargo','{n} carga':'{n} cargo','em breve':'coming soon',
  '▸ Continuar: {s}':'▸ Continue: {s}','{s}, {n} de {n} estrelas, você está aqui':'{s}, {n} of {n} stars, you are here',
  '{s}, {n} de {n} estrelas':'{s}, {n} of {n} stars','{s}, em breve':'{s}, coming soon','{s}: em breve.':'{s}: coming soon.','Próxima unidade: {s} ▸':'Next unit: {s} ▸','Próxima unidade: {s}':'Next unit: {s}',
- 'Próximo: {s} ▸':'Next: {s} ▸','Próximo passo ▸':'Next step ▸',
+ 'Próximo: {s} ▸':'Next: {s} ▸','Voltar: {s} ▸':'Back: {s} ▸','Mundos ▸':'Worlds ▸','Próximo passo ▸':'Next step ▸',
  '🎉 Unidade completa!':'🎉 Unit complete!',
  'Palavras (cargas) ▸':'Words (cargo) ▸','Gramática ▸':'Grammar ▸','Palavras (cargas)':'Words (cargo)','Gramática':'Grammar',
  'nada vencido — praticar as que você está aprendendo':"nothing due — practise the ones you're learning",
