@@ -44,8 +44,8 @@ E Cargo run, F Battle replay).
 
 ## Order (updated 2026-12-01)
 
-Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W.
-**Next: V (Verbos world) → H4 (streamline) → N (nouns toward ~1,000)
+Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V.
+**Next: H4 (streamline) → N (nouns toward ~1,000)
 → PO (De quem é world) → C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
 then B (Shooter+).
 
@@ -325,10 +325,13 @@ Done: W1 `WORLDS` data + the unit screen inside a world, W2 the picker (option A
 pequenas (u1–u8) + Verbos / De quem é? "em breve"; en: Little words / Whose is it? / Verbs. No save change.
 **Next: V** (adds units to Verbos: flip `soon` off and list them; see the plan's section 5 for pools and Jogar order).
 
-## V — Verbos world 🚧 (in progress; absorbs the verb part of S) — plan: `docs/plans/V_VERBOS_PLAN.md`
+## V — Verbos world ✅ (2026-12-02; absorbs the verb part of S) — plan: `docs/plans/V_VERBOS_PLAN.md`
 Goal: a Verbos world in the Atirador: present tense regular -ar / -er / -ir, then common irregulars (ser, estar, ter,
 ir, fazer…), then ser vs estar. Approved 2026-12-02 (all recommended answers). Slices: V1 generator + Verbos 1 (-ar) ✅ ·
-V2 Verbos 2–3 ✅ · V3 Verbos 4–6 ✅ · V4 Verbos 7–8 · V5 close.
+V2 Verbos 2–3 ✅ · V3 Verbos 4–6 ✅ · V4 Verbos 7–8 ✅ · V5 close ✅. Eight units (A1–A2), 302 sentences, all recorded;
+sentences for the Brazilian friend to check: `docs/V_VERBOS_FRASES.md` (`tools/make_verbos_frases.py`).
+**Follow-up slice:** the English course's *Verbs* world (`trail-en.js`, today one unit: do / does) grows with its own
+content for Brazilians learning English (the -s for he / she, to be, common irregulars). **Next: H4.**
 
 ## N — Nouns toward ~1,000 ⏳ (after H4)
 Goal: the ~1,000 most common nouns in batches, from an openly licensed frequency list (licence checked): picturable

@@ -2,6 +2,42 @@
 
 Newest first.
 
+## 2026-12-02 — V5: the Verbos world is done
+
+- **For the Brazilian friend:** `docs/V_VERBOS_FRASES.md`, all 302 Verbos sentences by unit (gap sentence, answer,
+  the Chefe's four tiles, English, memory item, a ⚑ column with our specific questions: *num*, *assistir TV*, *partir o
+  bolo*, *para / pra*, *te* with *você*, *todo mundo*, *eu e você*, *a gente*, *vimos*, the ser / estar sentences that
+  might allow both). Written from the real game by the new dev tool `tools/make_verbos_frases.py`; run it again after
+  changing sentences.
+- Como jogar: worlds line now says Palavras pequenas and Verbos are open, with one line on how Verbos works (the
+  English course replaces this block with its own text, unchanged).
+- Docs: ROADMAP (V ✅; follow-up slice: the English course's *Verbs* world grows with its own content; next H4),
+  LEARNING_DESIGN (coverage rows ✅, ladder notes), GAME_DESIGN, CLAUDE.md.
+- V in numbers: 8 units (A1–A2), 302 sentences, 63 memory items (12 regular, 47 irregular, 4 ser / estar uses), ~650
+  recordings. No save-format change.
+- Full suite: ALL PASS (V4 + V5 together; an earlier run had only the timing-sensitive `test_perf.py` fail).
+
+## 2026-12-02 — V4: Verbos 7 (Ser ou estar?) and Verbos 8 (Tudo junto)
+
+- **Verbos 7 · Ser ou estar? · a tripulação** (A2): 40 sentences about the ship's crew (capitã Lia, Rui the pilot, Bia
+  the mechanic, Téo the cook): *A Bia **é** mecânica* · *Hoje o Rui **está** cansado*. The question is **which verb**:
+  the tiles are the other verb in the same person (*é* / *está*), plus the right verb and the other verb in another
+  person (the Chefe's fourth tile). Memory items by use (`USES` in verbs-pt.js): `se:quem` (who / what someone is),
+  `se:jeito` (what they are like), `se:humor` (how they are right now), `se:lugar` (where). A slip goes to the use, never to
+  the conjugated form (*está* isn't forgotten when the player picked the wrong verb).
+- Hints: tier 0 the cue (*agora → estar*, *quem é → ser*), tier 1 "ser = o que é · estar = como / onde está agora",
+  then none. Por quê?: which use this is → which verb, what the other verb would mean, the right verb's four forms,
+  and what each other tile is (*é* is ser, and it goes with você / ele / ela).
+- **Verbos 8 · Tudo junto** (A2): every verb form of the world (63), Praticar · Ouvir · Revisar · Chefe (12, 4 tiles).
+- Units after Verbos 6 (after Unidade 8); groups *Ser ou estar?* and *Tudo junto*; planets mars / pink. The Verbos
+  world is complete: v1–v8, A1–A2.
+- Tests: `test_verbos.py` checks each ser / estar sentence's use matches its verb and that the other verb's same-person
+  form is always a tile; `test_variety.py` adds Verbos 7 Praticar and Verbos 8 Chefe; `test_worlds.py` pin (eight units).
+- Recordings: 93 new lines in 72 s (0.78 s a line, 4 jobs; 12 answered 429, the shared back-off waited 36 s).
+- Full suite: see V5.
+- Owner to check on the iPhone: Verbos 7 Aprender 2 (*Hoje o Rui ___ cansado* → está), then pick *é* once and read
+  Por quê?; play Verbos 8 Chefe.
+
 ## 2026-12-02 — V3: Verbos 4–6 (irregular verbs)
 
 - **12 irregular verbs** in `content/verbs-pt.js`, each with its four forms and an English note for Por quê? (what is

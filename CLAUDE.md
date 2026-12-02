@@ -18,7 +18,7 @@ Today: a hub home screen (H3a: choose your game — Atirador, Estação "em brev
 Atirador's side game since CS: its units are side stations beside the Atirador trail's grammar units);
 the Atirador opens on a **world picker** (W: one world per kind of grammar, A1 → B1 inside; `WORLDS` in trail.js), and a
 world opens its trail, **one unit at a time** (H2: unit card with ‹ ›, steps going down the screen, no locks;
-`index.html`). Next: V (Verbos world); next new game: Estação (after PO).
+`index.html`). Next: H4 (streamline; V Verbos world done 2026-12-02); next new game: Estação (after PO).
 Full vision: GAME_DESIGN.md. Educational design and A1–B1 coverage: LEARNING_DESIGN.md.
 
 The owner (native English speaker, A1–A2, ADHD) is the first test case: keep each moment focused
@@ -83,7 +83,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `css/game.css` | all game styles (paths inside are relative to `css/`, e.g. `../art/…`) |
 | `js/game/*.js` | the gameplay code, one file per section (see Code map). Plain scripts that share top-level names, so **load order matters**: a file may only *call* names from earlier files while it loads; inside functions any file's names are fine. Each file starts with `'use strict'`. |
 | `content/shooter-pt.js` | Mode 1 content (pure data) → `window.ESTELAR_CONTENT.shooter` |
-| `content/verbs-pt.js` | the Verbos world (V): persons, -ar / -er / -ir endings, verbs (irregulars list their forms), gap sentences `ITEMS` (verb, person, sentence, English; answer and tiles computed; ids never reused) → `window.ESTELAR_CONTENT.verbs`; memory items `vb:<ar\|er\|ir>:<person>` / `vb:<verb>:<person>` (the verb *ir*: `vb:verbo-ir:<person>`, as `vb:ir:` is the -ir group). pt only |
+| `content/verbs-pt.js` | the Verbos world (V): persons, -ar / -er / -ir endings, verbs (irregulars list their forms), gap sentences `ITEMS` (verb, person, sentence, English; answer and tiles computed; ids never reused) → `window.ESTELAR_CONTENT.verbs`; memory items `vb:<ar\|er\|ir>:<person>` / `vb:<verb>:<person>` (the verb *ir*: `vb:verbo-ir:<person>`, as `vb:ir:` is the -ir group); ser or estar (Verbos 7, `USES`, items with `use`): `se:<quem\|jeito\|humor\|lugar>`, the question is which verb. Every sentence for a native check: `docs/V_VERBOS_FRASES.md`, written by `tools/make_verbos_frases.py` (run it after changing sentences). pt only |
 | `content/objects-pt.js` | Unidade 0 everyday objects (word, gender, English, emoji) and order templates → `window.ESTELAR_CONTENT.objects` |
 | `content/trail.js` | trail units, steps, step types, stars, XP, ranks, grammar worlds `WORLDS` (W: picker order, units, groups, `soon`; ids never saved) (pure data) → `window.ESTELAR_CONTENT.trail`. Never rename a step id (saved in progress). |
 | `content/hub.js` | hub places, one per game (id, `game`, icon, name, one-line rule, `status:'soon'`, art; `side:'<place>'` = a side game inside that place, not drawn, its stars count there: Carga) → `window.ESTELAR_CONTENT.hub`. A new place needs only a row. |
