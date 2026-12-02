@@ -2,6 +2,46 @@
 
 Newest first.
 
+## 2026-12-02 — N1: Carga 7–11 and the Coisas world (nouns toward ~1,000, batch 1)
+
+Plan `docs/plans/N_NOUNS_PLAN.md`, approved by the owner 2026-12-02 (all recommended answers; PC is Windows 11, emoji up
+to Unicode 13). Source: FrequencyWords `pt_br` 2018 (OpenSubtitles) for the ranking and UD Portuguese Bosque + GSD for
+nouns / lemmas / gender, both CC BY-SA 4.0; the curated ranked list is `docs/plans/N_NOUNS_TOP1000.tsv` (CC BY-SA too).
+In the top 1,000: 78 already Carga words, 76 with a clean emoji, 51 for the owner to paint, ~795 for sentences.
+pt only (English gets its own slice, EN-N). No save-format change: new step ids, new memory items only.
+- **Carga 7–11** (`objects-pt.js`, `trail.js`), 100 new words beside Verbos 1–5 (numbered in trail order; *O tempo e
+  o céu* went to v5 for *faz frio* instead of u3 as first planned): 7 Escola e escritório (v1), 8 À mesa (v2), 9 Música
+  e diversão (v3), 10 Na cidade (v4), 11 O tempo e o céu (v5). Same steps as Carga 2–6. Every emoji checked against
+  the game's own (new content test: no two Carga words share a picture).
+- **The Coisas world** (`content/nouns-pt.js`, loaded after verbs-pt.js): `NOUNS`, `TWINS` (o / a, no / na, todo / toda…),
+  `ITEMS` (one sentence per item with `{_}` for the noun and `[w]` for its gender word, three hand-picked wrong nouns of
+  the same gender). `grammar.js`: forms `sb:<noun>` (`kind:'noun'`, `NFORMS`, `twinOf`); `questions.js` `genNoun`:
+  meaning (the noun is the gap: 3 tiles, 4 in the boss) or, about 1 in 3, gender (the bracketed word vs its twin,
+  2 tiles); Aprender hint = the English / the noun with its article; `nounWhy` in `panel.js`. The shared tile row and
+  "own unit's sentences" are now `wordTiles` / `ownUnit` (genVerb uses them too). World `w-coisas` after Verbos in the
+  picker; **Coisas 1 · O tempo** (`n1`, A1, before u7 in UNITS so Jogar reaches it after the other A1 units): dia, vez,
+  tempo, ano, noite, hora, semana, minuto, mês, manhã, tarde, momento, fim, segundo, começo, data, época, século,
+  feriado, aniversário; 40 sentences. Memory: both kinds record on `sb:<noun>`; the log key tells them apart
+  (`N:<id>` / `N:<id>:g`). The dashboard lists the nouns.
+- **Friend check:** `docs/N_SUBSTANTIVOS_FRASES.md` (`tools/make_nouns_frases.py`): the 100 Carga words with article,
+  English and picture, and the 40 sentences with every wrong tile and the gender question; ⚑ notes on *bala, pipa,
+  limão, posto, barraca, videogame, frango, lixeira* and five sentences.
+- **Recordings:** 1,753 new pt lines (Azure, `--jobs 4`): 631 s, 0.36 s a line, 17 answered 429 (68 s of back-off); 5,274 files, 37.8 MB.
+- Tests: new `test_nouns.py` (content rules, generator, Por quê?, memory, pools, Jogar order, upright / sideways play,
+  save untouched) and `test_variety_more.py` (N's bigger pools; split from `test_variety.py` to keep it short);
+  `test_side.py` hosts, `test_worlds.py` (four world cards), `test_trail.py` (stations in every world), `test_content.py` (one picture per word; noun forms skipped like verbs), `voice_lines.py`
+  (genNoun). `tools/inspect.py` reads nouns-pt.js (sentence ids, history).
+- **Found on the way:** `tools/inspect.py` shadows Python's own `inspect` module for any script run from `tools/`
+  (make_voice.py and make_verbos_frases.py crash on import since the inspector landed). Workaround: `python -P
+  tools/make_voice.py …`; make_nouns_frases.py drops `tools/` from its path. Proper fix (rename to `tools/inspector.py`,
+  update CLAUDE.md / tests) left for the next audit slice.
+- Inspector: no errors, 12 warnings (unchanged; the two repeated lines genNoun first added are now `wordTiles` / `ownUnit`).
+  Full suite: one failure first (`test_trail.py` walked only the first world for side stations; it now walks every
+  world), then ALL PASS (36 files, 100 s).
+- **Owner to try on the iPhone:** Atirador → Mundos → **Coisas** → Coisas 1 (upright): Aprender 1 shows *= week* style
+  hints; Praticar mixes "which word" and "o or a / na or no"; tap Por quê? once of each. Then Verbos → Verbos 2 → the
+  **Carga 8 · À mesa** station beside it (sideways): the new pictures, and *Atire na garrafa vermelha!*-style orders.
+
 ## 2026-12-02 — B4: the end screen's "Próxima unidade" stays in its world
 
 Owner's decision on AUDIT_2026-12-02 B4: "Same world". No save change; Jogar unchanged (it still crosses worlds).

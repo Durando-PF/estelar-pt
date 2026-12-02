@@ -141,7 +141,113 @@ const OBJECTS={
  'bebê':{g:'m',en:'baby',icon:'👶',nocol:1},          // o bebê (also for a baby girl)
  bombeiro:{g:'m',en:'firefighter',icon:'👨‍🚒',nocol:1},
  piloto:{g:'m',en:'pilot',icon:'👨‍✈️',nocol:1},
- 'mecânico':{g:'m',en:'mechanic',icon:'👨‍🔧',nocol:1}
+ 'mecânico':{g:'m',en:'mechanic',icon:'👨‍🔧',nocol:1},
+ // --- N1 (docs/plans/N_NOUNS_PLAN.md): nouns from the frequency list with a clear emoji, plus everyday ones near it ---
+ // --- Carga 8: à mesa ---
+ 'água':{g:'f',en:'water',icon:'💧'},
+ suco:{g:'m',en:'juice',icon:'🧃'},
+ cerveja:{g:'f',en:'beer',icon:'🍺'},
+ vinho:{g:'m',en:'wine',icon:'🍷'},
+ garrafa:{g:'f',en:'bottle',icon:'🍾'},
+ gelo:{g:'m',en:'ice',icon:'🧊'},
+ carne:{g:'f',en:'meat',icon:'🥩'},
+ frango:{g:'m',en:'chicken (food)',icon:'🍗'},  // the meat; the live bird is a galinha (Carga 5)
+ arroz:{g:'m',en:'rice',icon:'🍚'},
+ batata:{g:'f',en:'potato',icon:'🥔'},
+ sal:{g:'m',en:'salt',icon:'🧂'},
+ 'sanduíche':{g:'m',en:'sandwich',icon:'🥪'},
+ chocolate:{g:'m',en:'chocolate',icon:'🍫'},
+ biscoito:{g:'m',en:'biscuit',icon:'🍪'},
+ bala:{g:'f',en:'sweet (candy)',icon:'🍬'},     // Brazil: a bala = a sweet (also a bullet; the picture says which)
+ mel:{g:'m',en:'honey',icon:'🍯'},
+ 'limão':{g:'m',en:'lime / lemon',icon:'🍋'},   // limão: the green lime Brazilians use; the emoji is yellow
+ abacaxi:{g:'m',en:'pineapple',icon:'🍍'},
+ prato:{g:'m',en:'plate',icon:'🍽️'},
+ colher:{g:'f',en:'spoon',icon:'🥄'},
+ faca:{g:'f',en:'knife',icon:'🔪'},
+ // --- Carga 10: na cidade ---
+ escola:{g:'f',en:'school',icon:'🏫'},
+ hospital:{g:'m',en:'hospital',icon:'🏥'},
+ hotel:{g:'m',en:'hotel',icon:'🏨'},
+ 'prédio':{g:'m',en:'building',icon:'🏢'},
+ igreja:{g:'f',en:'church',icon:'⛪'},
+ castelo:{g:'m',en:'castle',icon:'🏰'},
+ banco:{g:'m',en:'bank',icon:'🏦'},
+ loja:{g:'f',en:'shop',icon:'🏪'},
+ ponte:{g:'f',en:'bridge',icon:'🌉'},
+ torre:{g:'f',en:'tower',icon:'🗼'},
+ 'estátua':{g:'f',en:'statue',icon:'🗽'},
+ fonte:{g:'f',en:'fountain',icon:'⛲'},
+ 'estádio':{g:'m',en:'stadium',icon:'🏟️'},
+ barraca:{g:'f',en:'tent',icon:'⛺'},
+ 'ambulância':{g:'f',en:'ambulance',icon:'🚑'},
+ 'metrô':{g:'m',en:'underground (metro)',icon:'🚇'},
+ 'semáforo':{g:'m',en:'traffic light',icon:'🚦'},
+ posto:{g:'m',en:'petrol station',icon:'⛽'},   // o posto (de gasolina)
+ 'roda-gigante':{g:'f',en:'Ferris wheel',icon:'🎡'},
+ navio:{g:'m',en:'ship',icon:'🚢'},
+ // --- Carga 11: o tempo e o céu ---
+ chuva:{g:'f',en:'rain',icon:'🌧️'},
+ neve:{g:'f',en:'snow',icon:'❄️'},
+ vento:{g:'m',en:'wind',icon:'🌬️'},
+ raio:{g:'m',en:'lightning',icon:'⚡'},
+ tempestade:{g:'f',en:'storm',icon:'⛈️'},
+ 'arco-íris':{g:'m',en:'rainbow',icon:'🌈'},
+ fogo:{g:'m',en:'fire',icon:'🔥'},
+ 'fumaça':{g:'f',en:'smoke',icon:'💨'},
+ 'vulcão':{g:'m',en:'volcano',icon:'🌋'},
+ ilha:{g:'f',en:'island',icon:'🏝️'},
+ deserto:{g:'m',en:'desert',icon:'🏜️'},
+ folha:{g:'f',en:'leaf',icon:'🍃'},
+ cacto:{g:'m',en:'cactus',icon:'🌵'},
+ mundo:{g:'m',en:'world',icon:'🌍'},
+ planeta:{g:'m',en:'planet',icon:'🪐'},         // o planeta: masculine although it ends in -a
+ 'galáxia':{g:'f',en:'galaxy',icon:'🌌'},
+ 'satélite':{g:'m',en:'satellite',icon:'🛰️'},
+ nave:{g:'f',en:'spaceship',icon:'🚀'},          // a nave (espacial)
+ cometa:{g:'m',en:'comet',icon:'☄️'},            // o cometa: masculine although it ends in -a
+ // --- Carga 7: escola e escritório ---
+ papel:{g:'m',en:'paper',icon:'📄'},
+ caneta:{g:'f',en:'pen',icon:'🖊️'},
+ 'lápis':{g:'m',en:'pencil',icon:'✏️'},
+ caderno:{g:'m',en:'notebook',icon:'📓'},
+ 'régua':{g:'f',en:'ruler',icon:'📏'},
+ clipe:{g:'m',en:'paper clip',icon:'📎'},
+ pasta:{g:'f',en:'folder',icon:'📁'},
+ mapa:{g:'m',en:'map',icon:'🗺️'},               // o mapa: masculine although it ends in -a
+ 'calendário':{g:'m',en:'calendar',icon:'📅'},
+ carta:{g:'f',en:'letter',icon:'✉️'},
+ 'cartão':{g:'m',en:'card',icon:'💳'},
+ jornal:{g:'m',en:'newspaper',icon:'📰'},
+ caixa:{g:'f',en:'box',icon:'📦'},
+ lixeira:{g:'f',en:'bin',icon:'🗑️'},
+ telefone:{g:'m',en:'telephone',icon:'☎️'},
+ 'câmera':{g:'f',en:'camera',icon:'📷'},
+ teclado:{g:'m',en:'keyboard',icon:'⌨️'},
+ bateria:{g:'f',en:'battery',icon:'🔋'},
+ lanterna:{g:'f',en:'torch',icon:'🔦'},
+ cadeado:{g:'m',en:'padlock',icon:'🔒'},
+ // --- Carga 9: música e diversão ---
+ 'música':{g:'f',en:'music',icon:'🎵'},
+ filme:{g:'m',en:'film',icon:'🎬'},
+ festa:{g:'f',en:'party',icon:'🎉'},
+ ingresso:{g:'m',en:'ticket',icon:'🎟️'},
+ 'balão':{g:'m',en:'balloon',icon:'🎈'},
+ piano:{g:'m',en:'piano',icon:'🎹'},
+ guitarra:{g:'f',en:'electric guitar',icon:'🎸'},  // the acoustic guitar is o violão
+ violino:{g:'m',en:'violin',icon:'🎻'},
+ tambor:{g:'m',en:'drum',icon:'🥁'},
+ trompete:{g:'m',en:'trumpet',icon:'🎺'},
+ microfone:{g:'m',en:'microphone',icon:'🎤'},
+ 'rádio':{g:'m',en:'radio',icon:'📻'},
+ bola:{g:'f',en:'ball',icon:'🏐'},
+ dado:{g:'m',en:'dice',icon:'🎲'},
+ xadrez:{g:'m',en:'chess',icon:'♟️'},
+ videogame:{g:'m',en:'video game',icon:'🎮'},
+ pipa:{g:'f',en:'kite',icon:'🪁'},               // a pipa (São Paulo and most of Brazil); also papagaio in some regions
+ brinquedo:{g:'m',en:'toy',icon:'🧸'},
+ 'troféu':{g:'m',en:'trophy',icon:'🏆'},
+ medalha:{g:'f',en:'medal',icon:'🏅'}
 };
 /* The order shown / spoken. {X} = the object with its article (o carro).
    act (K1): 'grab' = fly into it, 'shoot' = ATIRAR at it; v = the verb as shown in feedback.

@@ -44,8 +44,8 @@ E Cargo run, F Battle replay).
 
 ## Order (updated 2026-12-01)
 
-Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V → H4.
-**Next: N (nouns toward ~1,000)
+Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V → H4 → N1.
+**Next: N2–N8 (nouns toward ~1,000, each batch its own go-ahead)
 → PO (De quem é world) → C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
 then B (Shooter+).
 
@@ -340,11 +340,16 @@ sentences for the Brazilian friend to check: `docs/V_VERBOS_FRASES.md` (`tools/m
 **Follow-up slice:** the English course's *Verbs* world (`trail-en.js`, today one unit: do / does) grows with its own
 content for Brazilians learning English (the -s for he / she, to be, common irregulars). **Next: H4 ✅, then N.**
 
-## N — Nouns toward ~1,000 ⏳ (next, after H4 ✅)
+## N — Nouns toward ~1,000 ⏳ (N1 ✅ 2026-12-02) — plan: `docs/plans/N_NOUNS_PLAN.md`
 Goal: the ~1,000 most common nouns in batches, from an openly licensed frequency list (licence checked): picturable
 ones as themed Carga stations spread through the worlds, the rest in the Atirador with sentences (gender tiles,
 meaning from context). Emoji kept; painted pictures only where an emoji is missing, misleading or inconsistent
-across devices.
+across devices. Approved 2026-12-02 (all recommended answers). Source: FrequencyWords `pt_br` + UD Portuguese
+(CC BY-SA 4.0); ranked list `docs/plans/N_NOUNS_TOP1000.tsv`; paint list in the plan, section 2.
+- **N1** ✅ Carga 7–11 beside Verbos 1–5 (100 words: escola e escritório, à mesa, música e diversão, na cidade, o tempo
+  e o céu) · the *Coisas* world with `genNoun` (meaning and o / a questions from one sentence) and Coisas 1 · O tempo
+  (20 nouns, 40 sentences) · friend-check list `docs/N_SUBSTANTIVOS_FRASES.md`. pt only. 128 → 248 nouns.
+- **Next: N2** (own go-ahead): Coisas 2–5, Carga 12–13, the sapato 👞 swap, the Credits line. English: EN-N later.
 
 ## PO — De quem é world ⏳ (after N; the rest of S)
 Goal: a *De quem é* world: possessives meu / seu / dele / dela and pronouns.

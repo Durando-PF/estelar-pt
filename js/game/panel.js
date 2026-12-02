@@ -60,6 +60,7 @@ function friendly(q){
       <p>${todo||'<b>What to do:</b> fly into it to collect it. You can shoot the other bubbles, but shooting this one destroys it.'}</p><p class="sum">${esc(q.ans)} · ${esc(O.en)}</p>`}
   if(q.gap||q.scn)return gapWhy(q);
   if(q.vb)return verbWhy(q);
+  if(q.nb)return nounWhy(q);
   const a=q.ans,F=FORMS[a],out=[];
   out.push(`<h2>Por que <span style="color:var(--ink)">${esc(cap(a))}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`);
   if(q.type==='instr'){const v=q.full.split(' ')[0];if(ACTION[v])out.push(`<p><b>What to do:</b> ${ACTION[v]}</p>`)}
@@ -112,6 +113,21 @@ function verbWhy(q){
     return `<li><b>${esc(w)}</b> goes with ${esc(x?VD.PERSONS[x].label:'another person')}.</li>`}).join('')}</ul>`);
   if(p==='ele'&&!it.ag)out.push(`<p class="ex-s">In parts of Brazil you'll hear <i>tu</i>; in everyday speech it usually takes this same form (<i>tu ${esc(ans)}</i>). The game uses <i>você</i>.</p>`);
   out.push(`<p class="sum">${esc(FORMS[q.f].label)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(v)}, present tense</span></p>`);
+  return out.join('');
+}
+/* Coisas (N): what the noun means and its gender; a gender question: which word goes with it and what it is made of;
+   a meaning question: what each other tile means. Built from content/nouns-pt.js, in English like the rest of the pt course. */
+function nounWhy(q){
+  const ND=NOUNDATA,{n,g,kind}=q.nb,N=ND.NOUNS[n],F=FORMS[q.f],GN={m:'masculine',f:'feminine'};
+  const out=[`<h2>Por que <span style="color:var(--ink)">${esc(q.ans)}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`,
+    `<p><b>${esc(n)}</b> = ${esc(N.en)}. `+(g==='c'?`It takes <b>o</b> for a man and <b>a</b> for a woman: <i>o ${esc(n)} / a ${esc(n)}</i>.</p>`:`It's ${GN[g]}: <b>${esc(F.label)}</b>.</p>`)];
+  if(N.note)out.push(`<p>${esc(N.note)}</p>`);
+  if(kind==='g'){const tw=twinOf(q.ans),r=tw&&tw.row;
+    if(r)out.push(`<p><b>${esc(r[0])} / ${esc(r[1])}</b> (${esc(r[2])}): <b>${esc(r[0])}</b> goes with masculine nouns, <b>${esc(r[1])}</b> with feminine ones. <i>${esc(n)}</i> is ${GN[g]}, so <b>${esc(q.ans)}</b>.</p>`);
+    out.push(`<p>Words ending in <b>-o</b> are usually masculine and words ending in <b>-a</b> usually feminine; the others (and the exceptions, like <i>o dia</i>) you learn with their article.</p>`)}
+  else{const others=q.scene.objs.map(o=>o.word).filter(w=>w!==q.ans);
+    if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>{const M=ND.NOUNS[w];return `<li><b>${esc(w)}</b>${M?' = '+esc(M.en):''}: doesn't fit this sentence.</li>`}).join('')}</ul>`)}
+  out.push(`<p class="sum">${esc(F.label)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(N.en)}</span></p>`);
   return out.join('');
 }
 /* engine 'gaps': the explanation is written in the item (why) and the topic (gloss per word, tip), in the player's
@@ -170,7 +186,7 @@ function renderPanel(kind){
     fb.innerHTML=`<div class="eq g">✔ ${esc(cap(w))} também vale <span class="en">· a frase usa ${esc(q.ans)}</span></div><div class="en">${esc(q.en)}</div>`;
   } else if(kind==='ok'||kind==='retryok'){
     p.className='ok';qt.innerHTML=hl(q);qh.textContent='';
-    fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.colAns||q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div><div class="en">${esc(q.en)}</div>`:`<div class="eq g">✔ ${esc(q.vb?cap(q.ans)+' · '+q.note:explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`; // the sentence stays above; here the word and the whole sentence's translation
+    fb.innerHTML=q.type==='obj'?`<div class="eq g">✔ ${esc(q.colAns||q.ans)} <span class="en">· ${esc(OBJ[q.f].en)}</span></div><div class="en">${esc(q.en)}</div>`:`<div class="eq g">✔ ${esc(q.vb||q.nb?cap(q.ans)+' · '+q.note:explain(q.ans).eq)}</div><div class="en">${esc(q.en)}</div>`; // the sentence stays above; here the word and the whole sentence's translation
   } else if(kind==='bad'){
     p.className='bad';qt.innerHTML=hl(q);qh.textContent='';
     // one line: what went wrong and what is right (details live in "Por quê?")

@@ -23,7 +23,8 @@ def main():
     with game_page() as (page, errors):
         got = page.evaluate(WORLDS)
         c.ok(got == [["w-pequenas", "Palavras pequenas", False, "A1–A2", [f"u{i}" for i in range(1, 9)]],
-                     ["w-verbos", "Verbos", False, VERBOS_CEFR, VERBOS], ["w-dequem", "De quem é?", True, "A1–A2", []]], f"pt worlds: {got}")
+                     ["w-verbos", "Verbos", False, VERBOS_CEFR, VERBOS], ["w-coisas", "Coisas", False, "A1", ["n1"]],
+                     ["w-dequem", "De quem é?", True, "A1–A2", []]], f"pt worlds: {got}")
         c.ok(page.evaluate(f"{E}.UNITS.every(u => u.world && (!u.host || u.world === u.host.world))"),
              "every unit (side stations too) should have a world, a station its host's")
         page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u3')")
@@ -84,21 +85,24 @@ def main():
         page.click("[data-place=atirador]")
         c.ok(page.is_visible("#s-worlds") and "ATIRADOR" in page.inner_text("#wname"), "the hub's Atirador should open the picker")
         cards = page.evaluate(CARDS)
-        c.ok([x["id"] for x in cards] == ["w-pequenas", "w-verbos", "w-dequem"], f"cards in data order: {cards}")
+        c.ok([x["id"] for x in cards] == ["w-pequenas", "w-verbos", "w-coisas", "w-dequem"], f"cards in data order: {cards}")
         w1 = cards[0]["text"]
         total = page.evaluate(f"(() => {{ const w = {E}.WORLDS[0]; return w.units.flatMap(u => u.steps.concat(...u.sides.map(s => s.steps))).length * 3; }})()")
         c.ok("A1–A2" in w1 and f"★ 5 / {total}" in w1 and "8 unidades" in w1 and "6 cargas" in w1, f"Palavras pequenas card: {w1}")
         c.ok(cards[0]["cur"] and ("Continuar: Unidade 2" in w1 or "Continuar: Carga 2" in w1), f"the current world should be marked with Continuar: {w1}")
         c.ok(not cards[1]["soon"] and VERBOS_CEFR in cards[1]["text"] and "★" in cards[1]["text"], f"Verbos should be open: {cards[1]}")
-        c.ok(cards[2]["soon"] and "em breve" in cards[2]["text"] and "★" not in cards[2]["text"], f"De quem é?: {cards[2]}")
+        c.ok(not cards[2]["soon"] and "A1" in cards[2]["text"] and "★" in cards[2]["text"], f"Coisas should be open: {cards[2]}")
+        c.ok(cards[3]["soon"] and "em breve" in cards[3]["text"] and "★" not in cards[3]["text"], f"De quem é?: {cards[3]}")
         c.ok(wait_until(page, "document.activeElement && document.activeElement.dataset.world === 'w-pequenas'"), "focus should start on the current world")
         # keyboard walks the cards; Enter on "em breve" says so and starts nothing
         page.keyboard.press("ArrowRight")
         c.ok(page.evaluate("document.activeElement.dataset.world") == "w-verbos", "→ should move to the next world")
-        page.keyboard.press("ArrowRight"); page.keyboard.press("Enter")
+        page.keyboard.press("ArrowRight"); page.keyboard.press("ArrowRight"); page.keyboard.press("Enter")
         c.ok(wait_until(page, "document.getElementById('toasts').innerText.includes('em breve')") and page.is_visible("#s-worlds")
              and page.evaluate(f"!{E}.sess"), "an 'em breve' world should say so and start nothing")
-        page.keyboard.press("ArrowLeft"); page.keyboard.press("ArrowLeft"); page.keyboard.press("Enter")
+        for _ in range(3):
+            page.keyboard.press("ArrowLeft")
+        page.keyboard.press("Enter")
         c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapUnit") == "u2", f"Enter should open the world on its recommended unit: {page.evaluate(f'{E}.mapUnit')}")
         c.ok(page.get_attribute("#homebtn", "data-back") == "worlds" and page.get_attribute("#homebtn", "aria-label") == "Mundos", "the trail's ◂ should name the worlds")
         page.evaluate(f"{E}.openSide('c2')"); page.keyboard.press("Escape")

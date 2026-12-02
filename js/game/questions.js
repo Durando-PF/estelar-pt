@@ -62,7 +62,7 @@ function genComp(f){
   return {...extra,type:'comp',f,parts,ans:f,en,note,key,hint,hinted,scene:{act:'shoot',zones:false,objs,need:1}};
 }
 function zonesAvail(pool){const z=new Set();pool.forEach(x=>{const F=FORMS[x];if(F.b&&BASES[F.b].fam!=='art')z.add(FAMS[BASES[F.b].fam].zone)});return z}
-function canInstr(f,pool){const F=FORMS[f];if(F.kind==='verb')return false;if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
+function canInstr(f,pool){const F=FORMS[f];if(F.kind==='verb'||F.kind==='noun')return false;if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
 
 
 function genDem(f,pool){
@@ -225,6 +225,10 @@ function genScene(f){
     hint,hinted:!!hint,full:cap(parts[0]+w+parts[1]),noun:N.w,pl,zone:SC.type==='zones'?objs[0].zone:null,
     scene:{act:O.act,zones:true,zl:SC.zoneLabels||[],objs,need}}; // owners: one row (zone 'ai'), no zone lines
 }
+/* Sentence generators (Verbos, Coisas): a step prefers its own unit's sentences; word tiles in a row. */
+const ownUnit=items=>{const uid=sess&&sess.step&&sess.step.unit.id,own=items.filter(it=>it.u===uid);return own.length?own:items};
+function wordTiles(options,ans){const xs=options.length===2?[450,830]:options.length===3?[330,640,950]:[250,505,775,1030];
+  return options.map((w,i)=>({kind:'pod',color:NEUTRALCOL,x:xs[i],zone:'ai',label:w,word:w,isT:w===ans,fit:w,desc:w,y:340+(i%2)*26}))}
 /* Verbos (V): a gap sentence whose subject decides the form; the tiles are the same verb in the other persons, all
    computed from the verb table (conj), so exactly one tile fits the subject. A step prefers its own unit's sentences
    and avoids the verb of the last question. Hint: tier 0 the person's ending / form (hinted), tier 1 the endings
@@ -234,7 +238,7 @@ function genVerb(f){
   if(cf&&cf.hint==='easy')tier=Math.min(tier,1);else if(cf&&cf.hint==='none')tier=2;
   const nOpt=cf&&cf.opts?cf.opts-1:(tier===2?3:2);
   let items=VD.ITEMS.filter(it=>vFormOf(it)===f);
-  const uid=sess&&sess.step&&sess.step.unit.id,own=items.filter(it=>it.u===uid);if(own.length)items=own;
+  items=ownUnit(items);
   const fresh=items.filter(it=>!sess||it.v!==sess.lastVerb);if(fresh.length)items=fresh;
   const it=pick(items),ans=conj(it.v,it.p);
   const others=VD.ORDER.filter(p=>p!==it.p),first=it.ag?'nos':it.p==='eu'?'ele':it.p==='ele'?'eu':null; // the likeliest slip first
@@ -244,8 +248,7 @@ function genVerb(f){
   const wrong=F.se?[conj(o,it.p),conj(it.v,wrongP[0]),conj(o,wrongP[0])].slice(0,nOpt):wrongP.map(p=>conj(it.v,p));
   const options=shuffle([ans,...wrong]);
   const parts=it.s.split('{_}');
-  const xs=options.length===3?[330,640,950]:[250,505,775,1030];
-  const objs=options.map((w,i)=>({kind:'pod',color:NEUTRALCOL,x:xs[i],zone:'ai',label:w,word:w,isT:w===ans,fit:w,desc:w,y:340+(i%2)*26}));
+  const objs=wordTiles(options,ans);
   const P=VD.PERSONS[it.p],i=VD.ORDER.indexOf(it.p),R=F.g&&VD.RULES[F.g];
   const U=F.se&&VD.USES[F.se];
   let hint=U?(tier===0?U.cue:tier===1?'ser = o que é · estar = como / onde está agora':null)
@@ -256,14 +259,45 @@ function genVerb(f){
   return {type:'comp',vb:{it,ans,v:it.v,p:it.p,g:F.g},f,parts,ans,en:it.en,note:U?U.label+' → '+ans:P.label+' → '+(R?'-'+R.end[i]+' ('+ans+')':ans),
     key:'V:'+it.id,hint,hinted,full,scene:{act:'shoot',zones:false,objs,need:1}};
 }
+/* Coisas (N): a gap sentence written for one noun. Meaning (about 2 in 3): the noun is the gap; the tiles are the noun
+   and 2 or 3 of the item's hand-picked wrong nouns (same gender, can't fit). Gender (about 1 in 3, only when the
+   sentence marks its gender word [w] and the noun isn't o / a): that word is the gap, the tiles are it and its twin
+   (na / no). Hint: tier 0 the noun's English (meaning) or the noun with its article (gender), both hinted; then none. */
+function genNoun(f){
+  const F=FORMS[f],cf=CFG(),ND=NOUNDATA;let tier=tierOf(f);
+  if(cf&&cf.hint==='easy')tier=Math.min(tier,1);else if(cf&&cf.hint==='none')tier=2;
+  const nOpt=cf&&cf.opts?cf.opts-1:(tier===2?3:2);
+  let items=ND.ITEMS.filter(it=>'sb:'+it.n===f);
+  items=ownUnit(items);
+  const fresh=items.filter(it=>!sess||it.id!==sess.lastNounItem);if(fresh.length)items=fresh;
+  const it=pick(items),m=it.s.match(/\[([^\]]+)\]/);
+  const gender=!!m&&F.g!=='c'&&rnd()<1/3;
+  let parts,ans,wrong,hint,note;
+  if(gender){
+    const w=m[1].toLowerCase(),tw=twinOf(w);
+    parts=it.s.replace('{_}',it.n).split(m[0]);ans=w;wrong=[tw.w];
+    hint=tier===0?F.label:null;note=F.label+' → '+w;
+  }else{
+    parts=it.s.replace(/\[([^\]]+)\]/,'$1').split('{_}');ans=it.n;wrong=shuffle(it.x).slice(0,nOpt);
+    hint=tier===0?'= '+F.en:null;note=F.label+' = '+F.en;
+  }
+  if(cf&&cf.hint==='none')hint=null;
+  const options=shuffle([ans,...wrong]);
+  const objs=wordTiles(options,ans);
+  const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
+  const full=cap((parts[0]+ans+parts[1]).replace(/\s+/g,' ').trim());
+  return {type:'comp',nb:{it,kind:gender?'g':'m',n:it.n,g:F.g},f,parts,ans,en:it.en,note,
+    key:'N:'+it.id+(gender?':g':''),hint,hinted,full,scene:{act:'shoot',zones:false,objs,need:1}};
+}
 /* The Atirador is a word game: every question is "shoot the right word" in a gap (owner, 2026-12-01). The order
    generators (genInstr: genDem / genColor / genPara; genScene) are kept, unused, for Estação, the orders game. */
 function makeQuestion(f,pool,avoid){
-  if((GAPS||isVerbForm(f))&&!isObj(f)){let q;const gen=isVerbForm(f)?genVerb:genGap;
+  if((GAPS||isVerbForm(f)||isNounForm(f))&&!isObj(f)){let q;const gen=isVerbForm(f)?genVerb:isNounForm(f)?genNoun:genGap;
     for(let i=0;i<8;i++){q=gen(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
     {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true}
     if(q.vb)sess.lastVerb=q.vb.v;
+    if(q.nb)sess.lastNounItem=q.nb.it.id;
     return q}
   if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();q.full=cap(q.parts[0]+q.ans+q.parts[1]);return q}

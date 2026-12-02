@@ -1,0 +1,1006 @@
+# The 1,000 most frequent Brazilian Portuguese nouns, for Estelar milestone N (docs/plans/N_NOUNS_PLAN.md).
+# Ranked from FrequencyWords pt_br 2018 (Hermit Dave, from OpenSubtitles; CC BY-SA 4.0, https://github.com/hermitdave/FrequencyWords),
+# nouns and gender from Universal Dependencies UD_Portuguese-Bosque and UD_Portuguese-GSD (CC BY-SA 4.0), then hand-curated.
+# This list is an adaptation and is shared under CC BY-SA 4.0 too. Gender: m = o, f = a, c = o / a (person nouns).
+# in_game = already a Carga word; emoji = clean picture (Carga candidate); paint = emoji missing / misleading / clashing (why).
+rank	noun	gender	subtitle_count	in_game	emoji	paint
+1	coisa	f	1074404			
+2	dia	m	672488			
+3	vez	f	654739			
+4	tempo	m	653333			
+5	casa	f	618757	yes		
+6	ano	m	582956			
+7	pai	m	580943			
+8	pessoa	f	557568			
+9	homem	m	538682	yes		
+10	noite	f	535646			🌃 reads as a city at night
+11	favor	m	521946			
+12	senhor	m	501233			
+13	vida	f	495036			
+14	mãe	f	469382			
+15	amigo	m	449508			
+16	verdade	f	435669			
+17	hora	f	402386			
+18	lugar	m	401257			
+19	garoto	m	370001			
+20	filho	m	365934			
+21	trabalho	m	357559			
+22	problema	m	351334			
+23	mulher	f	326769	yes		
+24	mundo	m	320523			
+25	nome	m	315634			
+26	dinheiro	m	296405	yes		
+27	irmão	m	282559			
+28	certeza	f	262933			
+29	tipo	m	247503			
+30	carro	m	244083	yes		
+31	volta	f	243542			
+32	criança	f	220230			
+33	mão	f	219275	yes		
+34	parte	f	217143			
+35	semana	f	207875			
+36	minuto	m	207295			
+37	família	f	206665			
+38	amor	m	199565			
+39	caso	m	188474			
+40	lado	m	186519			
+41	momento	m	183782			
+42	cidade	f	174762			
+43	cabeça	f	172520			no plain head emoji (🗣️ is speaking)
+44	arma	f	170482			🔫 is a water pistol on iPhone and Windows
+45	tarde	f	169685			
+46	menino	m	168342	yes		
+47	história	f	167880			
+48	olho	m	165361	yes		
+49	forma	f	152465			
+50	jeito	m	151950			
+51	medo	m	149569			
+52	porta	f	143828	yes		
+53	morte	f	140071			
+54	caminho	m	138638			
+55	mês	m	137834			
+56	polícia	f	137601			
+57	conta	f	133958			
+58	jogo	m	133942			
+59	ajuda	f	133530			
+60	palavra	f	131882			
+61	manhã	f	131838			
+62	corpo	m	131307			
+63	sorte	f	131022			
+64	pergunta	f	130517			
+65	água	f	129826		💧	
+66	razão	f	129727			
+67	ideia	f	127485			
+68	filha	f	126797			
+69	chance	f	120487			
+70	terra	f	118915			
+71	cuidado	m	116628			
+72	número	m	116496			
+73	coração	m	116476	yes		
+74	fim	m	116410			
+75	chefe	c	116200			
+76	escola	f	115856		🏫	
+77	senhora	f	112327			
+78	guerra	f	110817			
+79	causa	f	109855			
+80	festa	f	108221		🎉	
+81	negócio	m	107606			
+82	bebê	m	106027	yes		
+83	plano	m	105990			
+84	jovem	c	104967			
+85	marido	m	103987			
+86	rapaz	m	102941			
+87	sangue	m	102853	yes		
+88	desculpa	f	102311			
+89	música	f	102282		🎵	
+90	foto	f	101199			📷 is a camera; 🖼️ is a framed picture (quadro)
+91	filme	m	99901		🎬	
+92	maneira	f	98553			
+93	ponto	m	98099			
+94	boca	f	97426	yes		
+95	pé	m	96726	yes		
+96	livro	m	96461	yes		
+97	licença	f	96247			
+98	direito	m	95567			
+99	capitão	m	95181			
+100	médico	m	94663	yes		
+101	equipe	f	91786			
+102	força	f	91357			
+103	casamento	m	91311			
+104	telefone	m	89920		☎️	
+105	acordo	m	88716			
+106	café	m	86806	yes		
+107	culpa	f	85194			
+108	jantar	m	85011			
+109	sala	f	83696			
+110	roupa	f	82542	yes		
+111	prazer	m	82355			
+112	ordem	f	81461			
+113	rua	f	81394			🛣️ is a motorway
+114	segurança	f	81011			
+115	sonho	m	80745			
+116	país	m	79239			
+117	comida	f	77226			no single food emoji
+118	notícia	f	76168			
+119	cama	f	75528	yes		
+120	pena	f	75418			
+121	fogo	m	75011		🔥	
+122	calma	f	74528			
+123	paz	f	74449			
+124	fato	m	73301			
+125	agente	c	71634			
+126	professor	m	71423	yes		
+127	resto	m	71168			
+128	hospital	m	70643		🏥	
+129	carta	f	70342		✉️	
+130	luz	f	68816			💡 = lâmpada
+131	encontro	m	68681			
+132	escritório	m	68360			
+133	atenção	f	67831			
+134	prova	f	67766			
+135	cabelo	m	67548	yes		
+136	dólar	m	66964			💵 is already dinheiro
+137	crime	m	66358			
+138	escolha	f	65917			
+139	informação	f	65848			
+140	rei	m	65683			no king emoji (🤴 is a prince)
+141	advogado	m	65245			
+142	presidente	c	65024			
+143	grupo	m	64913			
+144	mensagem	f	64864			
+145	sentido	m	64601			
+146	doutor	m	64239			
+147	resposta	f	63708			
+148	prisão	f	63204			
+149	erro	m	62501			
+150	motivo	m	61858			
+151	voz	f	61661			
+152	rosto	m	61601			
+153	estado	m	61486			
+154	sistema	m	61328			
+155	dor	f	61015			
+156	vítima	f	60056			
+157	fundo	m	60039			
+158	viagem	f	60006			
+159	mesa	f	59569			no table emoji
+160	cliente	c	59488			
+161	cavalo	m	59340	yes		
+162	questão	f	58672			
+163	situação	f	58401			
+164	caixa	f	58220		📦	
+165	emprego	m	57991			
+166	modo	m	57688			
+167	mente	f	57490			
+168	futuro	m	57038			
+169	segredo	m	56898			
+170	lei	f	56803			
+171	respeito	m	56606			
+172	tio	m	56450			
+173	sinal	m	55795			
+174	ataque	m	55267			
+175	papel	m	55260		📄	
+176	serviço	m	55164			
+177	tom	m	54835			
+178	programa	m	54772			
+179	bebida	f	54336		🍹	
+180	ar	m	53494			
+181	surpresa	f	52988			
+182	decisão	f	52855			
+183	peça	f	52357			
+184	loja	f	51969			
+185	teste	m	51815			
+186	reunião	f	51632			
+187	idade	f	51552			
+188	acidente	m	51297			
+189	show	m	50951			
+190	bola	f	50814		🏐	
+191	hotel	m	50763		🏨	
+192	estrela	f	50658	yes		
+193	conversa	f	50622			
+194	braço	m	50555	yes		
+195	assunto	m	50415			
+196	guarda	m	50255			
+197	lista	f	50169			
+198	perna	f	49836	yes		
+199	avião	m	49796	yes		
+200	contato	m	49272			
+201	área	f	49206			
+202	campo	m	49189			
+203	ação	f	48986			
+204	soldado	m	48938			💂 is a royal guard
+205	vontade	f	48919			
+206	chão	m	48790			
+207	sol	m	48741	yes		
+208	passo	m	48677			
+209	barco	m	48025	yes		
+210	regra	f	47929			
+211	time	m	47926			
+212	povo	m	47397			
+213	aniversário	m	46803			
+214	espaço	m	46780			
+215	alma	f	46740			
+216	energia	f	46682			
+217	luta	f	46592			
+218	tiro	m	46364			
+219	aula	f	46247			
+220	exército	m	46110			
+221	paciente	c	46103			
+222	fome	f	45793			
+223	banheiro	m	45628			🚽 is the toilet (a privada); 🚻 is a sign
+224	relação	f	45423			
+225	apartamento	m	45304			🏢 = prédio
+226	governo	m	44870			
+227	inimigo	m	44563			
+228	câmera	f	44268		📷	
+229	avô	m	44085	yes		
+230	bar	m	43979			
+231	céu	m	43915			
+232	missão	f	43810			
+233	detetive	m	43095		🕵️	
+234	vestido	m	43003	yes		
+235	beleza	f	42812			
+236	empresa	f	42560			
+237	estrada	f	42232			
+238	metade	f	42116			
+239	parceiro	m	41921			
+240	tv	f	41857			
+241	janela	f	41824			🪟 Unicode 13: missing on Windows 10
+242	planeta	m	41511		🪐	
+243	posição	f	41497			
+244	tenente	m	41421			
+245	desejo	m	40907			
+246	mestre	m	40906			
+247	frio	m	40701			
+248	companhia	f	40698			
+249	mar	m	40679	yes		
+250	diferença	f	40633			
+251	máquina	f	40555			
+252	cena	f	40376			
+253	chave	f	40172	yes		
+254	árvore	f	40036	yes		
+255	namorado	m	40010			
+256	padre	m	39872			no priest emoji
+257	maioria	f	39724			
+258	pedaço	m	39361			
+259	bomba	f	39268		💣	
+260	nave	f	39054		🚀	
+261	experiência	f	38729			
+262	oportunidade	f	38707			
+263	cartão	m	38637		💳	
+264	ouro	m	38621			
+265	testemunha	f	38450			
+266	vista	f	38104			
+267	carne	f	38104		🥩	
+268	dedo	m	37965	yes		
+269	general	m	37765			
+270	jornal	m	37478		📰	
+271	perigo	m	37439			
+272	começo	m	37360			
+273	dúvida	f	37284			
+274	saco	m	37203			🛍️ are shopping bags (sacola)
+275	diretor	m	37145			
+276	pedra	f	37118			🪨 Unicode 13: missing on Windows 10
+277	época	f	37053			
+278	corte	m	36982			
+279	pista	f	36826			
+280	imagem	f	36528			
+281	trem	m	36482	yes		
+282	ligação	f	36481			
+283	saúde	f	36476			
+284	bala	f	36458		🍬	
+285	base	f	36440			
+286	sentimento	m	36199			
+287	esperança	f	36194			
+288	destino	m	36181			
+289	flor	f	35814	yes		
+290	costa	f	35740			
+291	segundo	m	35689			
+292	esquerda	f	35670			
+293	parede	f	35661			🧱 is bricks (tijolo)
+294	coronel	m	35633			
+295	direita	f	35536			
+296	clube	m	35402			
+297	computador	m	35365	yes		
+298	piada	f	35282			
+299	ilha	f	35200		🏝️	
+300	cérebro	m	35151	yes		
+301	resultado	m	35090			
+302	líder	m	34965			
+303	peixe	m	34676	yes		
+304	nível	m	34607			
+305	saída	f	34536			
+306	cerveja	f	34428		🍺	
+307	risco	m	34416			
+308	comandante	m	34388			
+309	cor	f	34382			
+310	mudança	f	34335			
+311	membro	m	34292			
+312	vinho	m	34140		🍷	
+313	cozinha	f	34049			no kitchen emoji
+314	colega	c	34011			
+315	herói	m	33896			
+316	propósito	m	33716			
+317	memória	f	33639			
+318	marca	f	33544			
+319	sucesso	m	33414			
+320	relatório	m	33343			
+321	honra	f	33197			
+322	pedido	m	33047			
+323	direção	f	32877			
+324	preço	m	32868			
+325	sargento	m	32789			
+326	animal	m	32648			
+327	som	m	32622		🔊	
+328	cheiro	m	32588			
+329	lixo	m	32565			🗑️ is the bin (lixeira)
+330	buraco	m	32395			
+331	noivo	m	32197			
+332	exemplo	m	32114			
+333	opinião	f	31996			
+334	movimento	m	31896			
+335	batalha	f	31774			
+336	caminhão	m	31647	yes		
+337	monstro	m	31626		👾	
+338	liberdade	f	31591			
+339	arquivo	m	31407			
+340	nota	f	31378			
+341	juiz	m	31365			
+342	comando	m	31338			
+343	série	f	31197			
+344	visita	f	31125			
+345	operação	f	31091			
+346	silêncio	m	31007			
+347	alvo	m	30972			
+348	montanha	f	30954	yes		
+349	navio	m	30797		🚢	
+350	pele	f	30712			
+351	mentira	f	30688			
+352	pressão	f	30684			
+353	raiva	f	30554			
+354	inglês	m	30448			
+355	registro	m	30400			
+356	estação	f	30301			
+357	vídeo	m	30135			
+358	lua	f	30051	yes		
+359	emergência	f	29926			
+360	dente	m	29867	yes		
+361	restaurante	m	29821			
+362	rádio	m	29648		📻	
+363	revisão	f	29606			
+364	corrida	f	29526			
+365	banho	m	29461			
+366	visão	f	29202			
+367	fantasma	m	29108		👻	
+368	arte	f	28893			
+369	metro	m	28865			
+370	calça	f	28808	yes		
+371	cadeira	f	28743	yes		
+372	evidência	f	28675			
+373	projeto	m	28637			
+374	código	m	28529			
+375	julgamento	m	28499			
+376	prédio	m	28329		🏢	
+377	entrada	f	28312			
+378	investigação	f	28278			
+379	doença	f	28243			
+380	policial	c	28201		👮	
+381	ônibus	m	28182	yes		
+382	brincadeira	f	28135			
+383	perdão	m	28063			
+384	detalhe	m	28029			
+385	dança	f	27998			
+386	artista	c	27766			
+387	vergonha	f	27654			
+388	almoço	m	27624			
+389	coragem	f	27608			
+390	classe	f	27493			
+391	defesa	f	27337			
+392	beijo	m	27233			
+393	condição	f	27224			
+394	ovo	m	27098	yes		
+395	desafio	m	27091			
+396	realidade	f	27078			
+397	voto	m	27021			
+398	unidade	f	26958			
+399	espécie	f	26931			
+400	endereço	m	26903			
+401	busca	f	26863			
+402	floresta	f	26682			🌲 is one tree
+403	praia	f	26632	yes		
+404	episódio	m	26618			
+405	laboratório	m	26574			
+406	faca	f	26451		🔪	
+407	procura	f	26428			
+408	interesse	m	26262			
+409	sapato	m	26253	yes		
+410	cadeia	f	26189			
+411	opção	f	26167			
+412	par	m	26123			
+413	mala	f	26008		🧳	
+414	tamanho	m	25966			
+415	banda	f	25934			
+416	limite	m	25891			
+417	processo	m	25806			
+418	gato	m	25788	yes		
+419	garrafa	f	25703		🍾	
+420	ameaça	f	25525			
+421	estilo	m	25459			
+422	companheiro	m	25437			
+423	gelo	m	25313		🧊	
+424	dono	m	25194			
+425	vento	m	25069		🌬️	
+426	início	m	25040			
+427	ladrão	m	24972			
+428	relacionamento	m	24910			
+429	briga	f	24842			
+430	exame	m	24842			
+431	relógio	m	24775	yes		
+432	natureza	f	24560			
+433	temporada	f	24539			
+434	fonte	f	24450			
+435	dever	m	24364			
+436	pesquisa	f	24191			
+437	prato	m	24139		🍽️	
+438	compra	f	24134			
+439	fé	f	24073			
+440	efeito	m	24070			
+441	dado	m	24036		🎲	
+442	peso	m	23959			
+443	confiança	f	23882			
+444	modelo	m	23842			
+445	pensamento	m	23787			
+446	canção	f	23762			
+447	fã	c	23686			
+448	pescoço	m	23651			no neck emoji
+449	fita	f	23471		🎀	
+450	mercado	m	23398			
+451	acusação	f	23379			
+452	século	m	23342			
+453	troca	f	23340			
+454	cirurgia	f	23338			
+455	férias	f	23180			
+456	língua	f	23157	yes		
+457	casal	m	23078			
+458	contrato	m	23055			
+459	teoria	f	22912			
+460	posto	m	22836			
+461	distância	f	22795			
+462	uso	m	22781			
+463	nariz	m	22660	yes		
+464	venda	f	22573			
+465	responsabilidade	f	22562			
+466	apoio	m	22551			
+467	rato	m	22473	yes		
+468	evento	m	22436			
+469	universo	m	22400			
+470	ponte	f	22382		🌉	
+471	vizinho	m	22364			
+472	acesso	m	22276			
+473	moço	m	22229			
+474	habilidade	f	22206			
+475	osso	m	22183	yes		
+476	escuro	m	22181			
+477	bolo	m	22179	yes		
+478	velocidade	f	22177			
+479	valor	m	22085			
+480	cinema	m	22040			
+481	perda	f	21987			
+482	barulho	m	21842			
+483	impressão	f	21664			
+484	leite	m	21643	yes		
+485	cigarro	m	21615		🚬	
+486	intenção	f	21571			
+487	passagem	f	21513			
+488	necessidade	f	21468			
+489	copo	m	21432	yes		
+490	propriedade	f	21429			
+491	material	m	21407			
+492	escada	f	21272			🪜 is a ladder (escada de mão), not stairs; Unicode 13
+493	vitória	f	21094			
+494	assistente	c	21086			
+495	permissão	f	21016			
+496	documento	m	21002			📄 = papel
+497	altura	f	20913			
+498	princesa	f	20902		👸	
+499	ato	m	20819			
+500	motorista	c	20790			
+501	palco	m	20663			
+502	objetivo	m	20587			
+503	corredor	m	20558			
+504	crédito	m	20544			
+505	sociedade	f	20462			
+506	primo	m	20449			
+507	casaco	m	20332	yes		
+508	orgulho	m	20130			
+509	enfermeiro	m	20042			
+510	entrevista	f	19990			
+511	talento	m	19971			
+512	lição	f	19914			
+513	motor	m	19853			
+514	padrão	m	19842			
+515	chuva	f	19816		🌧️	
+516	aluno	m	19815	yes		
+517	corda	f	19814			🪢 Unicode 13 knot
+518	prêmio	m	19735			🏆 = troféu
+519	golpe	m	19730			
+520	quadro	m	19726			
+521	futebol	m	19612			
+522	camisa	f	19611			👕 is already a roupa (Carga 1)
+523	cheque	m	19607			
+524	lar	m	19580			
+525	jogador	m	19481			
+526	táxi	m	19457	yes		
+527	mapa	m	19440		🗺️	
+528	estudo	m	19387			
+529	pressa	f	19338			
+530	oferta	f	19337			
+531	cabo	m	19319			
+532	apresentação	f	19225			
+533	calor	m	19155			
+534	onda	f	19120			
+535	chapéu	m	19056	yes		
+536	piloto	m	18994	yes		
+537	aposta	f	18982			
+538	página	f	18980			
+539	príncipe	m	18978		🤴	
+540	porco	m	18962	yes		
+541	explosão	f	18957			
+542	baile	m	18907			
+543	partido	m	18907			
+544	estudante	c	18907			
+545	revista	f	18790			
+546	canto	m	18748			
+547	diversão	f	18742			
+548	promessa	f	18740			
+549	discurso	m	18731			
+550	gás	m	18677			
+551	data	f	18586			
+552	empregado	m	18523			
+553	prefeito	m	18471			
+554	competição	f	18448			
+555	acampamento	m	18413			
+556	bolso	m	18323			no pocket emoji
+557	pesadelo	m	18292			
+558	espada	f	18238		🗡️	
+559	rede	f	18219			
+560	fantasia	f	18207			
+561	via	f	18163			
+562	placa	f	18094			
+563	curso	m	18071			
+564	autoridade	f	18061			
+565	dano	m	18003			
+566	parada	f	17944			
+567	sombra	f	17884			
+568	aeroporto	m	17876			✈️ = avião
+569	proteção	f	17774			
+570	adulto	m	17658			
+571	imprensa	f	17645			
+572	tarefa	f	17631			
+573	aviso	m	17613			
+574	grana	f	17544			
+575	tecnologia	f	17513			
+576	sensação	f	17498			
+577	tratamento	m	17474			
+578	possibilidade	f	17428			
+579	vantagem	f	17422			
+580	qualidade	f	17354			
+581	roubo	m	17293			
+582	cópia	f	17265			
+583	bilhete	m	17219			
+584	conhecimento	m	17218			
+585	amizade	f	17114			
+586	emoção	f	17098			
+587	equipamento	m	17064			
+588	felicidade	f	17028			
+589	disco	m	16988			
+590	pão	m	16981	yes		
+591	confusão	f	16966			
+592	peito	m	16957			
+593	vingança	f	16933			
+594	topo	m	16915			
+595	humor	m	16879			
+596	incêndio	m	16800			
+597	júri	m	16771			
+598	fábrica	f	16747			🏭 reads as pollution
+599	solução	f	16743			
+600	teatro	m	16708			
+601	comunidade	f	16691			
+602	anjo	m	16665		👼	
+603	macaco	m	16599	yes		
+604	tempestade	f	16589		⛈️	
+605	produto	m	16497			
+606	cientista	c	16446			
+607	presença	f	16377			
+608	artigo	m	16321			
+609	neve	f	16302		❄️	
+610	obra	f	16283			
+611	mel	m	16181		🍯	
+612	grau	m	16181			
+613	joelho	m	16175			no knee emoji
+614	câncer	m	16125			
+615	treinador	m	16071			
+616	passeio	m	16062			
+617	interior	m	16017			
+618	centavo	m	16010			
+619	alegria	f	15875			
+620	reserva	f	15851			
+621	armadilha	f	15847			
+622	lobo	m	15809		🐺	
+623	esforço	m	15795			
+624	uniforme	m	15787			
+625	ator	m	15761			
+626	queijo	m	15747	yes		
+627	planta	f	15719			🪴 Unicode 13
+628	comportamento	m	15718			
+629	massa	f	15715			
+630	letra	f	15707			
+631	amostra	f	15693			
+632	canal	m	15631			
+633	gênio	m	15513			
+634	preocupação	f	15412			
+635	zona	f	15355			
+636	consciência	f	15318			
+637	batata	f	15306		🥔	
+638	centena	f	15273			
+639	campeão	m	15273			
+640	ombro	m	15243			no shoulder emoji
+641	magia	f	15155			
+642	choque	m	15131			
+643	fazenda	f	15109			no farm emoji
+644	identidade	f	15108			
+645	moeda	f	15108			🪙 Unicode 13
+646	saudade	f	15102			
+647	pintura	f	15077			
+648	fila	f	15037			
+649	queda	f	15006			
+650	bagunça	f	14968			
+651	novidade	f	14958			
+652	violência	f	14916			
+653	pagamento	m	14894			
+654	piscina	f	14756			no pool emoji (🏊 is a swimmer)
+655	entrega	f	14737			
+656	compromisso	m	14737			
+657	carga	f	14724			
+658	pacote	m	14709			📦 = caixa
+659	voo	m	14708			
+660	personagem	m	14655			
+661	versão	f	14637			
+662	caça	f	14613			
+663	agência	f	14585			
+664	portão	m	14529			
+665	sono	m	14514			
+666	bando	m	14486			
+667	campanha	f	14473			
+668	objeto	m	14466			
+669	solo	m	14367			
+670	ministro	m	14337			
+671	instante	m	14334			
+672	jogada	f	14325			
+673	inteligência	f	14315			
+674	óculos	m	14283		👓	
+675	aparência	f	14280			
+676	dificuldade	f	14263			
+677	humanidade	f	14219			
+678	roda	f	14212			🛞 Unicode 14: missing on Windows 10 and iPhones before iOS 15.4
+679	especialista	c	14203			
+680	brinquedo	m	14203		🧸	
+681	televisão	f	14129	yes		
+682	pânico	m	14128			
+683	cidadão	m	14046			
+684	fio	m	14045			
+685	raio	m	14039		⚡	
+686	sorriso	m	14019			
+687	gigante	m	14012			
+688	explicação	f	14001			
+689	adolescente	c	14000			
+690	aliança	f	13972			
+691	geração	f	13944			
+692	sofá	m	13943	yes		
+693	parente	m	13921			
+694	gerente	c	13914			
+695	delegacia	f	13893			
+696	estúdio	m	13868			
+697	período	m	13859			
+698	alerta	m	13852			
+699	tanque	m	13765			
+700	desenho	m	13765			
+701	deserto	m	13754		🏜️	
+702	inverno	m	13750			
+703	moda	f	13735			
+704	cofre	m	13730			
+705	folga	f	13724			
+706	horário	m	13688			
+707	paixão	f	13675			
+708	bandido	m	13675			
+709	declaração	f	13668			
+710	medida	f	13636			
+711	tropa	f	13623			
+712	atividade	f	13570			
+713	sessão	f	13548			
+714	convidado	m	13526			
+715	frango	m	13507		🍗	
+716	torre	f	13473		🗼	
+717	bicicleta	f	13469	yes		
+718	funcionário	m	13450			
+719	vidro	m	13420			
+720	veículo	m	13387			
+721	senador	m	13351			
+722	milagre	m	13342			
+723	sede	f	13278			
+724	comunicação	f	13273			
+725	bairro	m	13242			
+726	princípio	m	13238			
+727	conexão	f	13229			
+728	atitude	f	13212			
+729	robô	m	13144		🤖	
+730	cantor	m	13144	yes		
+731	treinamento	m	13059			
+732	receio	m	13049			
+733	divórcio	m	13003			
+734	vela	f	12993	yes		
+735	reação	f	12983			
+736	dívida	f	12944			
+737	bota	f	12916	yes		
+738	nuvem	f	12894	yes		
+739	aldeia	f	12872			
+740	cela	f	12858			
+741	partida	f	12810			
+742	fase	f	12768			
+743	ponta	f	12762			
+744	edifício	m	12721			🏢 = prédio
+745	cinza	f	12710			
+746	garganta	f	12691			
+747	escritor	m	12680			
+748	quantidade	f	12677			
+749	doce	m	12667		🍬	
+750	túnel	m	12663			
+751	salário	m	12636			
+752	ficha	f	12636			
+753	depósito	m	12634			
+754	dama	f	12630			
+755	região	f	12624			
+756	caçador	m	12621			
+757	recompensa	f	12596			
+758	espelho	m	12562			🪞 Unicode 13
+759	aluguel	m	12558			
+760	governador	m	12548			
+761	areia	f	12536			no sand emoji
+762	quilômetro	m	12535			
+763	recado	m	12520			
+764	senso	m	12496			
+765	salão	m	12445			
+766	cura	f	12434			
+767	porão	m	12411			
+768	moto	f	12410	yes		
+769	ambulância	f	12390		🚑	
+770	círculo	m	12378			
+771	aventura	f	12370			
+772	esporte	m	12360			
+773	academia	f	12346			
+774	cultura	f	12282			
+775	garagem	f	12196			no garage emoji
+776	recurso	m	12176			
+777	crise	f	12166			
+778	fuga	f	12149			
+779	educação	f	12115			
+780	grito	m	12089			
+781	fotografia	f	12086			
+782	convite	m	12072			
+783	título	m	12043			
+784	gasolina	f	12016			
+785	colégio	m	12016			
+786	vírus	m	12011		🦠	
+787	botão	m	11989		🔘	
+788	combate	m	11960			
+789	refeição	f	11951			
+790	sócio	m	11927			
+791	vencedor	m	11916			
+792	clínica	f	11912			
+793	candidato	m	11890			
+794	alarme	m	11864			
+795	romance	m	11825			
+796	ganho	m	11816			
+797	excelência	f	11805			
+798	circunstância	f	11791			
+799	mina	f	11788			
+800	turno	m	11784			
+801	promotor	m	11747			
+802	ferro	m	11731			
+803	ambiente	m	11719			
+804	lata	f	11703		🥫	
+805	desastre	m	11697			
+806	cobertura	f	11691			
+807	açúcar	m	11680			
+808	biblioteca	f	11669			📚 are books
+809	templo	m	11654			
+810	boneca	f	11652			🪆 is a nesting doll
+811	audiência	f	11626			
+812	abrigo	m	11626			
+813	helicóptero	m	11619	yes		
+814	coincidência	f	11597			
+815	superfície	f	11570			
+816	raça	f	11552			
+817	fortuna	f	11541			
+818	trabalhador	m	11533			
+819	álcool	m	11527			
+820	infância	f	11504			
+821	divisão	f	11483			
+822	uísque	m	11481			
+823	paciência	f	11475			
+824	engano	m	11446			
+825	discussão	f	11435			
+826	pulso	m	11429			
+827	matéria	f	11402			
+828	incidente	m	11395			
+829	quarto	m	11350			no bedroom emoji (🛏️ = cama)
+830	território	m	11341			
+831	organização	f	11317			
+832	milha	f	11306			
+833	ferimento	m	11281			
+834	reputação	f	11279			
+835	anúncio	m	11275			
+836	temperatura	f	11252			
+837	mistério	m	11249			
+838	tela	f	11242			
+839	resgate	m	11193			
+840	estacionamento	m	11171			
+841	paraíso	m	11162			
+842	linha	f	11133			
+843	elevador	m	11105			🛗 Unicode 13
+844	gravação	f	11086			
+845	nação	f	11071			
+846	transporte	m	11068			
+847	importância	f	11060			
+848	frase	f	11048			
+849	atraso	m	11041			
+850	ciúme	m	11035			
+851	terapia	f	10978			
+852	queixa	f	10971			
+853	molho	m	10969			
+854	glória	f	10969			
+855	metal	m	10957			
+856	lágrima	f	10924			
+857	seguro	m	10917			
+858	site	m	10909			
+859	salto	m	10886			
+860	construção	f	10846			
+861	ritmo	m	10839			
+862	bandeira	f	10839		🚩	
+863	receita	f	10800			
+864	ferramenta	f	10793		🛠️	
+865	tema	m	10792			
+866	dispositivo	m	10748			
+867	fumaça	f	10742		💨	
+868	imaginação	f	10738			
+869	comentário	m	10732			
+870	cerimônia	f	10690			
+871	alcance	m	10679			
+872	tripulação	f	10665			
+873	dose	f	10658			
+874	vinda	f	10651			
+875	sal	m	10646		🧂	
+876	eleição	f	10617			
+877	vaga	f	10610			
+878	instrução	f	10573			
+879	capacidade	f	10547			
+880	pó	m	10539			
+881	personalidade	f	10534			
+882	célula	f	10515			
+883	clima	m	10513			
+884	medicina	f	10485			
+885	libra	f	10445			
+886	sacrifício	m	10444			
+887	símbolo	m	10424			
+888	alimento	m	10424			
+889	exercício	m	10387			
+890	técnico	m	10383			
+891	jornada	f	10377			
+892	tradição	f	10377			
+893	multidão	f	10367			
+894	capital	f	10353			
+895	sofrimento	m	10298			
+896	procedimento	m	10259			
+897	teto	m	10239			
+898	passageiro	m	10212			
+899	gene	m	10187			
+900	progresso	m	10183			
+901	remédio	m	10136		💊	
+902	barriga	f	10133			no belly emoji
+903	retorno	m	10088			
+904	método	m	10071			
+905	cargo	m	9989			
+906	febre	f	9944			
+907	lorde	m	9857			
+908	repórter	m	9854			
+909	papo	m	9853			
+910	correio	m	9851			
+911	camarada	m	9849			
+912	leitura	f	9813			
+913	grama	f	9800			
+914	ensaio	m	9785			
+915	revolução	f	9764			
+916	ocasião	f	9748			
+917	champanhe	m	9741			
+918	máscara	f	9727			🎭 are theatre masks
+919	elemento	m	9711			
+920	barba	f	9705	yes		
+921	dica	f	9703			
+922	óleo	m	9691			
+923	custo	m	9681			
+924	papa	m	9675			
+925	ingresso	m	9626			
+926	telefonema	m	9613			
+927	estratégia	f	9602			
+928	piano	m	9591		🎹	
+929	trato	m	9562			
+930	lenda	f	9559			
+931	produtor	m	9549			
+932	capa	f	9528			
+933	indústria	f	9527			
+934	produção	f	9526			
+935	significado	m	9484			
+936	jornalista	c	9461			
+937	combustível	m	9459			
+938	figura	f	9444			
+939	seção	f	9420			
+940	pneu	m	9420			🛞 Unicode 14
+941	coroa	f	9417		👑	
+942	taxa	f	9369			
+943	expressão	f	9368			
+944	análise	f	9358			
+945	prática	f	9349			
+946	lucro	m	9326			
+947	assinatura	f	9302			
+948	patrão	m	9284			
+949	tecido	m	9279			
+950	quilo	m	9266			
+951	passaporte	m	9262			🛂 is passport control
+952	império	m	9244			
+953	estrutura	f	9237			
+954	atirador	?	9236			
+955	chama	f	9208			
+956	chegada	f	9191			
+957	potencial	m	9183			
+958	abraço	m	9183		🫂	
+959	espetáculo	m	9170			
+960	esquina	f	9169			
+961	pastor	m	9167			
+962	ensino	m	9154			
+963	caridade	f	9154			
+964	matemática	f	9133			
+965	destruição	f	9110			
+966	bateria	f	9096		🔋	
+967	imperador	m	9085			
+968	localização	f	9073			
+969	rota	f	9047			
+970	turma	f	9016			
+971	sabor	m	9004			
+972	função	f	8997			
+973	asa	f	8978			
+974	conferência	f	8976			
+975	década	f	8962			
+976	prazo	m	8944			
+977	resistência	f	8935			
+978	hábito	m	8924			
+979	caneta	f	8911		🖊️	
+980	costume	m	8911			
+981	limpeza	f	8895			
+982	prata	f	8891			
+983	invasão	f	8880			
+984	influência	f	8860			
+985	protesto	m	8832			
+986	religião	f	8816			
+987	reforço	m	8808			
+988	pulmão	m	8772	yes		🫁 Unicode 13 (already in Carga 4)
+989	muro	m	8745			🧱 = parede
+990	impacto	m	8716			
+991	aparelho	m	8716			
+992	imunidade	f	8676			
+993	treino	m	8628			
+994	economia	f	8617			
+995	fraude	f	8598			
+996	conclusão	f	8581			
+997	combinação	f	8578			
+998	câmbio	m	8575			
+999	coleção	f	8575			
+1000	oração	f	8561			

@@ -38,7 +38,7 @@ CHECK_JS = r"""
   const forms = Object.keys(E.FORMS);
   for (const f of forms) {
     const F = E.FORMS[f];
-    if (F.kind === 'verb') continue;  // Verbos forms: checked in test_verbos.py
+    if (F.kind === 'verb' || F.kind === 'noun') continue;  // Verbos / Coisas forms: checked in test_verbos.py / test_nouns.py
     if (F.kind === 'prep') { if (!C.PREPITEMS.some(i => i.a === f)) P.push(`no sentence for ${f}`); continue; }
     if (C.BASES[F.b].g === 'n') { if (!C.NEUTRAL.some(i => i.a === f)) P.push(`no neutral sentence for ${f}`); continue; }
     const pl = !!C.BASES[F.b].pl, g = C.BASES[F.b].g;
@@ -74,6 +74,9 @@ CHECK_JS = r"""
     if (!o.en || !o.icon) P.push(`object ${w}: needs en and icon`);
     if (!taught.has('v:' + w)) P.push(`object ${w} is not on the trail`);
   }
+  // N: one picture, one word (an emoji shared by two words would make a Carga order ambiguous)
+  const icons = {};
+  for (const [w, o] of Object.entries(O.OBJECTS)) { if (icons[o.icon]) P.push(`objects ${icons[o.icon]} and ${w} share the picture ${o.icon}`); icons[o.icon] = w; }
   for (const T of O.ORDERS) if (T.t.split('{X}').length !== 2 || !T.en.includes('{n}')) P.push(`object order "${T.t}": needs one {X} and {n} in English`);
   for (const f of forms) if (!taught.has(f)) P.push(`form ${f} is not on the trail`);
   const CEFR_RANGE = /^(A1|A2|B1|B2)(–(A1|A2|B1|B2))?$/;
@@ -103,7 +106,7 @@ CHECK_JS = r"""
   for (let i = 1; i < T.UNITS.length; i++) if (CEFR.indexOf(T.UNITS[i].cefr) < CEFR.indexOf(T.UNITS[i - 1].cefr)) P.push(`unit ${T.UNITS[i].id}: level badge lower than the unit before it`);
   if (!(T.RECOMMEND && Number.isInteger(T.RECOMMEND.reviewDue) && T.RECOMMEND.reviewDue >= 1)) P.push('RECOMMEND.reviewDue must be a whole number >= 1');
   for (let i = 1; i < T.RANKS.length; i++) if (T.RANKS[i].xp <= T.RANKS[i - 1].xp) P.push(`rank ${T.RANKS[i].name}: XP must increase`);
-  return { problems: P, nForms: forms.filter(f => E.FORMS[f].kind !== 'verb').length };
+  return { problems: P, nForms: forms.filter(f => !['verb', 'noun'].includes(E.FORMS[f].kind)).length };
 }
 """
 

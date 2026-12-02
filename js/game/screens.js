@@ -511,12 +511,12 @@ function backupNudge(){ // once per page session, when the map opens and a backu
 function renderDash(){
   const acc=S.answered?Math.round(S.correct/S.answered*100):0;
   const avg=S.rtN?(S.rtSum/S.rtN).toFixed(1)+'s':'—';
-  const mastered=ALLFORMS.concat(VFORMS).filter(knownForm);
+  const mastered=ALLFORMS.concat(VFORMS,NFORMS).filter(knownForm);
   const conf=Object.entries(S.conf).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const days=[];for(let i=13;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');days.push([k,S.daily[k]||{q:0,c:0,t:0}])}
   const maxQ=Math.max(1,...days.map(d=>d[1].q));
   // grammar forms this direction's trail teaches (pt: all of them; en has no grammar units yet, L4)
-  const rows=ALLFORMS.concat(VFORMS).filter(f=>STEPS.some(st=>st.forms.includes(f))).map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
+  const rows=ALLFORMS.concat(VFORMS,NFORMS).filter(f=>STEPS.some(st=>st.forms.includes(f))).map(f=>{const r=fs(f),a=r.att?Math.round(r.cor/r.att*100):0,ra=r.hist.length?Math.round(recentAcc(r,10)*100):0;
     const st=memLabel(f);
     return `<tr><td><b>${esc(formLabel(f))}</b> <span style="color:#6f70a3">${FORMS[f].tag||'N'+FORMS[f].lvl}</span></td><td class="n">${r.att}</td><td style="width:22%"><div class="meter"><i style="width:${a}%"></i></div></td><td class="n">${r.att?a+'%':'—'}</td><td class="n">${r.hist.length?ra+'%':'—'}</td><td class="n">${r.rtN?(r.rtSum/r.rtN).toFixed(1)+'s':'—'}</td><td style="color:var(--mg);letter-spacing:2px">${boxDots(r.box)}</td><td>${st}</td></tr>`}).join('');
   $('#dash').innerHTML=`<p id="bkline" class="${backupDue()?'bkdue':'sub'}">💾 Último backup: ${backupLine()}${backupDue()?' — exporte para não perder o progresso.':''}</p><div class="grid">
@@ -619,5 +619,5 @@ window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
   PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,renderWorlds,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},UP,placeTiles,get SAFE(){return SAFE},get W(){return W},get H(){return H},
-  genVerb,VERBDATA,VFORMS,ALLFORMS,conj,vFormOf,
+  genVerb,VERBDATA,VFORMS,ALLFORMS,conj,vFormOf,genNoun,NOUNDATA,NFORMS,twinOf,
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

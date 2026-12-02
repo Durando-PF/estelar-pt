@@ -41,6 +41,17 @@ VERBDATA.ITEMS.forEach(it=>{const f=vFormOf(it);if(FORMS[f])return;
     label:g?'-'+g+' · '+P.label+' → -'+VERBDATA.RULES[g].end[i]:it.v+' · '+P.label+' → '+conj(it.v,it.p)};
   VFORMS.push(f)});
 const isVerbForm=f=>!!(FORMS[f]&&FORMS[f].kind==='verb');
+
+/* Coisas (N, content/nouns-pt.js; pt engine only): nouns you can't picture, in gap sentences. A form is one noun
+   'sb:<noun>' (meaning and gender questions both record on it). Only nouns that have sentences exist. */
+const NOUNDATA=!GAPS&&window.ESTELAR_CONTENT.nouns||{NOUNS:{},TWINS:[],ITEMS:[]};
+const NART={m:'o',f:'a',c:'o / a'};
+const NFORMS=[];
+NOUNDATA.ITEMS.forEach(it=>{const f='sb:'+it.n;if(FORMS[f])return;const N=NOUNDATA.NOUNS[it.n];
+  FORMS[f]={kind:'noun',n:it.n,g:N.g,en:N.en,lvl:0,tag:'N',label:NART[N.g]+' '+it.n};NFORMS.push(f)});
+const isNounForm=f=>!!(FORMS[f]&&FORMS[f].kind==='noun');
+// twinOf(w): the other-gender form of a gender word ('na' → 'no'), with its row of TWINS
+function twinOf(w){w=w.toLowerCase();for(const r of NOUNDATA.TWINS){if(r[0]===w)return {w:r[1],row:r};if(r[1]===w)return {w:r[0],row:r}}return null}
 const levelForms=n=>n===8?ALLFORMS.slice():LEVELS[n-1].batches.flat();
 
 /* Everyday objects (Unidade 0): keys 'v:<word>' share the learner (boxes, weights, confusions) with grammar forms. */
@@ -58,7 +69,7 @@ const colWord=(c,k)=>HASART?OCOL[c][objG(k)]:OCOL[c].en;
 const colPhrase=(c,k)=>HASART?objName(k)+' '+colWord(c,k):OCOL[c].en+' '+objName(k);
 const isObj=k=>!!OBJ[k];
 const objName=k=>(HASART?(OBJ[k].g==='f'?OBJART.f:OBJART.m)+' ':'')+OBJ[k].w;
-const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&(FORMS[k].kind==='gap'||FORMS[k].kind==='verb')?FORMS[k].label:k;
+const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&(FORMS[k].kind==='gap'||FORMS[k].kind==='verb'||FORMS[k].kind==='noun')?FORMS[k].label:k;
 const NEUTRALCOL='#c9c4ee';
 const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];
 
@@ -67,6 +78,7 @@ function explain(f){
   if(!F) return {eq:cap(f),txt:''};
   if(F.kind==='gap') return {eq:F.label,txt:CONTENT.TOPICS[F.topic].name};
   if(F.kind==='verb') return {eq:F.label,txt:'present tense'};
+  if(F.kind==='noun') return {eq:F.label,txt:F.en};
   if(F.kind==='prep') return {eq:cap(f),txt:PREPGLOSS[f]};
   const B=BASES[F.b],fam=FAMS[B.fam];
   let m;

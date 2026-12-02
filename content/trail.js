@@ -115,17 +115,52 @@ const UNITS=[
  {id:'v1',cefr:'A1',title:'Verbos 1',name:'Verbos em -ar',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles'],steps:[
    {id:'v1-aprender-1',type:'aprender',forms:['vb:ar:eu','vb:ar:ele']},
    {id:'v1-aprender-2',type:'aprender',forms:['vb:ar:nos','vb:ar:eles']},...std('v1')]},
+ {id:'c7',cefr:'A1',game:'objects',side:'v1',title:'Carga 7',name:'Escola e escritório',steps:[
+   {id:'c7-aprender-1',type:'aprender',forms:['papel','caneta','lápis','caderno','régua','clipe','pasta']},
+   {id:'c7-aprender-2',type:'aprender',forms:['mapa','calendário','carta','cartão','jornal','caixa','lixeira']},
+   {id:'c7-aprender-3',type:'aprender',forms:['telefone','câmera','teclado','bateria','lanterna','cadeado']},
+   {id:'c7-praticar',type:'praticar',n:12},{id:'c7-ouvir',type:'ouvir'},
+   {id:'c7-escrever',type:'escrever'},{id:'c7-chefe',type:'chefe',write:0.3}]},
  {id:'v2',cefr:'A1',title:'Verbos 2',name:'Verbos em -er e -ir',forms:['vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles'],steps:[
    {id:'v2-aprender-1',type:'aprender',forms:['vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles']},
    {id:'v2-aprender-2',type:'aprender',forms:['vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles']},...std('v2')]},
+ {id:'c8',cefr:'A1',game:'objects',side:'v2',title:'Carga 8',name:'À mesa',steps:[
+   {id:'c8-aprender-1',type:'aprender',forms:['água','suco','cerveja','vinho','garrafa','gelo']},
+   {id:'c8-aprender-2',type:'aprender',forms:['carne','frango','arroz','batata','sal','sanduíche']},
+   {id:'c8-aprender-3',type:'aprender',forms:['chocolate','biscoito','bala','mel','limão','abacaxi']},
+   {id:'c8-aprender-4',type:'aprender',forms:['prato','colher','faca']},
+   {id:'c8-praticar',type:'praticar',n:12},{id:'c8-ouvir',type:'ouvir'},
+   {id:'c8-escrever',type:'escrever'},{id:'c8-chefe',type:'chefe',write:0.3}]},
  {id:'v3',cefr:'A1',title:'Verbos 3',name:'Quem faz? · a gente, a Ana e eu',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles'],steps:[
    {id:'v3-aprender',type:'aprender',forms:['vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:ele','vb:ir:nos']},...std('v3')]},
+ {id:'c9',cefr:'A1',game:'objects',side:'v3',title:'Carga 9',name:'Música e diversão',steps:[
+   {id:'c9-aprender-1',type:'aprender',forms:['música','filme','festa','ingresso','balão']},
+   {id:'c9-aprender-2',type:'aprender',forms:['piano','guitarra','violino','tambor','trompete','microfone','rádio']},
+   {id:'c9-aprender-3',type:'aprender',forms:['bola','dado','xadrez','videogame','pipa','brinquedo','troféu','medalha']},
+   {id:'c9-praticar',type:'praticar',n:12},{id:'c9-ouvir',type:'ouvir'},
+   {id:'c9-escrever',type:'escrever'},{id:'c9-chefe',type:'chefe',write:0.3}]},
  {id:'v4',cefr:'A1',title:'Verbos 4',name:'Ser, estar, ter, ir',forms:['vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles'],steps:[
    {id:'v4-aprender-1',type:'aprender',forms:['vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles']},
    {id:'v4-aprender-2',type:'aprender',forms:['vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles']},...std('v4')]},
+ {id:'c10',cefr:'A1',game:'objects',side:'v4',title:'Carga 10',name:'Na cidade',steps:[
+   {id:'c10-aprender-1',type:'aprender',forms:['escola','hospital','hotel','prédio','igreja','castelo','banco','loja']},
+   {id:'c10-aprender-2',type:'aprender',forms:['ponte','torre','estátua','fonte','estádio','barraca']},
+   {id:'c10-aprender-3',type:'aprender',forms:['ambulância','metrô','semáforo','posto','roda-gigante','navio']},
+   {id:'c10-praticar',type:'praticar',n:12},{id:'c10-ouvir',type:'ouvir'},
+   {id:'c10-escrever',type:'escrever'},{id:'c10-chefe',type:'chefe',write:0.3}]},
  {id:'v5',cefr:'A1',title:'Verbos 5',name:'Fazer, poder, querer, dizer',forms:['vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles'],steps:[
    {id:'v5-aprender-1',type:'aprender',forms:['vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles']},
    {id:'v5-aprender-2',type:'aprender',forms:['vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles']},...std('v5')]},
+ {id:'c11',cefr:'A1',game:'objects',side:'v5',title:'Carga 11',name:'O tempo e o céu',steps:[
+   {id:'c11-aprender-1',type:'aprender',forms:['chuva','neve','vento','raio','tempestade','arco-íris']},
+   {id:'c11-aprender-2',type:'aprender',forms:['fogo','fumaça','vulcão','ilha','deserto','folha','cacto']},
+   {id:'c11-aprender-3',type:'aprender',forms:['mundo','planeta','galáxia','satélite','nave','cometa']},
+   {id:'c11-praticar',type:'praticar',n:12},{id:'c11-ouvir',type:'ouvir'},
+   {id:'c11-escrever',type:'escrever'},{id:'c11-chefe',type:'chefe',write:0.3}]},
+ // Coisas world (N): nouns you can't picture, in sentences (meaning and o / a). forms: content/nouns-pt.js 'sb:<noun>'.
+ {id:'n1',cefr:'A1',title:'Coisas 1',name:'O tempo · o dia, a semana, a hora',forms:['sb:dia','sb:vez','sb:tempo','sb:ano','sb:noite','sb:hora','sb:semana','sb:minuto','sb:mês','sb:manhã','sb:tarde','sb:momento','sb:fim','sb:segundo','sb:começo','sb:data','sb:época','sb:século','sb:feriado','sb:aniversário'],steps:[
+   {id:'n1-aprender-1',type:'aprender',n:10,forms:['sb:dia','sb:vez','sb:tempo','sb:ano','sb:noite','sb:hora','sb:semana','sb:minuto','sb:mês','sb:manhã']},
+   {id:'n1-aprender-2',type:'aprender',n:10,forms:['sb:tarde','sb:momento','sb:fim','sb:segundo','sb:começo','sb:data','sb:época','sb:século','sb:feriado','sb:aniversário']},...std('n1')]},
  {id:'u7',cefr:'A2',level:7,steps:[
    {id:'u7-aprender-1',type:'aprender',forms:['pelo','pela','pelos','pelas']},
    {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
@@ -153,6 +188,9 @@ const WORLDS=[
   units:['v1','v2','v3','v4','v5','v6','v7','v8'],
   groups:[{name:'Regulares',units:['v1','v2','v3']},{name:'Irregulares',units:['v4','v5','v6']},
           {name:'Ser ou estar?',units:['v7']},{name:'Tudo junto',units:['v8']}]},
+ {id:'w-coisas',name:'Coisas',line:'o dia, a semana, o problema, a ideia',
+  units:['n1'],
+  groups:[{name:'O tempo',units:['n1']}]},
  {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',cefr:'A1–A2',soon:true,units:[]}
 ];
 const LOOKS={
@@ -171,6 +209,7 @@ const LOOKS={
  v5:{color:'#ff6fb5',shade:'#c43f83',light:'#ffd0e8',ring:'#9fe8ff',img:'art/map/planet_purple_ringed.webp'},
  v6:{color:'#4fe0a0',shade:'#22a86e',light:'#c4f7df',img:'art/map/planet_earth.webp'},
  v7:{color:'#ff9f43',shade:'#c46f17',light:'#ffe0bd',img:'art/map/planet_mars.webp'},
+ n1:{color:'#3fd0c9',shade:'#1f9690',light:'#c2f5f2',ring:'#ffb86b',img:'art/map/planet_purple_ringed.webp'},
  v8:{color:'#7d8cff',shade:'#4b58c9',light:'#d3d8ff',ring:'#ffd23f',img:'art/map/planet_pink.webp'}
 };
 // cargo units (game 'objects') are drawn as the cargo satellite

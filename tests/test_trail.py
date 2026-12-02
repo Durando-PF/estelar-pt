@@ -59,7 +59,10 @@ def main():
         c.ok(page.locator("#path .node.lock").count() == 0 and page.locator("#fog").count() == 0 and "🔒" not in page.inner_text("#s-trail"),
              "a new player sees locked steps or fog")
         c.ok("bloqueado" not in page.inner_text("#s-trail"), "a step is labelled bloqueado")
-        sides = page.evaluate(WALK.replace("b.dataset.step", "b.dataset.side"), "#path [data-side]")
+        sides = page.evaluate(f"""(() => {{ const E = {E}, out = [];  // every world (the unit arrows stay in one world)
+          for (const w of E.WORLDS.filter(w => w.units.length)) {{ E.showUnit(w.units[0].id);
+            do {{ out.push(...[...document.querySelectorAll('#path [data-side]')].map(b => b.dataset.side)); }} while (E.stepUnit(1)); }}
+          E.showUnit('u1'); return out; }})()""")
         c.ok(sorted(sides) == sorted(page.evaluate(f"{E}.UNITS.filter(u => u.game === 'objects').map(u => u.id)")),
              f"every Carga unit should be a station on the Atirador trail: {sides}")
         c.ok("Cadete" in page.inner_text("#rankname"), "rank not shown")

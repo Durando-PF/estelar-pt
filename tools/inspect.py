@@ -740,7 +740,7 @@ function summary(w){
   const tr=(T)=>T&&T.UNITS?T.UNITS.map(u=>({id:u.id,game:u.game||'shooter',side:u.side||null,steps:(u.steps||[]).map(s=>[s.id,s.type])})):null;
   out.pt=tr(C.trail);out.en=tr(EN.trail);
   const items=L=>L?L.map(o=>[o.id,sentence(o)||o.t||'']):null;
-  out.verbs=items((C.verbs||{}).ITEMS);out.ensh=items((EN.shooter||{}).ITEMS);
+  out.verbs=items((C.verbs||{}).ITEMS);out.nouns=items((C.nouns||{}).ITEMS);out.ensh=items((EN.shooter||{}).ITEMS);
   out.err=w.__err||[];
   return out;
 }
@@ -749,9 +749,9 @@ for(const h of input.hist){const files=input.now.map(([n,s])=>[n,h.files[n]!==un
 process.stdout.write(JSON.stringify(res));
 """
 
-CONTENT_FILES = ["content/shooter-pt.js", "content/verbs-pt.js", "content/objects-pt.js", "content/trail.js", "content/hub.js",
+CONTENT_FILES = ["content/shooter-pt.js", "content/verbs-pt.js", "content/nouns-pt.js", "content/objects-pt.js", "content/trail.js", "content/hub.js",
                  "content/en.js", "content/shooter-en.js", "content/objects-en.js", "content/trail-en.js", "content/hub-en.js"]
-HISTORY_FILES = ["content/trail.js", "content/trail-en.js", "content/verbs-pt.js", "content/shooter-en.js"]
+HISTORY_FILES = ["content/trail.js", "content/trail-en.js", "content/verbs-pt.js", "content/nouns-pt.js", "content/shooter-en.js"]
 
 
 def git(*args, input=None):
@@ -834,7 +834,7 @@ def check_content(use_git=True):
             add("warn", "step-ids", fname, f"step id {sid} was a '{typ}' step in {rev}, now '{steps[sid]}': saved stars carry over to a different step")
         if gone:
             add("warn", "step-ids", fname, f"{len(gone)} step ids from the git history are gone ({course}): {', '.join(sorted(gone)[:8])}{' …' if len(gone) > 8 else ''}. Fine if those steps were removed on purpose; a renamed id orphans its saved stars")
-    for key, fname in (("verbs", "content/verbs-pt.js"), ("ensh", "content/shooter-en.js")):
+    for key, fname in (("verbs", "content/verbs-pt.js"), ("nouns", "content/nouns-pt.js"), ("ensh", "content/shooter-en.js")):
         items = cur.get(key) or []
         ids, texts = {}, {}
         for iid, text in items:
