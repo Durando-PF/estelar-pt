@@ -15,3 +15,9 @@ Test (optional): `pip install playwright && python -m playwright install chromiu
 `python tests/run_all.py`.
 
 Keep the `content/`, `css/`, `js/`, `art/` and `voice/` folders next to `index.html`.
+
+## Credits
+
+Noun frequencies: [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (Hermit Dave, OpenSubtitles 2018) and
+[Universal Dependencies](https://universaldependencies.org/) Portuguese (Bosque, GSD), CC BY-SA 4.0. The derived list
+`docs/plans/N_NOUNS_TOP1000.tsv` is shared under CC BY-SA 4.0 too.

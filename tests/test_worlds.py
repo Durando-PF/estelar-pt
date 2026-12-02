@@ -23,7 +23,7 @@ def main():
     with game_page() as (page, errors):
         got = page.evaluate(WORLDS)
         c.ok(got == [["w-pequenas", "Palavras pequenas", False, "A1–A2", [f"u{i}" for i in range(1, 9)]],
-                     ["w-verbos", "Verbos", False, VERBOS_CEFR, VERBOS], ["w-coisas", "Coisas", False, "A1", ["n1"]],
+                     ["w-verbos", "Verbos", False, VERBOS_CEFR, VERBOS], ["w-coisas", "Coisas", False, "A1–A2", ["n1", "n2", "n3", "n4", "n5"]],
                      ["w-dequem", "De quem é?", True, "A1–A2", []]], f"pt worlds: {got}")
         c.ok(page.evaluate(f"{E}.UNITS.every(u => u.world && (!u.host || u.world === u.host.world))"),
              "every unit (side stations too) should have a world, a station its host's")

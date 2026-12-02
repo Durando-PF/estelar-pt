@@ -9,7 +9,8 @@ from helpers import FAKE_PAD, Checker, game_page, pad_tap, wait_until
 
 E = "window.__estelar"
 PT_SIDES = {"u0": "u1", "c2": "u2", "c3": "u4", "c4": "u5", "c5": "u6", "c6": "u7",
-            "c7": "v1", "c8": "v2", "c9": "v3", "c10": "v4", "c11": "v5"}
+            "c7": "v1", "c8": "v2", "c9": "v3", "c10": "v4", "c11": "v5",
+            "c12": "v6", "c13": "v7"}
 EN_SIDES = {"en-c1": "en-u1", "en-c2": "en-u2", "en-c3": "en-u3", "en-c4": "en-u4", "en-c5": "en-u5", "en-c6": "en-u6"}
 
 # where the station is, and which step buttons (if any) it overlaps; whether it is inside the trail's box

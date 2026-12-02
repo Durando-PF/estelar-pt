@@ -133,6 +133,56 @@ The game shows the picture and asks for it in orders like *Pegue a garrafa!* / *
 | 99 | a **nave** | spaceship | 🚀 |  |
 | 100 | o **cometa** | comet | ☄️ |  |
 
+### Carga 12 · Ferramentas e coisas de casa (beside Verbos 6)
+
+| # | Word | English | Picture | ⚑ |
+|---|---|---|---|---|
+| 101 | o **martelo** | hammer | 🔨 |  |
+| 102 | o **serrote** | saw | 🪚 | a hand saw: *o serrote* or *a serra*? |
+| 103 | o **machado** | axe | 🪓 |  |
+| 104 | o **parafuso** | screw; bolt | 🔩 |  |
+| 105 | a **ferramenta** | tool | 🛠️ |  |
+| 106 | o **ímã** | magnet | 🧲 |  |
+| 107 | o **balde** | bucket | 🪣 |  |
+| 108 | a **esponja** | sponge | 🧽 |  |
+| 109 | o **sabonete** | soap (a bar) | 🧼 |  |
+| 110 | a **frigideira** | frying pan | 🍳 |  |
+| 111 | o **bule** | teapot | 🫖 |  |
+| 112 | a **tigela** | bowl | 🥣 |  |
+| 113 | a **agulha** | needle | 🪡 |  |
+| 114 | a **lã** | wool, yarn | 🧶 | 🧶 is a ball of yarn: *a lã* or *o novelo*? |
+| 115 | a **cesta** | basket | 🧺 |  |
+| 116 | o **extintor** | fire extinguisher | 🧯 |  |
+| 117 | a **ratoeira** | mousetrap | 🪤 | *a ratoeira*: a word people know? |
+| 118 | o **tijolo** | brick | 🧱 |  |
+| 119 | a **lupa** | magnifying glass | 🔍 |  |
+| 120 | o **termômetro** | thermometer | 🌡️ |  |
+
+### Carga 13 · Aventuras (beside Verbos 7)
+
+| # | Word | English | Picture | ⚑ |
+|---|---|---|---|---|
+| 121 | o **fantasma** | ghost | 👻 |  |
+| 122 | o **robô** | robot | 🤖 |  |
+| 123 | a **coroa** | crown | 👑 |  |
+| 124 | a **espada** | sword | 🗡️ |  |
+| 125 | o **dragão** | dragon | 🐉 |  |
+| 126 | o **monstro** | monster | 👾 |  |
+| 127 | o **anjo** | angel | 👼 |  |
+| 128 | a **princesa** | princess | 👸 |  |
+| 129 | a **bruxa** | witch | 🧙‍♀️ |  |
+| 130 | a **sereia** | mermaid | 🧜‍♀️ |  |
+| 131 | o **vampiro** | vampire | 🧛 |  |
+| 132 | o **zumbi** | zombie | 🧟 | *o zumbi*: the usual spelling (not *zombie*)? |
+| 133 | o **unicórnio** | unicorn | 🦄 |  |
+| 134 | o **diamante** | diamond | 💎 |  |
+| 135 | o **escudo** | shield | 🛡️ |  |
+| 136 | o **arco** | bow (for arrows) | 🏹 |  |
+| 137 | a **caveira** | skull | 💀 |  |
+| 138 | a **bomba** | bomb | 💣 |  |
+| 139 | o **lobo** | wolf | 🐺 |  |
+| 140 | o **dinossauro** | dinosaur | 🦕 |  |
+
 ## Part 2 · Coisas: sentences
 
 Each sentence is asked two ways. **Meaning:** the noun is the gap and the player picks it from the tiles (the answer and its wrong tiles, all of the same gender). **Gender:** where a word is marked, that word is the gap and the player picks between it and its other-gender twin (*na / no*).
@@ -182,4 +232,184 @@ Each sentence is asked two ways. **Meaning:** the noun is the gap and the player
 | 39 | Feliz ___! | **aniversário** (o aniversário) | século (century) · minuto (minute) · segundo (second (of time)) | — | Happy birthday! |  |
 | 40 | Amanhã é o ___ da minha mãe. | **aniversário** (o aniversário) | século (century) · minuto (minute) · segundo (second (of time)) | **o** aniversário (not *a*) | Tomorrow is my mum's birthday. |  |
 
-100 Carga words, 40 sentences.
+### Coisas 2 · Pessoas e família · o pai, a mãe, a pessoa (A1)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 41 | O ___ da minha mãe é meu avô. | **pai** (o pai) | tio (uncle) · irmão (brother) · filho (son) | **O** pai (not *a*) | My mum's father is my grandfather. |  |
+| 42 | Sou filho do meu ___ e da minha mãe. | **pai** (o pai) | irmão (brother) · tio (uncle) · primo (cousin (a man)) | — | I'm my dad and my mum's son. |  |
+| 43 | A ___ do meu pai é minha avó. | **mãe** (a mãe) | irmã (sister) · tia (aunt) · prima (cousin (a woman)) | **A** mãe (not *o*) | My dad's mother is my grandmother. |  |
+| 44 | Minha ___ me teve quando tinha vinte anos. | **mãe** (a mãe) | irmã (sister) · tia (aunt) · prima (cousin (a woman)) | **Minha** mãe (not *meu*) | My mum had me when she was twenty. |  |
+| 45 | Meu ___ tem cinco anos e já sabe ler. | **filho** (o filho) | pai (father) · marido (husband) · senhor (sir; gentleman) | — | My son is five and can already read. |  |
+| 46 | O ___ do meu irmão é meu sobrinho. | **filho** (o filho) | pai (father) · tio (uncle) · primo (cousin (a man)) | **O** filho (not *a*) | My brother's son is my nephew. |  |
+| 47 | A ___ da minha tia é minha prima. | **filha** (a filha) | mãe (mother) · irmã (sister) · amiga (friend (a woman)) | **A** filha (not *o*) | My aunt's daughter is my cousin. |  |
+| 48 | Eles têm uma ___ de três anos. | **filha** (a filha) | esposa (wife) · senhora (madam; lady) · família (family) | — | They have a three-year-old daughter. |  |
+| 49 | O ___ do meu pai é meu tio. | **irmão** (o irmão) | filho (son) · primo (cousin (a man)) · vizinho (neighbour) | **O** irmão (not *a*) | My dad's brother is my uncle. |  |
+| 50 | Meus pais têm dois filhos: eu e meu ___. | **irmão** (o irmão) | tio (uncle) · primo (cousin (a man)) · marido (husband) | — | My parents have two children: me and my brother. |  |
+| 51 | A ___ da minha mãe é minha tia. | **irmã** (a irmã) | filha (daughter) · prima (cousin (a woman)) · esposa (wife) | **A** irmã (not *o*) | My mum's sister is my aunt. |  |
+| 52 | Minha mãe teve duas filhas: eu e minha ___. | **irmã** (a irmã) | tia (aunt) · prima (cousin (a woman)) · esposa (wife) | — | My mum had two daughters: me and my sister. |  |
+| 53 | O ___ da minha irmã é meu cunhado. | **marido** (o marido) | filho (son) · primo (cousin (a man)) · pai (father) | **O** marido (not *a*) | My sister's husband is my brother-in-law. |  |
+| 54 | Eles se casaram em maio: agora ele é o ___ dela. | **marido** (o marido) | pai (father) · irmão (brother) · filho (son) | — | They got married in May: now he's her husband. |  |
+| 55 | A ___ do meu irmão é minha cunhada. | **esposa** (a esposa) | filha (daughter) · mãe (mother) · prima (cousin (a woman)) | **A** esposa (not *o*) | My brother's wife is my sister-in-law. | *a esposa* or *a mulher* for wife: which is more natural? |
+| 56 | O João casou com a Rita: ela é a ___ dele. | **esposa** (a esposa) | mãe (mother) · irmã (sister) · filha (daughter) | — | João married Rita: she's his wife. |  |
+| 57 | O ___ é o irmão do pai ou da mãe. | **tio** (o tio) | primo (cousin (a man)) · vizinho (neighbour) · filho (son) | **O** tio (not *a*) | Your uncle is your father's or mother's brother. |  |
+| 58 | Meu ___ Carlos é casado com a irmã do meu pai. | **tio** (o tio) | primo (cousin (a man)) · filho (son) · pai (father) | — | My uncle Carlos is married to my dad's sister. |  |
+| 59 | A ___ é a irmã do pai ou da mãe. | **tia** (a tia) | prima (cousin (a woman)) · filha (daughter) · esposa (wife) | **A** tia (not *o*) | Your aunt is your father's or mother's sister. |  |
+| 60 | A irmã da minha mãe é minha ___. | **tia** (a tia) | prima (cousin (a woman)) · filha (daughter) · esposa (wife) | — | My mum's sister is my aunt. |  |
+| 61 | O filho do meu tio é meu ___. | **primo** (o primo) | irmão (brother) · pai (father) · marido (husband) | **meu** primo (not *minha*) | My uncle's son is my cousin. |  |
+| 62 | Meu ___ Pedro é filho da irmã do meu pai. | **primo** (o primo) | irmão (brother) · tio (uncle) · marido (husband) | — | My cousin Pedro is my dad's sister's son. |  |
+| 63 | A filha da minha tia é minha ___. | **prima** (a prima) | irmã (sister) · mãe (mother) · esposa (wife) | **minha** prima (not *meu*) | My aunt's daughter is my cousin. |  |
+| 64 | Minha ___ Ana é filha do irmão da minha mãe. | **prima** (a prima) | irmã (sister) · tia (aunt) · esposa (wife) | — | My cousin Ana is my mum's brother's daughter. |  |
+| 65 | Ele é um ___ da escola; a gente se conhece há anos. | **amigo** (o amigo) | tio (uncle) · pai (father) · irmão (brother) | **um** amigo (not *uma*) | He's a friend from school; we've known each other for years. |  |
+| 66 | Não somos parentes: ele é só um ___. | **amigo** (o amigo) | irmão (brother) · primo (cousin (a man)) · tio (uncle) | — | We're not related: he's just a friend. |  |
+| 67 | Não somos parentes: ela é só uma ___. | **amiga** (a amiga) | irmã (sister) · prima (cousin (a woman)) · tia (aunt) | **uma** amiga (not *um*) | We're not related: she's just a friend. |  |
+| 68 | A Júlia é minha ___ desde a escola. | **amiga** (a amiga) | irmã (sister) · prima (cousin (a woman)) · mãe (mother) | — | Júlia has been my friend since school. |  |
+| 69 | O ___ do apartamento ao lado faz muito barulho. | **vizinho** (o vizinho) | mês (month) · dia (day) · século (century) | **O** vizinho (not *a*) | The neighbour in the flat next door makes a lot of noise. |  |
+| 70 | Eu peço açúcar ao meu ___ quando acaba o meu. | **vizinho** (o vizinho) | ano (year) · século (century) · minuto (minute) | — | I ask my neighbour for sugar when mine runs out. |  |
+| 71 | A ___ do meu marido é muito grande. | **família** (a família) | hora (hour; time (o'clock)) · data (date (on the calendar)) · vez (time (once, twice; a turn)) | **A** família (not *o*) | My husband's family is very big. |  |
+| 72 | No Natal, a ___ inteira se encontra na casa da minha avó. | **família** (a família) | semana (week) · hora (hour; time (o'clock)) · data (date (on the calendar)) | — | At Christmas the whole family gets together at my grandma's. |  |
+| 73 | Ele é uma ___ muito legal. | **pessoa** (a pessoa) | semana (week) · data (date (on the calendar)) · época (time, period, season) | **uma** pessoa (not *um*) | He's a really nice person. |  |
+| 74 | Tem uma ___ na porta querendo falar com você. | **pessoa** (a pessoa) | semana (week) · data (date (on the calendar)) · hora (hour; time (o'clock)) | — | There's someone at the door who wants to talk to you. |  |
+| 75 | Quando eu era uma ___, morava no interior. | **criança** (a criança) | família (family) · semana (week) · data (date (on the calendar)) | **uma** criança (not *um*) | When I was a child, I lived in the countryside. |  |
+| 76 | O pai leva a ___ para a escola todo dia. | **criança** (a criança) | semana (week) · data (date (on the calendar)) · família (family) | — | The father takes the child to school every day. |  |
+| 77 | Bom dia, ___! Posso ajudar? | **senhor** (o senhor) | ano (year) · mês (month) · século (century) | — | Good morning, sir! Can I help? | *Bom dia, senhor!* from a shop assistant: natural, or too formal? |
+| 78 | O ___ de chapéu é o meu avô. | **senhor** (o senhor) | mês (month) · ano (year) · século (century) | **O** senhor (not *a*) | The gentleman in the hat is my grandfather. |  |
+| 79 | Boa tarde, ___! A mesa já está pronta. | **senhora** (a senhora) | semana (week) · data (date (on the calendar)) · época (time, period, season) | — | Good afternoon, madam! The table is ready. |  |
+| 80 | A ___ do terceiro andar tem três gatos. | **senhora** (a senhora) | semana (week) · data (date (on the calendar)) · hora (hour; time (o'clock)) | **A** senhora (not *o*) | The lady on the third floor has three cats. |  |
+
+### Coisas 3 · Lugares · a cidade, o lugar, a viagem (A1)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 81 | Esse café é um ___ legal para estudar. | **lugar** (o lugar) | ano (year) · fundo (bottom; back) · endereço (address) | **um** lugar (not *uma*) | This café is a nice place to study. |  |
+| 82 | Guarde um ___ para mim no ônibus! | **lugar** (o lugar) | endereço (address) · caminho (way, path) · mercado (market; supermarket) | — | Save me a seat on the bus! | *Guarde um lugar para mim*: natural for saving a seat? |
+| 83 | São Paulo é a maior ___ do Brasil. | **cidade** (a cidade) | praça (square (in a town)) · esquina (street corner) · estação (station; season) | **a** cidade (not *o*) | São Paulo is Brazil's biggest city. |  |
+| 84 | Eu moro numa ___ pequena perto do mar. | **cidade** (a cidade) | esquina (street corner) · sala (room; living room; classroom) · fila (queue) | — | I live in a small town near the sea. |  |
+| 85 | O Brasil é um ___ enorme. | **país** (o país) | bairro (neighbourhood) · mercado (market; supermarket) · escritório (office) | **um** país (not *uma*) | Brazil is a huge country. |  |
+| 86 | De que ___ você é? | **país** (o país) | mercado (market; supermarket) · fundo (bottom; back) · escritório (office) | — | What country are you from? |  |
+| 87 | O ___ onde eu moro tem muitas árvores. | **bairro** (o bairro) | fundo (bottom; back) · endereço (address) · escritório (office) | **O** bairro (not *a*) | The neighbourhood where I live has lots of trees. |  |
+| 88 | Copacabana é um ___ do Rio de Janeiro. | **bairro** (o bairro) | país (country) · mercado (market; supermarket) · escritório (office) | — | Copacabana is a neighbourhood of Rio de Janeiro. |  |
+| 89 | Vou ao ___ da cidade fazer compras. | **centro** (o centro) | fundo (bottom; back) · endereço (address) · caminho (way, path) | **ao** centro (not *à*) | I'm going into town to do some shopping. |  |
+| 90 | O hotel fica no ___, perto de tudo. | **centro** (o centro) | fundo (bottom; back) · endereço (address) · lado (side) | — | The hotel is in the centre, close to everything. |  |
+| 91 | A ___ Nordeste tem praias lindas. | **região** (a região) | sala (room; living room; classroom) · fila (queue) · esquina (street corner) | **A** região (not *o*) | The Northeast region has beautiful beaches. |  |
+| 92 | Chove muito nesta ___ do país. | **região** (a região) | sala (room; living room; classroom) · fila (queue) · praça (square (in a town)) | — | It rains a lot in this part of the country. |  |
+| 93 | Essa é uma ___ só para pedestres. | **área** (a área) | fila (queue) · sala (room; living room; classroom) · esquina (street corner) | **uma** área (not *um*) | This is a pedestrian-only area. |  |
+| 94 | Ele trabalha na ___ de saúde. | **área** (a área) | fila (queue) · esquina (street corner) · praça (square (in a town)) | — | He works in healthcare. | *na área de saúde*: natural? |
+| 95 | A farmácia fica do ___ do banco. | **lado** (o lado) | fundo (bottom; back) · centro (centre; town centre) · caminho (way, path) | **do** lado (not *da*) | The chemist is next to the bank. |  |
+| 96 | Senta aqui do meu ___. | **lado** (o lado) | fundo (bottom; back) · endereço (address) · mercado (market; supermarket) | — | Sit here next to me. |  |
+| 97 | Você sabe o ___ para a praia? | **caminho** (o caminho) | fundo (bottom; back) · centro (centre; town centre) · mercado (market; supermarket) | **o** caminho (not *a*) | Do you know the way to the beach? |  |
+| 98 | Compro pão no ___ para casa. | **caminho** (o caminho) | fundo (bottom; back) · centro (centre; town centre) · lado (side) | — | I buy bread on the way home. |  |
+| 99 | Tem uma garagem no ___ da casa. | **fundo** (o fundo) | endereço (address) · mercado (market; supermarket) · escritório (office) | **no** fundo (not *na*) | There's a garage at the back of the house. |  |
+| 100 | As chaves estão no ___ da bolsa. | **fundo** (o fundo) | endereço (address) · mercado (market; supermarket) · restaurante (restaurant) | — | The keys are at the bottom of the bag. |  |
+| 101 | O ___ é Rua das Flores, 25. | **endereço** (o endereço) | lugar (place) · fundo (bottom; back) · país (country) | **O** endereço (not *a*) | The address is 25 Rua das Flores. |  |
+| 102 | Me manda o ___ por mensagem que eu vou aí. | **endereço** (o endereço) | fundo (bottom; back) · mercado (market; supermarket) · país (country) | — | Text me the address and I'll come over. |  |
+| 103 | Preciso ir ao ___ comprar leite. | **mercado** (o mercado) | escritório (office) · fundo (bottom; back) · país (country) | **ao** mercado (not *à*) | I need to go to the supermarket to buy milk. |  |
+| 104 | No ___ tem frutas, carne e pão. | **mercado** (o mercado) | escritório (office) · endereço (address) · fundo (bottom; back) | — | The market has fruit, meat and bread. |  |
+| 105 | O ___ da esquina tem uma comida ótima. | **restaurante** (o restaurante) | escritório (office) · endereço (address) · país (country) | **O** restaurante (not *a*) | The restaurant on the corner has great food. |  |
+| 106 | Vamos jantar num ___ hoje? | **restaurante** (o restaurante) | escritório (office) · fundo (bottom; back) · endereço (address) | — | Shall we have dinner at a restaurant tonight? |  |
+| 107 | Ela trabalha num ___ no centro. | **escritório** (o escritório) | endereço (address) · fundo (bottom; back) · país (country) | **num** escritório (not *numa*) | She works in an office in town. |  |
+| 108 | Meu chefe me chamou no ___ dele. | **escritório** (o escritório) | endereço (address) · país (country) · caminho (way, path) | — | My boss called me into his office. |  |
+| 109 | Boa ___! Manda fotos. | **viagem** (a viagem) | sala (room; living room; classroom) · fila (queue) · esquina (street corner) | — | Have a good trip! Send photos. |  |
+| 110 | A ___ para Recife dura três horas de avião. | **viagem** (a viagem) | fila (queue) · sala (room; living room; classroom) · praça (square (in a town)) | **A** viagem (not *o*) | The trip to Recife takes three hours by plane. |  |
+| 111 | A ___ de metrô fica a duas quadras. | **estação** (a estação) | fila (queue) · sala (room; living room; classroom) · esquina (street corner) | **A** estação (not *o*) | The metro station is two blocks away. |  |
+| 112 | O verão é a minha ___ preferida. | **estação** (a estação) | sala (room; living room; classroom) · fila (queue) · praça (square (in a town)) | — | Summer is my favourite season. |  |
+| 113 | As crianças brincam na ___ perto de casa. | **praça** (a praça) | fila (queue) · viagem (trip, journey) · região (region) | **na** praça (not *no*) | The children play in the square near home. |  |
+| 114 | Tem uma feira na ___ todo domingo. | **praça** (a praça) | fila (queue) · sala (room; living room; classroom) · viagem (trip, journey) | — | There's a market in the square every Sunday. |  |
+| 115 | A TV fica na ___. | **sala** (a sala) | fila (queue) · viagem (trip, journey) · região (region) | **na** sala (not *no*) | The TV is in the living room. |  |
+| 116 | Os alunos estão na ___ de aula. | **sala** (a sala) | fila (queue) · viagem (trip, journey) · esquina (street corner) | — | The students are in the classroom. |  |
+| 117 | Tem uma padaria na ___ da minha rua. | **esquina** (a esquina) | fila (queue) · sala (room; living room; classroom) · viagem (trip, journey) | **na** esquina (not *no*) | There's a bakery on the corner of my street. |  |
+| 118 | Te espero na ___ da Rua Augusta com a Paulista. | **esquina** (a esquina) | fila (queue) · sala (room; living room; classroom) · viagem (trip, journey) | — | I'll wait for you on the corner of Rua Augusta and Paulista. |  |
+| 119 | Tem muita gente na ___ do banco. | **fila** (a fila) | esquina (street corner) · viagem (trip, journey) · região (region) | **na** fila (not *no*) | There are lots of people in the queue at the bank. |  |
+| 120 | Não fure a ___! Espere a sua vez. | **fila** (a fila) | sala (room; living room; classroom) · praça (square (in a town)) · viagem (trip, journey) | — | Don't jump the queue! Wait your turn. |  |
+
+### Coisas 4 · Conversa · a coisa, o problema, a ideia (A2)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 121 | Esqueci uma ___ em casa. | **coisa** (a coisa) | ideia (idea) · palavra (word) · notícia (news (one piece of news)) | **uma** coisa (not *um*) | I've left something at home. |  |
+| 122 | Tenho muita ___ para fazer hoje. | **coisa** (a coisa) | verdade (truth) · certeza (certainty) · resposta (answer) | — | I have a lot to do today. |  |
+| 123 | Tenho um ___ com o carro. | **problema** (o problema) | motivo (reason, motive) · exemplo (example) · assunto (subject, topic) | **um** problema (not *uma*) | I've got a problem with the car. |  |
+| 124 | Sem ___! Pode deixar. | **problema** (o problema) | nome (name) · exemplo (example) · motivo (reason, motive) | — | No problem! Leave it to me. |  |
+| 125 | Que boa ___! Vamos fazer isso. | **ideia** (a ideia) | dúvida (doubt; question) · desculpa (excuse; apology) · certeza (certainty) | — | What a good idea! Let's do that. |  |
+| 126 | Não tenho a menor ___ de onde ele está. | **ideia** (a ideia) | razão (reason) · palavra (word) · coisa (thing) | **a** ideia (not *o*) | I haven't the faintest idea where he is. |  |
+| 127 | Fala a ___: foi você? | **verdade** (a verdade) | palavra (word) · pergunta (question) · desculpa (excuse; apology) | **a** verdade (not *o*) | Tell the truth: was it you? |  |
+| 128 | Isso é ___? Não acredito! | **verdade** (a verdade) | dúvida (doubt; question) · pergunta (question) · razão (reason) | — | Is that true? I don't believe it! |  |
+| 129 | Posso fazer uma ___? | **pergunta** (a pergunta) | resposta (answer) · razão (reason) · notícia (news (one piece of news)) | **uma** pergunta (not *um*) | Can I ask a question? |  |
+| 130 | Levante a mão se tiver alguma ___. | **pergunta** (a pergunta) | resposta (answer) · razão (reason) · certeza (certainty) | — | Raise your hand if you have a question. |  |
+| 131 | Ainda não recebi a ___ do e-mail. | **resposta** (a resposta) | ideia (idea) · verdade (truth) · razão (reason) | **a** resposta (not *o*) | I still haven't had a reply to the email. |  |
+| 132 | Qual é a ___ certa: A ou B? | **resposta** (a resposta) | ideia (idea) · verdade (truth) · razão (reason) | — | What's the right answer: A or B? |  |
+| 133 | Não entendi essa ___. O que significa? | **palavra** (a palavra) | razão (reason) · certeza (certainty) · desculpa (excuse; apology) | **essa** palavra (not *esse*) | I didn't understand that word. What does it mean? |  |
+| 134 | Como se escreve essa ___? | **palavra** (a palavra) | razão (reason) · verdade (truth) · certeza (certainty) | — | How do you spell that word? |  |
+| 135 | O ___ dela é Mariana. | **nome** (o nome) | assunto (subject, topic) · motivo (reason, motive) · exemplo (example) | **O** nome (not *a*) | Her name is Mariana. |  |
+| 136 | Como é o seu ___? — Pedro. | **nome** (o nome) | assunto (subject, topic) · problema (problem) · exemplo (example) | — | What's your name? — Pedro. |  |
+| 137 | Meu avô conta uma ___ antes de dormir. | **história** (a história) | razão (reason) · certeza (certainty) · mensagem (message) | **uma** história (not *um*) | My grandad tells a story before bed. |  |
+| 138 | Ela estuda ___ do Brasil na faculdade. | **história** (a história) | razão (reason) · certeza (certainty) · dúvida (doubt; question) | — | She studies Brazilian history at university. |  |
+| 139 | A ___ saiu no jornal de hoje. | **notícia** (a notícia) | razão (reason) · certeza (certainty) · dúvida (doubt; question) | **A** notícia (not *o*) | The news was in today's paper. |  |
+| 140 | Que ___ boa! Parabéns! | **notícia** (a notícia) | dúvida (doubt; question) · razão (reason) · desculpa (excuse; apology) | — | What good news! Congratulations! |  |
+| 141 | Te mandei uma ___ no celular. | **mensagem** (a mensagem) | razão (reason) · certeza (certainty) · verdade (truth) | **uma** mensagem (not *um*) | I sent you a message on your phone. |  |
+| 142 | Deixe sua ___ depois do sinal. | **mensagem** (a mensagem) | razão (reason) · certeza (certainty) · dúvida (doubt; question) | — | Leave your message after the tone. |  |
+| 143 | O ___ da reunião é o novo projeto. | **assunto** (o assunto) | favor (favour) · exemplo (example) · dia (day) | **O** assunto (not *a*) | The meeting is about the new project. |  |
+| 144 | Vamos mudar de ___? | **assunto** (o assunto) | favor (favour) · exemplo (example) · problema (problem) | — | Shall we change the subject? |  |
+| 145 | Pode me fazer um ___? | **favor** (o favor) | exemplo (example) · motivo (reason, motive) · assunto (subject, topic) | **um** favor (not *uma*) | Can you do me a favour? |  |
+| 146 | Por ___, fale mais devagar. | **favor** (o favor) | exemplo (example) · motivo (reason, motive) · nome (name) | — | Please speak more slowly. |  |
+| 147 | Peço ___ pelo atraso. | **desculpa** (a desculpa) | certeza (certainty) · verdade (truth) · dúvida (doubt; question) | — | I apologise for being late. | *Peço desculpa* or *Peço desculpas*? |
+| 148 | Isso é só uma ___ para não ir. | **desculpa** (a desculpa) | dúvida (doubt; question) · certeza (certainty) · pergunta (question) | **uma** desculpa (not *um*) | That's just an excuse not to go. |  |
+| 149 | Com ___! Eu vou à festa. | **certeza** (a certeza) | dúvida (doubt; question) · desculpa (excuse; apology) · pergunta (question) | — | Of course! I'm going to the party. |  |
+| 150 | Tenho a ___ de que fechei a porta. | **certeza** (a certeza) | dúvida (doubt; question) · pergunta (question) · resposta (answer) | **a** certeza (not *o*) | I'm sure I closed the door. |  |
+| 151 | Sem ___, ele é o melhor jogador. | **dúvida** (a dúvida) | certeza (certainty) · razão (reason) · desculpa (excuse; apology) | — | No doubt about it, he's the best player. |  |
+| 152 | Se tiver uma ___, pergunte ao professor. | **dúvida** (a dúvida) | certeza (certainty) · razão (reason) · notícia (news (one piece of news)) | **uma** dúvida (not *um*) | If you have a question, ask the teacher. |  |
+| 153 | Você tem ___: eu errei. | **razão** (a razão) | certeza (certainty) · dúvida (doubt; question) · desculpa (excuse; apology) | — | You're right: I made a mistake. | Could *certeza* fit here? (A wrong tile.) |
+| 154 | Qual é a ___ da sua viagem? | **razão** (a razão) | certeza (certainty) · dúvida (doubt; question) · palavra (word) | **a** razão (not *o*) | What's the reason for your trip? |  |
+| 155 | O ___ da briga foi dinheiro. | **motivo** (o motivo) | exemplo (example) · nome (name) · favor (favour) | **O** motivo (not *a*) | The fight was about money. |  |
+| 156 | Por que ___ você chegou tarde? | **motivo** (o motivo) | exemplo (example) · nome (name) · favor (favour) | — | Why were you late? | *Por que motivo você chegou tarde?*: natural, or too formal? |
+| 157 | Me dá um ___, por favor. | **exemplo** (o exemplo) | século (century) · fundo (bottom; back) · lado (side) | **um** exemplo (not *uma*) | Give me an example, please. |  |
+| 158 | Frutas, por ___: banana, maçã e uva. | **exemplo** (o exemplo) | nome (name) · motivo (reason, motive) · assunto (subject, topic) | — | Fruit, for example: bananas, apples and grapes. |  |
+| 159 | A ___ de ontem me deixou pensando. | **conversa** (a conversa) | razão (reason) · certeza (certainty) · palavra (word) | **A** conversa (not *o*) | Yesterday's conversation got me thinking. |  |
+| 160 | Que ___ boa! Adorei falar com você. | **conversa** (a conversa) | razão (reason) · certeza (certainty) · dúvida (doubt; question) | — | What a nice chat! I loved talking to you. |  |
+
+### Coisas 5 · Trabalho e dinheiro · o trabalho, a conta (A2)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 161 | Vou ao ___ de ônibus. | **trabalho** (o trabalho) | salário (salary, wages) · preço (price) · troco (change (money back)) | **ao** trabalho (not *à*) | I go to work by bus. |  |
+| 162 | Hoje tenho muito ___ no escritório. | **trabalho** (o trabalho) | salário (salary, wages) · troco (change (money back)) · aluguel (rent) | — | I've got a lot of work at the office today. |  |
+| 163 | Ela procura um ___ na área de saúde. | **emprego** (o emprego) | salário (salary, wages) · contrato (contract) · preço (price) | **um** emprego (not *uma*) | She's looking for a job in healthcare. |  |
+| 164 | Perdi o ___ e agora estou sem dinheiro. | **emprego** (o emprego) | preço (price) · horário (schedule; opening hours; time) · aluguel (rent) | — | I lost my job and now I've got no money. |  |
+| 165 | Ele trabalha numa ___ de tecnologia. | **empresa** (a empresa) | dívida (debt) · compra (purchase; shopping) · conta (bill; account) | **numa** empresa (not *num*) | He works for a tech company. |  |
+| 166 | A ___ tem cem funcionários. | **empresa** (a empresa) | conta (bill; account) · compra (purchase; shopping) · dívida (debt) | — | The company has a hundred employees. |  |
+| 167 | Meu ___ me deu o dia de folga. | **chefe** (o / a chefe) | salário (salary, wages) · contrato (contract) · horário (schedule; opening hours; time) | — | My boss gave me the day off. |  |
+| 168 | O ___ manda e os funcionários obedecem. | **chefe** (o / a chefe) | colega (colleague; classmate) · salário (salary, wages) · horário (schedule; opening hours; time) | — | The boss gives the orders and the staff obey. |  |
+| 169 | Minha ___ de trabalho faz aniversário hoje. | **colega** (o / a colega) | empresa (company) · equipe (team) · reunião (meeting) | — | It's my colleague's birthday today. |  |
+| 170 | Ele é meu ___ de sala na escola. | **colega** (o / a colega) | chefe (boss) · cliente (client, customer) · gerente (manager) | — | He's my classmate at school. |  |
+| 171 | O ___ pediu a conta. | **cliente** (o / a cliente) | salário (salary, wages) · contrato (contract) · horário (schedule; opening hours; time) | — | The customer asked for the bill. |  |
+| 172 | A ___ quer trocar o sapato. | **cliente** (o / a cliente) | empresa (company) · equipe (team) · dívida (debt) | — | The customer wants to exchange the shoes. |  |
+| 173 | Quero falar com o ___ da loja! | **gerente** (o / a gerente) | salário (salary, wages) · preço (price) · horário (schedule; opening hours; time) | — | I want to speak to the store manager! |  |
+| 174 | A ___ do banco aprovou o empréstimo. | **gerente** (o / a gerente) | compra (purchase; shopping) · dívida (debt) · fila (queue) | — | The bank manager approved the loan. |  |
+| 175 | Tenho uma ___ às três. | **reunião** (a reunião) | compra (purchase; shopping) · conta (bill; account) · dívida (debt) | **uma** reunião (not *um*) | I've got a meeting at three. |  |
+| 176 | A ___ foi cancelada. | **reunião** (a reunião) | equipe (team) · fila (queue) · praça (square (in a town)) | — | The meeting was cancelled. |  |
+| 177 | Garçom, a ___, por favor! | **conta** (a conta) | compra (purchase; shopping) · reunião (meeting) · equipe (team) | **a** conta (not *o*) | Waiter, the bill, please! |  |
+| 178 | Preciso pagar a ___ de luz. | **conta** (a conta) | compra (purchase; shopping) · reunião (meeting) · equipe (team) | — | I need to pay the electricity bill. |  |
+| 179 | Qual é o ___ dessa camisa? | **preço** (o preço) | salário (salary, wages) · troco (change (money back)) · aluguel (rent) | **o** preço (not *a*) | What's the price of this shirt? |  |
+| 180 | O ___ da gasolina subiu de novo. | **preço** (o preço) | salário (salary, wages) · troco (change (money back)) · horário (schedule; opening hours; time) | — | The price of petrol has gone up again. |  |
+| 181 | Recebo o ___ no dia cinco. | **salário** (o salário) | troco (change (money back)) · preço (price) · horário (schedule; opening hours; time) | **o** salário (not *a*) | I get paid on the fifth. |  |
+| 182 | Ele ganha um bom ___. | **salário** (o salário) | troco (change (money back)) · preço (price) · horário (schedule; opening hours; time) | — | He earns a good salary. |  |
+| 183 | Ela abriu um ___ de comida. | **negócio** (o negócio) | contrato (contract) · salário (salary, wages) · horário (schedule; opening hours; time) | **um** negócio (not *uma*) | She opened a food business. |  |
+| 184 | Fechado! É um bom ___. | **negócio** (o negócio) | troco (change (money back)) · horário (schedule; opening hours; time) · minuto (minute) | — | Deal! It's a good deal. | *Fechado! É um bom negócio.*: natural? |
+| 185 | Assine o ___ aqui embaixo. | **contrato** (o contrato) | troco (change (money back)) · salário (salary, wages) · horário (schedule; opening hours; time) | **o** contrato (not *a*) | Sign the contract down here. |  |
+| 186 | O ___ de aluguel termina em maio. | **contrato** (o contrato) | troco (change (money back)) · salário (salary, wages) · preço (price) | — | The rental contract ends in May. |  |
+| 187 | Nossa ___ ganhou o jogo. | **equipe** (a equipe) | conta (bill; account) · dívida (debt) · compra (purchase; shopping) | **Nossa** equipe (not *nosso*) | Our team won the game. |  |
+| 188 | Ela trabalha numa ___ de dez pessoas. | **equipe** (a equipe) | conta (bill; account) · dívida (debt) · compra (purchase; shopping) | — | She works in a team of ten people. |  |
+| 189 | Qual é o ___ da loja? | **horário** (o horário) | troco (change (money back)) · salário (salary, wages) · contrato (contract) | **o** horário (not *a*) | What are the shop's opening hours? |  |
+| 190 | O ônibus sempre chega no ___. | **horário** (o horário) | troco (change (money back)) · salário (salary, wages) · contrato (contract) | — | The bus always arrives on time. | *chega no horário* = on time: natural? |
+| 191 | O ___ desse restaurante é ótimo. | **serviço** (o serviço) | troco (change (money back)) · salário (salary, wages) · contrato (contract) | **O** serviço (not *a*) | The service in this restaurant is great. |  |
+| 192 | Estou cheio de ___ hoje. | **serviço** (o serviço) | troco (change (money back)) · preço (price) · aluguel (rent) | — | I'm swamped with work today. | *Estou cheio de serviço*: natural? |
+| 193 | Fiz uma ___ pela internet. | **compra** (a compra) | fila (queue) · praça (square (in a town)) · esquina (street corner) | **uma** compra (not *um*) | I bought something online. |  |
+| 194 | Essa ___ foi cara demais. | **compra** (a compra) | equipe (team) · reunião (meeting) · dívida (debt) | — | That purchase was far too expensive. |  |
+| 195 | Fique com o ___! | **troco** (o troco) | salário (salary, wages) · preço (price) · contrato (contract) | **o** troco (not *a*) | Keep the change! |  |
+| 196 | Não tenho ___ para cem reais. | **troco** (o troco) | salário (salary, wages) · contrato (contract) · horário (schedule; opening hours; time) | — | I don't have change for a hundred reais. |  |
+| 197 | Ele tem uma ___ com o banco. | **dívida** (a dívida) | equipe (team) · compra (purchase; shopping) · empresa (company) | **uma** dívida (not *um*) | He owes money to the bank. |  |
+| 198 | Finalmente paguei toda a ___. | **dívida** (a dívida) | equipe (team) · reunião (meeting) · empresa (company) | — | I finally paid off the whole debt. |  |
+| 199 | Pago o ___ todo mês. | **aluguel** (o aluguel) | troco (change (money back)) · horário (schedule; opening hours; time) · contrato (contract) | **o** aluguel (not *a*) | I pay the rent every month. |  |
+| 200 | O ___ desse apartamento é caro. | **aluguel** (o aluguel) | troco (change (money back)) · horário (schedule; opening hours; time) · salário (salary, wages) | — | The rent on this flat is expensive. |  |
+
+140 Carga words, 200 sentences.

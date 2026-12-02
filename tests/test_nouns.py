@@ -51,7 +51,7 @@ CONTENT = f"""() => {{ const E = {E}, N = E.NOUNDATA, O = E.OBJC.OBJECTS, P = []
     if (!Array.isArray(it.x) || it.x.length !== 3 || new Set(it.x).size !== 3) P.push(tag + ': needs 3 different wrong nouns');
     for (const w of it.x || []) {{ const W = N.NOUNS[w];
       if (!W) P.push(tag + ': wrong noun ' + w + ' is not in NOUNS');
-      else if (W.g !== X.g) P.push(tag + ': wrong noun ' + w + ' has another gender (the article would give it away)');
+      else if (X.g !== 'c' && W.g !== X.g) P.push(tag + ': wrong noun ' + w + ' has another gender (the article would give it away)');
       if (w === it.n) P.push(tag + ': the answer is among the wrong nouns'); }}
     per[it.n] = (per[it.n] || 0) + 1;
     const u = E.UNITS.find(x => x.id === it.u); if (!u) P.push(tag + ': unknown unit ' + it.u);
@@ -82,7 +82,7 @@ GEN = f"""(stepId) => {{ const E = {E}, N = E.NOUNDATA, bad = [], kinds = {{}}; 
     if (last && last === it.id) rep++; last = it.id;
     if (q.hinted) hinted++; if (!q.hint) noHint++; kinds[q.nb.kind + words.length] = (kinds[q.nb.kind + words.length] || 0) + 1; }}
   const q = E.makeQuestion(pool[0], pool, null), why = E.friendly(q); E.quitRun();
-  return {{bad: bad.slice(0, 6), n, rep, hinted, noHint, g, kinds, keys: keys.size, why, kind: q.nb.kind}}; }}"""
+  return {{bad: bad.slice(0, 6), n, rep, hinted, noHint, g, kinds, keys: keys.size, items: N.ITEMS.filter(it => pool.includes('sb:' + it.n)).length, why, kind: q.nb.kind}}; }}"""
 
 WHY = f"""(kind) => {{ const E = {E}; E.startRun('step', 'n1-praticar'); let q;
   for (let i = 0; i < 300; i++) {{ q = E.makeQuestion('sb:semana', ['sb:semana'], null); if (q.nb.kind === kind) break; }}
@@ -113,7 +113,7 @@ def main():
             g = page.evaluate(GEN, st)
             c.ok(not g["bad"], f"{st}: bad questions {g['bad']}")
             c.ok(g["rep"] == 0, f"{st}: the same sentence twice in a row {g['rep']} times")
-            c.ok(g["keys"] >= 20, f"{st}: too few different questions: {g['keys']}")
+            c.ok(g["keys"] >= min(20, g["items"]), f"{st}: too few different questions: {g['keys']} (sentences in the pool: {g['items']})")
             c.ok(60 < g["g"] < 300, f"{st}: about 1 in 3 should be gender questions: {g['g']} / {g['n']}")
             if "aprender" in st:
                 c.ok(g["hinted"] == g["n"] and g["noHint"] == 0 and set(g["kinds"]) == {"m3", "g2"}, f"{st}: Aprender = hinted, 3 tiles (gender 2): {g}")

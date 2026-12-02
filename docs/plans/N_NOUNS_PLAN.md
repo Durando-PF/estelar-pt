@@ -1,7 +1,7 @@
 # N — Nouns toward ~1,000 (plan)
 
 Status: **approved 2026-12-02** (all recommended answers; the owner's PC is Windows 11, so emoji up to Unicode 13).
-**N1 done 2026-12-02** (see DEVELOPMENT_LOG). N2 waits for its own go-ahead.
+**N1 and N2 done 2026-12-02** (see DEVELOPMENT_LOG). N3 waits for its own go-ahead.
 Owner decisions this plan follows (2026-12-01 / 02): about 1,000 of the most common nouns eventually; picturable ones
 as themed Carga stations spread through the worlds; non-picturable ones (tempo, vez, coisa, ideia, problema, semana…)
 in the Atirador with sentences (gender tiles o / a, meaning from context); keep emoji and paint pictures only where an
@@ -210,8 +210,8 @@ Chefe; ids `c7-…`), placed beside a grammar unit whose topic fits.
 | Carga 9 | Música e diversão | **v3** Quem faz? (*a gente joga*) | N1 |
 | Carga 10 | Na cidade (buildings, street, transport) | **v4** Ser, estar, ter, ir (*vou à escola*) | N1 |
 | Carga 11 | O tempo e o céu (weather, nature, space) | **v5** Fazer, poder… (*faz frio, faz sol*) | N1 |
-| Carga 12 | Aventuras (fantasma, robô, coroa, espada, dragão…) | **v7** Ser ou estar? · a tripulação | N2 |
-| Carga 13 | Ferramentas e coisas de casa | **v6** Vir, ver, dar, saber | N2 |
+| Carga 12 | Ferramentas e coisas de casa | **v6** Vir, ver, dar, saber | N2 |
+| Carga 13 | Aventuras (fantasma, robô, coroa, espada, dragão…) | **v7** Ser ou estar? · a tripulação | N2 |
 | Carga 14–16 | painted words (casa 2: mesa, janela, quarto…; o corpo 2; a rua) | u3, u8, v8 | when the pictures exist |
 | Carga 17+ | more as needed | units of the new *Coisas* world | later |
 

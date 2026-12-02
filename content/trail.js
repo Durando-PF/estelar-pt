@@ -161,6 +161,12 @@ const UNITS=[
  {id:'n1',cefr:'A1',title:'Coisas 1',name:'O tempo · o dia, a semana, a hora',forms:['sb:dia','sb:vez','sb:tempo','sb:ano','sb:noite','sb:hora','sb:semana','sb:minuto','sb:mês','sb:manhã','sb:tarde','sb:momento','sb:fim','sb:segundo','sb:começo','sb:data','sb:época','sb:século','sb:feriado','sb:aniversário'],steps:[
    {id:'n1-aprender-1',type:'aprender',n:10,forms:['sb:dia','sb:vez','sb:tempo','sb:ano','sb:noite','sb:hora','sb:semana','sb:minuto','sb:mês','sb:manhã']},
    {id:'n1-aprender-2',type:'aprender',n:10,forms:['sb:tarde','sb:momento','sb:fim','sb:segundo','sb:começo','sb:data','sb:época','sb:século','sb:feriado','sb:aniversário']},...std('n1')]},
+ {id:'n2',cefr:'A1',title:'Coisas 2',name:'Pessoas e família · o pai, a mãe, a pessoa',forms:['sb:pai','sb:mãe','sb:filho','sb:filha','sb:irmão','sb:irmã','sb:marido','sb:esposa','sb:tio','sb:tia','sb:primo','sb:prima','sb:amigo','sb:amiga','sb:vizinho','sb:família','sb:pessoa','sb:criança','sb:senhor','sb:senhora'],steps:[
+   {id:'n2-aprender-1',type:'aprender',n:10,forms:['sb:pai','sb:mãe','sb:filho','sb:filha','sb:irmão','sb:irmã','sb:marido','sb:esposa','sb:tio','sb:tia']},
+   {id:'n2-aprender-2',type:'aprender',n:10,forms:['sb:primo','sb:prima','sb:amigo','sb:amiga','sb:vizinho','sb:família','sb:pessoa','sb:criança','sb:senhor','sb:senhora']},...std('n2')]},
+ {id:'n3',cefr:'A1',title:'Coisas 3',name:'Lugares · a cidade, o lugar, a viagem',forms:['sb:lugar','sb:cidade','sb:país','sb:bairro','sb:centro','sb:região','sb:área','sb:lado','sb:caminho','sb:fundo','sb:endereço','sb:viagem','sb:estação','sb:praça','sb:mercado','sb:restaurante','sb:escritório','sb:sala','sb:esquina','sb:fila'],steps:[
+   {id:'n3-aprender-1',type:'aprender',n:10,forms:['sb:lugar','sb:cidade','sb:país','sb:bairro','sb:centro','sb:região','sb:área','sb:lado','sb:caminho','sb:fundo']},
+   {id:'n3-aprender-2',type:'aprender',n:10,forms:['sb:endereço','sb:viagem','sb:estação','sb:praça','sb:mercado','sb:restaurante','sb:escritório','sb:sala','sb:esquina','sb:fila']},...std('n3')]},
  {id:'u7',cefr:'A2',level:7,steps:[
    {id:'u7-aprender-1',type:'aprender',forms:['pelo','pela','pelos','pelas']},
    {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
@@ -174,10 +180,28 @@ const UNITS=[
  {id:'v6',cefr:'A2',title:'Verbos 6',name:'Vir, ver, dar, saber',forms:['vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles'],steps:[
    {id:'v6-aprender-1',type:'aprender',forms:['vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles']},
    {id:'v6-aprender-2',type:'aprender',forms:['vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles']},...std('v6')]},
+ {id:'c12',cefr:'A2',game:'objects',side:'v6',title:'Carga 12',name:'Ferramentas e coisas de casa',steps:[
+   {id:'c12-aprender-1',type:'aprender',forms:['martelo','serrote','machado','parafuso','ferramenta','ímã','balde']},
+   {id:'c12-aprender-2',type:'aprender',forms:['esponja','sabonete','frigideira','bule','tigela','agulha','lã']},
+   {id:'c12-aprender-3',type:'aprender',forms:['cesta','extintor','ratoeira','tijolo','lupa','termômetro']},
+   {id:'c12-praticar',type:'praticar',n:12},{id:'c12-ouvir',type:'ouvir'},
+   {id:'c12-escrever',type:'escrever'},{id:'c12-chefe',type:'chefe',write:0.3}]},
  {id:'v7',cefr:'A2',title:'Verbos 7',name:'Ser ou estar? · a tripulação',forms:['se:quem','se:jeito','se:humor','se:lugar'],steps:[
    {id:'v7-aprender-1',type:'aprender',forms:['se:quem','se:jeito']},
    {id:'v7-aprender-2',type:'aprender',forms:['se:humor','se:lugar']},...std('v7')]},
- {id:'v8',cefr:'A2',title:'Verbos 8',name:'Tudo junto',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles','vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles','vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles','vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles','se:quem','se:jeito','se:humor','se:lugar'],steps:std('v8')}
+ {id:'c13',cefr:'A2',game:'objects',side:'v7',title:'Carga 13',name:'Aventuras',steps:[
+   {id:'c13-aprender-1',type:'aprender',forms:['fantasma','robô','coroa','espada','dragão','monstro','anjo']},
+   {id:'c13-aprender-2',type:'aprender',forms:['princesa','bruxa','sereia','vampiro','zumbi','unicórnio','diamante']},
+   {id:'c13-aprender-3',type:'aprender',forms:['escudo','arco','caveira','bomba','lobo','dinossauro']},
+   {id:'c13-praticar',type:'praticar',n:12},{id:'c13-ouvir',type:'ouvir'},
+   {id:'c13-escrever',type:'escrever'},{id:'c13-chefe',type:'chefe',write:0.3}]},
+ {id:'v8',cefr:'A2',title:'Verbos 8',name:'Tudo junto',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles','vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles','vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles','vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles','se:quem','se:jeito','se:humor','se:lugar'],steps:std('v8')},
+ {id:'n4',cefr:'A2',title:'Coisas 4',name:'Conversa · a coisa, o problema, a ideia',forms:['sb:coisa','sb:problema','sb:ideia','sb:verdade','sb:pergunta','sb:resposta','sb:palavra','sb:nome','sb:história','sb:notícia','sb:mensagem','sb:assunto','sb:favor','sb:desculpa','sb:certeza','sb:dúvida','sb:razão','sb:motivo','sb:exemplo','sb:conversa'],steps:[
+   {id:'n4-aprender-1',type:'aprender',n:10,forms:['sb:coisa','sb:problema','sb:ideia','sb:verdade','sb:pergunta','sb:resposta','sb:palavra','sb:nome','sb:história','sb:notícia']},
+   {id:'n4-aprender-2',type:'aprender',n:10,forms:['sb:mensagem','sb:assunto','sb:favor','sb:desculpa','sb:certeza','sb:dúvida','sb:razão','sb:motivo','sb:exemplo','sb:conversa']},...std('n4')]},
+ {id:'n5',cefr:'A2',title:'Coisas 5',name:'Trabalho e dinheiro · o trabalho, a conta',forms:['sb:trabalho','sb:emprego','sb:empresa','sb:chefe','sb:colega','sb:cliente','sb:gerente','sb:reunião','sb:conta','sb:preço','sb:salário','sb:negócio','sb:contrato','sb:equipe','sb:horário','sb:serviço','sb:compra','sb:troco','sb:dívida','sb:aluguel'],steps:[
+   {id:'n5-aprender-1',type:'aprender',n:10,forms:['sb:trabalho','sb:emprego','sb:empresa','sb:chefe','sb:colega','sb:cliente','sb:gerente','sb:reunião','sb:conta','sb:preço']},
+   {id:'n5-aprender-2',type:'aprender',n:10,forms:['sb:salário','sb:negócio','sb:contrato','sb:equipe','sb:horário','sb:serviço','sb:compra','sb:troco','sb:dívida','sb:aluguel']},...std('n5')]}
 ];
 const WORLDS=[
  {id:'w-pequenas',name:'Palavras pequenas',line:'esse, este, aquele · no, na, do, da · por, para',
@@ -189,8 +213,9 @@ const WORLDS=[
   groups:[{name:'Regulares',units:['v1','v2','v3']},{name:'Irregulares',units:['v4','v5','v6']},
           {name:'Ser ou estar?',units:['v7']},{name:'Tudo junto',units:['v8']}]},
  {id:'w-coisas',name:'Coisas',line:'o dia, a semana, o problema, a ideia',
-  units:['n1'],
-  groups:[{name:'O tempo',units:['n1']}]},
+  units:['n1','n2','n3','n4','n5'],
+  groups:[{name:'O tempo',units:['n1']},{name:'Pessoas e lugares',units:['n2','n3']},
+          {name:'Conversa e trabalho',units:['n4','n5']}]},
  {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',cefr:'A1–A2',soon:true,units:[]}
 ];
 const LOOKS={
@@ -210,7 +235,11 @@ const LOOKS={
  v6:{color:'#4fe0a0',shade:'#22a86e',light:'#c4f7df',img:'art/map/planet_earth.webp'},
  v7:{color:'#ff9f43',shade:'#c46f17',light:'#ffe0bd',img:'art/map/planet_mars.webp'},
  n1:{color:'#3fd0c9',shade:'#1f9690',light:'#c2f5f2',ring:'#ffb86b',img:'art/map/planet_purple_ringed.webp'},
- v8:{color:'#7d8cff',shade:'#4b58c9',light:'#d3d8ff',ring:'#ffd23f',img:'art/map/planet_pink.webp'}
+ n2:{color:'#ff8fa3',shade:'#c4576b',light:'#ffd6de',img:'art/map/planet_earth.webp'},
+ n3:{color:'#a3e635',shade:'#6f9e1c',light:'#e3f7c0',img:'art/map/planet_mars.webp'},
+ v8:{color:'#7d8cff',shade:'#4b58c9',light:'#d3d8ff',ring:'#ffd23f',img:'art/map/planet_pink.webp'},
+ n4:{color:'#38bdf8',shade:'#1e7fb0',light:'#c6ecfd',ring:'#ffd23f',img:'art/map/planet_ice.webp'},
+ n5:{color:'#fbbf24',shade:'#b8860b',light:'#fdecb8',img:'art/map/planet_moon.webp'}
 };
 // cargo units (game 'objects') are drawn as the cargo satellite
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};

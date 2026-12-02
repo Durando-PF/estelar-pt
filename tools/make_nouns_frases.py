@@ -14,7 +14,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
 from helpers import game_page  # noqa: E402
 
-N_CARGA = ["c7", "c8", "c9", "c10", "c11"]
+N_CARGA = ["c7", "c8", "c9", "c10", "c11", "c12", "c13"]
 
 # ⚑ questions for the friend, by word (Carga) or sentence id (Coisas)
 FLAG_WORDS = {
@@ -26,6 +26,10 @@ FLAG_WORDS = {
     "videogame": "*o videogame* (the console / the game): natural?",
     "frango": "*o frango* for the chicken you eat (the bird is *a galinha*): right?",
     "lixeira": "*a lixeira* for the bin: natural, or *o lixo*?",
+    "zumbi": "*o zumbi*: the usual spelling (not *zombie*)?",
+    "ratoeira": "*a ratoeira*: a word people know?",
+    "lã": "🧶 is a ball of yarn: *a lã* or *o novelo*?",
+    "serrote": "a hand saw: *o serrote* or *a serra*?",
 }
 FLAG_ITEMS = {
     "n1-segundo-2": "*no mesmo segundo*: natural, or only *na mesma hora*?",
@@ -33,6 +37,16 @@ FLAG_ITEMS = {
     "n1-feriado-2": "*o feriado da Páscoa* or *o feriado de Páscoa*?",
     "n1-vez-2": "*Desta vez* at the start: the tiles show *desta / deste*: OK?",
     "n1-manha-2": "*de manhã* has no article: fine as a meaning question?",
+    "n2-esposa-1": "*a esposa* or *a mulher* for wife: which is more natural?",
+    "n2-senhor-1": "*Bom dia, senhor!* from a shop assistant: natural, or too formal?",
+    "n3-lugar-2": "*Guarde um lugar para mim*: natural for saving a seat?",
+    "n3-area-2": "*na área de saúde*: natural?",
+    "n4-desculpa-1": "*Peço desculpa* or *Peço desculpas*?",
+    "n4-razao-1": "Could *certeza* fit here? (A wrong tile.)",
+    "n4-motivo-2": "*Por que motivo você chegou tarde?*: natural, or too formal?",
+    "n5-servico-2": "*Estou cheio de serviço*: natural?",
+    "n5-horario-2": "*chega no horário* = on time: natural?",
+    "n5-negocio-2": "*Fechado! É um bom negócio.*: natural?",
 }
 
 JS = """(ids) => { const E = window.__estelar, N = E.NOUNDATA, O = E.OBJC.OBJECTS;

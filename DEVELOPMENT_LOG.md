@@ -2,6 +2,31 @@
 
 Newest first.
 
+## 2026-12-02 — N2: Coisas 2–5, Carga 12–13 (nouns toward ~1,000, batch 2)
+
+Owner's go-ahead: "Yes, start N2". pt only, no save-format change (new step ids and memory items only). 248 → 368 nouns.
+- **Coisas 2–5** (`content/nouns-pt.js`, `trail.js`): 80 nouns, 160 sentences. Coisas 2 · Pessoas e família (pai, mãe,
+  filho… pessoa, criança, senhor, senhora) and Coisas 3 · Lugares (lugar, cidade, país… viagem, estação, fila) are A1,
+  before u7; Coisas 4 · Conversa (coisa, problema, ideia, verdade, pergunta, palavra…) and Coisas 5 · Trabalho e
+  dinheiro (trabalho, emprego, conta, preço…) are A2, after Verbos 8. World groups: O tempo · Pessoas e lugares ·
+  Conversa e trabalho. Family words that are Carga words (avô, homem, menino…) stay out. Coisas 5 has the first
+  o / a nouns (chefe, colega, cliente, gerente): meaning questions only, and their wrong tiles may be any gender.
+  New twin `num / numa`.
+- **Carga 12 · Ferramentas e coisas de casa** (beside v6) and **Carga 13 · Aventuras** (beside v7), 20 words each,
+  numbered in trail order (the plan had them the other way round). Unicode 13 emoji (🪚 🪣 🫖 🪡 🪤) are fine on the
+  owner's Windows 11. Monsters and people drawn as people (anjo, princesa, bruxa, sereia, vampiro, zumbi) get `nocol`.
+- **sapato** is 👞 now (was 👟, a trainer; frees 👟 for *tênis* later). Same key, so saves are untouched.
+- **Credits** section in the README (FrequencyWords and UD, CC BY-SA 4.0).
+- **Friend check:** `docs/N_SUBSTANTIVOS_FRASES.md` regenerated (140 Carga words, 200 sentences), with new ⚑ notes on
+  *zumbi, ratoeira, lã, serrote* and ten sentences (*esposa / mulher*, *Peço desculpa(s)*, *chega no horário*…).
+- **Recordings:** 1,118 new pt lines (Azure, `--jobs 4`): 445 s, 0.40 s a line, 30 answered 429 (90 s of back-off);
+  6,392 files, 46.3 MB.
+- Tests: `test_nouns.py` allows any gender for an o / a noun's wrong tiles, and the Revisar variety check now asks for
+  every sentence of its 6-word pool (capped at 20) instead of a flat 20; `test_side.py` (c12, c13), `test_worlds.py`
+  (Coisas = A1–A2, n1–n5). Inspector: no errors, 12 old warnings. Full suite: ALL PASS with `-j 4` (213 s); two
+  default runs (8 at a time, ~175 s, the machine busy) each failed a different timing check (ios_bugs; upright +
+  tap_words), all of which pass alone.
+
 ## 2026-12-02 — The inspector is tools/inspector.py (name clash fixed)
 
 `tools/inspect.py` had the same name as Python's standard `inspect` module, so any script run from `tools/`
