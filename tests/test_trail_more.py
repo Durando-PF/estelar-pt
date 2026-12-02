@@ -19,9 +19,9 @@ def main():
         E = "window.__estelar"
         page.evaluate(f"""(() => {{ const E = {E}; for (const id of ['u1-aprender', 'u1-praticar']) E.completeStep(E.STEP[id], 9, 10);
           E.save.answered = 42; E.save.correct = 30; }})()""")
-        page.click("#s-hub [data-go=dash]"); page.click("#freebtn")   # H2 slice 2: Prática livre is in Painel
+        page.click("#s-hub [data-go=settings]")   # H4: backups are in Configurações (and Painel)
         with page.expect_download() as dl:
-            page.click("#s-menu [data-act=export]")
+            page.click("#s-settings [data-act=export]")
         before = page.evaluate(f"JSON.stringify({E}.save)")   # after: exporting stamps meta.lastExport (N3)
         c.ok(page.evaluate(f"Date.now() - {E}.save.meta.lastExport") < 60000, "export did not record its date")
         path = tmp / dl.value.suggested_filename
@@ -35,7 +35,7 @@ def main():
         page.reload()
         page.wait_for_function("window.__estelar !== undefined")
         c.ok(page.evaluate(f"{E}.save.answered") == 0, "wipe failed")
-        page.click("#s-hub [data-go=dash]"); page.click("#freebtn")   # H2 slice 2: Prática livre is in Painel
+        page.click("#s-hub [data-go=settings]")   # H4: backups are in Configurações (and Painel)
         page.set_input_files("#impfile", str(path))
         page.wait_for_selector("#s-import:not(.hidden)")
         c.ok("42 respostas" in page.inner_text("#im-body"), "import screen does not describe the file")

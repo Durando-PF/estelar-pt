@@ -402,7 +402,7 @@ function endRun(){
   const isHigh=S.highs[0]&&S.highs[0].score===sess.score&&sess.score>0;
   save();
   const missed=Object.keys(sess.missed);
-  const st=sess.step;let top='',foot=`<p class="sub">Nível de campanha: ${S.unlocked} — ${esc(LEVELS[S.unlocked-1].name)} · ${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP${sess.xp?' (+'+sess.xp+')':''}</p>`;
+  const st=sess.step;let top='',foot=`<p class="sub">${sess.mode==='campaign'||sess.mode==='level'?`Nível de campanha: ${S.unlocked} — ${esc(LEVELS[S.unlocked-1].name)} · `:''}${esc(rankOf(S.player.xp).r.name)} · ${S.player.xp} XP${sess.xp?' (+'+sess.xp+')':''}</p>`;
   let nxt=null;
   if(st){
     const wasOpen=st.unit.steps.some(x=>!stepDone(x));
@@ -424,6 +424,7 @@ function endRun(){
   $('#again').textContent=st?'Repetir':'Jogar de novo';
   {const pl=placeOf(runGame()||mapGame);$('#totrail').textContent=pl?'Mapa · '+pl.name:'Mapa'}
   $('#again').classList.toggle('main',!nxt);
+  $('#tomenu').classList.toggle('hidden',!(FREE_OK&&FREE_MODES.includes(sess.mode))); // H4: only after a Prática livre run
   $('#sumbody').innerHTML=top+`<div class="grid">
    <div class="card"><div class="big">${sess.score}</div><div class="lab">pontos${isHigh?' · <b style="color:var(--yl)">novo recorde!</b>':''}</div></div>
    <div class="card"><div class="big">${acc}%</div><div class="lab">acertos de primeira (${sess.correct}/${sess.answered})</div></div>

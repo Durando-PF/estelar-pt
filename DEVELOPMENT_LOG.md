@@ -2,6 +2,33 @@
 
 Newest first.
 
+## 2026-12-02 — H4: streamline (Configurações and Prática livre)
+
+Owner approved the proposal in chat the same day.
+- **Configurações up front:** Curso, Modo de prática, Voz (+ Testar), Velocidade da fala, Efeitos sonoros, Música, then
+  **Exportar / Importar progresso** (also still in Painel) and **Como jogar**. Before, Como jogar was reachable only from
+  Prática livre, so the English course had no way to it at all.
+- **"Mais opções ▾"** (one button, `aria-expanded`; opening focuses its first setting; closed again every time Configurações
+  opens, never saved): Ler a frase completa depois, Próxima pergunta, Velocidade do jogo, Pressão de tempo, Controle por
+  toque (touch screens only, now labelled "Carga e celular deitado": upright Atirador is tap only), Gráficos.
+- **Hidden** (class `devset`, shown with `?dev`): Perguntas por rodada (only Prática livre runs use it; trail steps set
+  their own length); its saved value is kept and still used.
+- **Prática livre:** Escolher estruturas and Treinar pontos fracos (+ Voltar); Jogar campanha and Escolher nível hidden
+  (`?dev` shows them); Configurações / Como jogar / backup buttons and the old aqui / aí / lá zones legend left the screen
+  (one contractions line stays). Still in Painel ("Estruturas, pontos fracos"); the summary's Prática livre button only
+  after a Prática livre run, and its "Nível de campanha" line only after a campaign / level run.
+- Como jogar: "Two kinds of mission" now says what the games ask today (Atirador: tap or shoot the word; Carga: Pegue =
+  fly into it, Atire / Destrua = shoot it); backups "(Configurações or Painel)". Same in the English course's Portuguese help.
+- No save change; no setting changes value; campaign level, form stats and the dashboard untouched.
+- Tests: new `test_settings.py` (up front / Mais opções / hidden, mouse, keyboard Enter / Space / Tab / Esc, controller
+  D-pad / A / B, iPhone upright and sideways fit, saved values survive and the hidden one still sets a run's length,
+  Prática livre and the summary button, a campaign player's stats, `?dev`, en). `test_mobile.py` starts its free run with
+  Treinar pontos fracos (campaign is hidden); `test_trail_more.py` exports and imports from Configurações;
+  `test_directions.py` knows the new Prática livre texts.
+- Full suite: ALL PASS except the timing-sensitive `test_perf.py` ("Zerar should clear the list"; passed alone; untouched).
+- Owner to check on the iPhone: ⚙ on the hub: the six settings, Exportar / Importar, Como jogar; tap Mais opções (and
+  Menos opções) upright and sideways; your settings are as you left them. Painel → Prática livre shows two options.
+
 ## 2026-12-02 — V5: the Verbos world is done
 
 - **For the Brazilian friend:** `docs/V_VERBOS_FRASES.md`, all 302 Verbos sentences by unit (gap sentence, answer,

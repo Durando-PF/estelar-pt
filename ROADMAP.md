@@ -44,8 +44,8 @@ E Cargo run, F Battle replay).
 
 ## Order (updated 2026-12-01)
 
-Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V.
-**Next: H4 (streamline) → N (nouns toward ~1,000)
+Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V → H4.
+**Next: N (nouns toward ~1,000)
 → PO (De quem é world) → C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
 then B (Shooter+).
 
@@ -256,12 +256,19 @@ Estação's place opens the prototype instead of "Em breve". Anything else from 
 Acceptance: from opening the game to playing is one tap on Jogar; Estação can't be started and says so;
 all screens work with the three input types and fit a portrait phone; all tests pass.
 
-### H4 — Streamline ⏳ (after V; approved 2026-12-01)
+### H4 — Streamline ✅ (2026-12-02; proposal approved by the owner the same day) → next: N
 - Configurações shows the few settings most players need (modo texto / áudio / ambos, voz, velocidade da
   fala, som, música); the rest sit behind "Mais opções". Saved values don't change.
 - Prática livre trimmed: campaign and level select are hidden (the map replaces them); custom structures
   and weak points stay. Code kept; no save change.
 Acceptance: no setting's saved value changes; a player who used campaign still has all stats; all tests pass.
+Done: Configurações up front = Curso, Modo de prática, Voz, Velocidade da fala, Efeitos sonoros, Música, then Exportar /
+Importar progresso and Como jogar (Como jogar used to be reachable only from Prática livre, and not at all in English);
+"Mais opções" (open state never saved) = Ler a frase completa, Próxima pergunta, Velocidade do jogo, Pressão de tempo,
+Controle por toque (touch screens; Carga and the phone sideways), Gráficos. Hidden (value kept and used, `?dev` shows it):
+Perguntas por rodada (only Prática livre runs use it). Prática livre: Escolher estruturas, Treinar pontos fracos (campaign
+and level select hidden, `?dev` shows them); it stays in Painel, and the summary offers it only after its own runs.
+Tests: `test_settings.py`.
 
 ## L — Two directions: Estelar: Português / Estelar: English ✅
 
@@ -331,9 +338,9 @@ ir, fazer…), then ser vs estar. Approved 2026-12-02 (all recommended answers).
 V2 Verbos 2–3 ✅ · V3 Verbos 4–6 ✅ · V4 Verbos 7–8 ✅ · V5 close ✅. Eight units (A1–A2), 302 sentences, all recorded;
 sentences for the Brazilian friend to check: `docs/V_VERBOS_FRASES.md` (`tools/make_verbos_frases.py`).
 **Follow-up slice:** the English course's *Verbs* world (`trail-en.js`, today one unit: do / does) grows with its own
-content for Brazilians learning English (the -s for he / she, to be, common irregulars). **Next: H4.**
+content for Brazilians learning English (the -s for he / she, to be, common irregulars). **Next: H4 ✅, then N.**
 
-## N — Nouns toward ~1,000 ⏳ (after H4)
+## N — Nouns toward ~1,000 ⏳ (next, after H4 ✅)
 Goal: the ~1,000 most common nouns in batches, from an openly licensed frequency list (licence checked): picturable
 ones as themed Carga stations spread through the worlds, the rest in the Atirador with sentences (gender tiles,
 meaning from context). Emoji kept; painted pictures only where an emoji is missing, misleading or inconsistent
@@ -431,4 +438,4 @@ GAME_DESIGN.md → Comando. No milestone yet.
 
 ## Priorities
 1. Never lose progress. 2. Never mis-measure learning. 3. Fun, short sessions, one tap to play.
-4. New learning games before polish of existing ones (paused 2026-12-01 while the Atirador gets deeper: W → V → H4 → N → PO). 5. Thin vertical slices, one per milestone.
+4. New learning games before polish of existing ones (paused 2026-12-01 while the Atirador gets deeper: W → V → H4 ✅ → N → PO). 5. Thin vertical slices, one per milestone.

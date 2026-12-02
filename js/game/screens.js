@@ -572,7 +572,7 @@ $('#im-go').onclick=()=>{
 function renderSettings(){
   const set=(id,v)=>{const e=$('#o-'+id);e.value=v};
   set('mode',ST.mode);set('rate',ST.rate);set('readfull',ST.readFull?'1':'0');set('gs',ST.gs);set('timed',ST.timed);set('len',String(ST.len));set('adv',ST.adv);set('sfx',ST.sfx);set('music',ST.music);set('q',ST.quality);set('touch',ST.touch);
-  loadVoices();outs();
+  loadVoices();outs();setMore(false);
 }
 function outs(){$('#v-rate').textContent=(+ST.rate).toFixed(2)+'×';$('#v-gs').textContent=(+ST.gs).toFixed(2)+'×';$('#v-sfx').textContent=Math.round(ST.sfx*100)+'%';$('#v-music').textContent=Math.round(ST.music*100)+'%'}
 const bind=(id,key,conv)=>{const e=$('#o-'+id);const h=()=>{ST[key]=conv(e.value);outs();setVols();save();if(key==='quality')fit()};e.addEventListener('input',h);e.addEventListener('change',h)};
@@ -582,7 +582,15 @@ $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak([TEST_LINE]);S
 $('#fsbtn').onclick=toggleFS;$('#pfs').onclick=()=>{sfx('ui');toggleFS()};
 $('#resume').onclick=resumeGame;$('#preplay').onclick=()=>{if(G.q)speakQ(G.q)};$('#pslow').onclick=()=>{if(G.q)speakQ(G.q,SLOW)};$('#pquit').onclick=quitRun;
 // Prática livre is the pt grammar's free practice: hidden where the trail has no grammar units (en until L4)
-if(GAPS||!UNITS.some(u=>u.game==='shooter'))['#freebtn','#tomenu'].forEach(id=>$(id).classList.add('hidden'));
+const FREE_OK=!(GAPS||!UNITS.some(u=>u.game==='shooter')),FREE_MODES=['custom','weak','campaign','level'];
+if(!FREE_OK)['#freebtn','#tomenu'].forEach(id=>$(id).classList.add('hidden'));
+// H4: the level campaign, level select and round length are hidden (code and saved values kept); ?dev shows them
+if(!DEV)$$('.devset').forEach(e=>e.classList.add('hidden'));
+// H4: Mais opções (open state for this visit only, never saved); opening moves focus to its first setting
+function setMore(open,focus){const b=$('#moreopts');$('#set-more').classList.toggle('hidden',!open);b.setAttribute('aria-expanded',open?'true':'false');
+  b.textContent=open?'Menos opções ▴':'Mais opções ▾';
+  if(open&&focus){const f=[...$$('#set-more select,#set-more input')].find(e=>e.offsetParent!==null);if(f){f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}}}
+$('#moreopts').onclick=()=>{sfx('ui');setMore($('#set-more').classList.contains('hidden'),true)};
 $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());
 $('#next').onclick=()=>{const id=$('#next').dataset.step;if(id)startRun('step',id)};
 

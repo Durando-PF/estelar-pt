@@ -124,24 +124,18 @@
 
 <section class="screen hidden" id="s-menu">
   <h2>Prática livre</h2>
-  <p class="sub">Demonstrativos, preposições e contrações — aprenda atirando no lugar certo. Tudo aqui também conta para o seu progresso.</p>
+  <p class="sub">Treine as palavras pequenas do seu jeito: escolha as estruturas ou deixe o jogo trazer as que você mais erra. Tudo aqui também conta para o seu progresso.</p>
   <div class="menuwrap">
     <div class="col">
       <button class="btn" data-back="dash">◂ Voltar ao painel</button>
-      <button class="btn main" data-go="campaign">Jogar campanha<small id="campinfo">Nível 1</small></button>
-      <button class="btn" data-go="levels">Escolher nível</button>
-      <button class="btn" data-go="custom">Escolher estruturas</button>
+      <button class="btn" data-go="custom">Escolher estruturas<small>Você escolhe o que treinar</small></button>
       <button class="btn" data-go="weak">Treinar pontos fracos<small>As estruturas que você mais erra</small></button>
-      <button class="btn" data-go="settings">Configurações</button>
-      <button class="btn" data-go="help">Como jogar</button>
-      <div class="row"><button class="btn" data-act="export">Exportar progresso</button><button class="btn" data-act="import">Importar progresso</button></div>
+      <!-- H4: the level campaign and level select are hidden (the trail replaces them); ?dev still shows them -->
+      <button class="btn devset" data-go="campaign">Jogar campanha<small id="campinfo">Nível 1</small></button>
+      <button class="btn devset" data-go="levels">Escolher nível</button>
     </div>
     <div class="legend">
-      <b style="color:var(--yl)">As três zonas de distância</b>
-      <div class="z"><b>AQUI</b><span>perto de você → <b style="font-family:inherit;color:var(--ink)">este, esta, isto</b> (this, right here)</span>
-      <b>AÍ</b><span>um pouco à frente → <b style="font-family:inherit;color:var(--ink)">esse, essa, isso</b> (that, near you)</span>
-      <b>LÁ</b><span>longe → <b style="font-family:inherit;color:var(--ink)">aquele, aquela, aquilo</b> (that, over there)</span></div>
-      <span style="color:var(--dim)">Contrações: <b style="color:var(--ink)">em</b> + essa = <b style="color:var(--ink)">nessa</b> · <b style="color:var(--ink)">de</b> + essa = <b style="color:var(--ink)">dessa</b> · <b style="color:var(--ink)">por</b> + o = <b style="color:var(--ink)">pelo</b>. In everyday Brazilian speech <i>este</i> and <i>esse</i> often blur; the game keeps the classic aqui / aí / lá split so every target has one right answer.</span>
+      <span style="color:var(--dim)">Contrações: <b style="color:var(--ink)">em</b> + essa = <b style="color:var(--ink)">nessa</b> · <b style="color:var(--ink)">de</b> + essa = <b style="color:var(--ink)">dessa</b> · <b style="color:var(--ink)">por</b> + o = <b style="color:var(--ink)">pelo</b>. In everyday Brazilian speech <i>este</i> and <i>esse</i> often blur; the game keeps the classic aqui / aí / lá split so every sentence has one right answer.</span>
       <div id="menustats" style="margin-top:12px;color:var(--dim)"></div>
       <div id="mobhint"></div>
     </div>
@@ -173,7 +167,7 @@
   <div id="dash"></div>
   <div class="row" style="margin-top:18px">
     <button class="btn main" data-go="weak">Treinar pontos fracos</button>
-    <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Níveis, estruturas</small></button>
+    <button class="btn" data-go="menu" id="freebtn">Prática livre<small>Estruturas, pontos fracos</small></button>
     <button class="btn" data-back="hub">Voltar</button>
     <button class="btn" data-act="export">Exportar progresso</button>
     <button class="btn" data-act="import">Importar progresso</button>
@@ -183,7 +177,8 @@
 
 <section class="screen hidden" id="s-settings">
   <h2 id="settitle">Configurações</h2>
-  <div class="set">
+  <!-- H4: the few settings most players need up front; the rest behind Mais opções (open state not saved) -->
+  <div class="set" id="set-main">
     <label for="o-dir">Curso</label>
     <select id="o-dir"><option value="pt">English → Português</option><option value="en">Português → English</option></select>
     <label for="o-mode">Modo de prática</label>
@@ -191,21 +186,25 @@
     <label for="o-voice">Voz (pt-BR)</label>
     <div><select id="o-voice"></select><div id="voicewarn" class="warn"></div></div>
     <label for="o-rate">Velocidade da fala</label><div class="row"><input type="range" id="o-rate" min="0.5" max="1.3" step="0.05"><output id="v-rate"></output><button class="btn" id="testvoice" style="min-height:38px;padding:4px 12px">Testar</button></div>
+    <label for="o-sfx">Efeitos sonoros</label><div class="row"><input type="range" id="o-sfx" min="0" max="1" step="0.05"><output id="v-sfx"></output></div>
+    <label for="o-music">Música</label><div class="row"><input type="range" id="o-music" min="0" max="1" step="0.05"><output id="v-music"></output></div>
+  </div>
+  <div class="row setbtns"><button class="btn" data-act="export">Exportar progresso</button><button class="btn" data-act="import">Importar progresso</button><button class="btn" data-go="help">Como jogar</button></div>
+  <button class="btn" id="moreopts" aria-expanded="false" aria-controls="set-more">Mais opções ▾</button>
+  <div class="set hidden" id="set-more">
     <label for="o-readfull">Ler a frase completa depois</label>
     <select id="o-readfull"><option value="1">Sim</option><option value="0">Não</option></select>
+    <label for="o-adv">Próxima pergunta</label>
+    <select id="o-adv"><option value="space">Só quando eu apertar Espaço / A</option><option value="auto">Automática</option></select>
     <label for="o-gs">Velocidade do jogo</label><div class="row"><input type="range" id="o-gs" min="0.6" max="1.4" step="0.05"><output id="v-gs"></output></div>
     <label for="o-timed">Pressão de tempo</label>
     <select id="o-timed"><option value="off">Sem limite (recomendado no início)</option><option value="adaptive">Adaptativa — aperta quando você melhora</option></select>
-    <label for="o-adv">Próxima pergunta</label>
-    <select id="o-adv"><option value="space">Só quando eu apertar Espaço / A</option><option value="auto">Automática</option></select>
-    <label for="o-len">Perguntas por rodada</label>
-    <select id="o-len"><option>10</option><option>20</option><option>30</option><option>50</option></select>
-    <label for="o-sfx">Efeitos sonoros</label><div class="row"><input type="range" id="o-sfx" min="0" max="1" step="0.05"><output id="v-sfx"></output></div>
-    <label for="o-music">Música</label><div class="row"><input type="range" id="o-music" min="0" max="1" step="0.05"><output id="v-music"></output></div>
-    <label for="o-touch" class="tset">Controle por toque</label>
+    <label for="o-touch" class="tset">Controle por toque (Carga e celular deitado)</label>
     <select id="o-touch" class="tset"><option value="drag">Arrastar — a nave acompanha o movimento do dedo</option><option value="follow">Seguir o dedo — a nave voa até onde você toca</option></select>
     <label for="o-q">Gráficos</label>
     <select id="o-q"><option value="high">Completos</option><option value="low">Leves (PCs fracos)</option></select>
+    <label for="o-len" class="devset">Perguntas por rodada (prática livre)</label>
+    <select id="o-len" class="devset"><option>10</option><option>20</option><option>30</option><option>50</option></select>
   </div>
   <div class="row" style="margin-top:18px"><button class="btn" data-back>Voltar</button><button class="btn" id="fsbtn">Tela cheia</button></div>
 </section>
@@ -215,8 +214,8 @@
   <div class="two">
     <div>
       <h3>Two kinds of mission</h3>
-      <p><b>Completar a frase</b> — a sentence with a gap appears. Shoot the cargo pod with the word that fits. The hint in yellow gets thinner as you improve: first <i>(em + essa)</i>, then <i>(? + essa)</i> so you must work out the preposition from the verb, then just the word family.</p>
-      <p><b>Instrução</b> — the commander gives an order. Read or listen, then do it: <i>Atire</i> = shoot it, <i>Destrua</i> = destroy it, <i>Pegue</i> = fly into it to collect, <i>Passe pelo…</i> = fly through it, <i>Vá para…</i> = fly to it.</p>
+      <p><b>Atirador: complete the sentence</b> — a sentence with a gap appears. Tap or shoot the word that fits. The hint in yellow gets thinner as you improve: first <i>(em + essa)</i>, then <i>(? + essa)</i> so you must work out the preposition from the verb, then just the word family.</p>
+      <p><b>Carga: the order</b> — the ship's AI asks for an object. Read or listen, then do it: <i>Pegue</i> = fly into it to collect it, <i>Atire</i> / <i>Destrua</i> = shoot it.</p>
       <h3>Mistakes</h3>
       <p>You lose a few points, the right target is marked, and a one-line explanation appears. Hit the marked target to continue (or press Enter / B). That structure will come back soon in a different sentence.</p>
       <p>Bumping into something on your way to another object, or a shot blocked by an object in front of the target, is shown as <i>desvio</i> and does <b>not</b> count as a Portuguese mistake. Running out of time doesn't either.</p>
@@ -230,7 +229,7 @@
       <p>Every word form is tracked separately: accuracy, response time, and which words you mix it up with. Weak forms come back more often; a form only counts as mastered once you get it right again in a review a day or more later (answers given while a hint shows the answer don't count toward that), and mastered forms still return now and then for review.</p>
       <h3>The trail</h3>
       <p>The Atirador's units live in <b>worlds</b>, one kind of grammar each (Palavras pequenas and Verbos; De quem é? coming), from A1 up to B1 inside: pick a world, then play its units, one at a time. In <b>Verbos</b> the subject decides the form: <i>eu</i> → <i>falo</i>, <i>você / ele / ela</i> → <i>fala</i> (and <i>a gente</i> too); Verbos 7 asks <i>ser</i> or <i>estar</i>. Each unit has short steps: <b>Aprender</b> (with hints), <b>Praticar</b>, <b>Ouvir</b> (listening only), <b>Revisar</b> (your weakest words) and the <b>Chefe</b> (no hints). Everything is open: play any step, in any order. 70 / 85 / 95 % right on the first try gives ★ / ★★ / ★★★. <b>Jogar</b> starts the step suggested for you (or today's review when enough words are due); the suggested planet glows. Right answers give XP and raise your rank.</p>
-      <p>Your progress is saved in this browser only. Use <b>Exportar / Importar progresso</b> (Prática livre or Painel) to back it up or move it to another device. The Painel shows when you last exported.</p>
+      <p>Your progress is saved in this browser only. Use <b>Exportar / Importar progresso</b> (Configurações or Painel) to back it up or move it to another device. The Painel shows when you last exported.</p>
       <p><b>iPhone:</b> play from the Home Screen icon (Share → Add to Home Screen). In a Safari tab, Safari may erase the progress after 7 days without opening the game. Safari and the icon keep <i>separate</i> progress: export in one and import in the other to move it.</p>
     </div>
   </div>

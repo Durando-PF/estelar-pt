@@ -84,6 +84,10 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .set select,.set input[type=range]{font:16px 'Exo 2',sans-serif;background:#141046;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px;min-height:38px;width:100%}
 .set select:focus,.set input:focus{outline:2px solid var(--cy)}
 .set output{color:var(--yl);margin-left:8px}
+/* H4: Configurações: backup / Como jogar row, then Mais opções and the settings behind it */
+.setbtns{margin-top:18px}
+#moreopts{margin-top:12px}
+#set-more{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
 .warn{color:var(--yl);font-size:15px}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 .kbd{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:0 6px;font-family:Orbitron,sans-serif;font-size:13px;background:#141046}

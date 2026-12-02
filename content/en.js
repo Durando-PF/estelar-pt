@@ -121,7 +121,7 @@ const ui={
  'Primeira vez? Comece pela trilha — ela começa devagar, com dicas e sem limite de tempo.':
   'First time? Start with the trail — it starts slowly, with hints and no time limit.',
  // ---- dashboard
- 'Níveis, estruturas':'Levels, structures','Apagar progresso':'Delete progress','Tem certeza? Clique de novo':'Are you sure? Click again',
+ 'Níveis, estruturas':'Levels, structures','Estruturas, pontos fracos':'Structures, weak spots','Apagar progresso':'Delete progress','Tem certeza? Clique de novo':'Are you sure? Click again',
  '{n}min {n}s':'{n}min {n}s','{n}h {n}min':'{n}h {n}min',
  'tempo total de prática':'total practice time','perguntas respondidas · {n}% de primeira':'questions answered · {n}% first try',
  'para revisar hoje · {n} em memória':'to review today · {n} in memory',
@@ -165,7 +165,11 @@ const ui={
  'Efeitos sonoros':'Sound effects','Música':'Music','Controle por toque':'Touch control',
  'Arrastar — a nave acompanha o movimento do dedo':"Drag — the ship follows your finger's movement",
  'Seguir o dedo — a nave voa até onde você toca':'Follow your finger — the ship flies to where you touch',
- 'Gráficos':'Graphics','Completos':'Full','Leves (PCs fracos)':'Light (weak PCs)'
+ 'Gráficos':'Graphics','Completos':'Full','Leves (PCs fracos)':'Light (weak PCs)',
+ // H4: Configurações up front + Mais opções
+ 'Mais opções ▾':'More options ▾','Menos opções ▴':'Fewer options ▴',
+ 'Controle por toque (Carga e celular deitado)':'Touch control (Cargo and phone sideways)',
+ 'Perguntas por rodada (prática livre)':'Questions per run (free practice)','Você escolhe o que treinar':'You choose what to practise'
 };
 
 // Already Portuguese in the pt game, and Portuguese is the help language here: technical help, kept as is.
@@ -187,8 +191,8 @@ const uiKeep=[
 const uiHtml={
  '#s-help .two':`<div>
   <h3>Dois tipos de missão</h3>
-  <p><b>Complete a frase</b> — aparece uma frase em inglês com uma lacuna. Atire na cápsula com a palavra que encaixa. A dica em amarelo diminui conforme você melhora.</p>
-  <p><b>Ordem</b> — o comandante dá uma ordem em inglês. Leia ou ouça e faça: <i>Shoot</i> = atire, <i>Destroy</i> = destrua, <i>Grab</i> = voe até ele para pegar, <i>Fly through</i> = passe por dentro, <i>Go to</i> = voe até lá.</p>
+  <p><b>Shooter: complete a frase</b> — aparece uma frase em inglês com uma lacuna. Toque ou atire na palavra que encaixa. A dica em amarelo diminui conforme você melhora.</p>
+  <p><b>Cargo: a ordem</b> — a IA da nave pede um objeto em inglês. Leia ou ouça e faça: <i>Grab</i> / <i>Collect</i> = voe até ele para pegar, <i>Shoot</i> / <i>Destroy</i> = atire nele.</p>
   <h3>Erros</h3>
   <p>Você perde alguns pontos, o alvo certo fica marcado e aparece uma explicação curta em português. Acerte o alvo marcado para continuar (ou aperte Enter / B). A mesma estrutura volta logo, numa frase diferente.</p>
   <p>Bater em algo no caminho, ou um tiro bloqueado por outro objeto, aparece como <i>desvio</i> e <b>não</b> conta como erro de inglês. Tempo esgotado também não.</p>
@@ -202,7 +206,7 @@ const uiHtml={
   <p>Cada palavra e forma é acompanhada separadamente: acertos, tempo de resposta e com quais palavras você confunde. As fracas voltam mais vezes; uma forma só conta como dominada quando você acerta de novo numa revisão, um dia ou mais depois (respostas dadas com a dica mostrando a resposta não contam), e as dominadas ainda voltam de vez em quando.</p>
   <h3>A trilha</h3>
   <p>As unidades do Shooter ficam em <b>mundos</b>, um tipo de gramática cada (Little words, Whose is it?, Verbs), do A1 ao B1: escolha um mundo e jogue as unidades dele, uma de cada vez. Cada unidade tem passos curtos: aprender (com dicas), praticar, ouvir (só áudio), revisar (suas palavras mais fracas) e o chefe (sem dicas). Tudo está aberto: jogue qualquer passo, em qualquer ordem. 70 / 85 / 95 % de acertos de primeira dão ★ / ★★ / ★★★. <b>Play</b> começa o passo sugerido para você (ou a revisão do dia, quando há bastante para revisar). Acertos dão XP e sobem sua patente.</p>
-  <p>Seu progresso fica salvo só neste navegador. Use <b>Export / Import progress</b> (no Dashboard) para fazer backup ou levar para outro aparelho.</p>
+  <p>Seu progresso fica salvo só neste navegador. Use <b>Export / Import progress</b> (em Settings ou no Dashboard) para fazer backup ou levar para outro aparelho.</p>
   <p><b>iPhone:</b> jogue pelo ícone na Tela de Início (Compartilhar → Adicionar à Tela de Início). Numa aba do Safari, o progresso pode sumir após 7 dias sem abrir o jogo. O Safari e o ícone têm progresso <i>separado</i>: exporte num e importe no outro para levar.</p>
  </div>`
 };

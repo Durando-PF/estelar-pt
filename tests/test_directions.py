@@ -281,8 +281,8 @@ def tour(page):
 PT_ENGINE = {"As três zonas de distância", "AQUI", "AÍ", "LÁ", "perto de você →", "um pouco à frente →", "longe →",
              "(this, right here)", "(that, near you)", "(that, over there)", "Contrações:", "+ essa =",
              ". In everyday Brazilian speech",
-             "often blur; the game keeps the classic aqui / aí / lá split so every target has one right answer.",
-             "Demonstrativos, preposições e contrações — aprenda atirando no lugar certo. Tudo aqui também conta para o seu progresso."}
+             "often blur; the game keeps the classic aqui / aí / lá split so every sentence has one right answer.",
+             "Treine as palavras pequenas do seu jeito: escolha as estruturas ou deixe o jogo trazer as que você mais erra. Tudo aqui também conta para o seu progresso."}
 
 
 def borrowed(page, text):

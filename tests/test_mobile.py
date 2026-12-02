@@ -75,7 +75,7 @@ def main():
         c.ok(page.is_visible("#s-trail"), f"{name}: Voltar on the step card did not return to the trail")
         page.tap("#homebtn"); page.tap("#homebtn"); page.tap("#s-worlds [data-back]"); page.tap("#s-hub [data-go=dash]"); page.tap("#freebtn")
         c.ok(page.is_visible("#mobhint"), f"{name}: no full-screen hint on the menu")
-        page.tap("[data-go=campaign]")
+        page.tap("#s-menu [data-go=weak]")
         # UP: the Atirador plays upright (no 'turn your phone'; Carga still asks: test_upright.py, test_side.py)
         c.ok(page.evaluate(WAIT_ACTIVE) == "active" and page.is_hidden("#rotate"), f"{name} portrait: the Atirador should play upright")
         # turn sideways mid-run: the run pauses (pause screen), continue works
@@ -102,7 +102,7 @@ def main():
         c.ok(page.is_visible("#s-hub") and hub, f"{name} landscape: the hub does not fit the stage")
         page.tap("#s-hub [data-go=dash]")
         page.tap("#freebtn")
-        page.tap("[data-go=campaign]")
+        page.tap("#s-menu [data-go=weak]")
         c.ok(page.evaluate(WAIT_ACTIVE) == "active", f"{name}: question never became active")
         c.ok(page.is_visible("#fire") and page.is_visible("#tb-pause"), f"{name}: touch buttons missing")
         c.ok(page.is_visible("#hint"), f"{name}: no 'drag to move' hint on first play")
