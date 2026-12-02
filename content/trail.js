@@ -167,6 +167,19 @@ const UNITS=[
  {id:'n3',cefr:'A1',title:'Coisas 3',name:'Lugares · a cidade, o lugar, a viagem',forms:['sb:lugar','sb:cidade','sb:país','sb:bairro','sb:centro','sb:região','sb:área','sb:lado','sb:caminho','sb:fundo','sb:endereço','sb:viagem','sb:estação','sb:praça','sb:mercado','sb:restaurante','sb:escritório','sb:sala','sb:esquina','sb:fila'],steps:[
    {id:'n3-aprender-1',type:'aprender',n:10,forms:['sb:lugar','sb:cidade','sb:país','sb:bairro','sb:centro','sb:região','sb:área','sb:lado','sb:caminho','sb:fundo']},
    {id:'n3-aprender-2',type:'aprender',n:10,forms:['sb:endereço','sb:viagem','sb:estação','sb:praça','sb:mercado','sb:restaurante','sb:escritório','sb:sala','sb:esquina','sb:fila']},...std('n3')]},
+ // De quem é? world (PO): possessives and pronouns. forms: content/possess-pt.js (the f of its sentences).
+ {id:'p1',cefr:'A1',title:'De quem é? 1',name:'Meu, minha',forms:['po:meu:m','po:meu:f','po:meu:mp','po:meu:fp'],steps:[
+   {id:'p1-aprender-1',type:'aprender',forms:['po:meu:m','po:meu:f']},
+   {id:'p1-aprender-2',type:'aprender',forms:['po:meu:mp','po:meu:fp']},...std('p1')]},
+ {id:'p2',cefr:'A1',title:'De quem é? 2',name:'Seu, sua (você)',forms:['po:seu:m','po:seu:f','po:seu:mp','po:seu:fp'],steps:[
+   {id:'p2-aprender-1',type:'aprender',forms:['po:seu:m','po:seu:f']},
+   {id:'p2-aprender-2',type:'aprender',forms:['po:seu:mp','po:seu:fp']},...std('p2')]},
+ {id:'p3',cefr:'A1',title:'De quem é? 3',name:'Nosso, nossa',forms:['po:nosso:m','po:nosso:f','po:nosso:mp','po:nosso:fp'],steps:[
+   {id:'p3-aprender-1',type:'aprender',forms:['po:nosso:m','po:nosso:f']},
+   {id:'p3-aprender-2',type:'aprender',forms:['po:nosso:mp','po:nosso:fp']},...std('p3')]},
+ {id:'p4',cefr:'A1',title:'De quem é? 4',name:'Dele, dela',forms:['po:dele','po:dela','po:deles','po:delas'],steps:[
+   {id:'p4-aprender-1',type:'aprender',forms:['po:dele','po:dela']},
+   {id:'p4-aprender-2',type:'aprender',forms:['po:deles','po:delas']},...std('p4')]},
  {id:'u7',cefr:'A2',level:7,steps:[
    {id:'u7-aprender-1',type:'aprender',forms:['pelo','pela','pelos','pelas']},
    {id:'u7-aprender-2',type:'aprender',forms:['por','para','em','de']},...std('u7')]},
@@ -196,6 +209,16 @@ const UNITS=[
    {id:'c13-praticar',type:'praticar',n:12},{id:'c13-ouvir',type:'ouvir'},
    {id:'c13-escrever',type:'escrever'},{id:'c13-chefe',type:'chefe',write:0.3}]},
  {id:'v8',cefr:'A2',title:'Verbos 8',name:'Tudo junto',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles','vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles','vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles','vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles','se:quem','se:jeito','se:humor','se:lugar'],steps:std('v8')},
+ {id:'p5',cefr:'A2',title:'De quem é? 5',name:'Seu ou dele?',forms:['pd:seu','pd:sua','pd:dele','pd:dela'],steps:[
+   {id:'p5-aprender-1',type:'aprender',forms:['pd:seu','pd:sua']},
+   {id:'p5-aprender-2',type:'aprender',forms:['pd:dele','pd:dela']},...std('p5')]},
+ {id:'p6',cefr:'A2',title:'De quem é? 6',name:'Meu, seu, nosso ou dele?',forms:['pq:eu','pq:voce','pq:ele','pq:nos','pq:voces'],steps:[
+   {id:'p6-aprender-1',type:'aprender',forms:['pq:eu','pq:voce','pq:ele']},
+   {id:'p6-aprender-2',type:'aprender',forms:['pq:nos','pq:voces']},...std('p6')]},
+ {id:'p7',cefr:'A2',title:'De quem é? 7',name:'Comigo, para mim',forms:['pr:mim','pr:comigo','pr:ele','pr:nos','pr:conosco'],steps:[
+   {id:'p7-aprender-1',type:'aprender',forms:['pr:mim','pr:comigo','pr:ele']},
+   {id:'p7-aprender-2',type:'aprender',forms:['pr:nos','pr:conosco']},...std('p7')]},
+ {id:'p8',cefr:'A2',title:'De quem é? 8',name:'Tudo junto',forms:['po:meu:m','po:meu:f','po:meu:mp','po:meu:fp','po:seu:m','po:seu:f','po:seu:mp','po:seu:fp','po:nosso:m','po:nosso:f','po:nosso:mp','po:nosso:fp','po:dele','po:dela','po:deles','po:delas','pd:seu','pd:sua','pd:dele','pd:dela','pq:eu','pq:voce','pq:ele','pq:nos','pq:voces','pr:mim','pr:comigo','pr:ele','pr:nos','pr:conosco'],steps:std('p8')},
  {id:'n4',cefr:'A2',title:'Coisas 4',name:'Conversa · a coisa, o problema, a ideia',forms:['sb:coisa','sb:problema','sb:ideia','sb:verdade','sb:pergunta','sb:resposta','sb:palavra','sb:nome','sb:história','sb:notícia','sb:mensagem','sb:assunto','sb:favor','sb:desculpa','sb:certeza','sb:dúvida','sb:razão','sb:motivo','sb:exemplo','sb:conversa'],steps:[
    {id:'n4-aprender-1',type:'aprender',n:10,forms:['sb:coisa','sb:problema','sb:ideia','sb:verdade','sb:pergunta','sb:resposta','sb:palavra','sb:nome','sb:história','sb:notícia']},
    {id:'n4-aprender-2',type:'aprender',n:10,forms:['sb:mensagem','sb:assunto','sb:favor','sb:desculpa','sb:certeza','sb:dúvida','sb:razão','sb:motivo','sb:exemplo','sb:conversa']},...std('n4')]},
@@ -232,7 +255,10 @@ const WORLDS=[
   groups:[{name:'O tempo',units:['n1']},{name:'Pessoas e lugares',units:['n2','n3']},
           {name:'Conversa e trabalho',units:['n4','n5']},
           {name:'Sentimentos e rotina',units:['n6','n7']},{name:'Acontecimentos e ideias',units:['n8','n9']},{name:'Sociedade',units:['n10']}]},
- {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',cefr:'A1–A2',soon:true,units:[]}
+ {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',
+  units:['p1','p2','p3','p4','p5','p6','p7','p8'],
+  groups:[{name:'Meu, seu, nosso',units:['p1','p2','p3']},{name:'Dele, dela',units:['p4','p5']},
+          {name:'De quem?',units:['p6']},{name:'Pronomes',units:['p7']},{name:'Tudo junto',units:['p8']}]}
 ];
 const LOOKS={
  u1:{color:'#2ec4a6',shade:'#1f8f79',light:'#a6f0e0',img:'art/map/planet_earth.webp'},
@@ -260,7 +286,15 @@ const LOOKS={
  n7:{color:'#4fe0a0',shade:'#22a86e',light:'#c4f7df',img:'art/map/planet_green_ringed.webp'},
  n8:{color:'#ff9f43',shade:'#c46f17',light:'#ffe0bd',img:'art/map/planet_lava.webp'},
  n9:{color:'#7d8cff',shade:'#4b58c9',light:'#d3d8ff',img:'art/map/planet_ice.webp'},
- n10:{color:'#5fd0ff',shade:'#2f95c4',light:'#c9f0ff',img:'art/map/planet_earth.webp'}
+ n10:{color:'#5fd0ff',shade:'#2f95c4',light:'#c9f0ff',img:'art/map/planet_earth.webp'},
+ p1:{color:'#f472b6',shade:'#b83f7f',light:'#ffd3ea',img:'art/map/planet_moon.webp'},
+ p2:{color:'#34d399',shade:'#1b9468',light:'#c3f5e0',img:'art/map/planet_earth.webp'},
+ p3:{color:'#60a5fa',shade:'#2f6fc4',light:'#cfe3ff',img:'art/map/planet_ice.webp'},
+ p4:{color:'#f59e0b',shade:'#b07207',light:'#fde6b8',img:'art/map/planet_mars.webp'},
+ p5:{color:'#a78bfa',shade:'#6f52c4',light:'#e3daff',img:'art/map/planet_purple_ringed.webp'},
+ p6:{color:'#f87171',shade:'#b84444',light:'#ffd5d5',img:'art/map/planet_lava.webp'},
+ p7:{color:'#a3e635',shade:'#6f9e1c',light:'#e3f7c0',img:'art/map/planet_green_ringed.webp'},
+ p8:{color:'#e879f9',shade:'#a63fb8',light:'#f8d4ff',img:'art/map/planet_pink.webp'}
 };
 // cargo units (game 'objects') are drawn as the cargo satellite
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};

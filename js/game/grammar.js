@@ -50,6 +50,15 @@ const NFORMS=[];
 NOUNDATA.ITEMS.forEach(it=>{const f='sb:'+it.n;if(FORMS[f])return;const N=NOUNDATA.NOUNS[it.n];
   FORMS[f]={kind:'noun',n:it.n,g:N.g,en:N.en,lvl:0,tag:'N',label:NART[N.g]+' '+it.n};NFORMS.push(f)});
 const isNounForm=f=>!!(FORMS[f]&&FORMS[f].kind==='noun');
+/* De quem é? (PO, content/possess-pt.js; pt engine only): possessives and pronouns. The memory item is written on each
+   sentence (f): po: the word agrees (owner × agreement) or dele / dela, pd: before or after?, pq: which owner?, pr: pronouns. */
+const POSS=!GAPS&&window.ESTELAR_CONTENT.poss||{AGR:[],OWN:{},AFTER:[],SAFE:{},FAM:{},EN:{},LABELS:{},HINTS:{},HINT2:{},THINGS:{},ITEMS:[]};
+const PFORMS=[];
+// the right tile of a sentence: written (kinds D, E) or read from its memory item (po:meu:f → minha, po:dela, pd:sua)
+const possAns=it=>{if(it.a)return it.a;const [,w,g]=it.f.split(':');return g?POSS.OWN[w][POSS.AGR.indexOf(g)]:w};
+POSS.ITEMS.forEach(it=>{const f=it.f;if(FORMS[f])return;
+  FORMS[f]={kind:'poss',lvl:0,tag:'P',label:POSS.LABELS[f]||possAns(it)};PFORMS.push(f)});
+const isPossForm=f=>!!(FORMS[f]&&FORMS[f].kind==='poss');
 // twinOf(w): the other-gender form of a gender word ('na' → 'no'), with its row of TWINS
 function twinOf(w){w=w.toLowerCase();for(const r of NOUNDATA.TWINS){if(r[0]===w)return {w:r[1],row:r};if(r[1]===w)return {w:r[0],row:r}}return null}
 const levelForms=n=>n===8?ALLFORMS.slice():LEVELS[n-1].batches.flat();
@@ -69,7 +78,7 @@ const colWord=(c,k)=>HASART?OCOL[c][objG(k)]:OCOL[c].en;
 const colPhrase=(c,k)=>HASART?objName(k)+' '+colWord(c,k):OCOL[c].en+' '+objName(k);
 const isObj=k=>!!OBJ[k];
 const objName=k=>(HASART?(OBJ[k].g==='f'?OBJART.f:OBJART.m)+' ':'')+OBJ[k].w;
-const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&(FORMS[k].kind==='gap'||FORMS[k].kind==='verb'||FORMS[k].kind==='noun')?FORMS[k].label:k;
+const formLabel=k=>isObj(k)?objName(k):FORMS[k]&&(FORMS[k].kind==='gap'||FORMS[k].kind==='verb'||FORMS[k].kind==='noun'||FORMS[k].kind==='poss')?FORMS[k].label:k;
 const NEUTRALCOL='#c9c4ee';
 const adj=(c,g,pl)=>COLORS[c][g+(pl?'p':'')];
 
@@ -78,6 +87,7 @@ function explain(f){
   if(!F) return {eq:cap(f),txt:''};
   if(F.kind==='gap') return {eq:F.label,txt:CONTENT.TOPICS[F.topic].name};
   if(F.kind==='verb') return {eq:F.label,txt:'present tense'};
+  if(F.kind==='poss') return {eq:F.label,txt:'whose?'};
   if(F.kind==='noun') return {eq:F.label,txt:F.en};
   if(F.kind==='prep') return {eq:cap(f),txt:PREPGLOSS[f]};
   const B=BASES[F.b],fam=FAMS[B.fam];

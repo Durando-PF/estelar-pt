@@ -61,6 +61,7 @@ function friendly(q){
   if(q.gap||q.scn)return gapWhy(q);
   if(q.vb)return verbWhy(q);
   if(q.nb)return nounWhy(q);
+  if(q.ps)return possWhy(q);
   const a=q.ans,F=FORMS[a],out=[];
   out.push(`<h2>Por que <span style="color:var(--ink)">${esc(cap(a))}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`);
   if(q.type==='instr'){const v=q.full.split(' ')[0];if(ACTION[v])out.push(`<p><b>What to do:</b> ${ACTION[v]}</p>`)}
@@ -128,6 +129,34 @@ function nounWhy(q){
   else{const others=q.scene.objs.map(o=>o.word).filter(w=>w!==q.ans);
     if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>{const M=ND.NOUNS[w];return `<li><b>${esc(w)}</b>${M?' = '+esc(M.en):''}: doesn't fit this sentence.</li>`}).join('')}</ul>`)}
   out.push(`<p class="sum">${esc(F.label)} <span style="font-family:'Exo 2',sans-serif;font-size:16px;color:var(--dim)">· ${esc(N.en)}</span></p>`);
+  return out.join('');
+}
+/* De quem é? (PO): what settles the answer (the thing, the owner, the word order or the preposition), then each other
+   tile. Built from content/possess-pt.js, in English like the rest of the pt course. */
+function possWhy(q){
+  const PD=POSS,{it,k}=q.ps,a=q.ans,b=w=>`<b>${esc(w)}</b>`;
+  const own=w=>Object.keys(PD.OWN).find(o=>PD.OWN[o].includes(w)),en=w=>PD.EN[own(w)||w]||'';
+  const GN={m:'masculine, one',f:'feminine, one',mp:'masculine, more than one',fp:'feminine, more than one'};
+  const out=[`<h2>Por que <span style="color:var(--ink)">${esc(a)}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`];
+  const g=it.g||it.f.split(':')[2]||({seu:'m',sua:'f'})[a];
+  if(k==='A'){const w=possThing(it);
+    out.push(`<p>${b('The thing:')} <i>${esc(w)}</i> is ${GN[g]} → ${b(a)} (${esc(en(a))}). It doesn't matter if the owner is a man or a woman.</p>`,
+      `<p>With the article it's also right: <i>${({m:'o',f:'a',mp:'os',fp:'as'})[g]} ${esc(a)} ${esc(w)}</i>.</p>`)}
+  else if(k==='B')out.push(`<p>${b('The owner:')} <i>${esc(it.own)}</i> → ${b(a)} (${esc(en(a))}). It matches the owner, not the thing, and it comes after the thing.</p>`);
+  else if(k==='C')out.push(`<p>${b('Before the thing:')} <i>seu / sua</i> goes there. <i>${esc(it.n)}</i> is ${GN[g]} → ${b(a)}.</p>`,
+    `<p><i>dele / dela</i> (his / her) come after the thing: <i>${g==='f'?'a':'o'} ${esc(it.n)} dele</i>.</p>`);
+  else if(k==='D')out.push(`<p>${b('Whose?')} The question tells you. ${b(a)} = ${esc(en(a))}.</p>`,
+    own(a)?`<p>It also matches the thing, which is ${GN[g]}.</p>`:`<p>It doesn't change with the thing.</p>`);
+  else out.push(`<p>${b(a)} = ${esc(en(a))}.</p>`,
+    a==='comigo'||a==='conosco'?`<p><i>com</i> joins the pronoun: com + eu = ${b('comigo')}, com + nós = ${b('conosco')} (in speech also <i>com a gente</i>).</p>`
+    :a==='mim'?`<p>After <i>para, de, por, sem…</i> the word for me is ${b('mim')}. Before a verb it's <i>eu</i>: <i>para eu fazer</i>. With <i>com</i> it's ${b('comigo')}.</p>`
+    :a==='nós'?`<p>After <i>para, de, por, sem…</i> the word for us is ${b('nós')}, with an accent. <i>nos</i> is another word. With <i>com</i> it's ${b('conosco')}.</p>`
+    :`<p>It matches the person: man or woman, one or more. After <i>com, para, de…</i> it doesn't change.</p>`);
+  if(k==='C'||k==='B'||it.f==='pq:ele')out.push(`<p>In everyday Brazil <i>seu</i> usually means your, so for his / her people say ${b('dele / dela')}. In formal writing <i>seu</i> can also mean his / her.</p>`);
+  const others=q.scene.objs.map(o=>o.word).filter(w=>w!==a),AG=['one masculine thing','one feminine thing','masculine things','feminine things'];
+  out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>{const same=own(w)&&own(w)===own(a);
+    return `<li>${b(w)}${same?' goes with '+AG[PD.OWN[own(w)].indexOf(w)]:en(w)?' = '+esc(en(w)):''}${k==='C'&&PD.AFTER.includes(w)?'; it goes after the thing':''}.</li>`}).join('')}</ul>`);
+  out.push(`<p class="sum">${esc(FORMS[q.f].label)}</p>`);
   return out.join('');
 }
 /* engine 'gaps': the explanation is written in the item (why) and the topic (gloss per word, tip), in the player's

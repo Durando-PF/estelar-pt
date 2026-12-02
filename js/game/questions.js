@@ -62,7 +62,7 @@ function genComp(f){
   return {...extra,type:'comp',f,parts,ans:f,en,note,key,hint,hinted,scene:{act:'shoot',zones:false,objs,need:1}};
 }
 function zonesAvail(pool){const z=new Set();pool.forEach(x=>{const F=FORMS[x];if(F.b&&BASES[F.b].fam!=='art')z.add(FAMS[BASES[F.b].fam].zone)});return z}
-function canInstr(f,pool){const F=FORMS[f];if(F.kind==='verb'||F.kind==='noun')return false;if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
+function canInstr(f,pool){const F=FORMS[f];if(F.kind==='verb'||F.kind==='noun'||F.kind==='poss')return false;if(F.kind==='prep')return f==='para';if(BASES[F.b].g==='n')return zonesAvail(pool).size>=2;return true}
 
 
 function genDem(f,pool){
@@ -225,7 +225,7 @@ function genScene(f){
     hint,hinted:!!hint,full:cap(parts[0]+w+parts[1]),noun:N.w,pl,zone:SC.type==='zones'?objs[0].zone:null,
     scene:{act:O.act,zones:true,zl:SC.zoneLabels||[],objs,need}}; // owners: one row (zone 'ai'), no zone lines
 }
-/* Sentence generators (Verbos, Coisas): a step prefers its own unit's sentences; word tiles in a row. */
+/* Sentence generators (Verbos, Coisas, De quem é?): a step prefers its own unit's sentences; word tiles in a row. */
 const ownUnit=items=>{const uid=sess&&sess.step&&sess.step.unit.id,own=items.filter(it=>it.u===uid);return own.length?own:items};
 function wordTiles(options,ans){const xs=options.length===2?[450,830]:options.length===3?[330,640,950]:[250,505,775,1030];
   return options.map((w,i)=>({kind:'pod',color:NEUTRALCOL,x:xs[i],zone:'ai',label:w,word:w,isT:w===ans,fit:w,desc:w,y:340+(i%2)*26}))}
@@ -289,14 +289,42 @@ function genNoun(f){
   return {type:'comp',nb:{it,kind:gender?'g':'m',n:it.n,g:F.g},f,parts,ans,en:it.en,note,
     key:'N:'+it.id+(gender?':g':''),hint,hinted,full,scene:{act:'shoot',zones:false,objs,need:1}};
 }
+/* De quem é? (PO): the sentence's kind says which wrong tiles can't also be right (rules in content/possess-pt.js).
+   possWrong(it) lists them, the likeliest slip first. Hint: tier 0 the rule with its answer (hinted), tier 1 the
+   question to ask yourself, then none. */
+const possThing=it=>it.s.split('{_}')[1].trim().split(/[ .,!?]/)[0]; // the word right after the gap
+function possWrong(it){
+  const PD=POSS,a=possAns(it),k=it.k,fam=k==='A'?PD.OWN[it.f.split(':')[1]]:PD.AFTER,i=fam.indexOf(a);
+  if(k==='A'||k==='B'){const sw=fam[i^1];return [sw].concat(shuffle(fam.filter(w=>w!==a&&w!==sw)))} // m / f swapped first
+  if(k==='C')return [PD.OWN.seu[a==='seu'?1:0]].concat(shuffle(['dele','dela']));
+  if(k==='E'){const w=PD.FAM[a];return [w[0]].concat(shuffle(w.slice(1)))}
+  const o=it.f.split(':')[1],w=PD.SAFE[o].map(x=>PD.OWN[x]?PD.OWN[x][PD.AGR.indexOf(it.g)]:x); // D: agrees with the thing
+  return shuffle(o==='ele'?w.concat(fam.filter(x=>x!==a)):w);
+}
+function genPoss(f){
+  const F=FORMS[f],cf=CFG();let tier=tierOf(f);
+  if(cf&&cf.hint==='easy')tier=Math.min(tier,1);else if(cf&&cf.hint==='none')tier=2;
+  const nOpt=cf&&cf.opts?cf.opts-1:(tier===2?3:2);
+  let items=ownUnit(POSS.ITEMS.filter(it=>it.f===f));
+  const fresh=items.filter(it=>!sess||it.id!==sess.lastPossItem);if(fresh.length)items=fresh;
+  const it=pick(items),ans=possAns(it),parts=it.s.split('{_}');
+  const objs=wordTiles(shuffle([ans,...possWrong(it).slice(0,nOpt)]),ans);
+  let hint=tier===0?(it.k==='A'?'→ '+ans+' '+possThing(it):POSS.HINTS[f]):tier===1?POSS.HINT2[it.k]:null;
+  if(cf&&cf.hint==='none')hint=null;
+  const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
+  const full=cap((parts[0]+ans+parts[1]).replace(/\s+/g,' ').trim());
+  return {type:'comp',ps:{it,k:it.k},f,parts,ans,en:it.en,note:F.label,key:'P:'+it.id,hint,hinted,full,
+    scene:{act:'shoot',zones:false,objs,need:1}};
+}
 /* The Atirador is a word game: every question is "shoot the right word" in a gap (owner, 2026-12-01). The order
    generators (genInstr: genDem / genColor / genPara; genScene) are kept, unused, for Estação, the orders game. */
 function makeQuestion(f,pool,avoid){
-  if((GAPS||isVerbForm(f)||isNounForm(f))&&!isObj(f)){let q;const gen=isVerbForm(f)?genVerb:isNounForm(f)?genNoun:genGap;
+  if((GAPS||isVerbForm(f)||isNounForm(f)||isPossForm(f))&&!isObj(f)){let q;const gen=isVerbForm(f)?genVerb:isNounForm(f)?genNoun:isPossForm(f)?genPoss:genGap;
     for(let i=0;i<8;i++){q=gen(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}
     sess.recentKeys.push(q.key);if(sess.recentKeys.length>30)sess.recentKeys.shift();
     {const cf=CFG();if(cf&&cf.hint==='easy')q.hinted=true}
     if(q.vb)sess.lastVerb=q.vb.v;
+    if(q.ps)sess.lastPossItem=q.ps.it.id;
     if(q.nb)sess.lastNounItem=q.nb.it.id;
     return q}
   if(isObj(f)){let q;for(let i=0;i<6;i++){q=genObj(f);if(q.key!==avoid&&!sess.recentKeys.includes(q.key))break}

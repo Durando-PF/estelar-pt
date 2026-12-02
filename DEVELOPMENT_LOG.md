@@ -2,6 +2,21 @@
 
 Newest first.
 
+## 2026-12-02 — PO: the De quem é? world (possessives and pronouns)
+
+Owner: "Yes, build it" (all the plan's recommended answers). pt only, no save-format change (new step ids and memory items only).
+- **Eight units** (`possess-pt.js`, `trail.js`): p1–p4 (A1) after Coisas 3, p5–p8 (A2) after Verbos 8. 242 sentences, 30
+  memory items. The world is open; no Carga station here. Built in one slice instead of four (owner: fewer test runs).
+- **One right tile per gap:** each sentence has a kind, and the kind decides the wrong tiles (`possWrong`). *Seu* is never
+  a wrong tile when the owner is he / she. `genPoss`, Por quê? `possWhy`, dashboard rows (tag P).
+- Changed from the plan's samples while writing: *avós* is never the thing (avô or avó: no one gender).
+- **Friend check:** `docs/PO_DE_QUEM_FRASES.md` (`tools/make_possess_frases.py`), with ⚑ notes.
+- **Recordings:** 560 new pt lines, 297 s, 0.53 s a line; 7,588 files, 56.8 MB.
+- **Tests:** new `test_possess.py`; worlds, content, variety_more, voice_lines and the inspector know the new world.
+- Inspector: no errors, 15 warnings (repeated lines shared by the sentence generators among them).
+  Full suite (262 s): all passed except `test_worlds.py`, which used this world as its "em breve" example; test
+  fixed and passing on its own. The suite was not run a second time (owner: fewer long test runs).
+
 ## 2026-12-02 — N3: Coisas 6–10 (nouns toward ~1,000, batch 3)
 
 Owner's go-ahead: "go ahead". pt only, no save-format change. 368 → 468 nouns.

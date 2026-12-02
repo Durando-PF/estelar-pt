@@ -44,9 +44,9 @@ E Cargo run, F Battle replay).
 
 ## Order (updated 2026-12-01)
 
-Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V → H4 → N1 → N2.
+Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V → H4 → N1 → N2 → N3 → PO.
 **Next: N4–N8 (nouns toward ~1,000, each batch its own go-ahead)
-→ PO (De quem é world) → C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
+→ C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
 then B (Shooter+).
 
 - **Improve the first game before adding more games (owner, 2026-12-01).** The Atirador gets deeper first (grammar
@@ -356,8 +356,11 @@ across devices. Approved 2026-12-02 (all recommended answers). Source: Frequency
   sentences, all A2. No painted station: the pictures don't exist yet. 368 → 468 nouns.
 - **Next: N4** (own go-ahead; decide the world split). English: EN-N later.
 
-## PO — De quem é world ⏳ (after N; the rest of S)
-Goal: a *De quem é* world: possessives meu / seu / dele / dela and pronouns.
+## PO — De quem é? world ✅ (2026-12-02; the possessives part of S) — plan: `docs/plans/PO_DE_QUEM_PLAN.md`
+Eight units, A1–A2: meu · seu · nosso · dele / dela · seu ou dele? · which owner? · comigo, para mim · Tudo junto.
+242 sentences, 30 memory items, one right tile per gap (`test_possess.py`). Friend check: `docs/PO_DE_QUEM_FRASES.md`.
+Left out for now: object pronouns (*me / te / o / lhe*), *um amigo meu*, *o senhor*, *da gente*.
+**Next: N4** (nouns, own go-ahead), then C1 (Estação).
 
 ## S — Shooter content expansion (mostly data) ⏳ (split 2026-12-01: verbs and ser / estar → V, possessives → PO)
 New planets, mostly new rows in content files:

@@ -18,6 +18,7 @@ LINES_JS = r"""(minRuns) => {
   for (const f of pool) { if (isObj(f)) continue;
     if (FORMS[f] && FORMS[f].kind === 'verb') { gens.push(() => genVerb(f)); continue; }  // Verbos (V): genVerb, as makeQuestion
     if (FORMS[f] && FORMS[f].kind === 'noun') { gens.push(() => genNoun(f)); continue; }  // Coisas (N): genNoun, as makeQuestion
+    if (FORMS[f] && FORMS[f].kind === 'poss') { gens.push(() => genPoss(f)); continue; }  // De quem é? (PO): genPoss, as makeQuestion
     if (gaps) {  // as makeQuestion: genGap, and also genScene for topics with a scene table (L5: dem / poss orders)
       const T = CONTENT.TOPICS && FORMS[f] && CONTENT.TOPICS[FORMS[f].topic];
       gens.push(() => genGap(f));
