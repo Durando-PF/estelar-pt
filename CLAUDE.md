@@ -98,6 +98,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `art/` | picture art (WebP): `art/hub/` (places, pedestals, logo, icons, hangar), `art/map/` (step nodes, planets, ship), `art/play/` (play-screen objects; made by the dev tool `tools/make_play_art.py` from the painted source art in `../assets`). Named from the content files (`img`) or `PLAYART` in render.js; a missing picture falls back to the vector drawing |
 | `manifest.webmanifest`, `icons/` | Add-to-Home-Screen app (full screen, any orientation since UP: the Atirador plays upright) |
 | `tests/` | Playwright tests; `python tests/run_all.py` |
+| `tools/inspect.py` | codebase inspector (dev tool, Python standard library; Node optional): `python tools/inspect.py` (~1 s) prints ERRORS (block a push: a name defined twice across the shared-scope scripts, a duplicate object key, a missing file, a voice entry without its mp3, no `'use strict'`, `console.log` / `eval`, unbalanced brackets, content step / sentence ids reused) and WARNINGS (unused names and settings, repeated code, unused CSS / art / recordings, listeners never removed, long functions, step ids gone from the git history of `content/trail*.js`, CLAUDE.md vs the files); `-v` lists everything, `--json` for tools. `ALLOW` at its top = names it can't see used (say why). `tests/test_inspect.py` runs it and fails on ERRORS only. Last human audit built on it: `docs/audits/AUDIT_2026-12-02.md` |
 
 Never read `ST.mode` directly in play code: use `MODE()` (a step may override it for one run).
 
@@ -142,6 +143,10 @@ session at a time and waits while tests run, so keep test time short:
    PASS). Run it in the background (Bash `run_in_background`) and keep working or wait for the notification.
 4. **After a failure:** fix it, rerun **only the failing file**, then the full suite once more. Never rerun the whole
    suite after every fix, and don't run it before and after a change "to compare".
+5. **The inspector:** `python tools/inspect.py` (~1 s, no browser) after removing or renaming code, content ids or
+   pictures, and at the end of every milestone: fix its ERRORS (the suite fails on them via `test_inspect.py`); read
+   the WARNINGS and fix the ones your slice caused (a name you left unused, CSS for markup you removed). Don't chase
+   old warnings inside an unrelated slice; they belong in the next audit.
 
 How the tests stay fast (keep it that way when adding tests): `tests/helpers.py` starts one browser per file and a new
 page per case (`game_page()`; `game_page(viewport=..., is_mobile=True)` or `context(...)` for phones), with
@@ -154,6 +159,7 @@ every `test_*.py` by itself; add a slow new file's time to `TIMES` so it starts 
 Don't time or judge the suite while `tools/make_voice.py` is running: it shares the machine.
 
 - `smoke_test.py` — page loads, all levels start, ~3,400 generated questions well formed.
+- `test_inspect.py` — `tools/inspect.py` finds no blocking error (no browser, ~1 s; its warnings never fail).
 - `test_content.py` — every noun/form/template in the content files (shooter + trail) is valid and usable.
 - `test_save.py` — v1/v2/v3 → v4 migrations are lossless; unreadable/newer saves are backed up; a failed write shows one toast and never crashes.
 - `test_errors.py` — miss classification rules + in-game wrong answer and bump.

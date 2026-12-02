@@ -2,6 +2,26 @@
 
 Newest first.
 
+## 2026-12-02 — Codebase inspector + code audit
+
+Owner asked for "a codebase inspector that checks for redundancies, issues and best practices". No game code changed.
+- **`tools/inspect.py`** (dev tool, Python standard library; Node used when present): one command, ~1 s, prints
+  ERRORS (block a push) and WARNINGS (worth a look); `-v` all items, `--json`. Reads the scripts index.html loads with a
+  small tokenizer: names unused or defined twice across the shared-scope `js/game/*.js` (and inside each IIFE file),
+  duplicate object keys, unused settings, repeated code / CSS blocks, CSS no markup names, art and recordings nothing
+  names, missing files, voice entries without an mp3, `'use strict'`, `console.log` / `eval`, innerHTML without `esc`,
+  listeners added inside functions and never removed, long functions, TODOs, CLAUDE.md's file map; with Node, the
+  content's step / sentence ids against 21 old versions from git (none ever removed or reused) and Carga station hosts.
+- **`tests/test_inspect.py`**: runs it, fails on ERRORS only (no browser). CLAUDE.md: file map, test list, and Testing
+  step 5 (run it after removing or renaming things and at the end of every milestone).
+- **Audit `docs/audits/AUDIT_2026-12-02.md`**: inspector today: no errors, 12 warnings. Must fix: Apagar progresso keeps
+  no copy (A1); backups never pruned and an import overwrites even when its backup failed (A2); a refused (newer /
+  unreadable) save gets overwritten by the next answer (A3, before the next format bump). Should fix: Ouvir dropped when
+  the phone has no system voice although lines are recorded (B1); device-voice fallback never unlocked on iOS (B2); Low
+  Power Mode may switch to Leves for good (B3); the summary's "Próxima unidade" jumps worlds (B4); save cost with a full
+  log (B5); export counted before it happened (B6); per-frame text measuring (B7). Plus dead code / CSS (C1) and smaller
+  items. Fixes wait for the owner's OK.
+- Full suite: ALL PASS except the timing-sensitive `test_perf.py` ("Zerar should clear the list"; passed alone; untouched). `test_inspect.py` passes.
 ## 2026-12-02 — H4: streamline (Configurações and Prática livre)
 
 Owner approved the proposal in chat the same day.
