@@ -1,5 +1,5 @@
-"""The codebase inspector (tools/inspect.py) finds no blocking error. Warnings never fail this test: read them with
-`python tools/inspect.py`. No browser: a couple of seconds."""
+"""The codebase inspector (tools/inspector.py) finds no blocking error. Warnings never fail this test: read them with
+`python tools/inspector.py`. No browser: a couple of seconds."""
 import pathlib
 import subprocess
 import sys
@@ -8,7 +8,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 
 def main():
-    r = subprocess.run([sys.executable, str(ROOT / "tools" / "inspect.py")], cwd=ROOT, capture_output=True,
+    r = subprocess.run([sys.executable, str(ROOT / "tools" / "inspector.py")], cwd=ROOT, capture_output=True,
                        text=True, encoding="utf-8", errors="replace", timeout=120)
     out = r.stdout + r.stderr
     if r.returncode != 0:

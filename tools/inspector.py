@@ -1,9 +1,9 @@
 """Estelar codebase inspector (dev tool, never loaded by the game). Python standard library only.
 
-    python tools/inspect.py              the report: ERRORS (block a push) and WARNINGS (worth a look), a few seconds
-    python tools/inspect.py -v           every item, not only the first few of each check, plus the INFO details
-    python tools/inspect.py --json       the findings as JSON (for tools)
-    python tools/inspect.py --no-node    skip the content checks that need Node (they are skipped anyway without Node)
+    python tools/inspector.py              the report: ERRORS (block a push) and WARNINGS (worth a look), a few seconds
+    python tools/inspector.py -v           every item, not only the first few of each check, plus the INFO details
+    python tools/inspector.py --json       the findings as JSON (for tools)
+    python tools/inspector.py --no-node    skip the content checks that need Node (they are skipped anyway without Node)
 
 Exit code 1 when there is an ERROR. tests/test_inspect.py runs it, so `python tests/run_all.py` fails on an ERROR only;
 warnings never fail a test. Run it before a push (the suite does) and read the warnings after a big slice of work.
@@ -28,11 +28,6 @@ types valid (test_content.py), every spoken line recorded (test_voice.py), every
 
 Allowlist: ALLOW below (names used only from places this tool can't see). Keep it short; say why for each."""
 import sys
-
-# This file is called inspect.py: drop its own folder from the import path so the standard library's `inspect` module
-# (imported by some standard modules) is never shadowed by this script.
-if sys.path and sys.path[0].replace("\\", "/").rstrip("/").endswith("/tools"):
-    sys.path.pop(0)
 
 import json
 import os
@@ -367,7 +362,7 @@ def load_js():
         toks = tokenize(src)
         if toks and (toks[-1].depth != 0 or any(t.t == "p" and t.v in ("(", "[", "{", "${") and t.close is None for t in toks)):
             add("error", "parse", f, "brackets don't balance as this tool reads them: a syntax error, or a construct the "
-                "tokenizer misreads (then fix tools/inspect.py); the other checks on this file may be wrong")
+                "tokenizer misreads (then fix tools/inspector.py); the other checks on this file may be wrong")
         files[f] = {"src": src, "toks": toks, "lines": src.split("\n")}
     return files
 

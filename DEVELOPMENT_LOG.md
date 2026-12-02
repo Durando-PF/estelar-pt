@@ -2,6 +2,15 @@
 
 Newest first.
 
+## 2026-12-02 — The inspector is tools/inspector.py (name clash fixed)
+
+`tools/inspect.py` had the same name as Python's standard `inspect` module, so any script run from `tools/`
+(`make_voice.py`, `make_verbos_frases.py`) crashed on import (found in N1). Renamed to `tools/inspector.py` (git mv),
+its own sys.path workaround and the one in `make_nouns_frases.py` removed; CLAUDE.md, `tests/test_inspect.py` and the N
+plan point to the new name (older audits and log entries keep the old name as history). Checked: `make_voice.py`,
+`make_verbos_frases.py` and `make_nouns_frases.py` run without `-P` (nothing to record, both docs unchanged);
+inspector no errors, 12 warnings; full suite ALL PASS (118 s). Run it as `python tools/inspector.py`.
+
 ## 2026-12-02 — N1: Carga 7–11 and the Coisas world (nouns toward ~1,000, batch 1)
 
 Plan `docs/plans/N_NOUNS_PLAN.md`, approved by the owner 2026-12-02 (all recommended answers; PC is Windows 11, emoji up
@@ -34,7 +43,7 @@ pt only (English gets its own slice, EN-N). No save-format change: new step ids,
 - **Found on the way:** `tools/inspect.py` shadows Python's own `inspect` module for any script run from `tools/`
   (make_voice.py and make_verbos_frases.py crash on import since the inspector landed). Workaround: `python -P
   tools/make_voice.py …`; make_nouns_frases.py drops `tools/` from its path. Proper fix (rename to `tools/inspector.py`,
-  update CLAUDE.md / tests) left for the next audit slice.
+  update CLAUDE.md / tests): done right after N1 (entry above).
 - Inspector: no errors, 12 warnings (unchanged; the two repeated lines genNoun first added are now `wordTiles` / `ownUnit`).
   Full suite: one failure first (`test_trail.py` walked only the first world for side stations; it now walks every
   world), then ALL PASS (36 files, 100 s).

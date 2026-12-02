@@ -364,12 +364,12 @@ monthly allowance if spread over two months) and ~1,500 sentences for the friend
 | EN-N | English: own frequency list, noun units for English, mirrored Carga stations (two per unit) | — |
 
 Each batch: content, units / stations, recordings (`tools/make_voice.py`), the friend-check file in `docs/`, tests,
-DEVELOPMENT_LOG entry, `python tools/inspect.py` clean, full suite once, commit and push, a note for the iPhone.
+DEVELOPMENT_LOG entry, `python tools/inspector.py` clean, full suite once, commit and push, a note for the iPhone.
 
 **Tests per batch**
 - `test_content.py`: every noun has a gender (m / f / c) and English; every Carga word an emoji not used by another
   word; every `x` word is a noun of the same gender, not the answer; every bracketed word has a twin; no gender
-  sentence for a `c` noun; no word in both Carga and *Coisas*; ids unique and never reused (also `tools/inspect.py`).
+  sentence for a `c` noun; no word in both Carga and *Coisas*; ids unique and never reused (also `tools/inspector.py`).
 - `test_objects.py` / `test_side.py`: the new stations play, sit beside their hosts (desktop, iPhone upright and
   sideways) without covering a step, open, go back; at most one per unit.
 - new `test_nouns.py`: one right tile per gap, meaning and gender questions, hints, Por quê?, memory on `sb:` only,

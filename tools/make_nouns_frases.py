@@ -11,7 +11,6 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-sys.path[:] = [p for p in sys.path if pathlib.Path(p or ".").resolve() != ROOT / "tools"]  # tools/inspect.py would shadow the standard inspect
 sys.path.insert(0, str(ROOT / "tests"))
 from helpers import game_page  # noqa: E402
 
