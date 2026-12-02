@@ -198,7 +198,7 @@ def next_in_world(c):
     """B4 (owner 2026-12-02, "Same world"): the end screen's Próximo stays in the run's world, like the trail's ‹ ›; at a
     world's end it offers the world picker; a Carga station walks its own steps, then goes back to its grammar unit."""
     SUMMARY = "!document.getElementById('s-summary').classList.contains('hidden')"
-    NEXT = "[document.getElementById('next').innerText, document.getElementById('next').dataset.step, document.getElementById('next').dataset.end, !document.getElementById('next').classList.contains('hidden')]"
+    NEXT = "[document.getElementById('next').textContent, document.getElementById('next').dataset.step, document.getElementById('next').dataset.end, document.getElementById('sumgo').dataset.for === 'next']"
     with game_page() as (page, errors):
         page.goto(PAGE + "?dev")
         page.wait_for_function("window.__estelar !== undefined")
@@ -219,19 +219,15 @@ def next_in_world(c):
         page.evaluate("devRun(STEP['u8-chefe'])"); wait_until(page, SUMMARY)
         n = page.evaluate(NEXT)
         c.ok(n[3] and n[0].startswith("Mundos") and n[1] == "" and n[2] == "worlds", f"a world's last step offers the world picker: {n}")
-        c.ok("main" in page.get_attribute("#next", "class"), "the world-picker button should be the main one")
-        page.click("#next")
+        c.ok(page.inner_text("#sumgo") == "Continuar", "the world picker should be behind the main button")
+        page.click("#sumgo")
         c.ok(page.is_visible("#s-worlds"), "Mundos should open the world picker")
         page.evaluate("devRun(STEP['u0-chefe'])"); wait_until(page, SUMMARY)
         n = page.evaluate(NEXT)
         c.ok(n[3] and n[0].startswith("Voltar: Unidade 1") and n[2] == "host", f"a station's last step goes back to its unit: {n}")
-        page.click("#next")
+        page.click("#sumgo")
         c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapUnit") == "u1" and page.evaluate(f"{E}.mapSide") is None,
              "Voltar should show the station's grammar unit on the trail")
-        # Unidade completa names the same next unit
-        party = lambda uid: page.evaluate(f"unitPartyHTML(UNITS.find(u => u.id === '{uid}'))")
-        c.ok("Próxima unidade: " + t7 in party("u6") and "Próxima unidade: " + t6v in party("v5") and "Próxima unidade" not in party("u8"),
-             "Unidade completa should name the next unit of the same world")
         c.ok(not errors, f"next in world: page errors: {errors}")
     with game_page() as (page, errors):  # en: the same, translated
         page.goto(PAGE + "?lang=en&dev")

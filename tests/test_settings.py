@@ -142,11 +142,13 @@ with game_page() as (page, errors):
     c.ok(shown == ["dash", "custom", "weak"], f"Prática livre should show Voltar, Escolher estruturas, Treinar pontos fracos: {shown}")
     page.click("#s-menu [data-go=weak]")
     page.evaluate("(() => { const s = window.__estelar.sess; s.correct = 3; s.answered = 4; endRun(); })()")
+    page.click("#sumdetb")
     c.ok(vis(page, "#tomenu") and "Nível de campanha" not in page.inner_text("#s-summary"),
          "after a Prática livre run: its button on the summary, no campaign level")
     page.click("#tomenu")
     c.ok(vis(page, "#s-menu"), "the summary's Prática livre should open Prática livre")
     page.evaluate(f"(() => {{ {E}.startRun('step', 'u1-aprender'); const s = {E}.sess; s.correct = s.N; s.answered = s.N; endRun(); }})()")
+    page.click("#sumdetb")
     c.ok(not vis(page, "#tomenu"), "after a trail step the summary should not offer Prática livre")
     now = page.evaluate(f"JSON.stringify({{u: {E}.save.unlocked, a: {E}.save.answered - 4, c: {E}.save.correct - 3, f: {E}.save.forms.nesse}})")
     c.ok(json.loads(now)["u"] == 6 and json.loads(now)["f"] == json.loads(keep)["f"],

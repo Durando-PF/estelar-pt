@@ -247,15 +247,11 @@
   </div>
 </section>
 
-<section class="screen hidden" id="s-unitdone">
-  <div id="udbody"></div>
-  <div class="row" style="justify-content:center"><button class="btn main" id="udgo">Continuar ▸</button></div>
-</section>
-
 <section class="screen hidden" id="s-summary">
-  <h2>Fim da rodada</h2>
-  <div id="sumbody"></div>
-  <div class="row" style="margin-top:18px"><button class="btn main" id="next">Próximo passo ▸</button><button class="btn" id="again">Jogar de novo</button><button class="btn" id="totrail">Trilha</button><button class="btn" id="tomenu">Prática livre</button><button class="btn" data-go="dash">Painel</button></div>
+  <div id="sumbody" role="status"></div>
+  <div id="sumdetbox" class="hidden"><div id="sumdet"></div>
+    <div class="row"><button class="btn" id="next">Próximo passo ▸</button><button class="btn" id="again">Jogar de novo</button><button class="btn" id="tomenu">Prática livre</button><button class="btn" data-go="dash">Painel</button></div></div>
+  <div id="sumfoot"><button class="btn main" id="sumgo">Continuar</button><div id="sumlinks"><button id="totrail">Mapa</button><button id="sumdetb" aria-expanded="false">Ver detalhes</button></div></div>
 </section>
 </div>
 

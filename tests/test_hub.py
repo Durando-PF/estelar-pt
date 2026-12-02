@@ -95,10 +95,10 @@ def main():
             if (q && G.phase === 'active') { const t = G.objs.find(o => o.isT && !o.done && !o.dead); if (t) E.answer(t, q.scene.act === 'shoot' ? 'shot' : 'touch', t.x); }
             await s(20); } E.simSpeed = 1; return E.G.state; }""")
         c.ok(res == "summary", f"run did not finish: {res}")
-        c.ok(page.inner_text("#totrail") == "Mapa · Atirador", f"the summary's map button should name the game: {page.inner_text('#totrail')}")
+        c.ok(page.is_visible("#totrail") or page.is_visible("#sumgo"), "the summary should offer the map")
         nxt = page.evaluate("document.getElementById('next').dataset.step")
         c.ok(page.evaluate(f"{E}.STEP['{nxt}'].unit.game") == "shooter", f"the summary's next step should be the same game: {nxt}")
-        page.click("#totrail")
+        page.evaluate("document.getElementById('totrail').click()")
         c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "the summary's map button should open Atirador's map")
         # the map's own Jogar plays that game only: a new player's Carga step is never started from Atirador's map
         c.ok(page.evaluate(f"{E}.recommend('shooter').step.unit.game") == "shooter" and page.evaluate(f"{E}.recommend('objects').step.unit.game") == "objects",

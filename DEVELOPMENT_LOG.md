@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-02 — Simpler end screens: one screen per round (owner: "too overwhelming… more simplified")
+
+Owner chose option B of the mockups ("Build option B"). Both courses, all results; nothing recorded changes.
+- **One screen** (`#s-summary`, `endRun`): headline (*Muito bem! / Quase! / Chefe vencido! / Unidade completa! / Revisão
+  feita! / Rodada completa!*), stars, +XP with its bar, two numbers (first-try answers, best combo), up to three missed
+  words as tags, one big button `#sumgo` and the links Mapa / Ver detalhes. The same layout upright and sideways, no
+  scrolling, solid background (the frozen question showed through).
+- **The big button fits the result**: passed → Continuar (next step, B4's world rules); under 70 % → Tentar de novo (a
+  lost boss used to highlight Próxima unidade); Revisar → Continuar (map); Prática livre → Jogar de novo. It presses the
+  hidden `#next` / `#again` / `#totrail` (`dataset.for`) and takes the focus, also on touch (controller on the phone).
+- **Ver detalhes**: points, answer time, rank, best stars, the missed words with meanings, Próximo, Repetir, Painel.
+- **Unidade completa** is this same screen with the planet (the separate `#s-unitdone`, its summary banner
+  `celebrateHTML` and `partyDone` are gone). A unit whose last step ends without a star no longer celebrates; the party comes with the
+  run that leaves every step starred. The unit still counts as played exactly as before (no save change).
+- Tests: `test_reward.py` (every result's button, focus, details, fit on five phone sizes + desktop in both courses), and
+  the files that read the summary.
+- Known, not fixed here: the owner's iPhone shows a black strip under every screen (the Home Screen app seems to report a
+  height short by the status bar); needs the `?perf` report.
+
 ## 2026-12-02 — B3 (automatic Leves is session-only) and steadier tests
 
 Owner: "Yes, fix first". No save-format change, no gameplay change.

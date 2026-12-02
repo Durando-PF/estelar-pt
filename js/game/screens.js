@@ -197,11 +197,6 @@ let mapSide=null; // CS: the side station (cargo unit) opened on the Atirador tr
 const SIDE_GAME='shooter'; // the trail whose units carry the side stations
 const sideLabel=u=>'📦 '+u.title;
 let unitCelebrate=null; // H2 slice 3: a unit a run just completed; its trail card celebrates once (session only)
-// "Unidade completa!": a banner with a short star burst (no burst in Leves / reduced motion: CSS)
-function celebrateHTML(u){
-  const got=u.steps.reduce((a,st)=>a+starsOf(st),0),burst=[...Array(10)].map((_,i)=>`<i style="--a:${i*36}deg;--d:${(i%3)*60}ms">★</i>`).join('');
-  return `<div class="unitdone" role="status"><img class="ud-mascot" src="art/map/mascot_cheer.webp" alt="" onerror="this.remove()"><span class="ud-burst" aria-hidden="true">${burst}</span><b>🎉 Unidade completa!</b><span>${esc(u.title)} · ${esc(u.name)} · ★ ${got} / ${u.steps.length*3}</span></div>`;
-}
 function mapRand(seed){let x=seed;return()=>{x=(x*16807)%2147483647;return (x-1)/2147483646}}
 // a unit's step positions (dot centres) in the 360-px step column
 // P1: each unit has its own road shape (by its place in its game: wave, zigzag, swing, arc, then round again) and the
@@ -375,7 +370,6 @@ function stepUnit(d){
 }
 $('#uprev').onclick=()=>stepUnit(-1);$('#uback').onclick=()=>{sfx('ui');closeSide()};$('#unext').onclick=()=>stepUnit(1);$('#nextunit').onclick=()=>{if(stepUnit(1))return;const h=UNITS.find(u=>u.id===mapUnit),w=h&&worldOf(h),nw=w&&nextWorld(w);if(nw&&!mapSide){sfx('ui');openWorld(nw.id)}};
 $('#upic').onclick=()=>{if(mapUnit)openUnit(mapSide||mapUnit)};
-$('#udgo').onclick=partyDone;$('#s-unitdone').addEventListener('click',e=>{if(!e.target.closest('#udgo'))partyDone()});
 // touch: a sideways swipe on the trail changes unit (the step column only scrolls up and down)
 (()=>{let sw=null;const el=$('#tbody');
   el.addEventListener('pointerdown',e=>{sw=e.pointerType==='mouse'?null:{x:e.clientX,y:e.clientY,id:e.pointerId}});
@@ -602,6 +596,7 @@ function setMore(open,focus){const b=$('#moreopts');$('#set-more').classList.tog
   if(open&&focus){const f=[...$$('#set-more select,#set-more input')].find(e=>e.offsetParent!==null);if(f){f.focus({preventScroll:true});f.scrollIntoView({block:'nearest'})}}}
 $('#moreopts').onclick=()=>{sfx('ui');setMore($('#set-more').classList.contains('hidden'),true)};
 $('#again').onclick=()=>startRun(sess.mode,sess.arg);$('#tomenu').onclick=()=>showScreen('menu');$('#totrail').onclick=()=>openMap(runGame());
+$('#sumgo').onclick=()=>$('#'+$('#sumgo').dataset.for).click();$('#sumdetb').onclick=()=>{sfx('ui');sumDetails($('#sumdetbox').classList.contains('hidden'))};
 $('#next').onclick=()=>{const b=$('#next'),id=b.dataset.step;if(id){startRun('step',id);return}
   if(b.dataset.end==='worlds'){sfx('ui');mapUnit=null;mapSide=null;showScreen('worlds')} // the world's last step was played (B4)
   else if(b.dataset.end==='host'){const u=sess&&sess.step&&sess.step.unit;if(u&&u.host){sfx('ui');mapGame=SIDE_GAME;mapUnit=u.host.id;mapSide=null;showScreen('trail')}}}; // a Carga station's last step: its grammar unit
@@ -619,7 +614,7 @@ if(LOADED.migrated)save(); // persist the upgraded format
 window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES,makeQuestion,genComp,genInstr,startRun,campaignPool,get sess(){return sess},
   OBJ,MEM,reviewPool,dueForms,memLabel,pickForm,record,gradeWrite,openWrite,writeSubmit,closeWrite,isObj,genObj,OBJC,
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,curStep,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
-  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,renderWorlds,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,celebrateHTML,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
+  PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,renderWorlds,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},UP,placeTiles,get SAFE(){return SAFE},get W(){return W},get H(){return H},
   genVerb,VERBDATA,VFORMS,ALLFORMS,conj,vFormOf,genNoun,NOUNDATA,NFORMS,twinOf,
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

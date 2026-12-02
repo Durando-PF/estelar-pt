@@ -199,7 +199,7 @@ def run(c):
         st = page.evaluate(f"{E}.save")
         c.ok(st["trail"]["steps"]["u0-aprender-1"]["stars"] == 3 and st["player"]["xp"] == 8 * 10 + 3 * 15, f"stars/XP wrong: {st['trail']['steps']} {st['player']}")
         c.ok(all(e["m"] == "objects" and e["f"].startswith("v:") for e in st["log"]), "log entries not tagged as objects")
-        c.ok("Próximo: Aprender" in page.inner_text("#next"), "next step button missing")
+        c.ok("Próximo: Aprender" in page.text_content("#next"), "next step button missing")
         page.evaluate(f"{E}.showScreen('dash')")
         dash = page.inner_text("#dash")
         c.ok("Palavras das cargas" in dash and "o carro" in dash, "dashboard has no cargo words table")

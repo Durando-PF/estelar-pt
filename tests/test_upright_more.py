@@ -69,14 +69,14 @@ def main():
             c.ok(page.evaluate(f"!!{E}.save.trail.steps['u1-aprender']"), f"{name}: the upright run should count for the step")
             f = page.evaluate(FITS, "#s-summary button, #sumbody .sumstars, #sumbody .xpgain")
             c.ok(f["n"] >= 3 and not f["out"], f"{name}: summary cut off at the sides: {f}")
-            c.ok(page.evaluate(REACH, "#next") and page.evaluate(REACH, "#totrail"), f"{name}: the summary's buttons should be reachable")
+            c.ok(page.evaluate(REACH, "#sumgo") and page.evaluate(REACH, "#totrail"), f"{name}: the summary's buttons should be reachable")
             for sid in ["u1-praticar", "u1-ouvir", "u1-revisar", "u1-chefe"]:
                 page.evaluate(f"({FIN})('{sid}')")
-            c.ok(page.is_visible("#s-unitdone"), f"{name}: finishing the unit should show Unidade completa")
-            f = page.evaluate(FITS, "#s-unitdone button")
-            c.ok(f["n"] == 1 and not f["out"] and page.evaluate(REACH, "#udgo"), f"{name}: Unidade completa's Continuar should fit: {f}")
-            page.tap("#udgo")
-            c.ok(page.is_visible("#s-summary"), f"{name}: Continuar on Unidade completa should go on to the summary")
+            c.ok(page.inner_text("#sumbody h2") == "Unidade completa!", f"{name}: finishing the unit should show Unidade completa")
+            f = page.evaluate(FITS, "#sumfoot button, #sumbody h2, #sumbody .sumpic")
+            c.ok(f["n"] == 5 and not f["out"] and page.evaluate(REACH, "#sumgo"), f"{name}: Unidade completa's Continuar should fit: {f}")
+            page.tap("#sumgo")
+            c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.unit.id") == "u2", f"{name}: Continuar on Unidade completa should start the next unit")
             c.ok(not errors, f"{name} end screens: JS errors {errors}")
 
         if name != "iPhone SE":

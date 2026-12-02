@@ -98,8 +98,8 @@ def main():
         c.ok(all(e.get("s") == "u1-aprender" for e in st["log"] if e["r"] == "ok"), "log entries lack the step id")
         c.ok(page.evaluate(f"JSON.stringify({E}.save.settings)") == settings_before, "a step changed the saved settings")
         c.ok(page.is_visible("#s-summary") and page.inner_text(".sumstars").count("★") == 3, "summary shows no stars")
-        c.ok(page.is_visible("#next") and "Praticar" in page.inner_text("#next"), "no 'next step' button")
-        page.click("#next")
+        c.ok(page.inner_text("#sumgo") == "Continuar" and "Praticar" in page.text_content("#next"), "no 'next step' button")
+        page.click("#sumgo")
         c.ok(page.evaluate(f"{E}.sess.step.id") == "u1-praticar" and page.evaluate(f"{E}.G.state") == "play", "next step did not start")
         page.evaluate(f"{E}.quitRun()")
         c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "shooter" and page.locator("#path [data-step=u1-praticar]").count() == 1,
@@ -182,10 +182,10 @@ def main():
         page.evaluate(f"{E}.startRun('step', 'u4-chefe')")
         res = page.evaluate(PLAY_STEP, 12)
         c.ok(res["state"] == "summary", f"u4 boss did not finish: {res['state']}")
-        c.ok(page.is_visible("#next"), "no next step after the last step of a unit")
+        c.ok(page.inner_text("#sumgo") == "Continuar", "no next step after the last step of a unit")
         c.ok(page.evaluate("document.getElementById('next').dataset.step") == "u5-aprender-1",
              "the next step should be the next one of the same game (H3a: a Carga unit sits between u4 and u5 on the path)")
-        c.ok("aberta" not in page.inner_text("#sumbody"), "the summary still says a unit was opened")
+        c.ok("aberta" not in page.text_content("#s-summary"), "the summary still says a unit was opened")
         page.evaluate(f"{E}.showScreen('trail')")
         c.ok(page.locator(".unit-h.lock").count() == 0, "unit headers marked locked")
         c.ok(not errors, f"JS errors: {errors}")
@@ -323,16 +323,12 @@ def main():
         page.evaluate(SPEEDUP)
         page.evaluate(f"{E}.startRun('step', 'u1-praticar')")   # replaying a played step: no celebration
         page.evaluate(PLAY_STEP, 12)
-        c.ok(page.locator("#sumbody .unitdone").count() == 0, "replaying a step of an unfinished unit should not celebrate")
+        c.ok(page.get_attribute("#s-summary", "data-kind") == "pass", "replaying a step of an unfinished unit should not celebrate")
         page.evaluate(f"{E}.startRun('step', 'u1-chefe')")
         res = page.evaluate(PLAY_STEP, 12)
-        # P3: the full-screen Unidade completa comes first; Continuar goes on to the summary
-        c.ok(res["state"] == "summary" and page.is_visible("#s-unitdone") and "Unidade completa" in page.inner_text("#udbody"),
-             "finishing a unit's last step should first show Unidade completa! full screen")
-        page.click("#udgo")
-        c.ok(res["state"] == "summary" and page.is_visible("#sumbody .unitdone") and "Unidade completa" in page.inner_text("#sumbody"),
-             "finishing a unit's last step should say Unidade completa! on the summary")
-        c.ok(page.inner_text("#next").startswith("Próxima unidade"), f"the next button should name the next unit: {page.inner_text('#next')}")
+        c.ok(res["state"] == "summary" and page.is_visible("#s-summary") and page.inner_text("#sumbody h2") == "Unidade completa!",
+             "finishing a unit's last step should say Unidade completa! on the end screen")
+        c.ok(page.text_content("#next").startswith("Próxima unidade"), f"Continuar should go to the next unit: {page.text_content('#next')}")
         page.click("#totrail")
         c.ok(page.evaluate(f"{E}.mapUnit") == "u1" and page.evaluate("document.getElementById('unitcard').classList.contains('party')")
              and page.evaluate("document.getElementById('unitcard').classList.contains('complete')"), "the trail card should celebrate the finished unit")
@@ -341,8 +337,8 @@ def main():
         page.evaluate(f"{E}.showScreen('hub')"); page.evaluate(f"{E}.openMap('shooter')"); page.evaluate(f"{E}.showUnit('u1')")
         c.ok(not page.evaluate("document.getElementById('unitcard').classList.contains('party')")
              and page.evaluate("document.getElementById('unitcard').classList.contains('complete')"), "the celebration should happen once; the card stays gold")
-        page.evaluate(f"(() => {{ {E}.ST.quality = 'low'; document.getElementById('sumbody').innerHTML = {E}.celebrateHTML({E}.STEP['u1-chefe'].unit); {E}.showScreen('summary'); }})()")
-        c.ok(not page.is_visible(".ud-burst"), "Leves should hide the star burst")
+        page.evaluate(f"(() => {{ const E = {E}; E.ST.quality = 'low'; document.body.classList.add('lowfx'); E.save.trail.steps['u1-chefe'].stars = 0; E.startRun('step', 'u1-chefe'); E.sess.correct = E.sess.answered = E.sess.N; endRun(); }})()")
+        c.ok(page.locator("#sumbody .ud-burst").count() == 1 and not page.is_visible(".ud-burst"), "Leves should hide the star burst")
         c.ok(not errors, f"JS errors: {errors}")
 
     return c.done()

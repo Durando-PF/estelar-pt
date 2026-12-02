@@ -42,8 +42,8 @@ with game_page() as (page, errors):
     c.ok(page.evaluate("localStorage.getItem('estelar_pt_v1')") == real, "dev actions must never change the real save")
 
     # 3. Apagar teste: wipes only the test save
-    c.ok(page.is_visible("#s-unitdone"), "Unidade feita should end on Unidade completa")
-    page.click("#udgo"); page.click("#totrail")
+    c.ok("Unidade completa!" in page.inner_text("#sumbody h2"), "Unidade feita should end on Unidade completa")
+    page.click("#totrail")
     page.once("dialog", lambda d: d.accept())
     page.click("#path [data-step=u1-aprender]")
     page.click("#sc-devreset")

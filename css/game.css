@@ -129,29 +129,51 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stepbox h2{margin-bottom:4px}
 .stepbox .ico{font-size:44px}
 .stepbox .st{color:var(--yl);font-size:24px;letter-spacing:3px}
-.sumstars{font-size:64px;letter-spacing:8px;color:var(--yl);text-align:center;line-height:1.1}
+/* the end of a round: one screen (2026-12-02): headline, stars, XP, two numbers, missed words; one big button; the rest
+   in "Ver detalhes". Solid background (the frozen question must not show through). Same layout for every result. */
+#s-summary{display:flex;flex-direction:column;padding:34px 90px 40px;overflow:hidden;text-align:center;background:radial-gradient(circle at 50% 35%,#1b1450,var(--bg) 70%)}
+#s-summary[data-kind=unit]{background:radial-gradient(circle at 50% 35%,#4b3a1c,var(--bg) 70%)}
+#s-summary.hidden{display:none}
+#sumbody{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:60px}
+.sumA{flex:1.2;min-width:0}.sumB{flex:1;min-width:0}
+#s-summary h2{font-weight:800;font-size:54px;line-height:1.12;margin:0;color:var(--ink);text-wrap:balance}
+#s-summary[data-kind=pass] h2,#s-summary[data-kind=free] h2{color:var(--ok)}#s-summary[data-kind=unit] h2{color:var(--yl)}
+.sumstars{font-size:100px;line-height:1.15;letter-spacing:10px;color:var(--yl)}
 .sumstars .off{color:#3b3890}
 .sumstars i{font-style:normal;display:inline-block;text-shadow:0 0 18px rgba(255,210,63,.7);animation:starpop .45s cubic-bezier(.2,1.6,.4,1) both;animation-delay:var(--d)}
-@keyframes starpop{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
-.sumfirst{text-align:center;margin:2px 0 0;font:800 26px Orbitron,sans-serif;color:var(--yl);animation:starpop .5s .9s both}
-.sumxp{display:flex;align-items:center;justify-content:center;gap:18px;margin:0 auto 12px}
-.sumxp .xpgain{font:800 30px Orbitron,sans-serif;color:var(--ok);min-width:150px;text-align:right}
-.sumxp .xprank{display:flex;flex-direction:column;gap:5px;width:300px;font-size:15px}
-.sumxp .xpbar{height:10px;border-radius:6px;background:#241f5c;overflow:hidden}
+.sumfirst{margin:8px 0 0;font:800 28px Orbitron,sans-serif;color:var(--yl);animation:starpop .5s .9s both}
+.sumline{margin:2px 0 0;font-size:26px;color:var(--dim)}
+.sumxp{display:flex;flex-direction:column;align-items:center;gap:12px}
+.sumxp .xpgain{font:800 42px/1.2 Orbitron,sans-serif;color:var(--ok)}
+.sumxp .xpbar{width:340px;max-width:100%;height:16px;border-radius:9px;background:#2a2468;overflow:hidden}
 .sumxp .xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--cy),var(--ok));transition:width .8s ease-out}
+.sumnums{display:flex;justify-content:center;gap:50px;margin-top:26px}
+.sumnums b{display:block;font:800 36px/1.25 Orbitron,sans-serif}.sumnums span{display:block;font-size:20px;color:var(--dim)}
+.sumchips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.sumchips span{border:2px solid var(--yl);color:var(--yl);border-radius:30px;padding:3px 20px;font-size:25px}
+.sumpic{position:relative;width:200px;height:150px;margin:0 auto}
+.sumpic .udplanet{display:block;width:200px;height:150px;filter:drop-shadow(0 0 30px rgba(255,210,63,.7));animation:udrise .7s cubic-bezier(.2,1.4,.4,1) both}
+.sumpic .udmascot{position:absolute;left:-110px;bottom:-8px;width:120px;pointer-events:none;animation:mbob 3.2s ease-in-out infinite}
+.sumpic .ud-burst{width:0;height:0}
+#sumdetbox{flex:1;min-height:0;overflow-y:auto;text-align:left;margin-bottom:16px}
+#sumdet{font-size:24px;line-height:1.35}#sumdet p{margin:0 0 10px}#sumdet h3{font-size:26px}#sumdet span{color:var(--dim)}
+#sumdet ul{margin:0 0 18px;padding:0;list-style:none}#sumdet li{padding:7px 0;border-bottom:1px solid var(--line)}
+#sumdetbox .btn{font-size:24px;min-height:70px}
+#sumfoot{flex:none;display:flex;align-items:center;gap:40px}
+#sumgo{flex:1.2;font-size:34px;font-weight:700;min-height:88px;text-align:center;border-radius:16px}
+#sumlinks{flex:1;display:flex;justify-content:center;gap:24px}
+#sumlinks button{background:none;border:none;border-radius:10px;cursor:pointer;color:var(--dim);font:600 25px 'Exo 2',sans-serif;text-decoration:underline;text-underline-offset:6px;min-height:84px;padding:0 18px}
+#sumlinks button:hover,#sumlinks button:focus-visible{color:var(--ink);outline:3px solid rgba(63,240,255,.7);outline-offset:-6px}
+.portrait #s-summary{padding:calc(var(--sat,0px) + 26px) 34px calc(var(--sab,0px) + 14px)}
+.portrait #sumbody{flex-direction:column;gap:34px}.portrait .sumA,.portrait .sumB{flex:none;width:100%}
+.portrait #sumfoot{flex-direction:column;align-items:stretch;gap:4px}.portrait #sumgo,.portrait #sumlinks{flex:none}
+#box:has(#s-summary:not(.hidden)) #toasts{pointer-events:none}
+.portrait.touch #box:has(#s-summary:not(.hidden)) #toasts{top:calc(var(--sat,0px) + 12px);bottom:auto} /* never over the big button */
 .lowfx .sumstars i,.lowfx .sumfirst{animation:none}
-#s-unitdone{display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(255,210,63,.22),transparent 55%)}
-#s-unitdone.hidden{display:none}
-.udparty{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;margin-bottom:16px}
-.udparty .udplanet{display:block;width:220px;height:165px;filter:drop-shadow(0 0 30px rgba(255,210,63,.85));animation:udrise .7s cubic-bezier(.2,1.4,.4,1) both}
-.udparty .udmascot{position:absolute;left:-170px;top:20px;width:150px;pointer-events:none;animation:mbob 3.2s ease-in-out infinite}
-.udparty>b{font:800 40px Orbitron,sans-serif;color:var(--yl)}
-.udparty .udline{font-size:20px}.udparty .udnext{font-size:17px;color:var(--dim)}
-.udparty .ud-burst{position:absolute;left:50%;top:80px;width:0;height:0}
+.lowfx .sumpic .udplanet,.lowfx .sumpic .udmascot{animation:none;filter:none}
+@media (prefers-reduced-motion:reduce){.sumstars i,.sumfirst,.sumpic .udplanet,.sumpic .udmascot{animation:none}.sumxp .xpbar i{transition:none}}
+@keyframes starpop{0%{transform:scale(0) rotate(-40deg);opacity:0}100%{transform:none;opacity:1}}
 @keyframes udrise{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
-.lowfx .udparty .udplanet,.lowfx .udparty .udmascot{animation:none;filter:none}.lowfx .udparty .ud-burst{display:none}
-@media (prefers-reduced-motion:reduce){.udparty .udplanet,.udparty .udmascot{animation:none}.udparty .ud-burst{display:none}}
-@media (prefers-reduced-motion:reduce){.sumstars i,.sumfirst{animation:none}.sumxp .xpbar i{transition:none}}
 .portrait .thead h1{font-size:30px}
 .portrait .stepbox{margin-top:50px}
 /* ---- trail screen (H2): one unit at a time: unit card + steps going down ---- */
@@ -403,7 +425,7 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 .portrait .two{grid-template-columns:minmax(0,1fr)}
 .portrait .set{grid-template-columns:minmax(0,1fr);gap:6px}
 .portrait .set label{margin-top:10px}
-.portrait #dash table,.portrait #sumbody table{display:block;overflow-x:auto}
+.portrait #dash table{display:block;overflow-x:auto}
 .portrait .pausebox{margin-top:60px}
 .portrait .exbox{width:auto;margin:0 14px;max-height:90%}
 /* H2 slice 3: a finished unit: gold card; "Unidade completa!" banner + star burst once (summary and trail) */
@@ -412,9 +434,6 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 @keyframes upop{30%{transform:scale(1.04);box-shadow:0 0 30px rgba(255,210,63,.6)}}
 #nextunit.hl{border-color:var(--yl);box-shadow:0 0 0 3px rgba(255,210,63,.35)}
 #nextunit.hl i{color:var(--yl)}
-.unitdone{position:relative;text-align:center;margin:0 auto 10px;padding:12px 18px;max-width:560px;border-radius:16px;border:2px solid var(--yl);background:linear-gradient(180deg,rgba(255,210,63,.18),rgba(20,16,70,.6))}
-.unitdone b{display:block;font:800 30px Orbitron,sans-serif;color:var(--yl)}
-.unitdone>span:last-child{font-size:18px}
 .ud-burst{position:absolute;left:50%;top:50%;pointer-events:none}
 .ud-burst i{position:absolute;font-style:normal;color:var(--yl);font-size:22px;opacity:0;animation:uburst .9s ease-out var(--d) 1 both}
 @keyframes uburst{0%{opacity:1;transform:rotate(var(--a)) translateY(0) scale(.6)}100%{opacity:0;transform:rotate(var(--a)) translateY(-150px) scale(1.2)}}
@@ -434,8 +453,6 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 #path .uplanet:hover .u-art,#path .uplanet:focus-visible .u-art{outline:3px solid rgba(63,240,255,.7);outline-offset:4px;border-radius:50%}
 .lowfx #path .uplanet .u-art img{filter:none}
 @keyframes mbob{50%{transform:translateY(-8px) rotate(-3deg)}}
-.unitdone .ud-mascot{position:absolute;left:-18px;top:50%;width:92px;margin-top:-56px;pointer-events:none}
-.unitdone{padding-left:84px}
 .lowfx #path .mascot{animation:none;filter:none}
 @media (prefers-reduced-motion:reduce){#path .mascot{animation:none}}
 
