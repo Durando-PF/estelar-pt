@@ -28,7 +28,7 @@ def main():
         c.ok(page.is_visible("#s-hub") and not page.is_visible("#s-trail"), "the hub is not the home screen")
         ids = page.evaluate("[...document.querySelectorAll('#s-hub [data-place]')].map(b => b.dataset.place)")
         want = page.evaluate("window.ESTELAR_CONTENT.hub.PLACES.filter(p => !p.side).map(p => p.id)")
-        c.ok(ids == want == ["atirador", "estacao"], f"places should come from content/hub.js in order, no Carga (CS2): {ids} vs {want}")
+        c.ok(ids == want == ["atirador", "vida", "estacao"], f"places should come from content/hub.js in order, no Carga (CS2): {ids} vs {want}")
         txt = page.inner_text("#s-hub")
         for p in page.evaluate("window.ESTELAR_CONTENT.hub.PLACES.filter(p => !p.side)"):
             c.ok(p["name"] in txt and p["rule"] in txt, f"place {p['id']} does not show its name and rule")
@@ -136,7 +136,7 @@ def main():
           P.push({id: 'teste', game: 'shooter', icon: '🧪', name: 'Teste', rule: 'Um lugar novo.', art: 'nenhuma'});
           P.push({id: 'futuro', game: 'futuro', icon: '🚀', name: 'Futuro', rule: 'Ainda sem passos.'});
           window.__estelar.showScreen('hub'); })()""")
-        c.ok(page.locator("#s-hub [data-place]").count() == 4 and "Teste" in page.inner_text("#s-hub") and page.locator("[data-place=teste] svg").count() == 1,
+        c.ok(page.locator("#s-hub [data-place]").count() == 5 and "Teste" in page.inner_text("#s-hub") and page.locator("[data-place=teste] svg").count() == 1,
              "a new place in the data is not drawn")
         page.click("[data-place=futuro]")
         page.wait_for_selector(".toast", timeout=2000)
@@ -147,13 +147,21 @@ def main():
         c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], "a new playable place should open its game's map")
         c.ok(not errors, f"JS errors: {errors}")
 
+    # 4b. Estelar Vida (a separate game, `url`): its place shows "Beta" and goes to its page; not in direction en.
+    with game_page() as (page, errors):
+        page.route("**/estelar-vida/**", lambda r: r.fulfill(body="<title>vida</title>", content_type="text/html"))
+        c.ok("Beta" in page.inner_text("[data-place=vida]"), "Estelar Vida should say 'Beta'")
+        c.ok(page.evaluate("window.ESTELAR_PACKS.en.hub.PLACES.every(p => p.id !== 'vida')"), "Estelar Vida should not be in the English course")
+        page.click("[data-place=vida]")
+        page.wait_for_url("**/estelar-vida/", timeout=20000)
+
     # 5. Keyboard and Xbox controller on the hub.
     with game_page() as (page, errors):
         page.wait_for_function("document.activeElement && document.activeElement.id === 'hubplay'")
         page.keyboard.press("ArrowDown")
         c.ok(page.evaluate("document.activeElement.dataset.place") == "atirador", "ArrowDown from Jogar should reach the first place")
         page.keyboard.press("ArrowRight")
-        c.ok(page.evaluate("document.activeElement.dataset.place") == "estacao", "ArrowRight should move to the next place")
+        c.ok(page.evaluate("document.activeElement.dataset.place") == "vida", "ArrowRight should move to the next place")
         page.keyboard.press("ArrowLeft")
         page.keyboard.press("Enter")
         c.ok(page.is_visible("#s-worlds"), "Enter on Atirador should open the world picker")

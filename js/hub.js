@@ -46,7 +46,7 @@ const ART={
   <circle cx="82" cy="66" r="11" fill="#c8c8ee"/></svg>`
 };
 const placeFor=(places,game)=>(places||[]).find(p=>p.game===game&&p.status!=='soon')||null;
-const playable=p=>p.status!=='soon'&&!!p.game;
+const playable=p=>p.status!=='soon'&&!!(p.game||p.url);
 const ICON_DASH='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
 const ICON_SET='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>';
 // info: {stars:{<game>:[got,max]}, play:'what Jogar starts' (text), playPlace: place or null}
@@ -65,7 +65,7 @@ function html(places,info){
     :`<span class="pl-art">${ART[p.art]||ART.planet}</span>`;
   const card=p=>{
     const soon=!playable(p),st=p.game&&stars[p.game];
-    const meta=soon?'<span class="pl-soon">Em breve</span>':st&&st[1]?`<span class="pl-stars">★ ${st[0]} / ${st[1]}</span>`:'';
+    const meta=soon?'<span class="pl-soon">Em breve</span>':p.badge?`<span class="pl-soon">${esc(p.badge)}</span>`:st&&st[1]?`<span class="pl-stars">★ ${st[0]} / ${st[1]}</span>`:'';
     return `<button class="place${soon?' soon':''}${p.accent?' acc-'+esc(p.accent):''}" data-place="${esc(p.id)}" aria-label="${esc(p.name+': '+(soon?'em breve':p.rule))}">`+
       art(p).replace('<span class="pl-art','<span aria-hidden="true" class="pl-art')+
       `<span class="pl-txt"><b>${p.icon?esc(p.icon)+' ':''}${esc(p.name)}</b><span class="pl-rule">${esc(p.rule||'')}</span>${meta}</span></button>`;

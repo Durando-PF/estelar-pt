@@ -150,6 +150,7 @@ function renderHub(){
   document.body.classList.toggle('lowfx',ST.quality==='low');
   $('#hubplay').onclick=()=>playRecommended();
   $$('#s-hub [data-place]').forEach(b=>b.onclick=()=>{const p=PLACES.find(x=>x.id===b.dataset.place);if(!p)return;sfx('ui');
+    if(p.url&&HUB.playable(p)){location.href=p.url;return} // a separate game (Estelar Vida)
     if(!HUB.playable(p)||!gameUnits(p.game).length){toast(p.soonText||p.name+': em breve.');return}
     mapUnit=null;mapSide=null;if(p.game===SIDE_GAME&&WORLDS.length)showScreen('worlds');else openMap(p.game)});
 }

@@ -28,7 +28,7 @@ def main():
         page.wait_for_function("[...document.querySelectorAll('#s-hub img')].every(i => i.complete)")
         bad = page.evaluate("[...document.querySelectorAll('#s-hub img')].filter(i => !i.naturalWidth).map(i => i.getAttribute('src'))")
         c.ok(not bad, f"hub pictures failed to load: {bad}")
-        c.ok(page.locator("#s-hub .pl-pic").count() == page.evaluate("window.ESTELAR_CONTENT.hub.PLACES.filter(p => !p.side).length") == 2, "each hub place should show its picture")
+        c.ok(page.locator("#s-hub .pl-pic").count() == page.evaluate("window.ESTELAR_CONTENT.hub.PLACES.filter(p => !p.side).length") == 3, "each hub place should show its picture")
         c.ok(not page.locator("#s-hub .noimg").count(), "no hub fallback should show when the pictures load")
         c.ok(page.evaluate("getComputedStyle(document.querySelector('[data-place=atirador] svg')).display") == "none",
              "the vector drawing should hide behind the picture")

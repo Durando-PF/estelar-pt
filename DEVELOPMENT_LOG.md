@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-02 — Estelar Vida (beta) on the hub
+
+Owner: "Yes, add it now". A place with `url` in `content/hub.js` opens a separate game on its own page
+(https://patrickcharlesflynn.com/estelar-vida/, repo `Durando-PF/estelar-vida`); `badge` shows a small label ("Beta").
+pt hub only (Vida has no English course). Vida's title screen links back. No save change. Picture: `art/hub/vida.webp` (Seu Zé).
+
 ## 2026-12-02 — N2: Coisas 2–5, Carga 12–13 (nouns toward ~1,000, batch 2)
 
 Owner's go-ahead: "Yes, start N2". pt only, no save-format change (new step ids and memory items only). 248 → 368 nouns.

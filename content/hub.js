@@ -11,12 +11,15 @@
    - side: '<place id>': a side game inside that place (CS, 2026-12-01: Carga lives beside the Atirador trail). Not drawn on
      the hub; still names its steps and runs; its stars count in that place.
    - img: optional picture (art/hub/…) standing on a pedestal; accent: optional card colour 'cyan' | 'gold'.
+   - url: a separate game on its own page (Estelar Vida): tapping the place goes there; no units, stars or saves here.
+     badge: optional small label under its rule.
    Adding a place needs only a row here. */
 (function(){
 'use strict';
 const PLACES=[
  {id:'atirador',game:'shooter',icon:'🎯',name:'Atirador',rule:'Gramática: atire na palavra certa · cargas de palavras ao lado.',art:'ship',img:'art/hub/rocket.webp',accent:'cyan'},
  {id:'carga',game:'objects',side:'atirador',icon:'📦',name:'Carga',rule:'Palavras: voe até o objeto que pedirem.',art:'cargo',img:'art/hub/cargo.webp',accent:'gold'},
+ {id:'vida',game:null,url:'https://patrickcharlesflynn.com/estelar-vida/',badge:'Beta',icon:'🥖',name:'Estelar Vida',rule:'Um dia em São Paulo: trabalhe e converse.',img:'art/hub/vida.webp',accent:'gold'},
  {id:'estacao',game:null,status:'soon',icon:'🛰️',name:'Estação',rule:'Siga as ordens da tripulação.',art:'station',img:'art/hub/station.webp',
   soonText:'Estação: em breve — ainda em construção.'}
 ];

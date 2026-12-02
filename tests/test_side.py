@@ -149,8 +149,8 @@ def main():
     # 5. CS2: no Carga place; the Atirador counts Carga stars; a Carga player lands beside their station; a Carga run
     #    started from the hub's Jogar returns into its station; an en save's Carga stars show the same way.
     with game_page() as (page, errors):
-        c.ok(page.locator("[data-place=carga]").count() == 0 and page.locator("#s-hub [data-place]").count() == 2,
-             "the hub should show Atirador and Estação only")
+        c.ok(page.locator("[data-place=carga]").count() == 0 and page.locator("#s-hub [data-place]").count() == 3,
+             "the hub should show Atirador, Estelar Vida and Estação only")
         page.evaluate(f"(() => {{ const E = {E}; E.completeStep(E.STEP['c2-aprender-1'], 10, 10); E.completeStep(E.STEP['c2-aprender-2'], 10, 10); E.showScreen('hub'); }})()")
         c.ok("★ 6 /" in page.inner_text("[data-place=atirador]"), f"the Atirador should count Carga stars: {page.inner_text('[data-place=atirador]')}")
         c.ok("Carga" in page.inner_text("#hubinfo") and "Carga 2" in page.inner_text("#hubinfo"), f"Jogar should name the Carga step: {page.inner_text('#hubinfo')}")
