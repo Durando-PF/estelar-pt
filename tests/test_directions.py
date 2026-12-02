@@ -207,7 +207,7 @@ def main():
         page.reload(); page.wait_for_function("window.__estelar !== undefined")
         c.ok(page.is_visible("#s-lang") and not page.is_visible("#s-hub"), "new player: the course picker should show first")
         c.ok(page.evaluate("document.activeElement && document.activeElement.dataset.dir") in ("pt", "en")
-             or page.wait_for_function("document.activeElement && document.activeElement.dataset.dir", timeout=2000),
+             or page.wait_for_function("document.activeElement && document.activeElement.dataset.dir", timeout=20000),
              "picker: a course button should have keyboard / controller focus")
         page.click("#s-lang [data-dir=pt]")
         c.ok(page.is_visible("#s-hub") and page.evaluate("localStorage.getItem('estelar_dir')") == "pt"

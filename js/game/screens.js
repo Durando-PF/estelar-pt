@@ -147,7 +147,7 @@ function renderHub(){
   const rec=recommend(),stars={};
   for(const st of STEPS){const a=stars[st.unit.game]||(stars[st.unit.game]=[0,0]);a[0]+=starsOf(st);a[1]+=3}
   el.innerHTML=HUB.html(PLACES,{stars,play:recText(rec),playPlace:placeOf(recGame(rec))});
-  document.body.classList.toggle('lowfx',ST.quality==='low');
+  document.body.classList.toggle('lowfx',!HQ());
   $('#hubplay').onclick=()=>playRecommended();
   $$('#s-hub [data-place]').forEach(b=>b.onclick=()=>{const p=PLACES.find(x=>x.id===b.dataset.place);if(!p)return;sfx('ui');
     if(p.url&&HUB.playable(p)){location.href=p.url;return} // a separate game (Estelar Vida)
@@ -173,7 +173,7 @@ const plural=(n,one,many)=>n+' '+(n===1?one:many);
 function renderWorlds(){
   const pl=placeOf(SIDE_GAME),rec=recommend(),ru=rec.step&&(rec.step.unit.host||rec.step.unit),cw=ru&&worldOf(ru);
   $('#wname').textContent=pl?`${pl.icon||''} ${pl.name.toUpperCase()}`:'ATIRADOR';
-  document.body.classList.toggle('lowfx',ST.quality==='low');
+  document.body.classList.toggle('lowfx',!HQ());
   $('#wlist').innerHTML=WORLDS.map(w=>{
     const soon=w.soon||!w.units.length,head=`${worldPic(w)}<b class="w-name">${esc(w.name.toUpperCase())}</b><span class="w-line">${esc(w.line)}</span>`;
     if(soon)return `<button class="wcard soon" data-world="${w.id}" aria-label="${esc(w.name+', em breve')}">${head}<span class="w-meta"><span class="w-lv">${esc(w.cefr)}</span><span>em breve</span></span></button>`;
@@ -255,7 +255,7 @@ function renderTrail(dir){
   // the Atirador trail also counts its side stations' stars (CS2)
   const US=gameUnits(mapGame),SS=US.flatMap(u=>u.steps.concat(...u.sides.map(s=>s.steps))),pl=placeOf(mapGame);
   $('#starsum').textContent=SS.reduce((a,st)=>a+starsOf(st),0)+' / '+SS.length*3;
-  const rec=recommend(mapGame===SIDE_GAME?undefined:mapGame),low=ST.quality==='low'; // the Atirador trail: both games (its stations)
+  const rec=recommend(mapGame===SIDE_GAME?undefined:mapGame),low=!HQ(); // the Atirador trail: both games (its stations)
   $('#revbtn').classList.toggle('reco',rec.kind==='review');
   document.body.classList.toggle('lowfx',low);
   // which unit: the one already on screen; else the unit of the game's recommended step
@@ -430,7 +430,7 @@ function moveShip(id,instant,noScroll){
   sh.style.left=(N.x<=PATH_MID?N.x+off:N.x-off-52)+'px';sh.style.top=(N.y-26)+'px';
   if(instant){sh.offsetWidth;sh.style.transition=''}
   if(noScroll)return;
-  const m=$('#map');m.scrollTo({top:Math.max(0,$('#path').offsetTop+N.y-m.clientHeight/2),behavior:instant||ST.quality==='low'||REDUCED()?'auto':'smooth'});
+  const m=$('#map');m.scrollTo({top:Math.max(0,$('#path').offsetTop+N.y-m.clientHeight/2),behavior:instant||!HQ()||REDUCED()?'auto':'smooth'});
 }
 let cardStep=null;
 function openStep(st){
@@ -580,11 +580,12 @@ $('#im-go').onclick=()=>{
 };
 function renderSettings(){
   const set=(id,v)=>{const e=$('#o-'+id);e.value=v};
-  set('mode',ST.mode);set('rate',ST.rate);set('readfull',ST.readFull?'1':'0');set('gs',ST.gs);set('timed',ST.timed);set('len',String(ST.len));set('adv',ST.adv);set('sfx',ST.sfx);set('music',ST.music);set('q',ST.quality);set('touch',ST.touch);
+  set('mode',ST.mode);set('rate',ST.rate);set('readfull',ST.readFull?'1':'0');set('gs',ST.gs);set('timed',ST.timed);set('len',String(ST.len));set('adv',ST.adv);set('sfx',ST.sfx);set('music',ST.music);set('q',HQ()?ST.quality:'low');set('touch',ST.touch);
   loadVoices();outs();setMore(false);
 }
 function outs(){$('#v-rate').textContent=(+ST.rate).toFixed(2)+'×';$('#v-gs').textContent=(+ST.gs).toFixed(2)+'×';$('#v-sfx').textContent=Math.round(ST.sfx*100)+'%';$('#v-music').textContent=Math.round(ST.music*100)+'%'}
-const bind=(id,key,conv)=>{const e=$('#o-'+id);const h=()=>{ST[key]=conv(e.value);outs();setVols();save();if(key==='quality')fit()};e.addEventListener('input',h);e.addEventListener('change',h)};
+// the player's own choice of Gráficos ends the automatic Leves (perfCheck, B3)
+const bind=(id,key,conv)=>{const e=$('#o-'+id);const h=()=>{ST[key]=conv(e.value);outs();setVols();save();if(key==='quality'){fxAuto=false;PERF.windows=PERF_WINDOWS;fit()}};e.addEventListener('input',h);e.addEventListener('change',h)};
 bind('mode','mode',String);bind('rate','rate',Number);bind('readfull','readFull',v=>+v);bind('gs','gs',Number);bind('timed','timed',String);bind('len','len',Number);bind('adv','adv',String);bind('sfx','sfx',Number);bind('music','music',Number);bind('q','quality',String);bind('touch','touch',String);
 $('#o-voice').addEventListener('change',e=>{const v=e.target.value;if(v==='@rec')ST.rec=1;else{ST.rec=0;ST.voice=v}loadVoices();save()});
 $('#testvoice').onclick=()=>{const m=ST.mode;ST.mode='both';speak([TEST_LINE]);ST.mode=m};

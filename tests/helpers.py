@@ -18,7 +18,13 @@ _pw = _browser = _desk = None
 
 # Runs before the game's scripts on every load of the page; seeds only the first one (the old way: goto, clear, reload),
 # so a test's own reload keeps what the game saved.
-SEED = """(items) => { try { if (sessionStorage.getItem('__test_seeded')) return; sessionStorage.setItem('__test_seeded', '1'); } catch (e) { return; }
+# window.__toasts: every toast's text since the page loaded (a toast leaves the page after 3.8 s, which a busy machine can
+# take just to look). Check it instead of the .toast elements.
+SEED = """(items) => { window.__toasts = [];
+  // from the very start: a toast can show while the page is still loading
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('toast')) window.__toasts.push(n.textContent); })))
+    .observe(document, {childList: true, subtree: true});
+  try { if (sessionStorage.getItem('__test_seeded')) return; sessionStorage.setItem('__test_seeded', '1'); } catch (e) { return; }
   localStorage.clear(); localStorage.setItem('estelar_dir', 'pt'); for (const k in items) localStorage.setItem(k, items[k]); }"""
 
 
@@ -80,7 +86,7 @@ def game_page(storage=None, **ctx_opts):
     page.route("http*://**", lambda r: r.abort())  # offline: no web fonts
     page.on("pageerror", lambda e: errors.append(f"page error: {e}"))
     page.on("console", lambda m: errors.append(f"console.{m.type}: {m.text}")
-            if m.type == "error" and "ERR_FAILED" not in m.text else None)
+            if m.type == "error" and "ERR_FAILED" not in m.text and not m.location.get("url", "").startswith("http") else None)  # web fonts: the net is not under test
     seed(page, storage)
     try:
         page.goto(PAGE)
@@ -94,7 +100,7 @@ def game_page(storage=None, **ctx_opts):
                 ctx.close()
 
 
-def wait_until(page, js, timeout=8000, arg=None):
+def wait_until(page, js, timeout=20000, arg=None):
     """Wait until the JavaScript condition `js` is true; True if it became true, False after `timeout` ms (no exception:
     the test's own check then reports it). Use it instead of a fixed sleep before a check: it ends as soon as the
     game gets there, and a busy machine only makes it wait longer instead of failing."""
@@ -106,7 +112,7 @@ def wait_until(page, js, timeout=8000, arg=None):
 
 
 GAME_WAIT = """async (secs) => { const E = window.__estelar, t = E.sess.time; E.simSpeed = 8;
-  try { for (let i = 0; i < 1000 && E.sess.time < t + secs && E.G.state === 'play'; i++) await new Promise(r => setTimeout(r, 10)); }
+  try { for (let i = 0; i < 3000 && E.sess.time < t + secs && E.G.state === 'play'; i++) await new Promise(r => setTimeout(r, 10)); }
   finally { E.simSpeed = 1; } return E.sess.time - t; }"""
 
 

@@ -48,7 +48,7 @@ def main():
         c.ok(not page.locator("#s-trail #playbtn").count(), "the trail should have no Jogar (H2 slice 2: the glowing step is next; Jogar is on the hub)")
         # the map focuses its suggested step a moment after it opens (setTimeout in showScreen): wait for it, don't race it
         try:
-            page.wait_for_function("document.activeElement && document.activeElement.dataset.step", timeout=2000)
+            page.wait_for_function("document.activeElement && document.activeElement.dataset.step", timeout=20000)
         except Exception:
             pass
         # a new player's suggestion is Unidade 1's first step (CS3); Carga 1 waits beside it, not glowing
@@ -120,6 +120,7 @@ def main():
         page.evaluate(f"{E}.quitRun()")
         # with a Portuguese voice: listening only
         page.evaluate(f"{E}.TTS.voices.push({{name: 'Teste', lang: 'pt-BR'}})")
+        page.evaluate(f"{E}.TTS.silenceMs = 1e7")   # no "Sem som?" text: on a busy machine its 2 s can pass before the check
         mode_before = page.evaluate(f"{E}.save.settings.mode")
         page.evaluate(f"{E}.startRun('step', 'u1-ouvir')")
         c.ok(page.evaluate(f"{E}.sess.cfg.mode") == "audio", "Ouvir is not listening-only")
@@ -140,7 +141,7 @@ def main():
         page.evaluate(f"{E}.ST.rec = 0")
         page.evaluate(f"{E}.startRun('step', 'u1-ouvir')")
         c.ok(page.evaluate(f"{E}.sess.cfg.mode") is None, "Ouvir without a voice should show the text")
-        page.wait_for_selector(".toast", timeout=3000)
+        c.ok(wait_until(page, "window.__toasts.some(t => t.includes('Sem voz'))"), "no notice that there is no voice")
         page.evaluate(f"{E}.quitRun()")
         page.evaluate(f"{E}.ST.rec = 1")
         # free practice still uses the player's own question count and no step
@@ -203,13 +204,13 @@ def main():
           m = document.getElementById('map').getBoundingClientRect();
           return {near: Math.abs((s.top + s.bottom) / 2 - (n.top + 32)) < 30 && Math.abs((s.left + s.right) / 2 - (n.left + n.right) / 2) < 120,
                   inView: n.top >= m.top && n.top + 64 <= m.bottom}; })()"""
-        wait_until(page, f"(s => s.near && s.inView)({SHIP})", timeout=5000)   # the ship glides there (was a fixed 700 ms)
+        wait_until(page, f"(s => s.near && s.inView)({SHIP})", timeout=20000)   # the ship glides there (was a fixed 700 ms)
         sh = page.evaluate(SHIP)
         c.ok(sh["near"] and sh["inView"], f"ship does not follow the focused step: {sh}")
         y0 = page.evaluate("document.getElementById('map').scrollTop")
         page.mouse.move(800, 400)
         page.mouse.wheel(0, 300)
-        wait_until(page, f"document.getElementById('map').scrollTop > {y0 + 100}", timeout=5000)
+        wait_until(page, f"document.getElementById('map').scrollTop > {y0 + 100}", timeout=20000)
         c.ok(page.evaluate("document.getElementById('map').scrollTop") > y0 + 100, "the mouse wheel does not scroll the steps")
         c.ok(page.locator("#fog").count() == 0, "the hex fog is still drawn")
         page.keyboard.press("ArrowUp")

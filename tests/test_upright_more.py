@@ -15,7 +15,7 @@ E = "window.__estelar"
 PHONES = [("iPhone 15", 390, 844), ("iPhone SE", 375, 667)]
 START = """async (id) => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
   E.save.meta.touchHinted = true; if (id === 'campaign' || id === 'weak') E.startRun(id); else E.startRun('step', id);
-  for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }"""
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }"""
 FIN = """(id) => { const E = window.__estelar; E.startRun('step', id); const s = E.sess; s.correct = s.N; s.answered = s.N; endRun(); }"""
 # every element matching sel inside the box sideways (and, with bottom, above the screen's bottom edge once scrolled to)
 FITS = """(sel) => { const b = document.getElementById('box').getBoundingClientRect(), els = [...document.querySelectorAll(sel)].filter(e => e.offsetParent !== null);
@@ -84,6 +84,7 @@ def main():
         # 3. pause, Por quê?, toasts upright
         with game_page(**ph) as (page, errors):
             page.evaluate(START, "u1-praticar")
+            wait_until(page, SETTLED)
             t = page.evaluate("(() => { const o = window.__estelar.G.objs.find(o => o.rw && !o.isT); return {x: STG.x + o.x * STG.s, y: STG.y + o.y * STG.s}; })()")
             page.touchscreen.tap(t["x"], t["y"])
             c.ok(wait_until(page, f"{E}.G.phase === 'retry'"), f"{name}: wrong word did not answer")

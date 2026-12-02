@@ -7,13 +7,16 @@ import sys
 from helpers import Checker, game_page, wait_until
 
 PHONE = dict(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, device_scale_factor=3)
+# a tap aims at a place read a moment before: wait until the tiles have glided to theirs
+GLIDE = """() => { window.settled = async () => { const E = window.__estelar;
+  for (let i = 0; i < 2000 && !E.G.objs.filter(o => o.rw && !o.dead && !o.done).every(o => Math.abs(o.y - o.ty) < 2); i++) await new Promise(r => setTimeout(r, 20)); }; }"""
 START = """async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
   E.save.settings.mix = 0; E.save.meta.touchHinted = true; E.playRecommended('shooter');
-  for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }"""
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); await settled(); return E.G.phase; }"""
 NEXT = """async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-  for (let i = 0; i < 400 && !(E.G.state === 'play' && E.G.phase === 'active'); i++) {
+  for (let i = 0; i < 2000 && !(E.G.state === 'play' && E.G.phase === 'active'); i++) {
     if (E.G.phase === 'resolved') { E.G.pt = 9; document.getElementById('cont').click(); } await s(20); }
-  return E.G.phase; }"""
+  await settled(); return E.G.phase; }"""
 # a tile's screen point: right = the answer or not; dx = stage px right of the tile's centre
 TILE = """([right, dx]) => { const G = window.__estelar.G;
   const o = G.objs.find(o => o.rw && !o.done && !o.dead && (right ? o.isT : !o.isT));
@@ -24,6 +27,7 @@ STATE = "({phase: window.__estelar.G.phase, tapped: window.__estelar.G.bullets.f
 def main():
     c = Checker("tap_words")
     with game_page(**PHONE) as (page, errors):
+        page.evaluate(GLIDE)
         c.ok(page.evaluate(START) == "active", "run did not start")
         aim0 = page.evaluate(STATE)["aim"]
         # wrong word: tapped -> one homing shot -> retry, a language answer (not an aim miss)
@@ -67,7 +71,7 @@ def main():
         # Carga (objects) is left out: a tap on its bubbles steers as before and shoots nothing
         page.evaluate("window.__estelar.quitRun()")
         ty = page.evaluate("""async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-          E.startRun('step', 'u0-escrever'); for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20); return E.G.q && E.G.q.type; }""")
+          E.startRun('step', 'u0-escrever'); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.q && E.G.q.type; }""")
         c.ok(ty == "obj", f"no Carga question: {ty}")
         hits = page.evaluate("""() => { const G = window.__estelar.G; let n = 0;
           for (const o of G.objs) { if (tileAt({x: o.x, y: o.y})) n++; } return [n, G.objs.length]; }""")

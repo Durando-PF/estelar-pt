@@ -67,7 +67,10 @@ function bounce(o){ // a bubble touched the ship by accident: it bounces off the
   o.ghost=true;o.flash=0.2;o.x0+=o.x<G.player.x?-60:60;sfx('ping');
 }
 const BASER={bubble:42,ship:34,asteroid:34,station:44,base:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
-const HQ=()=>ST.quality!=='low';
+// fxAuto (B3, AUDIT_2026-12-02): Leves switched on by perfCheck (render.js) on a slow device, for this session only and
+// never saved; ST.quality is only ever the player's own choice. HQ() is what the graphics actually use.
+let fxAuto=false;
+const HQ=()=>ST.quality!=='low'&&!fxAuto;
 
 // Ouvir needs a voice: the recordings (B1, AUDIT_2026-12-02: a phone with no system voice in the course's language, or
 // an iPhone whose voice list is still empty right after launch, still has them), else a device voice
@@ -461,7 +464,7 @@ function rewardXP(xpStart,R0,R1,stars){
 }
 function countXP(){
   const el=$('#sumbody .xpgain'),bar=$('#sumbody .xpbar i');if(!el)return;
-  const n=+el.dataset.n,still=ST.quality==='low'||REDUCED();
+  const n=+el.dataset.n,still=!HQ()||REDUCED();
   if(still){if(bar)bar.style.width=bar.dataset.to+'%';return}
   el.textContent='+0 XP';const t0=performance.now()+(+el.dataset.d);
   const tick=t=>{if(!el.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/700));el.textContent='+'+Math.round(n*k)+' XP';

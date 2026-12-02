@@ -8,7 +8,7 @@ E = "window.__estelar"
 SPEEDUP = "(() => { const st = window.__estelar.ST; st.adv = 'auto'; st.gs = 3; st.readFull = 0; })()"
 ACTIVE = f"{E}.G.phase === 'active' && !{E}.G.writeOpen"
 START = """async (id) => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-  E.startRun('step', id); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); return E.G.q.type; }"""
+  E.startRun('step', id); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.q.type; }"""
 # shoot an object: tell the game what was in the line of fire when the shot left
 SHOOT = """([which, aimAt]) => { const E = window.__estelar, objs = E.G.objs;
   const o = which === 'target' ? objs.find(x => x.isT) : objs.find(x => !x.isT && !x.dead);
@@ -98,13 +98,15 @@ def run(c):
         page.evaluate("window.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', repeat: true}))")
         c.ok(page.evaluate(f"{E}.G.writeOpen"), "a held Enter should not skip the result")
         page.evaluate("document.activeElement && document.activeElement.blur()")
-        page.keyboard.press("Enter")  # Reconstruir e pegar
+        # Reconstruir e pegar; pressed and read in one task: the new bubble drifts on screen while a busy machine looks
+        rebuilt = page.evaluate(f"""(() => {{ window.dispatchEvent(new KeyboardEvent('keydown', {{key: 'Enter'}}));
+          return {E}.G.objs.some(o => o.isT && !o.dead && o.y < 0); }})()""")
         c.ok(not page.evaluate(f"{E}.G.writeOpen") and page.evaluate(f"{E}.G.phase") == "retry", "not back to collecting")
-        c.ok(page.evaluate(f"{E}.G.objs.some(o => o.isT && !o.dead && o.y < 0)"), "no rebuilt target entering the stream")
+        c.ok(rebuilt, "no rebuilt target entering the stream")
         ids = page.evaluate(f"{E}.G.objs.length")
         page.evaluate(f"(() => {{ const E = {E}, t = E.G.objs.find(o => o.isT && !o.dead); E.answer(t, 'touch'); }})()")
         c.ok(page.evaluate(f"{E}.G.phase") == "resolved" and page.evaluate(REC, q["f"]) == [1, 1], "collecting after writing recorded twice")
-        page.wait_for_function(f"{E}.sess.qi === 2", timeout=3000)
+        page.wait_for_function(f"{E}.sess.qi === 2", timeout=20000)
         c.ok(page.evaluate(f"{E}.G.objs.length") >= ids - 3, "the stream was rebuilt instead of continuing")
         c.ok(page.evaluate(f"{E}.G.objs.filter(o => o.isT).every(o => o.fit === {E}.G.q.f)"), "targets not updated for the new order")
         c.ok(not errors, f"JS errors: {errors}")
@@ -141,7 +143,7 @@ def run(c):
 
         tap(13)  # any controller input: the write screen will use tiles
         page.evaluate(f"{E}.startRun('step', 'u0-escrever')")
-        page.wait_for_function(f"{E}.G.writeOpen === true", timeout=8000)
+        page.wait_for_function(f"{E}.G.writeOpen === true", timeout=20000)
         q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{f: q.f, ans: q.ans}}; }})()")
         c.ok("✍️" in page.inner_text("#qtext") and q["ans"].split(" ")[1] not in page.inner_text("#qtext"), "Escrever shows the answer before writing")
         c.ok(page.locator("#wr-area .tile").count() == 6 and not page.locator("#wr-in").count(), "controller should get tiles")
@@ -170,7 +172,7 @@ def run(c):
         tap(0)
         c.ok(not page.evaluate(f"{E}.G.writeOpen") and page.evaluate(f"{E}.G.phase") == "active", "did not return to collecting")
         c.ok(q["ans"] in page.inner_text("#qtext").lower(), "order not shown after writing")
-        page.wait_for_function(f"{E}.G.objs.some(o => o.isT && !o.dead && o.y > 0)", timeout=8000)
+        page.wait_for_function(f"{E}.G.objs.some(o => o.isT && !o.dead && o.y > 0)", timeout=20000)
         page.evaluate(f"(() => {{ const E = {E}, t = E.G.objs.find(o => o.isT && !o.dead && o.y > 0); E.answer(t, 'touch'); }})()")
         c.ok(page.evaluate(f"{E}.G.phase") == "resolved" and page.evaluate(REC, q["f"]) == [1, 0], "collecting after writing changed the record")
         c.ok(not errors, f"JS errors: {errors}")
@@ -212,7 +214,7 @@ def run(c):
         page.goto(PAGE)
         page.wait_for_function("window.__estelar !== undefined")
         page.evaluate(f"{E}.startRun('step', 'u0-escrever')")
-        page.wait_for_function(f"{E}.G.writeOpen === true", timeout=8000)
+        page.wait_for_function(f"{E}.G.writeOpen === true", timeout=20000)
         c.ok(page.locator("#wr-area .tile").count() == 6 and not page.locator("#wr-in").count(), "phone should get tiles")
         box = page.evaluate("(() => { const b = document.querySelector('#write .wrbox').getBoundingClientRect(); return [b.top, b.bottom, innerHeight]; })()")
         c.ok(box[0] >= -1 and box[1] <= box[2] + 1, f"write screen does not fit the phone: {box}")

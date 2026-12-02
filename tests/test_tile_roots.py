@@ -9,7 +9,7 @@ from helpers import Checker, game_page, wait_until
 SPLIT = """(labels) => { const objs = labels.map(l => ({kind: 'pod', label: l})); markRoots(objs); return objs.map(o => o.seg); }"""
 START = """async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
   E.save.settings.mix = 0; E.playRecommended('shooter');
-  for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }"""
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }"""
 
 
 def main():

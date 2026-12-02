@@ -17,7 +17,7 @@ E = "window.__estelar"
 PHONES = [("iPhone 15", 390, 844), ("iPhone SE", 375, 667), ("iPhone Pro Max", 430, 932), ("Android", 412, 915)]
 START = """async (step) => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
   E.save.meta.touchHinted = true; if (step) E.startRun('step', step); else E.playRecommended('shooter');
-  for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }"""
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }"""
 # wait until the tiles have glided to their places
 SETTLED = f"{E}.G.objs.filter(o => o.rw && !o.dead && !o.done).every(o => Math.abs(o.y - o.ty) < 2)"
 # layout facts in stage px: tiles, panel, ship, HUD buttons (screen rects for the buttons)
@@ -41,7 +41,7 @@ TILE = """(right) => { const o = window.__estelar.G.objs.find(o => o.rw && !o.do
 
 
 def check_layout(c, page, tag):
-    wait_until(page, SETTLED, timeout=4000)
+    wait_until(page, SETTLED, timeout=20000)
     L = page.evaluate(LAYOUT)
     c.ok(L["W"] == 560 and L["H"] >= 900, f"{tag}: the upright stage should be 560 x the screen height: {L['W']}x{L['H']}")
     c.ok(L["n"] >= 2 and L["inside"], f"{tag}: tiles should be inside the stage and the safe area: {L['ts']}")
@@ -71,8 +71,12 @@ def main():
                 c.ok(page.evaluate(f"[{E}.G.player.x, {E}.G.player.y]") == p0, "upright: a drag should not move the ship")
             aim0 = page.evaluate(f"{E}.save.events.aim")
             t = page.evaluate(TILE, False)
+            # read the shot as it is fired: on a busy machine it has landed before a later read
+            page.evaluate("""() => { window.__fl = null; const f = shootAt; shootAt = o => { f(o);
+              const b = window.__estelar.G.bullets.find(b => b.to); if (b && window.__fl === null) window.__fl = Math.hypot(b.to.x - b.x, b.to.y - b.y) / b.v; }; }""")
             page.touchscreen.tap(t["x"], t["y"])
-            fl = page.evaluate(f"(() => {{ const b = {E}.G.bullets.find(b => b.to); if (!b) return null; return Math.hypot(b.to.x - b.x, b.to.y - b.y) / b.v; }})()")
+            wait_until(page, "window.__fl !== null")
+            fl = page.evaluate("window.__fl")
             c.ok(fl is not None and fl <= 0.23, f"{name}: the tapped shot should land in ~0.2 s like sideways: {fl}")
             c.ok(wait_until(page, f"{E}.G.phase === 'retry'"), f"{name}: tapping a wrong word should answer it (retry)")
             c.ok(page.evaluate(f"{E}.save.events.aim") == aim0, f"{name}: a tapped wrong word must not be an aim miss")
@@ -114,7 +118,7 @@ def main():
     # 4. turning the phone mid-run
     with game_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as (page, errors):
         c.ok(page.evaluate(START, None) == "active", "turning: the run did not start")
-        wait_until(page, SETTLED, timeout=4000)
+        wait_until(page, SETTLED, timeout=20000)
         t0 = page.evaluate(f"{E}.G.q.t0")
         page.set_viewport_size({"width": 844, "height": 390})
         c.ok(wait_until(page, f"{E}.G.state === 'paused' && {E}.W === 1280"), "turning sideways mid-run should pause on the 1280x720 stage")
@@ -134,7 +138,7 @@ def main():
     # 5. the backdrop upright: baked under its own key, Leves half size
     with game_page(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as (page, errors):
         page.evaluate(f"{E}.loadPlayArt()")
-        ok = wait_until(page, f"{E}.PICS[{E}.PLAYART.bgNebula].ok && {E}.PICS[{E}.PLAYART.bgPlanet].ok", timeout=6000)
+        ok = wait_until(page, f"{E}.PICS[{E}.PLAYART.bgNebula].ok && {E}.PICS[{E}.PLAYART.bgPlanet].ok", timeout=20000)
         c.ok(ok, "backdrop pictures did not load")
         c.ok(page.evaluate("(bakeBg(), [bgKey, bgCanvas.width, bgCanvas.height])") == ["H11P", 720, 1280], f"upright backdrop (high): {page.evaluate('[bgKey, bgCanvas.width]')}")
         page.evaluate(f"{E}.save.settings.quality = 'low'")

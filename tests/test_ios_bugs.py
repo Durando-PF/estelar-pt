@@ -10,15 +10,15 @@ import time
 
 from playwright.sync_api import sync_playwright
 
-from helpers import PAGE, Checker
+from helpers import PAGE, Checker, wait_until
 
 PHONE = dict(viewport={"width": 844, "height": 390}, is_mobile=True, has_touch=True, device_scale_factor=3)
 
 START = """async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
   E.save.settings.mix = 0; E.playRecommended('shooter');
-  for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(25); return E.G.phase; }"""
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(25); return E.G.phase; }"""
 NEXT_ACTIVE = """async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-  for (let i = 0; i < 400 && !(E.G.state === 'play' && E.G.phase === 'active'); i++) { if (E.G.phase === 'resolved') { E.G.pt = 9; document.getElementById('cont').click(); } await s(25); }
+  for (let i = 0; i < 2000 && !(E.G.state === 'play' && E.G.phase === 'active'); i++) { if (E.G.phase === 'resolved') { E.G.pt = 9; document.getElementById('cont').click(); } await s(25); }
   return E.G.phase; }"""
 ANSWER = """(right) => { const G = window.__estelar.G, q = G.q;
   const o = G.objs.find(o => o.word && (right ? o.isT : !o.isT)); window.__estelar.answer(o, 'shot'); return G.phase; }"""
@@ -31,11 +31,11 @@ AUDIO = "({state: AU.ctx && AU.ctx.state, t: AU.ctx && AU.ctx.currentTime, next:
 def lifecycle(c, page):
     c.ok(page.evaluate(START) == "active", "run did not start")
     page.tap("#touch", position={"x": 400, "y": 300})  # the first tap starts the audio
-    page.wait_for_function("AU.ctx && AU.ctx.state === 'running'", timeout=5000)
+    page.wait_for_function("AU.ctx && AU.ctx.state === 'running'", timeout=20000)
     page.evaluate("window.__stops = 0; const sv = stopVoice; stopVoice = () => { window.__stops++; sv(); }")
     s0 = page.evaluate(AUDIO)
     page.evaluate(HIDE, True)
-    page.wait_for_function("AU.ctx.state === 'suspended'", timeout=3000)
+    page.wait_for_function("AU.ctx.state === 'suspended'", timeout=20000)
     a = page.evaluate(AUDIO)
     c.ok(a["g"] == "paused", f"page hidden: the run should pause, state {a['g']}")
     c.ok(page.evaluate("window.__stops") >= 1, "page hidden: the voice was not stopped")
@@ -44,24 +44,22 @@ def lifecycle(c, page):
     c.ok(b["step"] == a["step"], f"page hidden: music kept being scheduled ({a['step']} → {b['step']})")
     c.ok(b["step"] >= s0["step"], "music step went backwards")
     page.evaluate(HIDE, False)
-    page.wait_for_function("AU.ctx.state === 'running'", timeout=3000)
-    time.sleep(0.15)
-    v = page.evaluate(AUDIO)
+    page.wait_for_function("AU.ctx.state === 'running'", timeout=20000)
+    # schedule once, then read, in one task: on a busy machine the 50 ms music timer runs late and the clock moves on alone
+    v = page.evaluate(f"(musicTick(), {AUDIO})")
     c.ok(v["g"] == "paused", f"page visible again: the run should stay paused, state {v['g']}")
     c.ok(v["t"] - 0.1 <= v["next"] <= v["t"] + 0.35, f"music not restarted from now: next {v['next']:.2f}, now {v['t']:.2f}")
-    time.sleep(0.4)
-    w = page.evaluate(AUDIO)
-    c.ok(w["step"] > v["step"], "music did not start again after the page came back")
+    c.ok(wait_until(page, f"AU.step > {v['step']}"), "music did not start again after the page came back")
     # pagehide (Home Screen app closed / switched) suspends too; a tap (audioInit) resumes
     page.evaluate("dispatchEvent(new Event('pagehide'))")
-    page.wait_for_function("AU.ctx.state === 'suspended'", timeout=3000)
+    page.wait_for_function("AU.ctx.state === 'suspended'", timeout=20000)
     page.tap("#box", position={"x": 5, "y": 5})
-    c.ok(page.evaluate("AU.ctx.state") in ("running",) or page.wait_for_function("AU.ctx.state === 'running'", timeout=3000),
+    c.ok(page.evaluate("AU.ctx.state") in ("running",) or page.wait_for_function("AU.ctx.state === 'running'", timeout=20000),
          "a tap did not resume the suspended audio")
     # hidden on the hub (no run): no error, audio suspended, nothing paused
     page.evaluate("window.__estelar.quitRun()")
     page.evaluate(HIDE, True)
-    page.wait_for_function("AU.ctx.state === 'suspended'", timeout=3000)
+    page.wait_for_function("AU.ctx.state === 'suspended'", timeout=20000)
     c.ok(page.evaluate("window.__estelar.G.state") != "paused", "hidden outside a run should not pause anything")
     page.evaluate(HIDE, False)
 
@@ -72,7 +70,7 @@ def explainer(c, page, right):
     c.ok(ph0 == "active", f"{tag}: no active question: {ph0} {page.evaluate('[window.__estelar.G.state, window.__estelar.G.explainOpen, window.__estelar.ST.adv]')}")
     ph = page.evaluate(ANSWER, right)
     c.ok(ph == ("resolved" if right else "retry"), f"{tag}: phase {ph}")
-    page.wait_for_function("!document.getElementById('whyb').classList.contains('hidden')", timeout=3000)
+    page.wait_for_function("!document.getElementById('whyb').classList.contains('hidden')", timeout=20000)
     page.evaluate("""() => { window.__opens = 0; window.__bubbled = 0; if (window.__spy) return; window.__spy = 1; const ex = document.getElementById('explain');
       new MutationObserver(() => { if (!ex.classList.contains('hidden')) window.__opens++; }).observe(ex, {attributes: true});
       document.addEventListener('click', e => { if (e.target.id === 'exclose') window.__bubbled++; }); }""")
@@ -80,15 +78,17 @@ def explainer(c, page, right):
     c.ok(page.is_visible("#explain"), f"{tag}: Por quê? did not open the box")
     page.evaluate("document.getElementById('exbody').dataset.mark = '1'; document.getElementById('whyb').click()")
     c.ok(page.evaluate("document.getElementById('exbody').dataset.mark") == "1", f"{tag}: a second open re-rendered the open box")
+    page.evaluate("window.__estelar.G.exClosedAt = -1e9")
     page.tap("#exclose")
     c.ok(not page.is_visible("#explain"), f"{tag}: Got it did not close the box")
+    c.ok(page.evaluate("window.__estelar.G.exClosedAt") > 0, f"{tag}: closing did not start the no-reopening moment")
     # whatever follows the closing tap straight away (a stray click on Por quê?, E, a controller X) opens nothing
-    page.evaluate("document.getElementById('whyb').click(); window.__estelar.G.explainOpen || dispatchEvent(new KeyboardEvent('keydown', {key: 'e'}))")
-    time.sleep(0.15)
+    # (the 400 ms moment restarted in the same task: on a busy machine the test itself can take longer than that to get here)
+    page.evaluate("window.__estelar.G.exClosedAt = performance.now(); document.getElementById('whyb').click(); window.__estelar.G.explainOpen || dispatchEvent(new KeyboardEvent('keydown', {key: 'e'}))")
     c.ok(not page.is_visible("#explain"), f"{tag}: a second box opened right after Got it")
     c.ok(page.evaluate("window.__opens") == 1, f"{tag}: the box opened {page.evaluate('window.__opens')} times")
     c.ok(page.evaluate("window.__bubbled") == 0, f"{tag}: the Got it click reached the page")
-    time.sleep(0.4)
+    wait_until(page, "performance.now() - window.__estelar.G.exClosedAt > 450")
     page.tap("#whyb")
     c.ok(page.is_visible("#explain"), f"{tag}: Por quê? does not open again after a moment")
     page.tap("#exclose")

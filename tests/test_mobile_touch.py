@@ -93,12 +93,19 @@ def main():
         page.wait_for_timeout(300)
         def centre(step):
             page.evaluate(f"(E => {{ const u = E.STEP['{step}'].unit; if (u.host) E.openSide(u.id); else E.showUnit(u.id); }})(window.__estelar)")
-            return page.evaluate(f"""(() => {{ const m = document.getElementById('map'), b = document.querySelector('[data-step="{step}"]');
-              m.scrollTop = Math.max(0, document.getElementById('path').offsetTop + b.offsetTop + b.offsetHeight / 2 - m.clientHeight / 2); const r = b.getBoundingClientRect();
+            # the place to tap, once the map has stopped gliding (its own smooth scroll starts a moment after it opens)
+            return page.evaluate(f"""(async () => {{ const m = document.getElementById('map'), b = document.querySelector('[data-step="{step}"]');
+              let r, still = 0, last = '';
+              for (let i = 0; i < 2000 && still < 12; i++) {{
+                const want = Math.max(0, document.getElementById('path').offsetTop + b.offsetTop + b.offsetHeight / 2 - m.clientHeight / 2);
+                if (!still) m.scrollTo({{top: want, behavior: 'instant'}});
+                await new Promise(f => setTimeout(f, 30)); await new Promise(f => requestAnimationFrame(f));
+                r = b.getBoundingClientRect(); const k = r.left + ',' + r.top; still = k === last ? still + 1 : 0; last = k; }}
               return {{x: r.left + r.width / 2, y: r.top + r.height / 2}}; }})()""")
         def bug_tap(pt, dx=0, pid=11):   # a touch whose reported target is the map background, at a step's position
-            page.dispatch_event("#path", "pointerdown", {"pointerType": "touch", "pointerId": pid, "clientX": pt["x"], "clientY": pt["y"], "bubbles": True})
-            page.dispatch_event("#path", "pointerup", {"pointerType": "touch", "pointerId": pid, "clientX": pt["x"] + dx, "clientY": pt["y"], "bubbles": True})
+            # down and up in one task: over 600 ms apart is a press, not a tap
+            page.evaluate("""([x, y, dx, id]) => { const el = document.getElementById('path'), ev = (t, x) => el.dispatchEvent(new PointerEvent(t,
+              {pointerType: 'touch', pointerId: id, clientX: x, clientY: y, bubbles: true})); ev('pointerdown', x); ev('pointerup', x + dx); }""", [pt["x"], pt["y"], dx, pid])
             page.wait_for_timeout(150)
         card = lambda: page.is_visible("#sc-go")
         title = lambda: page.inner_text("#sc-title")

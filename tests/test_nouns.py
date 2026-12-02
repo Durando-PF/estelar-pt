@@ -67,7 +67,7 @@ CONTENT = f"""() => {{ const E = {E}, N = E.NOUNDATA, O = E.OBJC.OBJECTS, P = []
   return {{P, n: N.ITEMS.length, nouns: Object.keys(per).length, units: w.units.map(u => u.id), soon: w.soon}}; }}"""
 
 GEN = f"""(stepId) => {{ const E = {E}, N = E.NOUNDATA, bad = [], kinds = {{}}; E.startRun('step', stepId);
-  const pool = E.sess.poolFn(); let n = 0, rep = 0, hinted = 0, noHint = 0, g = 0, last = null, keys = new Set();
+  const pool = E.sess.poolFn(); let n = 0, rep = 0, hinted = 0, noHint = 0, g = 0, can = 0, last = null, keys = new Set();
   for (let i = 0; i < 600; i++) {{ const f = pool[i % pool.length], q = E.makeQuestion(f, pool, null); n++; keys.add(q.key);
     const tiles = q.scene.objs, words = tiles.map(o => o.word), right = tiles.filter(o => o.isT), it = q.nb.it;
     if (q.type !== 'comp' || tiles.some(o => o.kind !== 'pod')) bad.push('not word tiles: ' + q.full);
@@ -79,10 +79,11 @@ GEN = f"""(stepId) => {{ const E = {E}, N = E.NOUNDATA, bad = [], kinds = {{}}; 
     if (q.nb.kind === 'g') {{ g++; const w = it.s.match(/\\[([^\\]]+)\\]/)[1].toLowerCase();
       if (q.ans !== w || words.length !== 2 || !words.includes(E.twinOf(w).w) || !q.key.endsWith(':g')) bad.push('gender tiles: ' + q.full + ' ' + words); }}
     else if (q.ans !== it.n || words.some(w => w !== it.n && !it.x.includes(w)) || words.length < 3) bad.push('meaning tiles: ' + q.full + ' ' + words);
+    if (/\\[/.test(it.s) && q.nb.g !== 'c') can++;  // this sentence can ask about gender (asked about 1 time in 3)
     if (last && last === it.id) rep++; last = it.id;
     if (q.hinted) hinted++; if (!q.hint) noHint++; kinds[q.nb.kind + words.length] = (kinds[q.nb.kind + words.length] || 0) + 1; }}
   const q = E.makeQuestion(pool[0], pool, null), why = E.friendly(q); E.quitRun();
-  return {{bad: bad.slice(0, 6), n, rep, hinted, noHint, g, kinds, keys: keys.size, items: N.ITEMS.filter(it => pool.includes('sb:' + it.n)).length, why, kind: q.nb.kind}}; }}"""
+  return {{bad: bad.slice(0, 6), n, rep, hinted, noHint, g, can, kinds, keys: keys.size, items: N.ITEMS.filter(it => pool.includes('sb:' + it.n)).length, why, kind: q.nb.kind}}; }}"""
 
 WHY = f"""(kind) => {{ const E = {E}; E.startRun('step', 'n1-praticar'); let q;
   for (let i = 0; i < 300; i++) {{ q = E.makeQuestion('sb:semana', ['sb:semana'], null); if (q.nb.kind === kind) break; }}
@@ -90,7 +91,7 @@ WHY = f"""(kind) => {{ const E = {E}; E.startRun('step', 'n1-praticar'); let q;
 
 ANSWER = f"""async (right) => {{ const E = {E}, s = ms => new Promise(r => setTimeout(r, ms));
   E.save.meta.touchHinted = true; E.startRun('step', 'n1-praticar');
-  for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20);
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20);
   const q = E.G.q, att = () => Object.fromEntries(Object.entries(E.save.forms).map(([k, r]) => [k, r.att])), before = att(), o = E.G.objs.find(o => o.kind === 'pod' && !!o.isT === right);
   const r0 = Object.assign({{att: 0, cor: 0}}, E.save.forms[q.f]); E.answer(o, 'shot'); const r1 = E.save.forms[q.f] || {{}}, r = {{att: r1.att - r0.att, cor: r1.cor - r0.cor, m: r1.m}};
   const now = att(), after = Object.keys(now).filter(k => now[k] !== (before[k] || 0));
@@ -114,7 +115,8 @@ def main():
             c.ok(not g["bad"], f"{st}: bad questions {g['bad']}")
             c.ok(g["rep"] == 0, f"{st}: the same sentence twice in a row {g['rep']} times")
             c.ok(g["keys"] >= min(20, g["items"]), f"{st}: too few different questions: {g['keys']} (sentences in the pool: {g['items']})")
-            c.ok(60 < g["g"] < 300, f"{st}: about 1 in 3 should be gender questions: {g['g']} / {g['n']}")
+            # of the sentences that can ask it: how many those are depends on the step's words and on chance
+            c.ok(g["can"] > 80 and 0.18 < g["g"] / g["can"] < 0.5, f"{st}: about 1 in 3 should be gender questions: {g['g']} / {g['can']}")
             if "aprender" in st:
                 c.ok(g["hinted"] == g["n"] and g["noHint"] == 0 and set(g["kinds"]) == {"m3", "g2"}, f"{st}: Aprender = hinted, 3 tiles (gender 2): {g}")
             if st.endswith("chefe"):

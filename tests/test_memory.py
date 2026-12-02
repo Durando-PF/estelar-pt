@@ -140,7 +140,7 @@ def main():
             .observe(document.getElementById('toasts'), {{childList: true}});
           E.save.settings.mix = 0;
           const play = async (f, rec) => {{ ['essa', 'nessa', 'dessa'].forEach(x => {{ S.forms[x] = JSON.parse(JSON.stringify(rec)); }});
-            E.startRun('level', 1); for (let i = 0; i < 300 && G.phase !== 'active'; i++) await s(10);
+            E.startRun('level', 1); for (let i = 0; i < 2000 && G.phase !== 'active'; i++) await s(10);
             const q = G.q, t = G.objs.find(o => o.isT); G.trail = []; E.answer(t, 'shot', t.x); const m = S.forms[q.f].m; E.quitRun(); return m; }};
           const boxOnly = await play('essa', {{att: 12, cor: 12, box: 5, hist: Array(12).fill(1), rtSum: 20, rtN: 12}});
           const before = window.__dom.length;

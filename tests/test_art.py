@@ -36,8 +36,8 @@ def main():
         # 3. A missing hub picture falls back to the vector drawing; a missing logo falls back to the text.
         page.evaluate("""(() => { const P = window.ESTELAR_CONTENT.hub.PLACES; P[0] = {...P[0], img: 'art/hub/nao_existe.webp'};
           window.__estelar.showScreen('hub'); document.querySelector('.hub-logo img').src = 'art/hub/nao_existe.webp'; })()""")
-        page.wait_for_selector("[data-place=atirador] .pl-art.noimg", timeout=3000)
-        page.wait_for_selector(".hub-logo.noimg", timeout=3000)
+        page.wait_for_selector("[data-place=atirador] .pl-art.noimg", timeout=20000)
+        page.wait_for_selector(".hub-logo.noimg", timeout=20000)
         c.ok(page.is_visible("[data-place=atirador] svg"), "a missing hub picture should show the vector drawing")
         c.ok("ESTELAR" in page.inner_text(".hub-logo"), "a missing logo should show the title text")
 
@@ -51,7 +51,7 @@ def main():
         c.ok(page.is_visible("#upic img") and not page.is_visible("#upic svg"), "the unit card should show its planet picture (H2)")
         # a missing planet picture shows the vector planet
         page.evaluate("document.querySelector('#upic img').src = 'art/map/nao_existe.webp'")
-        page.wait_for_selector("#upic .u-art.noimg", timeout=3000)
+        page.wait_for_selector("#upic .u-art.noimg", timeout=20000)
         c.ok(page.is_visible("#upic svg"), "a missing planet picture should show the vector planet")
         page.evaluate(f"(() => {{ {E}.showScreen('hub'); {E}.openMap('shooter'); }})()")
         c.ok(page.is_visible("#ship img"), "the ship should be a picture")
@@ -66,7 +66,7 @@ def main():
         # 6. A missing node picture shows the old circle with the step's icon.
         page.evaluate(f"""(() => {{ for (const st of {E}.STEPS) if (st.type === 'praticar') st.img = 'art/map/nao_existe.webp';
           {E}.showScreen('hub'); {E}.openMap('shooter'); }})()""")
-        page.wait_for_selector("#path .dot.pic.noimg", timeout=3000)
+        page.wait_for_selector("#path .dot.pic.noimg", timeout=20000)
         ico = page.evaluate("getComputedStyle(document.querySelector('#path .dot.pic.noimg i')).display")
         c.ok(ico != "none", "a missing node picture should show the step's icon")
 

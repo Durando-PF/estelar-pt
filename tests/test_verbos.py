@@ -79,7 +79,7 @@ GEN = f"""(stepId) => {{ const E = {E}, V = E.VERBDATA, bad = [], kinds = {{}}; 
 
 ANSWER = f"""async (right) => {{ const E = {E}, s = ms => new Promise(r => setTimeout(r, ms));
   E.save.meta.touchHinted = true; E.startRun('step', 'v1-praticar');
-  for (let i = 0; i < 300 && E.G.phase !== 'active'; i++) await s(20);
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20);
   const q = E.G.q, att = () => Object.fromEntries(Object.entries(E.save.forms).map(([k, r]) => [k, r.att])), before = att(), o = E.G.objs.find(o => o.kind === 'pod' && !!o.isT === right);
   const r0 = Object.assign({{att: 0, cor: 0}}, E.save.forms[q.f]); E.answer(o, 'shot'); const r1 = E.save.forms[q.f] || {{}}, r = {{att: r1.att - r0.att, cor: r1.cor - r0.cor, m: r1.m}};
   const now = att(), after = Object.keys(now).filter(k => now[k] !== (before[k] || 0));

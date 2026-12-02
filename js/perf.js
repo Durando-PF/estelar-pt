@@ -109,7 +109,7 @@ function report(){
   const cv=document.getElementById('cv');
   return ['Estelar perf — '+new Date().toISOString(),
     navigator.userAgent,'app (ícone): '+st+' · tela '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio+' · canvas '+(cv?cv.width+'x'+cv.height:'-'),
-    'save '+kb+' KB · log '+(S&&S.log?S.log.length:0)+' · gráficos '+(E&&E.ST?E.ST.quality:'-')+' · ligado por '+(new URLSearchParams(location.search).has('perf')?'?perf':'botão escondido')+' · sessão de áudio '+(navigator.audioSession?navigator.audioSession.type:'-'),
+    'save '+kb+' KB · log '+(S&&S.log?S.log.length:0)+' · gráficos '+(E&&E.ST?E.ST.quality+(typeof fxAuto!=='undefined'&&fxAuto?' (leves automático)':''):'-')+' · ligado por '+(new URLSearchParams(location.search).has('perf')?'?perf':'botão escondido')+' · sessão de áudio '+(navigator.audioSession?navigator.audioSession.type:'-'),
     `frames ${P.frames} · mediana ${med(P.gaps)} ms · >50ms ${P.over50} · >100ms ${P.over100} · ${Math.round((now()-P.start)/1000)} s`,
     ...P.worst.map(line),
     'toques: '+(P.taps.length?'':'nenhum'),...P.taps.map(t=>`  @${t.at}s ${t.x},${t.y} · ${t.down} → ${t.up} · ${t.moved}px ${t.ms}ms · cartão ${t.card}`),

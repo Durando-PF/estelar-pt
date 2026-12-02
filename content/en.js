@@ -177,7 +177,7 @@ const uiKeep=[
  'Progresso não salvo neste navegador (armazenamento cheio ou bloqueado). Use Exportar progresso para guardar uma cópia.',
  'Progresso não salvo: o progresso guardado neste navegador é de outra versão do jogo ou não pôde ser lido, e fica intacto. Atualize a página, ou importe um backup (Painel).',
  'Não foi possível guardar uma cópia do progresso atual (armazenamento cheio). Nada foi alterado: use Exportar progresso primeiro.',
- 'Gráficos leves ativados para o jogo ficar mais suave (Configurações → Gráficos).',
+ 'Gráficos leves ativados nesta sessão para o jogo ficar mais suave (Configurações → Gráficos para escolher).',
  '📱 Jogue pelo ícone (Compartilhar → Adicionar à Tela de Início): tela cheia, e o progresso fica guardado. Numa aba do Safari ele pode sumir após 7 dias sem abrir o jogo. Safari e o ícone têm progresso separado: use Exportar / Importar para levar.',
  '📱 Toque em ⛶ durante o jogo para tela cheia, ou instale: menu ⋮ → Adicionar à tela inicial.',
  'Seu progresso ainda não tem backup — Painel › Exportar progresso.',

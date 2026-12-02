@@ -403,13 +403,17 @@ function render(dt,t){
   for(const p of G.pops){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.col;ctx.font='800 24px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText(p.txt,p.x,p.y)}
   ctx.globalAlpha=1;
 }
-const PERF={n:0,sum:0,windows:0};
-function perfCheck(raw){ // during the first minutes of play, a device that stays slow switches to light graphics once
-  if(PERF.windows>=30||G.state!=='play'||ST.quality!=='high'||raw>0.25)return;
+// During the first minutes of play, a device that stays slow switches to light graphics once, for this session only
+// (fxAuto, state.js): nothing is saved, so the next visit starts on the player's own choice again (B3, AUDIT_2026-12-02).
+// Off under browser automation (navigator.webdriver): a busy test machine must not change a test's graphics.
+const PERF_WINDOWS=30,PERF={n:0,sum:0,windows:0,off:!!navigator.webdriver};
+function perfCheck(raw){
+  if(PERF.off||PERF.windows>=PERF_WINDOWS||G.state!=='play'||!HQ()||raw>0.25)return;
   PERF.n++;PERF.sum+=raw;
   if(PERF.n>=90){const avg=PERF.sum/PERF.n;PERF.n=0;PERF.sum=0;PERF.windows++;
-    if(avg>0.028){ST.quality='low';save();fit();toast('Gráficos leves ativados para o jogo ficar mais suave (Configurações → Gráficos).')}}
+    if(avg>0.028){fxAuto=true;fit();toast(PERF_MSG)}}
 }
+const PERF_MSG='Gráficos leves ativados nesta sessão para o jogo ficar mais suave (Configurações → Gráficos para escolher).';
 function loop(ts){
   const raw=(ts-lastT)/1000;perfCheck(raw);
   const dt=Math.min(0.05,raw||0.016);lastT=ts;

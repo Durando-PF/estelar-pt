@@ -21,10 +21,10 @@ BASER = {"bubble": 42, "ship": 34, "asteroid": 34, "station": 44, "base": 44, "b
 COLS = {"red": "#ff4a4a", "blue": "#3f8cff", "green": "#3dff7a", "yellow": "#ffd93d"}
 QUIET = f"() => {{ const E = {E}; E.ST.rec = 0; E.ST.adv = 'manual'; speechSynthesis.speak = () => {{}}; }}"
 LOAD = f"""async () => {{ const E = {E}, s = ms => new Promise(r => setTimeout(r, ms)); E.loadPlayArt();
-  for (let i = 0; i < 200 && !Object.values(E.PICS).every(p => p.ok || p.bad); i++) await s(25);
+  for (let i = 0; i < 2000 && !Object.values(E.PICS).every(p => p.ok || p.bad); i++) await s(25);
   return Object.entries(E.PICS).filter(([k, p]) => !p.ok).map(([k]) => k); }}"""
 START = f"""async (id) => {{ const E = {E}, s = ms => new Promise(r => setTimeout(r, ms));
-  E.startRun('step', id); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }}"""
+  E.startRun('step', id); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }}"""
 # draw one object with a spy on the canvas: what drawObj drew it with
 DRAW = f"""(o) => {{ const E = {E}, P = CanvasRenderingContext2D.prototype, di = P.drawImage, st = P.stroke, out = {{pics: [], strokes: 0}};
   P.drawImage = function (src) {{ if (src && src.box) out.pics.push(src.box); return di.apply(this, arguments); }};
@@ -99,7 +99,7 @@ def run(c):
           for (let q = 0; q < 6; q++) {{
             for (const o of E.G.objs) {{ out.n++; if (Math.abs(o.r - E.BASER[o.kind] * o.sc) > 1e-9) out.bad.push(o.kind + ' ' + o.r);
               const p = E.PICS[E.picSrc(o)]; if (o.kind !== 'bubble' && o.kind !== 'pod' && !(p && Object.keys(p.spr).length)) out.unbaked.push(o.kind); }}
-            E.G.phase = 'leave'; E.G.pt = 1; await s(60); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); }}
+            E.G.phase = 'leave'; E.G.pt = 1; await s(60); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); }}
           return out; }}""")
         c.ok(r["n"] > 6 and not r["bad"], f"hit radii changed in play: {r['bad'][:4]}")
         c.ok(not r["unbaked"], f"pictures should be baked when the question is built: {r['unbaked'][:4]}")
@@ -108,9 +108,9 @@ def run(c):
           const pods = E.G.objs.filter(o => o.kind === 'pod'); if (!pods.length) return null;
           const ok = pods.every(o => o.rw >= o.r && o.rw >= (o.label.length * 8) && o.tcv) && new Set(pods.map(o => o.tf)).size === pods.length;
           const t = pods.find(o => o.isT);
-          for (let i = 0; i < 100 && Math.abs(t.y - t.ty) > 2; i++) await s(20);
+          for (let i = 0; i < 2000 && Math.abs(t.y - t.ty) > 2; i++) await s(20);
           E.G.player.x = t.x + t.rw - 6; E.G.fireTap = true;
-          for (let i = 0; i < 100 && E.G.phase === 'active'; i++) await s(20);
+          for (let i = 0; i < 2000 && E.G.phase === 'active'; i++) await s(20);
           return {{ok, phase: E.G.phase, last: E.save.log[E.save.log.length - 1].r}}; }}""")
         c.ok(t and t["ok"] and t["phase"] == "resolved" and t["last"] == "ok", f"each word should get its own frame colour, and a shot near the tile's edge should hit the word: {t}")
         ship = page.evaluate(f"Object.keys({E}.PICS[{E}.PLAYART.player].spr).length")
@@ -126,11 +126,11 @@ def run(c):
           for (const n of Object.values(window.ESTELAR_CONTENT.shooter.NOUNS)) if (n.img) n.img = 'art/play/nao_existe.webp'; }}""")
         c.ok(page.evaluate(START, "u1-praticar") == "active", "a run should start with every play picture missing")
         ok = page.evaluate(f"""async () => {{ const E = {E}, s = ms => new Promise(r => setTimeout(r, ms));
-          for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20);
+          for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20);
           const touch = E.G.q.scene.act === 'touch', ts = E.G.objs.filter(o => o.isT);
           const t = touch ? (ts.find(o => o.kind === 'orb') || ts.find(o => o.touch) || ts[0]) : (ts.find(o => o.kind !== 'orb') || ts[0]);
           E.answer(t, touch ? 'touch' : 'shot', t.x);
-          for (let i = 0; i < 100 && !E.G.q.recorded; i++) await s(20); return [!!E.G.q.recorded, E.G.phase, t.kind, E.G.q.type]; }}""")
+          for (let i = 0; i < 2000 && !E.G.q.recorded; i++) await s(20); return [!!E.G.q.recorded, E.G.phase, t.kind, E.G.q.type]; }}""")
         c.ok(ok[0], f"answering with the vector drawings should work: {ok}")
         c.ok(not [e for e in errors if "ERR_FILE_NOT_FOUND" not in e], f"JS errors: {errors}")
 

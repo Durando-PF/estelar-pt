@@ -8,19 +8,23 @@
    the Por quê? text says so."""
 import sys
 
-from helpers import Checker, game_page, pad_tap
+from helpers import Checker, game_page, pad_tap, wait_until
 
 E = "window.__estelar"
 # fake speech: mode 'never' = blocked (onstart never fires), 'start' = a working voice
 FAKE = """(mode) => { const E = window.__estelar; window.__spoken = [];
   if (!E.TTS.voices.length) E.TTS.voices.push({name: 'Teste', lang: 'pt-BR'});
-  E.TTS.silenceMs = 800; /* > the ~250-370 ms arrive phase (300 raced it under load) */ E.ST.adv = 'auto'; E.ST.readFull = 0; E.ST.rec = 0;  // device voice (recordings: test_voice.py)
+  /* the "Sem som?" timer fires when the test says so (SILENCE), never by the clock: a busy machine can't make it early */
+  E.TTS.silenceMs = 77777; window.__sil = [];
+  if (!window.__st) { window.__st = setTimeout; window.setTimeout = (f, ms, ...a) => ms === 77777 ? (window.__sil.push(f), 0) : window.__st(f, ms, ...a); }
+  E.ST.adv = 'auto'; E.ST.readFull = 0; E.ST.rec = 0;  // device voice (recordings: test_voice.py)
   speechSynthesis.cancel = () => {};
   speechSynthesis.speak = u => { window.__spoken.push({text: u.text, vol: u.volume});
     if (mode === 'start') setTimeout(() => u.onstart && u.onstart(), 30); }; }"""
 START = """async (id) => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
   const before = window.__spoken.length; E.startRun('step', id); const inTap = window.__spoken.length - before;
-  for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); return inTap; }"""
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return inTap; }"""
+SILENCE = "window.__sil.splice(0).forEach(f => f())"
 QT = "document.querySelector('#qtext').innerText"
 QH = "document.querySelector('#qhint').innerText"
 
@@ -56,7 +60,8 @@ def run(c):
         in_tap = page.evaluate(START, "u0-ouvir")
         c.ok(in_tap >= 1, "the tap that starts an Ouvir run did not speak")
         c.ok("Ouça" in page.evaluate(QT), f"Ouvir should start with the text hidden: {page.evaluate(QT)}")
-        page.wait_for_function(f"{QH}.includes('Sem som')", timeout=3000)
+        page.evaluate(SILENCE)
+        page.wait_for_function(f"{QH}.includes('Sem som')", timeout=20000)
         q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{full: q.full, shown: q.shown, hinted: q.hinted}}; }})()")
         qt = page.evaluate(QT)
         c.ok("Ouça" not in qt and q["full"].split(" ")[-1].rstrip("!.").lower() in qt.lower(), f"silent voice: text did not appear: {qt} / {q}")
@@ -67,13 +72,17 @@ def run(c):
     with game_page() as (page, errors):
         page.evaluate(FAKE, "start")
         page.evaluate(START, "u0-ouvir")
-        page.wait_for_timeout(800)
+        wait_until(page, f"{E}.TTS.started")
+        c.ok(page.evaluate("window.__sil.length") > 0, "the silence timer was not set")
+        page.evaluate(SILENCE)
         c.ok("Ouça" in page.evaluate(QT) and "Sem som" not in page.evaluate(QH), "a working voice should keep the text hidden")
         c.ok(page.evaluate(f"!{E}.G.q.shown && !{E}.G.q.hinted"), "a working voice should not mark the question as hinted")
         # replaying with a voice that is now blocked reveals the text too
         page.evaluate(FAKE, "never")
         page.click("#tb-say", force=True) if page.is_visible("#tb-say") else page.keyboard.press("r")
-        page.wait_for_function(f"{QH}.includes('Sem som')", timeout=3000)
+        wait_until(page, "window.__sil.length > 0")
+        page.evaluate(SILENCE)
+        page.wait_for_function(f"{QH}.includes('Sem som')", timeout=20000)
         c.ok(True, "")
         c.ok(not errors, f"JS errors: {errors}")
 
@@ -200,7 +209,7 @@ def run(c):
         page.evaluate(FAKE, "start")
         page.evaluate(f"{E}.ST.mode = 'text'")
         page.evaluate("""async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-          E.startRun('level', 4); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); }""")
+          E.startRun('level', 4); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); }""")
         SETQ = """(pick) => { const E = window.__estelar, old = E.G.q, q = E.genComp('neste');
           if (!q.scene.objs.some(o => o.fit === pick)) q.scene.objs.push({kind: 'pod', color: '#fff', x: 640, y: 340, zone: 'ai', label: pick, word: pick, isT: false, fit: pick, desc: pick});
           q.scene.objs.forEach(o => { o.r = 30; o.dead = false; o.done = false; });

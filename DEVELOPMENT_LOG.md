@@ -2,6 +2,28 @@
 
 Newest first.
 
+## 2026-12-02 — B3 (automatic Leves is session-only) and steadier tests
+
+Owner: "Yes, fix first". No save-format change, no gameplay change.
+- **B3:** `perfCheck` sets `fxAuto` (state.js) instead of saving Gráficos: Leves. `HQ()` is what the graphics use;
+  `ST.quality` is only the player's choice. Choosing Gráficos ends the automatic switch. Configurações shows Leves while
+  it is on; the `?perf` report says "leves automático". Off under `navigator.webdriver`, so a busy test machine can't
+  change a test's graphics or settings (the test_trail flake).
+- **Flaky checks, by cause:** a wait capped at 1–8 s of real time while the game slows with the frame rate (now 20 s,
+  in-page waits 2,000 rounds); reading something a moment after it moved on (bullet, next order, bubble, probe list, toast:
+  now read in the same task, toasts through `window.__toasts` in helpers); taps aimed at tiles / a map still gliding (wait
+  until still); real-time windows in the game (400 ms Por quê?, 600 ms tap, 5 taps in 3 s, Sem som?: done in one task or
+  fired by the test); the probe test assuming only its own frame was slow; a real network error from the web fonts'
+  preconnect (ignored); and one that was chance, not load: n5-revisar expects ~69 gender questions, the limit was 60 (now
+  measured against the sentences that can ask it). No retries added, no serial tier.
+- **Runs (8 at a time, 22-thread PC):** normal runs during the work 300 s and 260 s, ALL PASS; final code, joined with f9ba1c2,
+  249 s, ALL PASS. Busy runs (22 burner processes: 390, 447, 445, 468 s; 11: 349 s): never all clean; each found 1–4
+  failures, all since fixed except the one below.
+- **Still open:** `test_objects.py` failed 1 of 3 times under full load after its fix (reason not captured).
+- **Not proven:** 3 clean runs in a row including a busy one. Stopped there (owner: these tasks take too long).
+- **Open:** a normal full run took 50 s on 2026-12-01 and 260–300 s today. Cause not measured.
+- Inspector: no errors, 12 warnings.
+
 ## 2026-12-02 — Estelar Vida (beta) on the hub
 
 Owner: "Yes, add it now". A place with `url` in `content/hub.js` opens a separate game on its own page

@@ -14,7 +14,7 @@ from helpers import PAGE, Checker, game_page, wait_until
 
 E = "window.__estelar"
 SIM = """async ([step, missWords, pMiss, rounds]) => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-  E.startRun('step', step); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20);
+  E.startRun('step', step); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20);
   const sess = E.sess, out = [];
   for (let r = 0; r < rounds; r++) {
     const pool = sess.poolFn(); sess.qi = 0; sess.retest = []; sess.lastF = null; sess.cnt = {}; const seq = [];

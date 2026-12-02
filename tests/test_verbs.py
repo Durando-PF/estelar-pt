@@ -21,7 +21,7 @@ from helpers import PAGE, Checker, game_page
 E = "window.__estelar"
 START = """async (id) => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
   E.ST.adv = 'auto'; E.ST.readFull = 0;
-  E.startRun('step', id); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); return E.G.q.type; }"""
+  E.startRun('step', id); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.q.type; }"""
 # turn the open order into a grab / shoot order for the same object (as genObj would make it)
 ORDER = """(act) => { const E = window.__estelar, q = E.G.q, n = E.genObj(q.f, act, null);
   Object.assign(q, {act: n.act, verb: n.verb, verbs: E.sess.cfg.verbs, parts: n.parts, en: n.en, key: n.key, scene: n.scene, col: null, colAns: null});

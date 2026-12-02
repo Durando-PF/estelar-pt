@@ -36,8 +36,8 @@ def main():
              "Jogar, Painel or Configurações missing on the hub")
         c.ok("Em breve" in page.inner_text("[data-place=estacao]"), "Estação should say 'Em breve'")
         page.click("[data-place=estacao]")
-        page.wait_for_selector(".toast", timeout=2000)
-        c.ok("em breve" in page.inner_text("#toasts").lower() and page.is_visible("#s-hub") and page.evaluate(f"{E}.G.state") != "play",
+        wait_until(page, "window.__toasts.length > 0")
+        c.ok("em breve" in page.evaluate("window.__toasts.join()").lower() and page.is_visible("#s-hub") and page.evaluate(f"{E}.G.state") != "play",
              "Estação should say it is coming soon and start nothing")
         # Atirador: the world picker (W2); a world opens its trail: only grammar units; the header shows the game's icon and the world
         page.click("[data-place=atirador]")
@@ -138,8 +138,9 @@ def main():
           window.__estelar.showScreen('hub'); })()""")
         c.ok(page.locator("#s-hub [data-place]").count() == 5 and "Teste" in page.inner_text("#s-hub") and page.locator("[data-place=teste] svg").count() == 1,
              "a new place in the data is not drawn")
+        page.evaluate("window.__toasts.length = 0")
         page.click("[data-place=futuro]")
-        page.wait_for_selector(".toast", timeout=2000)
+        wait_until(page, "window.__toasts.length > 0")
         c.ok(page.is_visible("#s-hub") and page.evaluate(f"{E}.G.state") != "play", "a place without units should start nothing")
         page.click("[data-place=teste]")
         c.ok(page.is_visible("#s-worlds"), "a new Atirador place should open the world picker")
@@ -203,13 +204,13 @@ def main():
               return {cut, side: s.scrollWidth <= s.clientWidth + 1}; })()""")
             c.ok(fit["cut"] == 0 and fit["side"], f"{tag}: hub cut off or scrolls sideways: {fit}")
             page.tap("[data-place=estacao]")
-            wait_until(page, "document.getElementById('toasts').innerText.toLowerCase().includes('em breve')", timeout=3000)
-            c.ok(page.is_visible("#s-hub") and "em breve" in page.inner_text("#toasts").lower(), f"{tag}: tapping Estação should say 'em breve'")
+            wait_until(page, "window.__toasts.join().toLowerCase().includes('em breve')", timeout=20000)
+            c.ok(page.is_visible("#s-hub") and "em breve" in page.evaluate("window.__toasts.join()").lower(), f"{tag}: tapping Estação should say 'em breve'")
             page.tap("[data-place=atirador]"); page.tap("#wlist .wcard.cur")
             c.ok(page.is_visible("#s-trail") and page.evaluate(MAP_GAMES) == ["shooter"], f"{tag}: tapping Atirador, then its world, should open its map")
             page.tap("#homebtn"); page.tap("#s-worlds [data-back]")
             page.tap("#hubplay")
-            wait_until(page, "!!window.__estelar.sess", timeout=3000)
+            wait_until(page, "!!window.__estelar.sess", timeout=20000)
             c.ok(page.evaluate("!!window.__estelar.sess") and page.evaluate(f"{E}.G.state") in ("play", "paused"),
                  f"{tag}: tapping Jogar should start the run (portrait: paused on 'Gire o celular')")
             c.ok(not errors, f"{tag}: JS errors: {errors}")

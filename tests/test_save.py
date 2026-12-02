@@ -3,7 +3,7 @@ a failed write is reported once and never crashes play."""
 import json
 import sys
 
-from helpers import Checker, game_page
+from helpers import Checker, game_page, wait_until
 
 KEY = "estelar_pt_v1"
 
@@ -157,7 +157,7 @@ def main():
         keys = page.evaluate("Object.keys(localStorage)")
         bk = [k for k in keys if k.startswith(KEY + "_backup_unreadable_")]
         c.ok(len(bk) == 1 and page.evaluate(f"localStorage.getItem('{bk[0]}')") == "{not json", "corrupt save was not backed up")
-        page.wait_for_selector(".toast", timeout=3000)
+        c.ok(wait_until(page, "window.__toasts.length > 0"), "corrupt save: nothing was said")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 3. A save from a newer version is backed up, not wiped.
@@ -207,7 +207,9 @@ def main():
 
 
 TOASTS = "[...document.querySelectorAll('.toast')].map(t => t.textContent)"
-RESET_TWICE = "() => { const b = document.getElementById('reset'); b.onclick(); b.onclick(); }"
+RESET_TWICE = "() => { const b = document.getElementById('reset'); b.onclick(); b.onclick(); return " + TOASTS + "; }"
+# every toast raised from here on (a toast leaves the page after 3.8 s, less than a busy machine may need to look)
+TOAST_LOG = "() => { window.__told = []; const f = toast; toast = (m, k) => { window.__told.push(m); f(m, k); }; }"
 
 
 def audit_fixes(c):
@@ -217,13 +219,13 @@ def audit_fixes(c):
     newer = json.dumps({"v": 99, "answered": 500})
     for raw, what in ((newer, "newer"), ("{not json", "unreadable")):
         with game_page({KEY: raw}) as (page, errors):
+            page.evaluate(TOAST_LOG)
             page.evaluate("window.__estelar.quitRun()")
             page.evaluate("""() => { const e = document.getElementById('o-sfx'); e.value = '0.2';
               e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }""")
             page.evaluate("window.__estelar.completeStep(window.__estelar.STEP['u1-aprender'], 8, 8)")
             c.ok(page.evaluate(f"localStorage.getItem('{KEY}')") == raw, f"{what} save was overwritten by the session")
-            page.wait_for_timeout(200)
-            told = [t for t in page.evaluate(TOASTS) if "o progresso guardado neste navegador" in t]
+            told = [t for t in page.evaluate("window.__told") if "o progresso guardado neste navegador" in t]
             c.ok(len(told) == 1, f"{what}: the not-saving notice should show once, got {len(told)}")
             # Apagar progresso ends it: the stored save is kept as a copy, then a fresh save is written
             with page.expect_navigation():
@@ -243,10 +245,10 @@ def audit_fixes(c):
         page.evaluate("""() => { window.__realSetItem = Storage.prototype.setItem;
           Storage.prototype.setItem = function (k, v) { if (k.includes('_backup_')) throw new DOMException('full', 'QuotaExceededError');
             return window.__realSetItem.call(this, k, v); }; }""")
-        page.evaluate(RESET_TWICE)
-        page.wait_for_timeout(300)
+        told = page.evaluate(RESET_TWICE)
+        page.wait_for_timeout(300)   # a wrong reset would reload the page
         c.ok(page.evaluate(f"localStorage.getItem('{KEY}')") == v4, "reset went ahead without a copy")
-        c.ok(any("Não foi possível guardar uma cópia" in t for t in page.evaluate(TOASTS)), "no notice when the copy failed")
+        c.ok(any("Não foi possível guardar uma cópia" in t for t in told), "no notice when the copy failed")
         page.evaluate("() => { Storage.prototype.setItem = window.__realSetItem; }")
         page.evaluate("document.getElementById('reset').textContent = 'Apagar progresso'")
         page.wait_for_timeout(4100)  # the first tap's "Tem certeza?" window passes
@@ -279,10 +281,10 @@ def audit_fixes(c):
         page.evaluate("""() => { window.__realSetItem = Storage.prototype.setItem;
           Storage.prototype.setItem = function (k, v) { if (k.includes('_backup_')) throw new DOMException('full', 'QuotaExceededError');
             return window.__realSetItem.call(this, k, v); }; }""")
-        page.evaluate("document.getElementById('im-go').click()")
-        page.wait_for_timeout(300)
+        told = page.evaluate("(document.getElementById('im-go').click(), " + TOASTS + ")")
+        page.wait_for_timeout(300)   # a wrong import would reload the page
         c.ok(page.evaluate(f"localStorage.getItem('{KEY}')") == before, "import replaced the save without keeping a copy")
-        c.ok(any("Não foi possível guardar uma cópia" in t for t in page.evaluate(TOASTS)), "no notice when the import's copy failed")
+        c.ok(any("Não foi possível guardar uma cópia" in t for t in told), "no notice when the import's copy failed")
         page.evaluate("() => { Storage.prototype.setItem = window.__realSetItem; }")
         c.ok(not errors, f"JS errors: {errors}")
 

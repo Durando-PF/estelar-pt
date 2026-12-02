@@ -7,11 +7,11 @@
    (recordings keep their pitch; the device voice too); 🔊 / R stay at normal speed; en labels translated."""
 import sys
 
-from helpers import PAGE, Checker, game_page, game_wait, pad_tap
+from helpers import PAGE, Checker, game_page, game_wait, pad_tap, wait_until
 
 E = "window.__estelar"
 START = """async (id) => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-  E.startRun('step', id); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); return E.G.q.type; }"""
+  E.startRun('step', id); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.q.type; }"""
 # fake media + speech: record what plays and how fast
 FAKE = """() => { window.__plays = []; window.__spoken = [];
   HTMLMediaElement.prototype.play = function () { const el = this, src = this.getAttribute('src') || this.src;
@@ -53,14 +53,17 @@ def run(c):
         page.evaluate(START, "u0-praticar")
         q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{full: q.full, en: q.en}}; }})()")
         qi = page.evaluate(f"{E}.sess.qi")
-        c.ok(page.evaluate(TARGET_TOUCH) == "resolved", "the right bubble should resolve")
-        fb, qt = page.inner_text("#fb"), page.inner_text("#qtext")
+        # answer and step the game by hand in one task (update(0.05) = 0.05 s of game time): between test calls the
+        # game's own clock would run on, so on a busy machine the next order could come before the check
+        r = page.evaluate(f"""() => {{ const E = {E}, step = s => {{ for (let i = 0; i < Math.round(s / 0.05); i++) update(0.05); }};
+          const phase = {TARGET_TOUCH}, o = {{phase, fb: document.getElementById('fb').innerText, qt: document.getElementById('qtext').innerText, last: E.TTS.last}};
+          step(1.2); o.wait = E.sess.qi; step(1.5); o.next = E.sess.qi; return o; }}""")
+        c.ok(r["phase"] == "resolved", "the right bubble should resolve")
+        fb, qt = r["fb"], r["qt"]
         c.ok(qt.strip() == q["full"] and "✔" in fb and q["en"] in fb, f"the right answer should show the whole order and its translation: {qt} / {fb} / {q}")
-        c.ok(page.evaluate(f"{E}.TTS.last") == [q["full"]], f"the whole order should be read aloud: {page.evaluate(f'{E}.TTS.last')}")
-        game_wait(page, 1.2)
-        c.ok(page.evaluate(f"{E}.sess.qi") == qi, "the next order should wait for the sentence")
-        game_wait(page, 1.5)
-        c.ok(page.evaluate(f"{E}.sess.qi") == qi + 1, "the next order should follow after it")
+        c.ok(r["last"] == [q["full"]], f"the whole order should be read aloud: {r['last']}")
+        c.ok(r["wait"] == qi, "the next order should wait for the sentence")
+        c.ok(r["next"] == qi + 1, "the next order should follow after it")
         # a wrong answer: the order and its translation
         q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{full: q.full, en: q.en}}; }})()")
         page.evaluate(f"{E}.G.phase = 'active'")
@@ -86,17 +89,17 @@ def run(c):
         page.evaluate("window.__plays = []")
         page.keyboard.press("r")
         page.keyboard.press("v")
-        page.wait_for_timeout(100)
+        wait_until(page, "window.__plays.length >= 2")
         plays = page.evaluate("window.__plays")
         c.ok(len(plays) == 2 and plays[0]["src"] == plays[1]["src"], f"R and V should play the same recording: {plays}")
         c.ok(abs(plays[0]["rate"] - rate) < 1e-6 and abs(plays[1]["rate"] - rate * 0.7) < 1e-6 and plays[1]["pitch"] is True,
              f"V should play at 0.7x with the pitch kept: {plays} (speed {rate})")
         page.evaluate("window.__plays = []; document.getElementById('tb-slow').click()")
-        page.wait_for_timeout(50)
+        wait_until(page, "window.__plays.length >= 1")
         c.ok([round(p["rate"], 4) for p in page.evaluate("window.__plays")] == [round(rate * 0.7, 4)], "the 🐢 button should play slowly")
         page.evaluate(f"{E}.pauseGame(); window.__plays = []")
         page.click("#pslow")
-        page.wait_for_timeout(50)
+        wait_until(page, "window.__plays.length >= 1")
         c.ok([round(p["rate"], 4) for p in page.evaluate("window.__plays")] == [round(rate * 0.7, 4)], "the pause screen's Ouvir devagar should play slowly")
         page.evaluate(f"{E}.resumeGame()")
         # controller: Back = slowly, Y = normal
@@ -105,7 +108,7 @@ def run(c):
         page.evaluate("window.__plays = []")
         pad_tap(page, 8)
         pad_tap(page, 3)
-        page.wait_for_timeout(50)
+        wait_until(page, "window.__plays.length >= 2")
         rs = [round(p["rate"], 4) for p in page.evaluate("window.__plays")]
         c.ok(rs == [round(rate * 0.7, 4), round(rate, 4)], f"controller Back = slowly, Y = normal: {rs}")
         # the device voice (a device voice chosen) slows down too
@@ -125,7 +128,7 @@ def run(c):
         c.ok(page.evaluate(f"{E}.G.phase") == "resolved" and page.evaluate(f"{E}.TTS.last") == [full], "Atirador: the whole sentence after a right answer")
         page.evaluate("window.__plays = []")
         page.keyboard.press("v")
-        page.wait_for_timeout(50)
+        wait_until(page, "window.__plays.length >= 1")
         rs = [round(p["rate"], 4) for p in page.evaluate("window.__plays")]
         c.ok(rs and all(r == round(page.evaluate(f"{E}.ST.rate") * 0.7, 4) for r in rs), f"Atirador: V plays slowly: {rs}")
         c.ok(not errors, f"JS errors: {errors}")

@@ -33,14 +33,14 @@ async () => {
   const E = window.__estelar;
   E.startRun('level', 1);
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  for (let i = 0; i < 60 && E.G.phase !== 'active'; i++) await sleep(50);
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await sleep(50);
   const q = E.G.q;
   if (q.type !== 'comp') return {skip: true};
   const wrongPod = E.G.objs.find(o => !o.isT);
   E.G.player.x = wrongPod.x; E.G.player.y = 640;
   const before = JSON.parse(JSON.stringify(E.save.forms[q.f] || {box: 0, att: 0}));
   window.dispatchEvent(new KeyboardEvent('keydown', {key: ' '}));
-  for (let i = 0; i < 40 && E.G.phase === 'active'; i++) await sleep(25);
+  for (let i = 0; i < 2000 && E.G.phase === 'active'; i++) await sleep(25);
   window.dispatchEvent(new KeyboardEvent('keyup', {key: ' '}));
   const last = E.save.log[E.save.log.length - 1];
   return {phase: E.G.phase, last, before, after: E.save.forms[q.f], f: q.f};

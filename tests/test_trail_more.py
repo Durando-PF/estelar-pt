@@ -7,7 +7,7 @@ import pathlib
 import sys
 import tempfile
 
-from helpers import Checker, game_page
+from helpers import Checker, game_page, wait_until
 from test_trail import KEY, SPEEDUP, WALK
 
 
@@ -57,9 +57,10 @@ def main():
         newer = tmp / "newer.json"
         newer.write_text(json.dumps({"app": "estelar-pt", "save": {"v": 99, "forms": {}}}), encoding="utf-8")
         for f in (bad, newer):
-            page.evaluate(f"{E}.showScreen('menu')")
+            page.evaluate(f"{E}.showScreen('menu'); window.__toasts.length = 0")
             page.set_input_files("#impfile", str(f))
-            page.wait_for_selector(".toast")
+            c.ok(wait_until(page, "window.__toasts.length > 0"), f"{f.name}: nothing was said")
+            page.evaluate("window.__toasts.length = 0")
             c.ok(not page.is_visible("#s-import"), f"{f.name} was offered for import")
         # a bare v2 save (no export wrapper) is upgraded on import
         sys.path.insert(0, str(pathlib.Path(__file__).parent))

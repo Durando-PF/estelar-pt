@@ -26,7 +26,7 @@ def vis(page, sel):
 def open_settings(page):
     page.click("#s-hub [data-go=settings]")
     wait_until(page, "document.querySelector('#s-settings').offsetParent !== null")
-    wait_until(page, "document.activeElement && document.activeElement.id === 'o-dir'", timeout=1000)  # the screen's first focus
+    wait_until(page, "document.activeElement && document.activeElement.id === 'o-dir'", timeout=20000)  # the screen's first focus
 
 
 # 1. desktop: what shows up front, what is behind Mais opções, what is hidden; mouse opens and closes it
@@ -180,6 +180,35 @@ with game_page() as (page, errors):
     c.ok(not miss, f"en: untranslated text in Settings: {miss}")
     page.click("#s-settings [data-go=help]")
     c.ok(vis(page, "#s-help") and "Dois tipos de missão" in page.inner_text("#s-help"), "en: How to play from Settings, in Portuguese")
+    c.ok(not errors, f"JS errors: {errors}")
+
+# 9. B3 (AUDIT_2026-12-02): a slow device gets Leves for this session only, never saved; the player's own choice is
+# saved and ends it. The automatic switch is off under test automation (a busy machine must not change graphics).
+with game_page() as (page, errors):
+    c.ok(page.evaluate("PERF.off === true"), "the automatic Leves switch should be off under browser automation")
+    slow = """(() => { PERF.off = false; const s = G.state; G.state = 'play'; for (let i = 0; i < 90; i++) perfCheck(0.05);
+      G.state = s; })()"""
+    page.evaluate(slow)
+    c.ok(page.evaluate("!HQ() && fxAuto && ST.quality === 'high'"), "a slow device should get Leves for the session, choice kept")
+    saved = json.loads(page.evaluate("localStorage.getItem('estelar_pt_v1') || '{}'"))
+    c.ok(saved.get("settings", {}).get("quality") != "low", f"the automatic Leves must not be saved: {saved.get('settings')}")
+    c.ok("nesta sessão" in page.evaluate("window.__toasts.join()"), "a toast should say Leves is on for this session")
+    page.evaluate(f"{E}.showScreen('hub')")
+    c.ok(page.evaluate("document.body.classList.contains('lowfx')"), "the hub should go light with the automatic Leves")
+    open_settings(page); page.click("#moreopts")
+    c.ok(page.input_value("#o-q") == "low", f"Configurações should show Leves while it is on: {page.input_value('#o-q')}")
+    page.select_option("#o-q", "high")
+    c.ok(page.evaluate("HQ() && !fxAuto && ST.quality === 'high'"), "choosing Bonitos should end the automatic Leves")
+    page.evaluate(slow)
+    c.ok(page.evaluate("HQ()"), "after the player's own choice the automatic switch should not come back")
+    page.reload(); page.wait_for_function("window.__estelar !== undefined")
+    c.ok(page.evaluate("HQ() && !fxAuto"), "a new visit should start on the player's choice")
+    page.evaluate(slow)
+    page.evaluate(f"{E}.showScreen('hub')"); page.evaluate(f"{E}.showScreen('settings')")
+    page.click("#moreopts")
+    page.select_option("#o-q", "low")
+    saved = json.loads(page.evaluate("localStorage.getItem('estelar_pt_v1')"))
+    c.ok(saved["settings"]["quality"] == "low", "choosing Leves should be saved")
     c.ok(not errors, f"JS errors: {errors}")
 
 sys.exit(c.done())

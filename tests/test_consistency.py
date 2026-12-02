@@ -20,7 +20,7 @@ QUIET = f"""() => {{ const E = {E}; E.ST.rec = 0; E.ST.adv = 'manual';
   if (!E.TTS.voices.length) E.TTS.voices.push({{name: 'Teste', lang: 'pt-BR'}});
   speechSynthesis.speak = u => setTimeout(() => u.onstart && u.onstart(), 30); speechSynthesis.cancel = () => {{}}; }}"""
 START = f"""async (id) => {{ const E = {E}, s = ms => new Promise(r => setTimeout(r, ms));
-  E.startRun('step', id); for (let i = 0; i < 200 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }}"""
+  E.startRun('step', id); for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(20); return E.G.phase; }}"""
 # show a question of the wanted type in the running step (same panel code as the run)
 SHOW = f"""(type) => {{ const sceneFor = f => {{ const T = window.ESTELAR_CONTENT.shooter.TOPICS[FORMS[f].topic];
     return T && T.scene && T.scene.words[FORMS[f].w] ? genScene(f) : null; }}; const E = {E}, forms = Object.keys(E.FORMS).filter(f => !E.isObj(f));

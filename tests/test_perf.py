@@ -36,21 +36,23 @@ def main():
         # Forget slow frames from page load first: on a slow PC they can be as long as the test frame.
         page.evaluate("window.__perf.worst = []")
         page.evaluate("""() => new Promise(res => requestAnimationFrame(() => { const t = performance.now(); while (performance.now() - t < 140) {} res(); }))""")
-        wait_until(page, "window.__perf.worst.length && window.__perf.worst[0].gap >= 130", timeout=3000)   # was a fixed 300 ms
-        w = page.evaluate("window.__perf.worst")
-        c.ok(w and w[0]["gap"] >= 130 and w[0]["js"] >= 130, f"a 140 ms script frame should be caught with its script time: {w[:1]}")
+        # any frame that matches: a busy machine has slow frames of its own, so never "the worst one is ours"
+        c.ok(wait_until(page, "window.__perf.worst.some(h => h.gap >= 130 && h.js >= 130)"),
+             f"a 140 ms script frame should be caught with its script time: {page.evaluate('window.__perf.worst.slice(0, 3)')}")
+        page.evaluate("window.__perf.worst = []")
         # a save inside a frame shows up in that frame's save column
         page.evaluate("""() => new Promise(res => requestAnimationFrame(() => { const E = window.__estelar;
           for (let i = 0; i < 3000; i++) E.SV.pushLog(E.save, {t: i, m: 'objects', f: 'v:carro', k: 'x', qt: 'obj', mod: 'both', r: 'ok', rt: 1, ch: 'carro'});
           const t = performance.now(); while (performance.now() - t < 60) {} localStorage.setItem('estelar_perf_probe', JSON.stringify(E.save)); res(); }))""")
-        wait_until(page, "window.__perf.worst.some(h => h.saves >= 1 && h.saveKB > 100)", timeout=3000)
-        w = page.evaluate("window.__perf.worst")
-        c.ok(any(h["saves"] >= 1 and h["saveKB"] > 100 for h in w), f"a large save inside a slow frame should be attributed: {w[:3]}")
+        c.ok(wait_until(page, "window.__perf.worst.some(h => h.saves >= 1 && h.saveKB > 100)"),
+             f"a large save inside a slow frame should be attributed: {page.evaluate('window.__perf.worst.slice(0, 3)')}")
         r = page.evaluate("window.__perf.report()")
         c.ok("frames" in r and "save" in r and "app (ícone)" in r and "ms @" in r and "scroll" in r and "toque" in r and "?perf" in r,
              f"report text incomplete: {r[:400]}")
-        page.click("text=Zerar")
-        c.ok(page.evaluate("window.__perf.worst.length") == 0, "Zerar should clear the list")
+        # click and read in one task: on a busy machine a real slow frame can land between a click and a later read
+        n = page.evaluate("""() => { window.__perf.worst.push({gap: 99}); [...document.querySelectorAll('button')].find(b => b.textContent === 'Zerar').click();
+          return window.__perf.worst.length; }""")
+        c.ok(n == 0, f"Zerar should clear the list: {n}")
         # the game still plays normally with the probe on
         page.evaluate("window.__estelar.startRun('level', 1)")
         page.wait_for_function("window.__estelar.G.phase === 'active'")
@@ -65,11 +67,8 @@ def main():
           E.G.objs.push(Object.assign({}, o, {y: 200, dead: false, done: false}));
           const c = document.createElement('canvas'); c.width = c.height = 8; document.getElementById('cv').getContext('2d').drawImage(c, 0, 0);
           const t = performance.now(); while (performance.now() - t < 120) {} res(); }))""")
-        wait_until(page, "window.__perf.worst.some(h => h.newObj >= 1)", timeout=3000)
-        w = page.evaluate("window.__perf.worst")
-        h = max(w, key=lambda x: x["gap"]) if w else {}
-        c.ok(h.get("newObj", 0) >= 1 and h.get("first", 0) >= 1 and h.get("newCv", 0) >= 1 and h.get("objs", 0) > 2 and h.get("sinceNew") == 0,
-             f"new bubble / first picture / canvas not attributed to the slow frame: {h}")
+        c.ok(wait_until(page, "window.__perf.worst.some(h => h.gap >= 110 && h.newObj >= 1 && h.first >= 1 && h.newCv >= 1 && h.objs > 2 && h.sinceNew === 0)"),
+             f"new bubble / first picture / canvas not attributed to the slow frame: {page.evaluate('window.__perf.worst')}")
         r = page.evaluate("window.__perf.report()")
         c.ok("bolhas" in r and "1ª imagem" in r and "canvas novo" in r and "voz" in r and " há " in r, f"report misses the new fields: {r[-600:]}")
         c.ok(not errors, f"JS errors with ?perf: {errors}")
@@ -84,14 +83,14 @@ def main():
         pt = page.evaluate("""(() => { const m = document.getElementById('map'), b = document.querySelector('[data-step="u0-praticar"]');
           m.scrollLeft = Math.max(0, b.offsetLeft - m.clientWidth / 2); const r = b.getBoundingClientRect(); return {x: r.left + r.width / 2, y: r.top + r.height / 2}; })()""")
         page.touchscreen.tap(pt["x"], pt["y"])
-        page.wait_for_timeout(400)
+        wait_until(page, "window.__perf.taps.some(t => t.card !== '-')")   # the probe looks 250 ms after the tap
         page.evaluate("setTimeout(() => { throw new Error('probe test error'); }, 0)")
-        page.wait_for_timeout(200)
+        wait_until(page, "window.__perf.errors.length > 0")
         r = page.evaluate("window.__perf.report()")
         c.ok("toques:" in r and "passo u0-praticar" in r and "abriu:" in r, f"tap trace missing or wrong: {r[-500:]}")
         c.ok("erros:" in r and "probe test error" in r, f"errors not captured: {r[-300:]}")
         try:   # the overlay redraws once a second
-            page.wait_for_function("document.body.innerText.includes('ERROS')", timeout=3000); flagged = True
+            page.wait_for_function("document.body.innerText.includes('ERROS')", timeout=20000); flagged = True
         except Exception:
             flagged = False
         c.ok(flagged, "the overlay should flag errors")
@@ -108,15 +107,16 @@ def main():
         page.evaluate("window.__estelar.save.answered = 7; window.__estelar.showScreen('settings')")
         snap = "JSON.stringify(Object.keys(localStorage).filter(k => k !== 'estelar_perf').sort().map(k => [k, localStorage.getItem(k)]))"
         before = page.evaluate(snap)
-        for _ in range(4): page.click("#settitle")
-        c.ok(page.evaluate("localStorage.getItem('estelar_perf')") is None, "4 taps should not switch the probe")
-        page.click("#settitle")
-        c.ok(page.evaluate("localStorage.getItem('estelar_perf')") == "1" and page.is_visible("text=LIGADA"), "5 taps should switch the probe on, with a toast")
+        # all 5 taps in one task: they must fall within 3 s
+        r = page.evaluate("""() => { const t = document.getElementById('settitle'), f = () => localStorage.getItem('estelar_perf'), o = {};
+          for (let i = 0; i < 4; i++) t.click(); o.four = f(); t.click(); o.five = f(); o.toast = document.getElementById('toasts').innerText; return o; }""")
+        c.ok(r["four"] is None, "4 taps should not switch the probe")
+        c.ok(r["five"] == "1" and "LIGADA" in r["toast"], "5 taps should switch the probe on, with a toast")
         c.ok(page.evaluate(snap) == before, "the switch must touch nothing but its own flag")
         page.reload(); page.wait_for_function("window.__estelar !== undefined && window.__perf && window.__perf.frames > 5")
         c.ok(page.is_visible("text=Copiar") and "botão escondido" in page.evaluate("window.__perf.report()"), "after reopening, the probe should run without ?perf")
         page.evaluate("window.__estelar.showScreen('settings')")
-        for _ in range(5): page.click("#settitle")
+        page.evaluate("() => { for (let i = 0; i < 5; i++) document.getElementById('settitle').click(); }")
         c.ok(page.evaluate("localStorage.getItem('estelar_perf')") is None, "5 more taps should switch it off")
         page.reload(); page.wait_for_function("window.__estelar !== undefined")
         n = page.evaluate(NATIVE)
@@ -138,10 +138,7 @@ def main():
           speechSynthesis.speak(u);
           u.dispatchEvent(new Event('start')); u.dispatchEvent(new Event('end'));
           requestAnimationFrame(() => { const t = performance.now(); while (performance.now() - t < 120) {} res(); }); })""")
-        wait_until(page, "window.__perf.worst.some(h => h.sinceVoiceEnd < 1000)", timeout=3000)
-        w = page.evaluate("window.__perf.worst")
-        h = max(w, key=lambda x: x["gap"]) if w else {}
-        c.ok(h.get("sinceVoiceEnd", 1e9) < 1000, f"voice end not timed: {h}")
+        c.ok(wait_until(page, "window.__perf.worst.some(h => h.sinceVoiceEnd < 1000)"), f"voice end not timed: {page.evaluate('window.__perf.worst')}")
         r = page.evaluate("window.__perf.report()")
         c.ok("sessão de áudio auto" in r and "terminou" in r, f"report misses the audio session / voice end: {r[:600]}")
         c.ok(not errors, f"JS errors: {errors}")

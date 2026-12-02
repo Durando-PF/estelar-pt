@@ -10,7 +10,7 @@ PHONES = [("iPhone", 390, 844, 3), ("Android", 412, 915, 2.625)]
 E = "window.__estelar"
 VIS = "(s => {{ const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }})('{}')"  # = page.is_visible
 WAIT_ACTIVE = """async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
-  for (let i = 0; i < 100 && E.G.phase !== 'active'; i++) await s(25); return E.G.phase; }"""
+  for (let i = 0; i < 2000 && E.G.phase !== 'active'; i++) await s(25); return E.G.phase; }"""
 
 
 def phone(w, h, dpr):
