@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-02 — V2: Verbos 2 (-er / -ir) and Verbos 3 (Quem faz?)
+
+- **Verbos 2 · Verbos em -er e -ir** (A1): comer, beber, viver, aprender, escrever, correr, vender · abrir, assistir,
+  decidir, dividir, discutir, partir; 45 sentences, pronoun subjects. Forms `vb:er:<person>`, `vb:ir:<person>` (nós:
+  -emos / -imos). Steps: Aprender 1 (-er), Aprender 2 (-ir), Praticar, Ouvir, Revisar, Chefe.
+- **Verbos 3 · Quem faz?** (A1): the same 12 regular forms, 43 new sentences whose subject must be read: names and nouns
+  (*a professora*, *meu cachorro*, *as lojas*), *todo mundo*, two people (*a Ana e eu* → nós, *você e o Pedro* →
+  vocês), a time phrase first (*No sábado, eu…*) and **a gente** (6 sentences: the ele form, with the nós form always
+  among the tiles; Por quê? explains it). A step prefers its own unit's sentences, so Verbos 3 asks its own subjects.
+- Verb notes in Por quê? for *assistir* (assistir TV in speech, assistir à TV in careful writing) and *partir*.
+- Units v2, v3 after v1 (A1, before u7); group *Regulares*; planets ice / green ringed.
+- Tests: `test_verbos.py` checks every Verbos step (all units) and the *a gente* explanation; `test_worlds.py` pin.
+- Recordings: 195 new lines (Azure Thalita HD), 579 s with the old one-at-a-time tool (2.99 s a line).
+- Full suite: ALL PASS except the timing-sensitive `test_perf.py` (passed alone).
+- Owner to check on the iPhone: Verbos 2 Aprender 2 (*Nós ___ o bolo agora* → partimos) and Verbos 3 Praticar
+  (*A gente ___ português em casa* → fala; open Por quê? after picking *falamos*).
+
 ## 2026-12-02 — V1: the Verbos world opens with Verbos 1 (-ar)
 
 Plan `docs/plans/V_VERBOS_PLAN.md`, approved by the owner 2026-12-02 with every recommended answer (memory items:

@@ -66,6 +66,7 @@ GEN = f"""(stepId) => {{ const E = {E}, V = E.VERBDATA, bad = [], kinds = {{}}; 
     if (q.full !== (q.vb.it.s.replace('{{_}}', q.ans))) bad.push('full: ' + q.full);
     if (q.f !== f || E.vFormOf(q.vb.it) !== f) bad.push('form: ' + f + ' ' + q.key);
     if (last && last === q.vb.v && pool.length > 1) rep++; last = q.vb.v;
+    if (q.vb.it.ag && !tiles.some(o => o.word === E.conj(q.vb.v, 'nos'))) bad.push('a gente without the nós tile: ' + q.full);
     if (q.hinted) hinted++; if (!q.hint) noHint++; kinds[tiles.length] = (kinds[tiles.length] || 0) + 1; }}
   const why = E.friendly(E.makeQuestion(pool[0], pool, null)); E.quitRun();
   return {{bad: bad.slice(0, 6), n, rep, hinted, noHint, kinds, keys: keys.size, why}}; }}"""
@@ -92,7 +93,7 @@ def main():
         c.ok(not r["soon"] and r["units"][:1] == ["v1"], f"the Verbos world should be open with its units: {r}")
         c.ok(page.evaluate(f"{E}.ALLFORMS.length") == 43 and page.evaluate(f"{E}.ALLFORMS.every(f => {E}.FORMS[f].kind !== 'verb')"),
              "ALLFORMS (u8, the campaign) should stay the 43 small words")
-        for st in ["v1-aprender-1", "v1-aprender-2", "v1-praticar", "v1-ouvir", "v1-revisar", "v1-chefe"]:
+        for st in page.evaluate(f"{E}.WORLDS.find(w => w.id === 'w-verbos').units.flatMap(u => u.steps.map(s => s.id))"):
             g = page.evaluate(GEN, st)
             c.ok(not g["bad"], f"{st}: bad questions {g['bad']}")
             c.ok(g["rep"] == 0, f"{st}: the same verb twice in a row {g['rep']} times")
@@ -103,8 +104,12 @@ def main():
                 c.ok(g["noHint"] == g["n"] and set(g["kinds"]) == {"4"}, f"{st}: the boss has no hint and 4 tiles: {g['kinds']}")
             if st.endswith("praticar"):
                 why = g["why"]
-                c.ok("Who?" in why and "The rule" in why and "regular <b>-ar</b>" in why and "Why not the others?" in why,
+                c.ok("Who?" in why and "The rule" in why and ("regular <b>-" in why or "irregular" in why) and "Why not the others?" in why,
                      f"Por quê? should name the subject, the rule and the other tiles: {why[:300]}")
+        ag = page.evaluate(f"""(() => {{ const E = {E}; E.startRun('step', 'v3-praticar'); let q;
+          for (let i = 0; i < 400; i++) {{ q = E.makeQuestion('vb:ar:ele', ['vb:ar:ele'], null); if (q.vb.it.ag) break; }}
+          const w = E.friendly(q); E.quitRun(); return [q.vb.it.ag, w]; }})()""")
+        c.ok(ag[0] and "a gente" in ag[1] and "like <i>ele</i>" in ag[1], f"Por quê? for a gente should explain the ele form: {ag[1][:300]}")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 3. memory and pools
