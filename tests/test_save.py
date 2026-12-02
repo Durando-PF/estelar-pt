@@ -202,7 +202,89 @@ def main():
         page.evaluate("() => { Storage.prototype.setItem = window.__realSetItem; }")
         c.ok(not errors, f"JS errors: {errors}")
 
+    audit_fixes(c)
     return c.done()
+
+
+TOASTS = "[...document.querySelectorAll('.toast')].map(t => t.textContent)"
+RESET_TWICE = "() => { const b = document.getElementById('reset'); b.onclick(); b.onclick(); }"
+
+
+def audit_fixes(c):
+    """AUDIT_2026-12-02 A1 (a copy before Apagar progresso), A2 (newest 2 backups per label; no import without a copy),
+    A3 (a refused save is never overwritten: saving is off for the session, said once)."""
+    # A3: a newer save and an unreadable one stay exactly as stored, whatever the session saves
+    newer = json.dumps({"v": 99, "answered": 500})
+    for raw, what in ((newer, "newer"), ("{not json", "unreadable")):
+        with game_page({KEY: raw}) as (page, errors):
+            page.evaluate("window.__estelar.quitRun()")
+            page.evaluate("""() => { const e = document.getElementById('o-sfx'); e.value = '0.2';
+              e.dispatchEvent(new Event('input')); e.dispatchEvent(new Event('change')); }""")
+            page.evaluate("window.__estelar.completeStep(window.__estelar.STEP['u1-aprender'], 8, 8)")
+            c.ok(page.evaluate(f"localStorage.getItem('{KEY}')") == raw, f"{what} save was overwritten by the session")
+            page.wait_for_timeout(200)
+            told = [t for t in page.evaluate(TOASTS) if "o progresso guardado neste navegador" in t]
+            c.ok(len(told) == 1, f"{what}: the not-saving notice should show once, got {len(told)}")
+            # Apagar progresso ends it: the stored save is kept as a copy, then a fresh save is written
+            with page.expect_navigation():
+                page.evaluate(RESET_TWICE)
+            page.wait_for_function("window.__estelar !== undefined")
+            st = json.loads(page.evaluate(f"localStorage.getItem('{KEY}')"))
+            c.ok(st["v"] == 4 and st["answered"] == 0, f"{what}: reset should write a fresh save")
+            bk = [k for k in page.evaluate("Object.keys(localStorage)") if k.startswith(KEY + "_backup_beforereset_")]
+            c.ok(len(bk) == 1 and page.evaluate(f"localStorage.getItem('{bk[0]}')") == raw, f"{what}: reset should keep the stored save as a copy")
+            c.ok(not errors, f"JS errors: {errors}")
+
+    # A1: Apagar progresso keeps a copy of the progress; when the copy can't be written, nothing is reset
+    v4 = None
+    with game_page() as (page, errors):
+        page.evaluate("window.__estelar.completeStep(window.__estelar.STEP['u1-aprender'], 8, 8)")
+        v4 = page.evaluate(f"localStorage.getItem('{KEY}')")
+        page.evaluate("""() => { window.__realSetItem = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (k, v) { if (k.includes('_backup_')) throw new DOMException('full', 'QuotaExceededError');
+            return window.__realSetItem.call(this, k, v); }; }""")
+        page.evaluate(RESET_TWICE)
+        page.wait_for_timeout(300)
+        c.ok(page.evaluate(f"localStorage.getItem('{KEY}')") == v4, "reset went ahead without a copy")
+        c.ok(any("Não foi possível guardar uma cópia" in t for t in page.evaluate(TOASTS)), "no notice when the copy failed")
+        page.evaluate("() => { Storage.prototype.setItem = window.__realSetItem; }")
+        page.evaluate("document.getElementById('reset').textContent = 'Apagar progresso'")
+        page.wait_for_timeout(4100)  # the first tap's "Tem certeza?" window passes
+        with page.expect_navigation():
+            page.evaluate(RESET_TWICE)
+        page.wait_for_function("window.__estelar !== undefined")
+        bk = [k for k in page.evaluate("Object.keys(localStorage)") if k.startswith(KEY + "_backup_beforereset_")]
+        c.ok(len(bk) == 1 and json.loads(page.evaluate(f"localStorage.getItem('{bk[0]}')"))["trail"]["steps"]["u1-aprender"]["stars"] == 3,
+             "reset should keep a copy of the progress")
+        c.ok(page.evaluate("window.__estelar.save.answered") == 0 and not page.evaluate("window.__estelar.save.trail.steps['u1-aprender']"), "reset did not start fresh")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # A2: only the newest 2 copies per label stay; other labels and the save are untouched
+    old = {f"{KEY}_backup_beforeimport_{t}": f"old{t}" for t in (1000, 2000, 3000)}
+    old[f"{KEY}_backup_v3_500"] = "v3copy"
+    with game_page(old) as (page, errors):
+        k = page.evaluate("window.EstelarSave.backup(localStorage, 'beforeimport', 'new')")
+        keys = sorted(x for x in page.evaluate("Object.keys(localStorage)") if "_backup_" in x)
+        c.ok(keys == sorted([f"{KEY}_backup_beforeimport_3000", k, f"{KEY}_backup_v3_500"]),
+             f"backups should keep the newest 2 of the label and leave other labels: {keys}")
+        c.ok(not errors, f"JS errors: {errors}")
+
+    # A2: an import whose copy of the current progress can't be written replaces nothing
+    with game_page() as (page, errors):
+        page.evaluate("window.__estelar.completeStep(window.__estelar.STEP['u1-aprender'], 8, 8)")
+        before = page.evaluate(f"localStorage.getItem('{KEY}')")
+        other = page.evaluate("""() => { const s = JSON.parse(JSON.stringify(window.__estelar.save)); s.answered = 777;
+          return window.EstelarSave.exportText(s); }""")
+        c.ok(page.evaluate("t => window.__estelar.importText(t)", other), "import screen did not open")
+        page.evaluate("""() => { window.__realSetItem = Storage.prototype.setItem;
+          Storage.prototype.setItem = function (k, v) { if (k.includes('_backup_')) throw new DOMException('full', 'QuotaExceededError');
+            return window.__realSetItem.call(this, k, v); }; }""")
+        page.evaluate("document.getElementById('im-go').click()")
+        page.wait_for_timeout(300)
+        c.ok(page.evaluate(f"localStorage.getItem('{KEY}')") == before, "import replaced the save without keeping a copy")
+        c.ok(any("Não foi possível guardar uma cópia" in t for t in page.evaluate(TOASTS)), "no notice when the import's copy failed")
+        page.evaluate("() => { Storage.prototype.setItem = window.__realSetItem; }")
+        c.ok(not errors, f"JS errors: {errors}")
 
 
 if __name__ == "__main__":

@@ -150,7 +150,7 @@ function speak(list,f){ // f: speed factor (SLOW for 🐢), else 1
   if(!plan&&!TTS.ok)return;
   TTS.last=list;TTS.started=false;TTS.spoke=true;const tok=++TTS.tok;
   recStop();
-  if(plan){
+  if(plan){TTS.recSpoke=true; // a recording: the device voice was not used in this tap (B2)
     if(TTS.ok)try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}
     recPlay(plan,tok,f);return;
   }

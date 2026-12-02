@@ -124,12 +124,22 @@ def main():
         c.ok("Ouça" in page.inner_text("#qtext"), "Ouvir shows the sentence text")
         c.ok(page.evaluate(f"{E}.save.settings.mode") == mode_before, "Ouvir changed the saved setting")
         page.evaluate(f"{E}.quitRun()")
-        # no voice: falls back to showing text, with a notice
+        # no device voice but recordings on (B1, AUDIT_2026-12-02): still listening only, no notice
         page.evaluate(f"{E}.TTS.voices.length = 0")
+        c.ok(page.evaluate(f"{E}.REC.files.size") > 0 and page.evaluate(f"{E}.ST.rec") == 1, "recordings should be on by default")
+        page.evaluate(f"{E}.startRun('step', 'u1-ouvir')")
+        c.ok(page.evaluate(f"{E}.sess.cfg.mode") == "audio", "Ouvir with recordings but no device voice should stay listening-only")
+        page.wait_for_timeout(400)
+        c.ok(not page.evaluate("[...document.querySelectorAll('.toast')].some(t => t.textContent.includes('Sem voz'))"),
+             "no 'Sem voz' notice when the recordings speak")
+        page.evaluate(f"{E}.quitRun()")
+        # no voice at all (recordings off, no device voice): falls back to showing text, with a notice
+        page.evaluate(f"{E}.ST.rec = 0")
         page.evaluate(f"{E}.startRun('step', 'u1-ouvir')")
         c.ok(page.evaluate(f"{E}.sess.cfg.mode") is None, "Ouvir without a voice should show the text")
         page.wait_for_selector(".toast", timeout=3000)
         page.evaluate(f"{E}.quitRun()")
+        page.evaluate(f"{E}.ST.rec = 1")
         # free practice still uses the player's own question count and no step
         page.evaluate(f"{E}.startRun('level', 2)")
         c.ok(page.evaluate(f"{E}.sess.cfg") is None and page.evaluate(f"{E}.sess.N") == page.evaluate(f"{E}.save.settings.len"),

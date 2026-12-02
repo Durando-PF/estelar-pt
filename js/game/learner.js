@@ -10,8 +10,12 @@ const LOADED=(()=>{try{return SV.load(localStorage,DEF_SETTINGS)}catch(e){return
 let S=LOADED.state;
 const ST=S.settings;
 let lastSave=0,saveFailTold=false;
+// A3 (AUDIT_2026-12-02): the stored save was refused (unreadable / newer version / upgrade failed). It stays as it is:
+// this session plays on a fresh profile and saves nothing over it (said once). Import or Apagar progresso end it.
+let saveRO=!!LOADED.readonly,saveROTold=false;
+const RO_MSG='Progresso não salvo: o progresso guardado neste navegador é de outra versão do jogo ou não pôde ser lido, e fica intacto. Atualize a página, ou importe um backup (Painel).';
 // a failed write (storage full or blocked) never stops play, but the player hears about it once per page session
-function save(){try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){if(!saveFailTold){saveFailTold=true;toast('Progresso não salvo neste navegador (armazenamento cheio ou bloqueado). Use Exportar progresso para guardar uma cópia.')}}lastSave=now()}
+function save(){if(saveRO){if(!saveROTold){saveROTold=true;toast(RO_MSG)}lastSave=now();return}try{localStorage.setItem(SKEY,JSON.stringify(S))}catch(e){if(!saveFailTold){saveFailTold=true;toast('Progresso não salvo neste navegador (armazenamento cheio ou bloqueado). Use Exportar progresso para guardar uma cópia.')}}lastSave=now()}
 const fs=f=>S.forms[f]||(S.forms[f]={att:0,cor:0,box:0,hist:[],rtSum:0,rtN:0});
 const recentAcc=(r,n)=>{const h=r.hist.slice(-n);return h.length?h.reduce((a,b)=>a+b,0)/h.length:0};
 const isMastered=f=>{const r=fs(f);return r.box>=4&&r.att>=8&&recentAcc(r,8)>=0.85};

@@ -69,7 +69,9 @@ function bounce(o){ // a bubble touched the ship by accident: it bounces off the
 const BASER={bubble:42,ship:34,asteroid:34,station:44,base:44,box:30,container:34,sat:30,ring:40,portal:42,nebula:50,planet:44,anomaly:32,orb:13,pod:38};
 const HQ=()=>ST.quality!=='low';
 
-const hasVoice=()=>TTS.ok&&TTS.voices.length>0;
+// Ouvir needs a voice: the recordings (B1, AUDIT_2026-12-02: a phone with no system voice in the course's language, or
+// an iPhone whose voice list is still empty right after launch, still has them), else a device voice
+const hasVoice=()=>recOn()||(TTS.ok&&TTS.voices.length>0);
 // E12 (owner, 2026-11-29): este/esta/isto and esse/essa/isso are interchangeable in everyday Brazilian speech.
 // A swap (same preposition, same gender, same noun) is a variant: right for the run, logged 'variant'. Pure.
 function isVariant(q,o){
@@ -102,7 +104,7 @@ function startRun(mode,arg){
   if(ouvirTip){S.meta.ouvirTold=1;save()}
   G.state='play';G.objs=[];G.stream=null;G.bullets=[];G.parts=[];G.pops=[];G.player={x:640,y:640};G.sel=null;placePlayer();
   showScreen(null);$('#hud').classList.remove('hidden');updHud();
-  TTS.spoke=false;nextQuestion();if(TTS.spoke)TTS.primed=true;else primeVoice();updRotate();showHint();
+  TTS.spoke=false;TTS.recSpoke=false;nextQuestion();if(TTS.spoke&&!TTS.recSpoke)TTS.primed=true;else if(TTS.spoke)primeSpeech();else primeVoice();updRotate();showHint(); // B2: a recorded first line still unlocks the device voice (its fallback)
 }
 function weakest(){
   const tried=ALLFORMS.filter(f=>fs(f).att>0);

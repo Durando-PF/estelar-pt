@@ -2,6 +2,35 @@
 
 Newest first.
 
+## 2026-12-02 — Audit fixes A1, A2, A3, B1, B2 (AUDIT_2026-12-02)
+
+Owner approved ("Yes, fix them"). No save-format change, no gameplay change.
+- **A1 Apagar progresso keeps a copy** (`screens.js`): `…_backup_beforereset_<ms>` first; when the copy can't be
+  written (storage full) nothing is reset and a toast says to export first.
+- **A2 backups pruned; import needs its copy** (`save.js` `backup()`): before writing a copy, older copies with the same
+  label are removed so the newest 2 per label stay (each is a whole save; Safari gives ~5 MB). Import (`#im-go`) stops
+  with the same toast when its copy of the current progress can't be written.
+- **A3 a refused save is never overwritten** (`save.js` `load()` → `readonly`, `learner.js` `save()`): an unreadable save,
+  one from a newer version, or one whose upgrade failed stays exactly as stored. The session plays on a fresh profile
+  and saves nothing (one toast: "Progresso não salvo: o progresso guardado … fica intacto"). Import, or Apagar progresso
+  (which keeps the stored save as its copy), ends it. Matters from the next format bump: an old cached copy of the game
+  opening a newer save.
+- **B1 Ouvir with recordings** (`state.js` `hasVoice`): an Ouvir step stays listening-only when the recordings are on,
+  even with no device voice (a phone without a pt-BR system voice, or an iPhone right after launch).
+- **B2 device voice unlocked on iOS** (`state.js` run start, `audio.js` `TTS.recSpoke`): when the run's first line plays
+  from a recording, the tap also primes the device voice (one silent utterance), so a later fallback to it (a missing
+  or failed recording) can speak.
+- New toasts are help text, so the English course keeps them in Portuguese (`content/en.js` `uiKeep`).
+- Tests: `test_save.py` (newer and unreadable saves survive a session's saves, notice once, reset keeps the stored save;
+  reset keeps a copy and refuses without one; newest 2 backups per label; import refuses without a copy),
+  `test_trail.py` (Ouvir with recordings and no device voice; no voice at all still shows the text), `test_listen.py`
+  (a recorded first line primes the device voice once). Each new check was seen failing with its fix undone.
+  `test_save.py` now ~24 s (TIMES updated). The inspector caught a slip on the way (a comment that hid
+  `updRotate();showHint();`), fixed before any test ran.
+- Full suite: ALL PASS (105 s).
+- Owner to check on the iPhone: nothing should look different. Optional: play one Ouvir step, and Painel → Exportar
+  still works. The new protections only show when something goes wrong.
+
 ## 2026-12-02 — Codebase inspector + code audit
 
 Owner asked for "a codebase inspector that checks for redundancies, issues and best practices". No game code changed.

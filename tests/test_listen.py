@@ -88,6 +88,19 @@ def run(c):
         c.ok(len(page.evaluate("window.__spoken")) == 1, "speech primed more than once")
         c.ok(not errors, f"JS errors: {errors}")
 
+    # B2 (AUDIT_2026-12-02): a first line played from a recording still unlocks the device voice (its fallback on iOS)
+    with game_page() as (page, errors):
+        page.evaluate(FAKE, "start")
+        page.evaluate(f"""() => {{ {E}.ST.rec = 1; HTMLMediaElement.prototype.play = function () {{ return Promise.resolve(); }}; }}""")
+        page.evaluate(START, "u1-praticar")
+        sp = page.evaluate("window.__spoken")
+        c.ok(page.evaluate(f"{E}.TTS.recSpoke") is True, "the first line should have come from a recording")
+        c.ok(len(sp) == 1 and sp[0]["vol"] == 0 and not sp[0]["text"].strip(),
+             f"a recorded first line should still prime the device voice with one silent utterance: {sp}")
+        c.ok(page.evaluate(f"{E}.TTS.primed") is True, "speech not marked primed")
+        page.evaluate(f"{E}.quitRun()")
+        c.ok(not errors, f"JS errors: {errors}")
+
     # 2 + 3. Hints, first-time line, Mostrar texto (keyboard / button)
     with game_page() as (page, errors):
         page.evaluate(FAKE, "start")

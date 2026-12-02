@@ -86,8 +86,19 @@ function complete(s,defSettings){
   return s;
 }
 
+// A full copy under KEY_backup_<label>_<ms>. Returns its key, or null when it couldn't be written (storage full).
+// Only the newest BACKUP_KEEP copies per label are kept (each is a whole save; Safari gives a site ~5 MB): the older
+// ones of that label are removed first, so a full storage still has room for the new copy. (AUDIT_2026-12-02 A2)
+const BACKUP_KEEP=2;
+function backupKeys(storage,label){
+  const pre=KEY+'_backup_'+label+'_',out=[];
+  try{for(let i=0;i<storage.length;i++){const k=storage.key(i);if(k&&k.startsWith(pre)&&/^\d+$/.test(k.slice(pre.length)))out.push(k)}}catch(e){}
+  return out.sort((a,b)=>+a.slice(pre.length)-+b.slice(pre.length)); // oldest first
+}
 function backup(storage,label,raw){
   const k=KEY+'_backup_'+label+'_'+Date.now();
+  const old=backupKeys(storage,label);
+  for(const o of old.slice(0,Math.max(0,old.length-(BACKUP_KEEP-1))))try{storage.removeItem(o)}catch(e){}
   try{storage.setItem(k,raw);return k}catch(e){return null}
 }
 
@@ -112,7 +123,10 @@ function parseImport(text,defSettings){
   return upgrade(o,defSettings);
 }
 
-// Returns {state, notice}. notice is null or a short English message for the player.
+// Returns {state, notice, migrated, readonly}. notice is null or a short English message for the player.
+// readonly (AUDIT_2026-12-02 A3): the stored save was refused (unreadable, from a newer version, or its upgrade
+// failed). It stays untouched under KEY (a backup copy is kept too): the game plays on a fresh profile but must not
+// save it over the player's real progress. Import or Apagar progresso end it.
 function load(storage,defSettings){
   let raw=null;
   try{raw=storage.getItem(KEY)}catch(e){return {state:fresh(defSettings),notice:'Browser storage is unavailable; progress will not be saved.'}}
@@ -121,17 +135,17 @@ function load(storage,defSettings){
   try{s=JSON.parse(raw)}catch(e){s=null}
   if(!s||typeof s!=='object'||typeof s.v!=='number'){
     const k=backup(storage,'unreadable',raw);
-    return {state:fresh(defSettings),notice:'Saved progress could not be read. A copy was kept'+(k?' ('+k+')':'')+'.'};
+    return {state:fresh(defSettings),notice:'Saved progress could not be read. A copy was kept'+(k?' ('+k+')':'')+'.',readonly:true};
   }
   if(s.v>CURRENT){
     const k=backup(storage,'v'+s.v,raw);
-    return {state:fresh(defSettings),notice:'Saved progress is from a newer version of the game. A copy was kept'+(k?' ('+k+')':'')+'.'};
+    return {state:fresh(defSettings),notice:'Saved progress is from a newer version of the game. A copy was kept'+(k?' ('+k+')':'')+'.',readonly:true};
   }
   let migrated=false;
   if(s.v<CURRENT){
     backup(storage,'v'+s.v,raw);   // keep the original before migrating
     try{s=migrate(s);migrated=true}catch(e){
-      return {state:fresh(defSettings),notice:'Saved progress could not be upgraded. A copy was kept.'};
+      return {state:fresh(defSettings),notice:'Saved progress could not be upgraded. A copy was kept.',readonly:true};
     }
   }
   return {state:complete(s,defSettings),notice:null,migrated};
@@ -142,5 +156,5 @@ function pushLog(s,entry){
   if(s.log.length>LOG_MAX)s.log.splice(0,s.log.length-LOG_MAX);
 }
 
-window.EstelarSave={KEY,CURRENT,LOG_MAX,fresh,migrate,load,pushLog,backup:(st,label,raw)=>backup(st,label,raw),exportText,parseImport};
+window.EstelarSave={KEY,CURRENT,LOG_MAX,BACKUP_KEEP,backupKeys,fresh,migrate,load,pushLog,backup:(st,label,raw)=>backup(st,label,raw),exportText,parseImport};
 })();

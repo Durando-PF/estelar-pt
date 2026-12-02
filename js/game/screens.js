@@ -540,7 +540,12 @@ function renderDash(){
 }
 let resetArm=false;
 $('#reset').onclick=()=>{if(!resetArm){resetArm=true;$('#reset').textContent='Tem certeza? Clique de novo';setTimeout(()=>{resetArm=false;$('#reset').textContent='Apagar progresso'},4000);return}
-  const st={...S.settings};S=freshState();S.settings=st;save();location.reload()};
+  // A1 (AUDIT_2026-12-02): a copy first (a refused save: the stored one itself); no copy, no reset
+  let raw=null;try{raw=saveRO?localStorage.getItem(SKEY):JSON.stringify(S)}catch(e){}
+  if(raw!=null&&!SV.backup(localStorage,'beforereset',raw)){toast(BACKUP_FAIL);return}
+  const st={...S.settings};S=freshState();S.settings=st;saveRO=false;save();location.reload()};
+// a full copy of the current progress couldn't be written (storage full): nothing is replaced
+const BACKUP_FAIL='Não foi possível guardar uma cópia do progresso atual (armazenamento cheio). Nada foi alterado: use Exportar progresso primeiro.';
 /* ---------- export / import progress (backup, moving between devices) ---------- */
 function exportProgress(){
   const prev=S.meta.lastExport;S.meta.lastExport=Date.now();save(); // optional field: old saves simply have none
@@ -564,8 +569,11 @@ function importText(text){
 $('#impfile').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
   const rd=new FileReader();rd.onload=()=>importText(String(rd.result));rd.onerror=()=>toast('Não foi possível ler o arquivo.');rd.readAsText(f)});
 $('#im-go').onclick=()=>{
-  if(!pendingImport)return;save();
-  SV.backup(localStorage,'beforeimport',JSON.stringify(S));
+  if(!pendingImport)return;if(!saveRO)save();
+  // A2 (AUDIT_2026-12-02): the screen promises a copy of the current progress; without one, nothing is replaced
+  // (a refused save: the stored one itself is kept)
+  let raw=null;try{raw=saveRO?localStorage.getItem(SKEY):JSON.stringify(S)}catch(e){}
+  if(raw!=null&&!SV.backup(localStorage,'beforeimport',raw)){toast(BACKUP_FAIL);return}
   try{localStorage.setItem(SKEY,JSON.stringify(pendingImport))}catch(e){toast('Não foi possível salvar o progresso importado.');return}
   location.reload();
 };
