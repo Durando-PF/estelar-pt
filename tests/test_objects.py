@@ -53,6 +53,8 @@ def run(c):
     with game_page() as (page, errors):
         page.evaluate(SPEEDUP)
         c.ok(page.evaluate(START, "u0-aprender-1") == "obj", "Unidade 0 does not use bubble questions")
+        # no hits while the test only watches the stream: a drifting target that meets the ship ends the question
+        page.evaluate("() => { window.__answer = answer; answer = () => {}; }")
         game_wait(page, 1.5)   # 1.5 s of game time (was a 1.5 s sleep)
         # keep references to the live bubbles and their positions, so the flow check follows the same bubbles
         snap = page.evaluate(f"(() => {{ const o = {E}.G.objs.filter(o => !o.dead && !o.done); window.__flow = o.map(x => [x, x.y]); return {{n: o.length, t: o.filter(x => x.isT).length}}; }})()")
@@ -67,10 +69,11 @@ def run(c):
         c.ok(flow["moved"] > 0 or (flow["gone"] > 0 and flow["added"] > 0), f"bubbles are not flowing: {flow}")
         q = page.evaluate(f"(() => {{ const q = {E}.G.q; return {{f: q.f, ans: q.ans, hint: q.hint}}; }})()")
         c.ok(not q["hint"], "Aprender should not show the English before the answer (the picture is the help)")
-        log0 = page.evaluate(f"{E}.save.log.length")
-        page.evaluate(SHOOT, ["junk", "same"])
-        c.ok(page.evaluate(f"{E}.G.phase") == "active" and page.evaluate(f"{E}.save.log.length") == log0 and page.evaluate(f"{E}.sess.score") == 0,
-             "shooting another bubble should be free")
+        page.evaluate("() => { answer = window.__answer; window.__update = update; update = () => {}; }")   # the stream stands still for the shots
+        # shot and read in one task: between test calls the stream flows on (a real miss could be logged on a busy machine)
+        r = page.evaluate(f"""() => {{ const E = {E}, n = E.save.log.length, s = E.sess.score; ({SHOOT})(['junk', 'same']);
+          return {{phase: E.G.phase, logged: E.save.log.length - n, score: E.sess.score - s}}; }}""")
+        c.ok(r == {"phase": "active", "logged": 0, "score": 0}, f"shooting another bubble should be free: {r}")
         page.evaluate(SHOOT, ["target", "other"])
         c.ok(not page.evaluate(f"{E}.G.writeOpen") and page.evaluate(f"{E}.save.log.slice(-1)[0].r") == "aim", "a bubble drifting into a shot should be aim")
         page.evaluate(SHOOT, ["target", "same"])
@@ -78,6 +81,7 @@ def run(c):
         c.ok(page.evaluate(f"{E}.save.log.slice(-1)[0].r") == "destroy" and page.evaluate(f"{E}.save.events.destroy") == 1, "destroy not logged")
         c.ok(page.evaluate(REC, q["f"]) == [0, 0], "destroying should not touch the learning record")
         c.ok(q["ans"].split(" ")[1] not in page.inner_text("#qtext"), "the panel shows the answer while writing")
+        page.evaluate("() => { update = window.__update; }")   # moving again: the pause below must be the game's own
         ys_frozen = page.evaluate(f"{E}.G.objs.map(o => o.y)")
         x0 = page.evaluate(f"{E}.G.player.x")
         page.focus("#wr-in")

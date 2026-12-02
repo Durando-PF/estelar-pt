@@ -2,6 +2,23 @@
 
 Newest first.
 
+## 2026-12-02 — Test browsers on the GPU (experiment: no change), and why the suite is slow
+
+Owner: "Yes, queue it". The launch is unchanged.
+- **Renderer today:** SwiftShader (software). `--use-angle=d3d11 --enable-gpu --ignore-gpu-blocklist` gives the Intel Arc;
+  `channel="chromium"` plus `--force_high_performance_gpu` gives the RTX 3050.
+- **Full suite, 8 at a time, normal load:** today 260 / 305 / 328 s (CPU 75–78 %), Intel 215 / 268 / 289 s (79–84 %),
+  NVIDIA 425 s (CPU 85 %, GPU mean 19 %, max 59 %, video memory max 1,307 MiB; one run). Intel was ~14 % faster in each pair, but the same setup
+  drifted by 26 % between runs. Not done: busy runs, and drawing time apart from waiting time (frame rates: 45–58 a second for all).
+- **Decision:** keep today's launch. Intel's gain is smaller than the drift; NVIDIA is much slower.
+- **Slow suite:** the code of 2026-12-01 (74cca04, 31 files) took 175 s on this machine now, ~50 s then: most of it is
+  the machine, not the code. The voice list costs nothing measurable (page load 431–505 ms with, 443–566 ms without).
+- **Tests:** `test_mobile_touch` failed in 3 of these 7 runs: the first tap also starts the sound, which on a busy machine
+  passes the 600 ms a tap may take. The test starts it first (24 of 24 with 12 copies at once; most failed before).
+  `test_objects` "shooting another bubble should be free" failed when a drifting target met the ship while the test was watching (question over): no hits while it watches, and the
+  stream stands still for the shots.
+- **Not changed (game):** the same could hit a real first tap on a very slow phone; `now()` there could be the event's time.
+
 ## 2026-12-02 — Simpler end screens: one screen per round (owner: "too overwhelming… more simplified")
 
 Owner chose option B of the mockups ("Build option B"). Both courses, all results; nothing recorded changes.

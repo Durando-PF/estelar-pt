@@ -91,12 +91,15 @@ def main():
         page.goto(PAGE)
         page.wait_for_function("window.__estelar !== undefined")
         page.wait_for_timeout(300)
+        page.evaluate("audioInit()")   # the first tap starts the sound: on a busy machine that alone can pass the 600 ms a tap may take
         def centre(step):
             page.evaluate(f"(E => {{ const u = E.STEP['{step}'].unit; if (u.host) E.openSide(u.id); else E.showUnit(u.id); }})(window.__estelar)")
             # the place to tap, once the map has stopped gliding (its own smooth scroll starts a moment after it opens)
-            return page.evaluate(f"""(async () => {{ const m = document.getElementById('map'), b = document.querySelector('[data-step="{step}"]');
-              let r, still = 0, last = '';
+            return page.evaluate(f"""(async () => {{ const m = document.getElementById('map');
+              let b, r, still = 0, last = '';
               for (let i = 0; i < 2000 && still < 12; i++) {{
+                b = document.querySelector('[data-step="{step}"]');   // looked up each time: the map can be drawn again meanwhile
+                if (!b) {{ still = 0; await new Promise(f => setTimeout(f, 30)); continue; }}
                 const want = Math.max(0, document.getElementById('path').offsetTop + b.offsetTop + b.offsetHeight / 2 - m.clientHeight / 2);
                 if (!still) m.scrollTo({{top: want, behavior: 'instant'}});
                 await new Promise(f => setTimeout(f, 30)); await new Promise(f => requestAnimationFrame(f));
