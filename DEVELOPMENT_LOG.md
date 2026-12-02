@@ -2,6 +2,25 @@
 
 Newest first.
 
+## 2026-12-02 — Faster recording: make_voice.py sends Azure requests in parallel
+
+- **Measured first** (V2 batch, old tool): 195 lines in 579 s = **2.99 s a line**, no 429 and no retry waits. Each
+  Azure HD request takes ~3 s (2.5–3.5); the `ia` effect + MP3 encoding take 0.39 s a line. So the time was Azure
+  making the audio, one line at a time, not the free F0 tier's rate limit.
+- Bursts on the owner's F0 resource: 40 requests 4 at a time in 34 s (**0.85 s a line**), 80 requests 8 at a time in
+  34 s (**0.43 s a line**), ~140 a minute, every answer 200, no 429. The F0 limit is not the ceiling at these speeds.
+- `tools/make_voice.py`: `--jobs N` (default 4) records N lines at once in a worker pool. Each worker requests,
+  applies the effect, encodes and writes its own line. `--rate R` caps requests a minute (default no cap). A 429 or a
+  brief server error pauses **every** worker together (Retry-After, else 2, 4, 8 … s). The run ends with where the
+  time went: s a line, requests and their average time, 429s, back-off seconds, effect + MP3. Kokoro / Piper still
+  run one at a time.
+- Same files: the effect + MP3 code is unchanged (same bytes for the same audio, checked). Lines that already have a
+  recording are still skipped, so existing files never change. Azure's HD voice itself returns slightly different
+  audio each time it's asked for the same line, so a line re-recorded with `--force` was never byte-identical, before
+  or now.
+- Before → after: 2.99 → ~0.85 s a line with the default 4 jobs (~3.5x); `--jobs 8` ~0.43.
+- Owner's Azure resource unchanged.
+
 ## 2026-12-02 — V2: Verbos 2 (-er / -ir) and Verbos 3 (Quem faz?)
 
 - **Verbos 2 · Verbos em -er e -ir** (A1): comer, beber, viver, aprender, escrever, correr, vender · abrir, assistir,

@@ -14,7 +14,12 @@ Setup once:  pip install kokoro-onnx lameenc numpy scipy playwright && python -m
              then run this script with <venv>/Scripts/python ... --gpu. Without CUDA it says so and uses the CPU.
              (DirectML, onnxruntime-directml, can't run Kokoro v1.0: its ConvTranspose layer fails.)
 Usage:       python tools/make_voice.py [--lang pt|en] [--engine azure|kokoro|piper] [--models <folder>] [--voice NAME]
-             [--effect ia|comando|none] [--force] [--gpu]
+             [--effect ia|comando|none] [--force] [--gpu] [--jobs N] [--rate R]
+Azure (pt) runs --jobs requests at once (default 4): each HD request takes ~3 s, so one at a time was 3 s a line; 4 at
+once ~0.85, 8 ~0.43 (measured 2026-12-02 on the owner's free F0 resource, no 429 up to ~140 requests a minute).
+--rate R caps the requests a minute (default 0 = no cap); a 429 ("too many requests") pauses every worker together
+(Retry-After, else 2, 4, 8 … s). The effect and the MP3 encoding run in the same workers. The end prints where the time went (seconds per line, request time, 429 waits,
+effect + encoding). Kokoro and Piper record one line at a time (--gpu speeds up Kokoro).
 
 Defaults (owner's picks, 2026-11-30): pt = Azure pt-BR-Thalita:DragonHDLatestNeural (Brazilian female, HD),
 en = Kokoro af_heart (US female); effect "ia" (a light ship-AI shimmer) on both.
@@ -28,7 +33,10 @@ import io
 import json
 import pathlib
 import sys
+import threading
+import time
 import wave
+from concurrent.futures import ThreadPoolExecutor, as_completed
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tests"))
@@ -111,10 +119,38 @@ def _user_env(name):
         return None
 
 
-def azure(voice, L):
-    """Azure text to speech over plain HTTPS (no SDK). The free tier allows a few requests a minute: waits and
-    retries when told to slow down."""
-    import time
+class Gate:
+    """Shared pacing for parallel requests: at most per_min starts a minute, and a 429 pauses everyone together."""
+    def __init__(self, per_min):
+        self.lock, self.gap, self.next, self.pause = threading.Lock(), (60.0 / per_min if per_min else 0.0), 0.0, 0.0
+
+    def wait(self):
+        with self.lock:
+            t = max(time.monotonic(), self.next, self.pause)
+            self.next = t + self.gap
+        time.sleep(max(0.0, t - time.monotonic()))
+
+    def back_off(self, secs):
+        with self.lock:
+            self.pause = max(self.pause, time.monotonic() + secs)
+
+
+STATS = {"req": 0, "req_s": 0.0, "r429": 0, "wait_s": 0.0, "fx_s": 0.0, "lines": 0}
+_STAT_LOCK = threading.Lock()
+
+
+def _stat(k, v):
+    with _STAT_LOCK:
+        STATS[k] += v
+
+
+class VoiceError(Exception):
+    pass
+
+
+def azure(voice, L, rate=0):
+    """Azure text to speech over plain HTTPS (no SDK), safe to call from several threads. Requests are paced by a shared
+    Gate (rate a minute); when Azure says to slow down (429) or fails for a moment, every worker waits together."""
     import urllib.error
     import urllib.request
     from xml.sax.saxutils import escape
@@ -123,6 +159,7 @@ def azure(voice, L):
     if not key or not region:
         sys.exit("set AZURE_SPEECH_KEY and AZURE_SPEECH_REGION (Windows user environment variables) first")
     url = f"https://{region}.tts.speech.microsoft.com/cognitiveservices/v1"
+    gate = Gate(rate)
 
     def say(line):
         ssml = f"<speak version='1.0' xml:lang='{L['lang']}'><voice name='{voice}'>{escape(line)}</voice></speak>"
@@ -130,17 +167,24 @@ def azure(voice, L):
             "Ocp-Apim-Subscription-Key": key, "Content-Type": "application/ssml+xml",
             "X-Microsoft-OutputFormat": "riff-24khz-16bit-mono-pcm", "User-Agent": "estelar-make-voice"})
         for attempt in range(12):
+            gate.wait()
+            t0 = time.monotonic()
             try:
                 data = urllib.request.urlopen(req, timeout=60).read()
+                _stat("req", 1); _stat("req_s", time.monotonic() - t0)
                 break
             except urllib.error.HTTPError as e:
+                _stat("req", 1); _stat("req_s", time.monotonic() - t0)
                 if e.code not in (429, 500, 502, 503, 504):
-                    sys.exit(f"Azure refused {line!r}: {e.code} {e.read()[:300]!r}")
-                time.sleep(float(e.headers.get("Retry-After") or 0) or min(60, 3 * 2 ** attempt))
+                    raise VoiceError(f"Azure refused {line!r}: {e.code} {e.read()[:300]!r}")
+                w = float(e.headers.get("Retry-After") or 0) or min(30, 2 * 2 ** attempt)
+                if e.code == 429:
+                    _stat("r429", 1)
+                _stat("wait_s", w); gate.back_off(w)
             except urllib.error.URLError:
-                time.sleep(min(60, 3 * 2 ** attempt))
+                w = min(30, 2 * 2 ** attempt); _stat("wait_s", w); gate.back_off(w)
         else:
-            sys.exit(f"Azure kept failing on {line!r}")
+            raise VoiceError(f"Azure kept failing on {line!r}")
         with wave.open(io.BytesIO(data)) as w:
             return np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768, w.getframerate()
     return say
@@ -162,11 +206,11 @@ def kokoro_session(path, gpu):
     return s
 
 
-def engine(kind, models, voice, L, gpu=False):
+def engine(kind, models, voice, L, gpu=False, rate=0):
     """→ say(line) -> (float samples, sample rate)"""
     import numpy as np
     if kind == "azure":
-        return azure(voice, L)
+        return azure(voice, L, rate)
     if not models:
         sys.exit(f"--engine {kind} needs --models <folder>")
     models = pathlib.Path(models)
@@ -196,6 +240,8 @@ def main():
     ap.add_argument("--effect", default="ia", choices=sorted(EFFECTS), help="sound effect on every line")
     ap.add_argument("--force", action="store_true", help="record every line again")
     ap.add_argument("--gpu", action="store_true", help="Kokoro on an NVIDIA GPU (CUDA; see the setup notes above)")
+    ap.add_argument("--jobs", type=int, default=4, help="Azure: requests at once (default 4; Kokoro / Piper: always 1)")
+    ap.add_argument("--rate", type=float, default=0, help="Azure: at most this many requests a minute (default 0: no cap)")
     a = ap.parse_args()
 
     L = LANGS[a.lang]
@@ -224,22 +270,45 @@ def main():
     name = ("" if a.engine == "piper" else a.engine + ":") + a.voice + ("" if a.effect == "none" else "+" + a.effect)
     force = a.force or old_voice != name  # stored in index.js; a different voice or effect re-records everything
 
-    say = engine(a.engine, a.models, a.voice, L, a.gpu)
+    say = engine(a.engine, a.models, a.voice, L, a.gpu, a.rate)
     fx = EFFECTS[a.effect]
-    keep, made = {}, 0
-    for i, line in enumerate(lines):
+    keep, todo = {}, []
+    for line in lines:
         h = vhash(line)
         if h in keep:
             sys.exit(f"hash clash: {line!r} / {keep[h]!r}")
         keep[h] = line
         f = OUT / f"{h}.mp3"
-        if f.exists() and not force:
-            continue
+        if force or not f.exists():
+            todo.append((line, f))
+
+    def work(line, f):  # the same steps for every line, so a file is the same whichever worker makes it
         x, rate = say(line)
-        f.write_bytes(mp3(fx(x, rate), rate))
-        made += 1
-        if made % 100 == 0:
-            print(f"  {made} recorded ({i + 1}/{len(lines)})", flush=True)
+        t0 = time.monotonic()
+        data = mp3(fx(x, rate), rate)
+        _stat("fx_s", time.monotonic() - t0); _stat("lines", 1)
+        f.write_bytes(data)
+
+    jobs = max(1, a.jobs) if a.engine == "azure" else 1
+    print(f"{len(todo)} to record, {jobs} at a time" + (f", at most {a.rate:g} requests a minute" if a.engine == "azure" and a.rate else ""), flush=True)
+    t_start, made = time.monotonic(), 0
+    with ThreadPoolExecutor(jobs) as ex:
+        futs = [ex.submit(work, line, f) for line, f in todo]
+        try:
+            for fu in as_completed(futs):
+                fu.result()
+                made += 1
+                if made % 25 == 0:
+                    print(f"  {made}/{len(todo)} recorded, {(time.monotonic() - t_start) / made:.2f} s a line", flush=True)
+        except VoiceError as e:
+            for x in futs:
+                x.cancel()
+            sys.exit(str(e))
+    if made:
+        el, n = time.monotonic() - t_start, max(1, STATS["req"])
+        print(f"time: {el:.0f} s for {made} lines = {el / made:.2f} s a line; {STATS['req']} requests "
+              f"(avg {STATS['req_s'] / n:.2f} s each), {STATS['r429']} answered 429, back-off waits {STATS['wait_s']:.0f} s, "
+              f"effect + MP3 {STATS['fx_s'] / max(1, STATS['lines']):.2f} s a line", flush=True)
     gone = [f for f in OUT.glob("*.mp3") if f.stem not in keep]
     for f in gone:
         f.unlink()
