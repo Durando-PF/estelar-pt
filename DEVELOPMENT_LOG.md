@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-02 — Fix: the run label beside the question panel is no longer cut off
+
+- Sideways and on desktop, the run label under PERGUNTA ("Atirador · Unidade 1 · Aprender") was wider than the space
+  right of the 800-wide question panel, so the panel covered its start ("ador · Unidade 1…"). Seen in a screenshot for
+  the website's game page. `#mlab` is now at most 205 px wide at 13 px and wraps only after a " · " (panel.js joins
+  the parts with no-break spaces), so it fits on two lines. Upright touch still hides it.
+- `test_hub.py` reads the label with no-break spaces turned back into spaces.
+- Full suite: four timing-sensitive files (listen, upright, perf, replay) and once `test_directions.py` failed under
+  heavy load from another app; each passed when run alone.
+
 ## 2026-12-01 — Fix: upright menu screens clear the iPhone status bar
 
 - Owner (iPhone, home-screen app, upright): the top buttons of the world picker (◂, ⚙) did not respond. The app runs

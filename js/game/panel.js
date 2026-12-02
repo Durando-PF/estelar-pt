@@ -166,6 +166,7 @@ function updHud(){
   const mult=1+Math.min(3,Math.floor(sess.combo/3)*0.5);
   $('#combo').textContent='x'+mult.toFixed(1)+' · '+sess.combo;
   $('#qn').textContent=Math.min(sess.qi,sess.N)+'/'+sess.N;
-  $('#mlab').textContent=sess.label();
+  // the run label wraps only after a ' · ' (each part stays whole), so it fits beside the question panel
+  $('#mlab').textContent=sess.label().split(' · ').map(t=>t.replace(/ /g,' ')).join(' · ');
 }
 function toast(msg,cls){const t=document.createElement('div');t.className='toast '+(cls||'');t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3800)}

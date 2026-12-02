@@ -76,7 +76,7 @@ def main():
         page.evaluate(f"{E}.startRun('step', 'u0-aprender-1')")   # a Carga run (from its side station)
         c.ok(page.evaluate(f"{E}.G.state") == "play" and page.evaluate(f"{E}.sess.step.id") == "u0-aprender-1", "the Carga step did not start")
         page.wait_for_function(f"{E}.G.phase === 'active' || {E}.G.writeOpen")
-        c.ok(page.inner_text("#mlab").startswith("Carga · "), f"the run does not name its game: {page.inner_text('#mlab')}")
+        c.ok(page.inner_text("#mlab").replace("\xa0", " ").startswith("Carga · "), f"the run does not name its game: {page.inner_text('#mlab')}")
         page.evaluate(f"{E}.quitRun()")
         c.ok(page.is_visible("#s-trail") and page.evaluate(f"{E}.mapGame") == "shooter" and page.evaluate(f"{E}.mapSide") == "u0",
              "quitting a Carga run should return to its station on the Atirador trail (CS2)")
@@ -87,7 +87,7 @@ def main():
         page.click("#hubplay")
         sid = page.evaluate(f"{E}.sess.step.id")
         c.ok(sid == "u1-praticar", f"hub Jogar should continue unit 1: {sid}")
-        c.ok(page.inner_text("#mlab").startswith("Atirador · "), "an Atirador run does not name its game")
+        c.ok(page.inner_text("#mlab").replace("\xa0", " ").startswith("Atirador · "), "an Atirador run does not name its game")
         page.evaluate(f"{E}.sess.N = {E}.sess.qi")   # end after this question
         res = page.evaluate("""async () => { const E = window.__estelar, s = ms => new Promise(r => setTimeout(r, ms));
           E.simSpeed = 8;  // test-only: game time passes 8x faster

@@ -15,6 +15,7 @@ canvas{position:absolute;left:0;top:0;width:1280px;height:720px;display:block}
 #hud{position:absolute;inset:0;pointer-events:none}
 #hl,#hr{position:absolute;top:14px;font-family:Orbitron,sans-serif;font-size:15px;line-height:1.5;color:var(--dim)}
 #hl{left:18px}#hr{right:18px;text-align:right}
+#mlab{display:inline-block;max-width:205px;font-size:13px;line-height:1.35;overflow-wrap:anywhere} /* fits right of the 800-wide panel; wraps after a · */
 #hl b,#hr b{color:var(--ink);font-size:24px;font-weight:800}
 #combo{color:var(--mg)!important}
 #panel{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:800px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px 22px 12px;text-align:center;box-shadow:0 0 0 1px rgba(63,240,255,.12),0 8px 30px rgba(0,0,0,.5)}
