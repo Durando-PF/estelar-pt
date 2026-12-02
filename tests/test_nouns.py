@@ -67,8 +67,8 @@ CONTENT = f"""() => {{ const E = {E}, N = E.NOUNDATA, O = E.OBJC.OBJECTS, P = []
   return {{P, n: N.ITEMS.length, nouns: Object.keys(per).length, units: w.units.map(u => u.id), soon: w.soon}}; }}"""
 
 GEN = f"""(stepId) => {{ const E = {E}, N = E.NOUNDATA, bad = [], kinds = {{}}; E.startRun('step', stepId);
-  const pool = E.sess.poolFn(); let n = 0, rep = 0, hinted = 0, noHint = 0, g = 0, can = 0, last = null, keys = new Set();
-  for (let i = 0; i < 600; i++) {{ const f = pool[i % pool.length], q = E.makeQuestion(f, pool, null); n++; keys.add(q.key);
+  const pool = E.sess.poolFn(); let n = 0, rep = 0, hinted = 0, noHint = 0, g = 0, can = 0, last = null, keys = new Set(), seen = new Set();
+  for (let i = 0; i < 600; i++) {{ const f = pool[i % pool.length], q = E.makeQuestion(f, pool, null); n++; keys.add(q.key); seen.add(q.nb.it.id);
     const tiles = q.scene.objs, words = tiles.map(o => o.word), right = tiles.filter(o => o.isT), it = q.nb.it;
     if (q.type !== 'comp' || tiles.some(o => o.kind !== 'pod')) bad.push('not word tiles: ' + q.full);
     if (right.length !== 1 || right[0].word !== q.ans) bad.push('right tile: ' + q.full);
@@ -83,7 +83,7 @@ GEN = f"""(stepId) => {{ const E = {E}, N = E.NOUNDATA, bad = [], kinds = {{}}; 
     if (last && last === it.id) rep++; last = it.id;
     if (q.hinted) hinted++; if (!q.hint) noHint++; kinds[q.nb.kind + words.length] = (kinds[q.nb.kind + words.length] || 0) + 1; }}
   const q = E.makeQuestion(pool[0], pool, null), why = E.friendly(q); E.quitRun();
-  return {{bad: bad.slice(0, 6), n, rep, hinted, noHint, g, can, kinds, keys: keys.size, items: N.ITEMS.filter(it => pool.includes('sb:' + it.n)).length, why, kind: q.nb.kind}}; }}"""
+  return {{bad: bad.slice(0, 6), n, rep, hinted, noHint, g, can, kinds, keys: keys.size, seen: seen.size, items: N.ITEMS.filter(it => pool.includes('sb:' + it.n)).length, why, kind: q.nb.kind}}; }}"""
 
 WHY = f"""(kind) => {{ const E = {E}; E.startRun('step', 'n1-praticar'); let q;
   for (let i = 0; i < 300; i++) {{ q = E.makeQuestion('sb:semana', ['sb:semana'], null); if (q.nb.kind === kind) break; }}
@@ -114,7 +114,7 @@ def main():
             g = page.evaluate(GEN, st)
             c.ok(not g["bad"], f"{st}: bad questions {g['bad']}")
             c.ok(g["rep"] == 0, f"{st}: the same sentence twice in a row {g['rep']} times")
-            c.ok(g["keys"] >= min(20, g["items"]), f"{st}: too few different questions: {g['keys']} (sentences in the pool: {g['items']})")
+            c.ok(g["seen"] == g["items"] and g["keys"] > g["items"], f"{st}: every sentence should come up, some as gender questions too: {g['seen']} of {g['items']} sentences, {g['keys']} questions")
             # of the sentences that can ask it: how many those are depends on the step's words and on chance
             c.ok(g["can"] > 80 and 0.18 < g["g"] / g["can"] < 0.5, f"{st}: about 1 in 3 should be gender questions: {g['g']} / {g['can']}")
             if "aprender" in st:

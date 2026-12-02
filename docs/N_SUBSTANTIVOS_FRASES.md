@@ -293,7 +293,7 @@ Each sentence is asked two ways. **Meaning:** the noun is the gap and the player
 | 90 | O hotel fica no ___, perto de tudo. | **centro** (o centro) | fundo (bottom; back) · endereço (address) · lado (side) | — | The hotel is in the centre, close to everything. |  |
 | 91 | A ___ Nordeste tem praias lindas. | **região** (a região) | sala (room; living room; classroom) · fila (queue) · esquina (street corner) | **A** região (not *o*) | The Northeast region has beautiful beaches. |  |
 | 92 | Chove muito nesta ___ do país. | **região** (a região) | sala (room; living room; classroom) · fila (queue) · praça (square (in a town)) | — | It rains a lot in this part of the country. |  |
-| 93 | Essa é uma ___ só para pedestres. | **área** (a área) | fila (queue) · sala (room; living room; classroom) · esquina (street corner) | **uma** área (not *um*) | This is a pedestrian-only area. |  |
+| 93 | Aqui é uma ___ só para pedestres. | **área** (a área) | fila (queue) · sala (room; living room; classroom) · esquina (street corner) | **uma** área (not *um*) | This is a pedestrian-only area. |  |
 | 94 | Ele trabalha na ___ de saúde. | **área** (a área) | fila (queue) · esquina (street corner) · praça (square (in a town)) | — | He works in healthcare. | *na área de saúde*: natural? |
 | 95 | A farmácia fica do ___ do banco. | **lado** (o lado) | fundo (bottom; back) · centro (centre; town centre) · caminho (way, path) | **do** lado (not *da*) | The chemist is next to the bank. |  |
 | 96 | Senta aqui do meu ___. | **lado** (o lado) | fundo (bottom; back) · endereço (address) · mercado (market; supermarket) | — | Sit here next to me. |  |
@@ -401,7 +401,7 @@ Each sentence is asked two ways. **Meaning:** the noun is the gap and the player
 | 188 | Ela trabalha numa ___ de dez pessoas. | **equipe** (a equipe) | conta (bill; account) · dívida (debt) · compra (purchase; shopping) | — | She works in a team of ten people. |  |
 | 189 | Qual é o ___ da loja? | **horário** (o horário) | troco (change (money back)) · salário (salary, wages) · contrato (contract) | **o** horário (not *a*) | What are the shop's opening hours? |  |
 | 190 | O ônibus sempre chega no ___. | **horário** (o horário) | troco (change (money back)) · salário (salary, wages) · contrato (contract) | — | The bus always arrives on time. | *chega no horário* = on time: natural? |
-| 191 | O ___ desse restaurante é ótimo. | **serviço** (o serviço) | troco (change (money back)) · salário (salary, wages) · contrato (contract) | **O** serviço (not *a*) | The service in this restaurant is great. |  |
+| 191 | O ___ desse restaurante é excelente. | **serviço** (o serviço) | troco (change (money back)) · salário (salary, wages) · contrato (contract) | **O** serviço (not *a*) | The service in this restaurant is excellent. |  |
 | 192 | Estou cheio de ___ hoje. | **serviço** (o serviço) | troco (change (money back)) · preço (price) · aluguel (rent) | — | I'm swamped with work today. | *Estou cheio de serviço*: natural? |
 | 193 | Fiz uma ___ pela internet. | **compra** (a compra) | fila (queue) · praça (square (in a town)) · esquina (street corner) | **uma** compra (not *um*) | I bought something online. |  |
 | 194 | Essa ___ foi cara demais. | **compra** (a compra) | equipe (team) · reunião (meeting) · dívida (debt) | — | That purchase was far too expensive. |  |
@@ -412,4 +412,229 @@ Each sentence is asked two ways. **Meaning:** the noun is the gap and the player
 | 199 | Pago o ___ todo mês. | **aluguel** (o aluguel) | troco (change (money back)) · horário (schedule; opening hours; time) · contrato (contract) | **o** aluguel (not *a*) | I pay the rent every month. |  |
 | 200 | O ___ desse apartamento é caro. | **aluguel** (o aluguel) | troco (change (money back)) · horário (schedule; opening hours; time) · salário (salary, wages) | — | The rent on this flat is expensive. |  |
 
-140 Carga words, 200 sentences.
+### Coisas 6 · Sentimentos · o amor, o medo, a vontade (A2)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 201 | O ___ de mãe dura a vida toda. | **amor** (o amor) | aluguel (rent) · troco (change (money back)) · escritório (office) | **O** amor (not *a*) | A mother's love lasts a lifetime. |  |
+| 202 | Eles se casaram por ___. | **amor** (o amor) | aluguel (rent) · século (century) · mercado (market; supermarket) | — | They married for love. |  |
+| 203 | O ___ de avião é muito comum. | **medo** (o medo) | troco (change (money back)) · salário (salary, wages) · aluguel (rent) | **O** medo (not *a*) | Fear of flying is very common. |  |
+| 204 | Não entro no mar: tenho ___ de tubarão. | **medo** (o medo) | orgulho (pride) · respeito (respect) · horário (schedule; opening hours; time) | — | I don't go into the sea: I'm afraid of sharks. |  |
+| 205 | Ele gritou por causa da ___. | **raiva** (a raiva) | esquina (street corner) · data (date (on the calendar)) · fila (queue) | **da** raiva (not *do*) | He shouted because of his anger. |  |
+| 206 | Ela quebrou o prato porque estava com ___. | **raiva** (a raiva) | sorte (luck) · calma (calm) · paz (peace) | — | She broke the plate because she was angry. |  |
+| 207 | A ___ me deixa vermelho. | **vergonha** (a vergonha) | fila (queue) · data (date (on the calendar)) · compra (purchase; shopping) | **A** vergonha (not *o*) | Embarrassment makes me go red. |  |
+| 208 | Ele fica vermelho e não fala em público porque tem ___. | **vergonha** (a vergonha) | coragem (courage) · calma (calm) · sorte (luck) | — | He goes red and doesn't speak in public because he's shy. | *tem vergonha* for being shy: natural? |
+| 209 | Ela sente um ___ enorme do filho. | **orgulho** (o orgulho) | endereço (address) · aluguel (rent) · troco (change (money back)) | **um** orgulho (not *uma*) | She feels enormous pride in her son. |  |
+| 210 | Parabéns pelo diploma! Tenho ___ de você. | **orgulho** (o orgulho) | medo (fear) · horário (schedule; opening hours; time) · aluguel (rent) | — | Congratulations on your degree! I'm proud of you. |  |
+| 211 | A ___ no joelho começou ontem. | **dor** (a dor) | paz (peace) · certeza (certainty) · ideia (idea) | **A** dor (not *o*) | The pain in my knee started yesterday. |  |
+| 212 | Tomei um remédio para ___ de cabeça. | **dor** (a dor) | paz (peace) · sorte (luck) · coragem (courage) | — | I took some medicine for a headache. |  |
+| 213 | Boa ___ na prova! | **sorte** (a sorte) | culpa (fault; guilt) · raiva (anger) · dor (pain, ache) | — | Good luck in the exam! |  |
+| 214 | Ganhei na loteria: foi a ___! | **sorte** (a sorte) | culpa (fault; guilt) · raiva (anger) · dívida (debt) | **a** sorte (not *o*) | I won the lottery: it was luck! |  |
+| 215 | Respire fundo e não perca a ___. | **calma** (a calma) | fome (hunger) · dor (pain, ache) · dívida (debt) | **a** calma (not *o*) | Breathe deeply and don't lose your cool. |  |
+| 216 | Fale com ___: ninguém está com pressa. | **calma** (a calma) | raiva (anger) · fome (hunger) · dor (pain, ache) | — | Speak calmly: nobody's in a hurry. |  |
+| 217 | Depois da guerra, o país quer a ___. | **paz** (a paz) | raiva (anger) · dor (pain, ache) · culpa (fault; guilt) | **a** paz (not *o*) | After the war, the country wants peace. |  |
+| 218 | Quero ficar sozinho: me deixa em ___! | **paz** (a paz) | fome (hunger) · culpa (fault; guilt) · dor (pain, ache) | — | I want to be alone: leave me in peace! |  |
+| 219 | Tive um ___ triste enquanto dormia. | **sonho** (o sonho) | salário (salary, wages) · bairro (neighbourhood) · aluguel (rent) | **um** sonho (not *uma*) | I had a sad dream while I was asleep. |  |
+| 220 | Meu ___ é morar perto da praia. | **sonho** (o sonho) | troco (change (money back)) · século (century) · minuto (minute) | — | My dream is to live near the beach. |  |
+| 221 | Sinto uma ___ enorme de comer chocolate. | **vontade** (a vontade) | culpa (fault; guilt) · conta (bill; account) · fila (queue) | **uma** vontade (not *um*) | I have a huge craving for chocolate. |  |
+| 222 | Estou com ___ de ir ao cinema. | **vontade** (a vontade) | reunião (meeting) · esquina (street corner) · paz (peace) | — | I feel like going to the cinema. |  |
+| 223 | Psiu! A festa é uma ___ para a Ana. | **surpresa** (a surpresa) | dor (pain, ache) · culpa (fault; guilt) · fila (queue) | **uma** surpresa (not *um*) | Shh! The party is a surprise for Ana. |  |
+| 224 | Ele não sabia de nada: que ___! | **surpresa** (a surpresa) | fome (hunger) · calma (calm) · esquina (street corner) | — | He didn't know anything about it: what a surprise! |  |
+| 225 | Trate os mais velhos com ___. | **respeito** (o respeito) | aluguel (rent) · troco (change (money back)) · medo (fear) | — | Treat older people with respect. |  |
+| 226 | Ele ganhou o ___ dos alunos. | **respeito** (o respeito) | aluguel (rent) · minuto (minute) · bairro (neighbourhood) | **o** respeito (not *a*) | He won the students' respect. |  |
+| 227 | É preciso ter ___ para pular de paraquedas. | **coragem** (a coragem) | raiva (anger) · culpa (fault; guilt) · dívida (debt) | — | You need courage to do a parachute jump. |  |
+| 228 | A ___ do bombeiro salvou a criança do fogo. | **coragem** (a coragem) | data (date (on the calendar)) · fome (hunger) · fila (queue) | **A** coragem (not *o*) | The firefighter's courage saved the child from the fire. |  |
+| 229 | Não perca a ___: amanhã vai ser melhor. | **esperança** (a esperança) | dor (pain, ache) · raiva (anger) · culpa (fault; guilt) | **a** esperança (not *o*) | Don't lose hope: tomorrow will be better. |  |
+| 230 | Ainda tenho ___ de achar meu gato. | **esperança** (a esperança) | raiva (anger) · fome (hunger) · culpa (fault; guilt) | — | I still have hope of finding my cat. |  |
+| 231 | O vaso caiu por minha ___: desculpa! | **culpa** (a culpa) | sorte (luck) · paz (peace) · esperança (hope) | — | The vase fell because of me: sorry! |  |
+| 232 | Não foi ele: a ___ é de quem quebrou a porta. | **culpa** (a culpa) | paz (peace) · esperança (hope) · fome (hunger) | **a** culpa (not *o*) | It wasn't him: it's the fault of whoever broke the door. |  |
+| 233 | Corra! Estou com ___ porque o trem sai agora. | **pressa** (a pressa) | calma (calm) · paz (peace) · esperança (hope) | — | Run! I'm in a hurry because the train is leaving now. |  |
+| 234 | Ele esqueceu a chave por causa da ___. | **pressa** (a pressa) | paz (peace) · esperança (hope) · praça (square (in a town)) | **da** pressa (not *do*) | He forgot his key because he was in a hurry. |  |
+| 235 | Ele mentiu e perdeu a ___ dos amigos. | **confiança** (a confiança) | fome (hunger) · pressa (hurry) · dor (pain, ache) | **a** confiança (not *o*) | He lied and lost his friends' trust. |  |
+| 236 | Ela é honesta: é uma pessoa de ___. | **confiança** (a confiança) | raiva (anger) · pressa (hurry) · fome (hunger) | — | She's honest: she's someone you can trust. |  |
+| 237 | Vamos almoçar? Estou com ___. | **fome** (a fome) | culpa (fault; guilt) · paz (peace) · vergonha (shame; embarrassment) | — | Shall we have lunch? I'm hungry. |  |
+| 238 | Um sanduíche resolve a ___. | **fome** (a fome) | culpa (fault; guilt) · data (date (on the calendar)) · vergonha (shame; embarrassment) | **a** fome (not *o*) | A sandwich takes care of your hunger. |  |
+| 239 | Errei e peço ___. | **perdão** (o perdão) | orgulho (pride) · medo (fear) · amor (love) | — | I was wrong and I ask for forgiveness. | *Errei e peço perdão*: natural, or *peço desculpas*? |
+| 240 | Ela esperou o ___ da irmã depois da briga. | **perdão** (o perdão) | troco (change (money back)) · salário (salary, wages) · aluguel (rent) | **o** perdão (not *a*) | She waited for her sister's forgiveness after the fight. |  |
+
+### Coisas 7 · Corpo e rotina · a vida, o banho, a saúde (A2)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 241 | A ___ no campo é simples. | **vida** (a vida) | data (date (on the calendar)) · dúvida (doubt; question) · resposta (answer) | **A** vida (not *o*) | Life in the country is simple. |  |
+| 242 | O médico salvou a ___ do paciente. | **vida** (a vida) | fila (queue) · equipe (team) · compra (purchase; shopping) | — | The doctor saved the patient's life. |  |
+| 243 | O coração bombeia sangue para todo o ___. | **corpo** (o corpo) | salário (salary, wages) · bairro (neighbourhood) · endereço (address) | **o** corpo (not *a*) | The heart pumps blood to the whole body. |  |
+| 244 | Meu ___ inteiro dói depois da academia. | **corpo** (o corpo) | nome (name) · troco (change (money back)) · aluguel (rent) | — | My whole body hurts after the gym. |  |
+| 245 | Cantei tanto que perdi a ___. | **voz** (a voz) | pele (skin) · idade (age) · altura (height) | **a** voz (not *o*) | I sang so much that I lost my voice. |  |
+| 246 | Ela canta bem: que ___ linda! | **voz** (a voz) | doença (illness, disease) · fila (queue) · idade (age) | — | She sings well: what a beautiful voice! |  |
+| 247 | O sol queima a ___. | **pele** (a pele) | voz (voice) · idade (age) · altura (height) | **a** pele (not *o*) | The sun burns your skin. |  |
+| 248 | Use protetor solar na ___. | **pele** (a pele) | voz (voice) · idade (age) · vida (life) | — | Put sunscreen on your skin. |  |
+| 249 | Lave o ___ e escove os dentes. | **rosto** (o rosto) | peso (weight) · cheiro (smell) · horário (schedule; opening hours; time) | **o** rosto (not *a*) | Wash your face and brush your teeth. |  |
+| 250 | Ela sorriu: vi alegria no ___ dela. | **rosto** (o rosto) | aluguel (rent) · troco (change (money back)) · endereço (address) | — | She smiled: I saw joy on her face. |  |
+| 251 | Fumar faz mal para a ___. | **saúde** (a saúde) | altura (height) · idade (age) · data (date (on the calendar)) | **a** saúde (not *o*) | Smoking is bad for your health. |  |
+| 252 | Atchim! — ___! | **saúde** (a saúde) | doença (illness, disease) · idade (age) · altura (height) | — | Achoo! — Bless you! |  |
+| 253 | A ___ o deixou de cama por um mês. | **doença** (a doença) | saúde (health) · idade (age) · altura (height) | **A** doença (not *o*) | The illness kept him in bed for a month. |  |
+| 254 | A gripe é uma ___ comum no inverno. | **doença** (a doença) | voz (voice) · idade (age) · altura (height) | — | Flu is a common illness in winter. |  |
+| 255 | O médico vai fazer uma ___ no meu joelho. | **cirurgia** (a cirurgia) | idade (age) · voz (voice) · doença (illness, disease) | **uma** cirurgia (not *um*) | The doctor is going to operate on my knee. |  |
+| 256 | Ele foi para o hospital operar o coração: a ___ durou cinco horas. | **cirurgia** (a cirurgia) | voz (voice) · pele (skin) · idade (age) | — | He went to hospital for a heart operation: the surgery took five hours. |  |
+| 257 | O médico pediu um ___ de sangue. | **exame** (o exame) | banho (bath; shower) · jantar (dinner) · cheiro (smell) | **um** exame (not *uma*) | The doctor ordered a blood test. |  |
+| 258 | O ___ mostrou que o osso está quebrado. | **exame** (o exame) | almoço (lunch) · banho (bath; shower) · jantar (dinner) | — | The test showed that the bone is broken. |  |
+| 259 | Vou tomar um ___ com sabonete. | **banho** (o banho) | exame (exam; medical test) · peso (weight) · almoço (lunch) | **um** banho (not *uma*) | I'm going to have a shower with soap. |  |
+| 260 | Ele está no chuveiro, tomando ___. | **banho** (o banho) | jantar (dinner) · peso (weight) · exame (exam; medical test) | — | He's in the shower, having a wash. |  |
+| 261 | O ___ é ao meio-dia. | **almoço** (o almoço) | rosto (face) · peso (weight) · corpo (body) | **O** almoço (not *a*) | Lunch is at noon. |  |
+| 262 | Comi arroz, feijão e frango no ___. | **almoço** (o almoço) | banho (bath; shower) · rosto (face) · peso (weight) | — | I had rice, beans and chicken for lunch. |  |
+| 263 | O ___ é às oito da noite. | **jantar** (o jantar) | rosto (face) · peso (weight) · corpo (body) | **O** jantar (not *a*) | Dinner is at eight in the evening. |  |
+| 264 | À noite, faço uma sopa para o ___. | **jantar** (o jantar) | banho (bath; shower) · exame (exam; medical test) · peso (weight) | — | In the evening I make soup for dinner. |  |
+| 265 | Qual é a ___ dele? — Vinte anos. | **idade** (a idade) | altura (height) · voz (voice) · saúde (health) | **a** idade (not *o*) | How old is he? — Twenty. |  |
+| 266 | Com dezoito anos, já tem ___ para dirigir. | **idade** (a idade) | voz (voice) · pele (skin) · doença (illness, disease) | — | At eighteen you're old enough to drive. |  |
+| 267 | Comi menos e perdi ___. | **peso** (o peso) | rosto (face) · almoço (lunch) · acidente (accident) | — | I ate less and lost weight. |  |
+| 268 | Qual é o ___ da mala? — Vinte quilos. | **peso** (o peso) | cheiro (smell) · almoço (lunch) · rosto (face) | **o** peso (not *a*) | How heavy is the suitcase? — Twenty kilos. |  |
+| 269 | Qual é a ___ da torre? — Cem metros. | **altura** (a altura) | idade (age) · voz (voice) · saúde (health) | **a** altura (not *o*) | How tall is the tower? — A hundred metres. |  |
+| 270 | Ele é alto: tem dois metros de ___. | **altura** (a altura) | idade (age) · voz (voice) · saúde (health) | — | He's tall: he's two metres in height. |  |
+| 271 | Que ___ bom de pão! | **cheiro** (o cheiro) | peso (weight) · exame (exam; medical test) · acidente (accident) | — | What a nice smell of bread! |  |
+| 272 | Meu nariz está fechado e não sinto o ___ do café. | **cheiro** (o cheiro) | peso (weight) · banho (bath; shower) · horário (schedule; opening hours; time) | **o** cheiro (not *a*) | My nose is blocked and I can't smell the coffee. |  |
+| 273 | O ___ de carro parou o trânsito. | **acidente** (o acidente) | rosto (face) · cheiro (smell) · almoço (lunch) | **O** acidente (not *a*) | The car accident stopped the traffic. |  |
+| 274 | Dois carros bateram: foi um ___ grave. | **acidente** (o acidente) | peso (weight) · almoço (lunch) · cheiro (smell) | — | Two cars crashed: it was a serious accident. |  |
+| 275 | Em caso de ___, ligue para o bombeiro. | **emergência** (a emergência) | idade (age) · altura (height) · voz (voice) | — | In an emergency, call the fire brigade. |  |
+| 276 | A porta vermelha é só para uma ___. | **emergência** (a emergência) | idade (age) · altura (height) · voz (voice) | **uma** emergência (not *um*) | The red door is only for an emergency. | *só para uma emergência*: natural, or *só para emergências*? |
+| 277 | A ___ do avô deixou a família triste. | **morte** (a morte) | altura (height) · idade (age) · voz (voice) | **A** morte (not *o*) | Grandad's death left the family sad. |  |
+| 278 | Todos choraram com a ___ do cachorro. | **morte** (a morte) | idade (age) · altura (height) · compra (purchase; shopping) | — | Everyone cried when the dog died. |  |
+| 279 | O ___ está esperando o médico. | **paciente** (o / a paciente) | exame (exam; medical test) · acidente (accident) · peso (weight) | — | The patient is waiting for the doctor. |  |
+| 280 | A ___ tomou o remédio no hospital. | **paciente** (o / a paciente) | doença (illness, disease) · cirurgia (surgery, operation) · altura (height) | — | The patient took the medicine in hospital. |  |
+
+### Coisas 8 · Acontecimentos · o jogo, o encontro, a escolha (A2)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 281 | O ___ de futebol terminou dois a um. | **jogo** (o jogo) | casamento (wedding; marriage) · beijo (kiss) · segredo (secret) | **O** jogo (not *a*) | The football match ended two one. |  |
+| 282 | Nosso time ganhou o ___. | **jogo** (o jogo) | beijo (kiss) · erro (mistake) · segredo (secret) | — | Our team won the match. |  |
+| 283 | Não consigo sozinho: preciso de ___. | **ajuda** (a ajuda) | mentira (lie) · piada (joke) · briga (fight, argument) | — | I can't do it alone: I need help. |  |
+| 284 | Obrigado pela ___! | **ajuda** (a ajuda) | mentira (lie) · briga (fight, argument) · prova (exam, test; proof) | **pela** ajuda (not *pelo*) | Thanks for the help! |  |
+| 285 | Há dois caminhos: faça sua ___. | **escolha** (a escolha) | aula (lesson, class) · corrida (race; run) · visita (visit; visitor) | **sua** escolha (not *seu*) | There are two paths: make your choice. |  |
+| 286 | Azul ou verde? É uma ___ difícil. | **escolha** (a escolha) | piada (joke) · corrida (race; run) · visita (visit; visitor) | — | Blue or green? It's a difficult choice. |  |
+| 287 | Pensei muito e tomei uma ___. | **decisão** (a decisão) | aula (lesson, class) · piada (joke) · corrida (race; run) | **uma** decisão (not *um*) | I thought a lot and made a decision. |  |
+| 288 | O juiz tomou a ___ final. | **decisão** (a decisão) | aula (lesson, class) · piada (joke) · visita (visit; visitor) | — | The judge made the final decision. |  |
+| 289 | Qual é o ___ para o fim de semana? | **plano** (o plano) | erro (mistake) · beijo (kiss) · século (century) | **o** plano (not *a*) | What's the plan for the weekend? |  |
+| 290 | Chove muito: precisamos de um ___ B. | **plano** (o plano) | beijo (kiss) · erro (mistake) · show (concert; show) | — | It's raining hard: we need a plan B. |  |
+| 291 | Tenho um ___ com a Ana às oito. | **encontro** (o encontro) | erro (mistake) · século (century) · troco (change (money back)) | **um** encontro (not *uma*) | I've got a date with Ana at eight. |  |
+| 292 | Nosso primeiro ___ foi num café. | **encontro** (o encontro) | século (century) · erro (mistake) · troco (change (money back)) | — | Our first date was in a café. |  |
+| 293 | Fiz uma ___ à minha avó no domingo. | **visita** (a visita) | mentira (lie) · prova (exam, test; proof) · decisão (decision) | **uma** visita (not *um*) | I paid my grandma a visit on Sunday. |  |
+| 294 | Arrume a sala: vamos receber ___. | **visita** (a visita) | decisão (decision) · corrida (race; run) · escolha (choice) | — | Tidy the living room: we're having visitors. |  |
+| 295 | Tenho uma ___ de emprego hoje. | **entrevista** (a entrevista) | mentira (lie) · piada (joke) · corrida (race; run) | **uma** entrevista (not *um*) | I've got a job interview today. |  |
+| 296 | O jornalista fez uma ___ com o cantor. | **entrevista** (a entrevista) | prova (exam, test; proof) · mudança (change; moving house) · decisão (decision) | — | The journalist did an interview with the singer. |  |
+| 297 | Vendi o apartamento e o caminhão chegou para a ___. | **mudança** (a mudança) | piada (joke) · mentira (lie) · prova (exam, test; proof) | **a** mudança (not *o*) | I sold the flat and the lorry has come for the move. |  |
+| 298 | A ___ de clima foi rápida: ontem sol, hoje neve. | **mudança** (a mudança) | piada (joke) · visita (visit; visitor) · entrevista (interview) | — | The change in the weather was quick: sun yesterday, snow today. | *A mudança de clima* for a change in the weather: natural, or *de tempo*? |
+| 299 | O ___ da minha prima é na igreja. | **casamento** (o casamento) | beijo (kiss) · erro (mistake) · segredo (secret) | **O** casamento (not *a*) | My cousin's wedding is at the church. |  |
+| 300 | A noiva usou vestido branco no ___. | **casamento** (o casamento) | segredo (secret) · erro (mistake) · plano (plan) | — | The bride wore a white dress at the wedding. |  |
+| 301 | Ele deu um ___ na boca da namorada. | **beijo** (o beijo) | plano (plan) · jogo (game; match) · encontro (meeting; date) | **um** beijo (not *uma*) | He gave his girlfriend a kiss on the lips. |  |
+| 302 | Tchau, filho! Um ___ no rosto. | **beijo** (o beijo) | erro (mistake) · plano (plan) · show (concert; show) | — | Bye, son! A kiss on the cheek. |  |
+| 303 | Os vizinhos gritaram: foi uma ___. | **briga** (a briga) | visita (visit; visitor) · prova (exam, test; proof) · escolha (choice) | **uma** briga (not *um*) | The neighbours shouted: it was a fight. |  |
+| 304 | Os dois se bateram numa ___ de rua. | **briga** (a briga) | aula (lesson, class) · prova (exam, test; proof) · entrevista (interview) | — | The two hit each other in a street fight. |  |
+| 305 | Ele correu rápido e ganhou a ___. | **corrida** (a corrida) | mentira (lie) · visita (visit; visitor) · briga (fight, argument) | **a** corrida (not *o*) | He ran fast and won the race. |  |
+| 306 | O carro vermelho venceu a ___. | **corrida** (a corrida) | aula (lesson, class) · piada (joke) · mentira (lie) | — | The red car won the race. |  |
+| 307 | A ___ de português começa às nove. | **aula** (a aula) | mentira (lie) · briga (fight, argument) · escolha (choice) | **A** aula (not *o*) | The Portuguese lesson starts at nine. |  |
+| 308 | O professor está dando ___. | **aula** (a aula) | briga (fight, argument) · corrida (race; run) · mudança (change; moving house) | — | The teacher is giving a lesson. |  |
+| 309 | Estudei muito para a ___ de matemática. | **prova** (a prova) | briga (fight, argument) · mentira (lie) · piada (joke) | **a** prova (not *o*) | I studied hard for the maths exam. |  |
+| 310 | A aluna tirou dez na ___. | **prova** (a prova) | briga (fight, argument) · mentira (lie) · visita (visit; visitor) | — | The student got ten in the exam. |  |
+| 311 | Dois mais dois são cinco? Há um ___ aí. | **erro** (o erro) | beijo (kiss) · show (concert; show) · encontro (meeting; date) | **um** erro (not *uma*) | Two plus two is five? There's a mistake there. |  |
+| 312 | Corrija o ___ de escrita nesta palavra. | **erro** (o erro) | jogo (game; match) · beijo (kiss) · show (concert; show) | — | Correct the spelling mistake in this word. |  |
+| 313 | O nariz do Pinóquio cresce quando ele conta uma ___. | **mentira** (a mentira) | aula (lesson, class) · prova (exam, test; proof) · corrida (race; run) | **uma** mentira (not *um*) | Pinocchio's nose grows when he tells a lie. |  |
+| 314 | Não é verdade: é ___! | **mentira** (a mentira) | ajuda (help) · aula (lesson, class) · prova (exam, test; proof) | — | It isn't true: it's a lie! |  |
+| 315 | Não conte a ninguém: é um ___. | **segredo** (o segredo) | beijo (kiss) · jogo (game; match) · show (concert; show) | **um** segredo (not *uma*) | Don't tell anyone: it's a secret. |  |
+| 316 | Ela guarda o ___ e não fala para ninguém. | **segredo** (o segredo) | jogo (game; match) · beijo (kiss) · show (concert; show) | — | She keeps the secret and doesn't tell anyone. |  |
+| 317 | Ele contou uma ___ e todos riram. | **piada** (a piada) | prova (exam, test; proof) · aula (lesson, class) · corrida (race; run) | **uma** piada (not *um*) | He told a joke and everyone laughed. |  |
+| 318 | Que ___ engraçada! Ri muito. | **piada** (a piada) | prova (exam, test; proof) · dívida (debt) · decisão (decision) | — | What a funny joke! I laughed a lot. |  |
+| 319 | O ___ da banda foi no estádio. | **show** (o show) | beijo (kiss) · segredo (secret) · erro (mistake) | **O** show (not *a*) | The band's concert was at the stadium. |  |
+| 320 | Comprei ingresso para o ___ da cantora. | **show** (o show) | erro (mistake) · beijo (kiss) · segredo (secret) | — | I bought a ticket for the singer's concert. |  |
+
+### Coisas 9 · Informação · o número, a lista, o jeito (A2)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 321 | Qual é o ___ do seu telefone? | **número** (o número) | jeito (way (of doing things)) · resultado (result) · caso (case) | **o** número (not *a*) | What's your phone number? |  |
+| 322 | Sete é meu ___ da sorte. | **número** (o número) | caso (case) · detalhe (detail) · jeito (way (of doing things)) | — | Seven is my lucky number. |  |
+| 323 | Preciso de uma ___: a que horas sai o trem? | **informação** (a informação) | página (page) · metade (half) · nota (grade, mark; note) | **uma** informação (not *um*) | I need some information: what time does the train leave? |  |
+| 324 | Você pode me dar uma ___? Onde fica o metrô? | **informação** (a informação) | regra (rule) · página (page) · metade (half) | — | Could you tell me something? Where's the metro? |  |
+| 325 | Escrevi a ___ de compras: leite, pão e ovos. | **lista** (a lista) | regra (rule) · lei (law) · memória (memory) | **a** lista (not *o*) | I wrote the shopping list: milk, bread and eggs. |  |
+| 326 | O nome dela está na ___ de convidados. | **lista** (a lista) | lei (law) · memória (memory) · regra (rule) | — | Her name is on the guest list. |  |
+| 327 | Abra o livro na ___ dez. | **página** (a página) | lista (list) · regra (rule) · lei (law) | **na** página (not *no*) | Open the book at page ten. |  |
+| 328 | Esse livro tem uma ___ rasgada. | **página** (a página) | opinião (opinion) · regra (rule) · diferença (difference) | — | This book has a torn page. |  |
+| 329 | Tirei uma ___ excelente na prova. | **nota** (a nota) | lista (list) · lei (law) · regra (rule) | **uma** nota (not *um*) | I got an excellent mark in the exam. |  |
+| 330 | O professor deu ___ dez ao aluno. | **nota** (a nota) | lista (list) · página (page) · lei (law) | — | The teacher gave the student ten out of ten. |  |
+| 331 | O ___ do jogo foi três a zero. | **resultado** (o resultado) | jeito (way (of doing things)) · tipo (type, kind) · direito (right (you have); law (a subject)) | **O** resultado (not *a*) | The result of the match was three nil. |  |
+| 332 | Fiz o exame, mas o ___ só sai amanhã. | **resultado** (o resultado) | jeito (way (of doing things)) · tipo (type, kind) · direito (right (you have); law (a subject)) | — | I've had the test, but the result only comes out tomorrow. |  |
+| 333 | Conte tudo, sem esquecer um ___. | **detalhe** (o detalhe) | resultado (result) · tipo (type, kind) · direito (right (you have); law (a subject)) | **um** detalhe (not *uma*) | Tell me everything, without leaving out a detail. |  |
+| 334 | Ela descreveu o ladrão em cada ___. | **detalhe** (o detalhe) | resultado (result) · direito (right (you have); law (a subject)) · tipo (type, kind) | — | She described the thief in every detail. |  |
+| 335 | Qual é a ___ entre "por" e "para"? | **diferença** (a diferença) | lei (law) · página (page) · lista (list) | **a** diferença (not *o*) | What's the difference between "por" and "para"? |  |
+| 336 | Os gêmeos são iguais: não vejo ___. | **diferença** (a diferença) | lei (law) · página (page) · lista (list) | — | The twins are identical: I can't see a difference. |  |
+| 337 | Na minha ___, o filme é ruim. | **opinião** (a opinião) | lista (list) · página (page) · metade (half) | — | In my opinion, the film is bad. |  |
+| 338 | Você mudou a ___ dele sobre o filme. | **opinião** (a opinião) | página (page) · metade (half) · lista (list) | **a** opinião (not *o*) | You changed his opinion of the film. |  |
+| 339 | Ela trabalha com isso há dez anos: tem ___. | **experiência** (a experiência) | página (page) · metade (half) · lista (list) | — | She's worked in this for ten years: she has experience. |  |
+| 340 | Morar fora foi uma ___ importante. | **experiência** (a experiência) | página (page) · metade (half) · lista (list) | **uma** experiência (not *um*) | Living abroad was an important experience. |  |
+| 341 | Meu avô esquece tudo: perdeu a ___. | **memória** (a memória) | regra (rule) · lei (law) · página (page) | **a** memória (not *o*) | My grandad forgets everything: he's lost his memory. |  |
+| 342 | Ela lembra de todos os nomes: tem boa ___. | **memória** (a memória) | lei (law) · página (page) · regra (rule) | — | She remembers every name: she has a good memory. |  |
+| 343 | Não pode usar a mão: é uma ___ do futebol. | **regra** (a regra) | página (page) · metade (half) · memória (memory) | **uma** regra (not *um*) | You can't use your hands: it's a rule of football. |  |
+| 344 | Antes de jogar, aprenda cada ___ do jogo. | **regra** (a regra) | opinião (opinion) · metade (half) · memória (memory) | — | Before you play, learn each rule of the game. |  |
+| 345 | A ___ proíbe dirigir bêbado. | **lei** (a lei) | página (page) · metade (half) · memória (memory) | **A** lei (not *o*) | The law forbids drunk driving. |  |
+| 346 | O governo aprovou uma nova ___. | **lei** (a lei) | memória (memory) · metade (half) · página (page) | — | The government passed a new law. |  |
+| 347 | Todo cidadão tem o ___ de votar. | **direito** (o direito) | resultado (result) · detalhe (detail) · número (number) | **o** direito (not *a*) | Every citizen has the right to vote. |  |
+| 348 | Ela estuda ___ para ser advogada. | **direito** (o direito) | resultado (result) · detalhe (detail) · jeito (way (of doing things)) | — | She's studying law to become a lawyer. |  |
+| 349 | O médico nunca viu um ___ de gripe tão grave. | **caso** (o caso) | jeito (way (of doing things)) · número (number) · detalhe (detail) | **um** caso (not *uma*) | The doctor has never seen such a serious case of flu. |  |
+| 350 | O detetive resolveu o ___ do roubo. | **caso** (o caso) | jeito (way (of doing things)) · direito (right (you have); law (a subject)) · tipo (type, kind) | — | The detective solved the robbery case. |  |
+| 351 | Faça do seu ___, como você preferir. | **jeito** (o jeito) | número (number) · caso (case) · resultado (result) | **seu** jeito (not *sua*) | Do it your way, however you like. |  |
+| 352 | A porta quebrou, mas vou dar um ___. | **jeito** (o jeito) | número (number) · caso (case) · resultado (result) | — | The door broke, but I'll find a way to fix it. |  |
+| 353 | Espero o ônibus no ___. | **ponto** (o ponto) | detalhe (detail) · número (number) · jeito (way (of doing things)) | **no** ponto (not *na*) | I wait for the bus at the stop. |  |
+| 354 | Termine a frase com um ___ final. | **ponto** (o ponto) | direito (right (you have); law (a subject)) · caso (case) · jeito (way (of doing things)) | — | End the sentence with a full stop. |  |
+| 355 | Que ___ de música você ouve? — Samba. | **tipo** (o tipo) | detalhe (detail) · direito (right (you have); law (a subject)) · ponto (point; full stop; bus stop) | — | What kind of music do you listen to? — Samba. |  |
+| 356 | O ___ de sangue dela é A. | **tipo** (o tipo) | direito (right (you have); law (a subject)) · ponto (point; full stop; bus stop) · resultado (result) | **O** tipo (not *a*) | Her blood type is A. |  |
+| 357 | A ___ do filme de que mais gosto é o final. | **parte** (a parte) | opinião (opinion) · lei (law) · regra (rule) | **A** parte (not *o*) | The part of the film I like most is the ending. |  |
+| 358 | O braço é uma ___ do corpo. | **parte** (a parte) | lei (law) · opinião (opinion) · regra (rule) | — | The arm is a part of the body. |  |
+| 359 | Cinquenta por cento é a ___. | **metade** (a metade) | lei (law) · opinião (opinion) · regra (rule) | **a** metade (not *o*) | Fifty per cent is half. |  |
+| 360 | Coma uma ___ da pizza e eu como a outra. | **metade** (a metade) | lei (law) · opinião (opinion) · regra (rule) | — | Eat one half of the pizza and I'll eat the other. | *Coma uma metade da pizza*: natural? |
+
+### Coisas 10 · Sociedade · o povo, a polícia, o perigo (A2)
+
+| # | Sentence | Answer | Wrong tiles | Gender question | English | ⚑ |
+|---|---|---|---|---|---|---|
+| 361 | O ___ subiu os impostos do país. | **governo** (o governo) | ladrão (thief) · crime (crime) · perigo (danger) | **O** governo (not *a*) | The government raised the country's taxes. |  |
+| 362 | Brasília é a sede do ___ brasileiro. | **governo** (o governo) | ladrão (thief) · crime (crime) · perigo (danger) | — | Brasília is the seat of the Brazilian government. |  |
+| 363 | O ___ mora em Brasília e governa o país. | **presidente** (o / a presidente) | crime (crime) · voto (vote) · perigo (danger) | — | The president lives in Brasília and governs the country. |  |
+| 364 | A ___ da República fez um discurso. | **presidente** (o / a presidente) | prisão (prison; arrest) · natureza (nature) · energia (energy; electricity) | — | The president of the Republic gave a speech. |  |
+| 365 | A ___ entre os dois países matou muita gente. | **guerra** (a guerra) | natureza (nature) · energia (energy; electricity) · segurança (safety; security) | **A** guerra (not *o*) | The war between the two countries killed many people. |  |
+| 366 | Os soldados foram para a ___. | **guerra** (a guerra) | natureza (nature) · energia (energy; electricity) · liberdade (freedom) | — | The soldiers went to war. |  |
+| 367 | Chame a ___: roubaram meu carro! | **polícia** (a polícia) | guerra (war) · natureza (nature) · energia (energy; electricity) | **a** polícia (not *o*) | Call the police: my car's been stolen! |  |
+| 368 | A ___ prendeu o ladrão. | **polícia** (a polícia) | natureza (nature) · energia (energy; electricity) · vítima (victim) | — | The police arrested the thief. |  |
+| 369 | Roubar é um ___. | **crime** (o crime) | voto (vote) · povo (people (of a country); nation) · governo (government) | **um** crime (not *uma*) | Stealing is a crime. |  |
+| 370 | O detetive investiga o ___. | **crime** (o crime) | voto (vote) · ar (air) · campo (field; countryside) | — | The detective is investigating the crime. |  |
+| 371 | Ele roubou um banco e está na ___. | **prisão** (a prisão) | natureza (nature) · energia (energy; electricity) · vítima (victim) | **na** prisão (not *no*) | He robbed a bank and he's in prison. |  |
+| 372 | O ladrão passou dez anos na ___. | **prisão** (a prisão) | vítima (victim) · energia (energy; electricity) · natureza (nature) | — | The thief spent ten years in prison. |  |
+| 373 | O ___ defendeu o réu no tribunal. | **advogado** (o advogado) | voto (vote) · crime (crime) · perigo (danger) | **O** advogado (not *a*) | The lawyer defended the accused in court. |  |
+| 374 | Fui preso: preciso falar com meu ___! | **advogado** (o advogado) | voto (vote) · crime (crime) · ar (air) | — | I've been arrested: I need to talk to my lawyer! |  |
+| 375 | O ___ roubou minha carteira. | **ladrão** (o ladrão) | advogado (lawyer (a man)) · voto (vote) · governo (government) | **O** ladrão (not *a*) | The thief stole my wallet. |  |
+| 376 | Pega ___! Ele levou minha bolsa! | **ladrão** (o ladrão) | voto (vote) · povo (people (of a country); nation) · ar (air) | — | Stop, thief! He took my bag! |  |
+| 377 | Cada eleitor tem um ___ na eleição. | **voto** (o voto) | ladrão (thief) · perigo (danger) · ar (air) | **um** voto (not *uma*) | Each voter has one vote in the election. |  |
+| 378 | O candidato ganhou por um ___. | **voto** (o voto) | ladrão (thief) · crime (crime) · povo (people (of a country); nation) | — | The candidate won by one vote. |  |
+| 379 | O ___ do Brasil gosta de futebol. | **povo** (o povo) | crime (crime) · voto (vote) · perigo (danger) | **O** povo (not *a*) | The people of Brazil like football. |  |
+| 380 | Milhões de pessoas: é o ___ na rua! | **povo** (o povo) | voto (vote) · crime (crime) · ar (air) | — | Millions of people: it's the people in the streets! | *é o povo na rua!*: natural? |
+| 381 | Somos um ___ de dez alunos. | **grupo** (o grupo) | voto (vote) · crime (crime) · perigo (danger) | **um** grupo (not *uma*) | We're a group of ten students. |  |
+| 382 | Trabalhamos juntos em ___. | **grupo** (o grupo) | crime (crime) · voto (vote) · povo (people (of a country); nation) | — | We work together as a group. |  |
+| 383 | Todos nós vivemos em ___. | **sociedade** (a sociedade) | vítima (victim) · polícia (police;a polícia = the police (singular)) · prisão (prison; arrest) | — | We all live in society. |  |
+| 384 | A ___ precisa respeitar os mais velhos. | **sociedade** (a sociedade) | energia (energy; electricity) · guerra (war) · prisão (prison; arrest) | **A** sociedade (not *o*) | Society needs to respect older people. |  |
+| 385 | Use o cinto: é para sua ___. | **segurança** (a segurança) | prisão (prison; arrest) · guerra (war) · vítima (victim) | **sua** segurança (not *seu*) | Wear your seat belt: it's for your safety. |  |
+| 386 | O capacete dá mais ___ ao motociclista. | **segurança** (a segurança) | guerra (war) · prisão (prison; arrest) · vítima (victim) | — | A helmet gives a motorcyclist more safety. |  |
+| 387 | A ___ do roubo falou com o policial. | **vítima** (a vítima) | energia (energy; electricity) · natureza (nature) · segurança (safety; security) | **A** vítima (not *o*) | The victim of the robbery spoke to the police officer. |  |
+| 388 | A ambulância levou a ___ do acidente. | **vítima** (a vítima) | energia (energy; electricity) · natureza (nature) · guerra (war) | — | The ambulance took the accident victim away. | *A ambulância levou a vítima do acidente*: natural? |
+| 389 | Cuidado com o fio elétrico: ___ de morte! | **perigo** (o perigo) | voto (vote) · povo (people (of a country); nation) · governo (government) | — | Watch out for the electric wire: danger of death! |  |
+| 390 | O ___ de fogo é grande na floresta seca. | **perigo** (o perigo) | voto (vote) · povo (people (of a country); nation) · governo (government) | **O** perigo (not *a*) | The danger of fire is high in the dry forest. |  |
+| 391 | Ele saiu da prisão e ganhou a ___. | **liberdade** (a liberdade) | vítima (victim) · guerra (war) · polícia (police;a polícia = the police (singular)) | **a** liberdade (not *o*) | He came out of prison and gained his freedom. |  |
+| 392 | O pássaro saiu da gaiola e voou em ___. | **liberdade** (a liberdade) | prisão (prison; arrest) · guerra (war) · polícia (police;a polícia = the police (singular)) | — | The bird left its cage and flew in freedom. |  |
+| 393 | Gosto de árvores, rios e montanhas: amo a ___. | **natureza** (a natureza) | prisão (prison; arrest) · guerra (war) · vítima (victim) | **a** natureza (not *o*) | I like trees, rivers and mountains: I love nature. |  |
+| 394 | Não jogue lixo no rio: proteja a ___. | **natureza** (a natureza) | prisão (prison; arrest) · guerra (war) · polícia (police;a polícia = the police (singular)) | — | Don't throw rubbish in the river: protect nature. |  |
+| 395 | Desligue a luz e economize a ___. | **energia** (a energia) | prisão (prison; arrest) · vítima (victim) · guerra (war) | **a** energia (not *o*) | Turn off the light and save electricity. |  |
+| 396 | Dormi bem e tenho muita ___ hoje. | **energia** (a energia) | prisão (prison; arrest) · vítima (victim) · guerra (war) | — | I slept well and have a lot of energy today. |  |
+| 397 | Os jogadores entraram no ___ de futebol. | **campo** (o campo) | voto (vote) · governo (government) · crime (crime) | **no** campo (not *na*) | The players walked onto the football field. |  |
+| 398 | Moro no ___, longe da cidade, com vacas e cavalos. | **campo** (o campo) | voto (vote) · crime (crime) · governo (government) | — | I live in the countryside, far from the city, with cows and horses. |  |
+| 399 | Respire o ___ da montanha! | **ar** (o ar) | voto (vote) · crime (crime) · governo (government) | **o** ar (not *a*) | Breathe in the mountain air! |  |
+| 400 | Abra a porta para entrar ___ fresco. | **ar** (o ar) | crime (crime) · voto (vote) · povo (people (of a country); nation) | — | Open the door to let in some fresh air. |  |
+
+140 Carga words, 400 sentences.

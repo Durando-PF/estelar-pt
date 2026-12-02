@@ -18,7 +18,7 @@ Today: a hub home screen (H3a: choose your game — Atirador, Estação "em brev
 Atirador's side game since CS: its units are side stations beside the Atirador trail's grammar units);
 the Atirador opens on a **world picker** (W: one world per kind of grammar, A1 → B1 inside; `WORLDS` in trail.js), and a
 world opens its trail, **one unit at a time** (H2: unit card with ‹ ›, steps going down the screen, no locks;
-`index.html`). Now: N (nouns toward ~1,000, in batches; N1–N2 done 2026-12-02: Carga 7–13 and Coisas 1–5); next new game: Estação (after PO).
+`index.html`). Now: N (nouns toward ~1,000, in batches; N1–N3 done 2026-12-02: Carga 7–13 and Coisas 1–10); next new game: Estação (after PO).
 Full vision: GAME_DESIGN.md. Educational design and A1–B1 coverage: LEARNING_DESIGN.md.
 
 The owner (native English speaker, A1–A2, ADHD) is the first test case: keep each moment focused

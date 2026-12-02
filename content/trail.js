@@ -201,7 +201,22 @@ const UNITS=[
    {id:'n4-aprender-2',type:'aprender',n:10,forms:['sb:mensagem','sb:assunto','sb:favor','sb:desculpa','sb:certeza','sb:dúvida','sb:razão','sb:motivo','sb:exemplo','sb:conversa']},...std('n4')]},
  {id:'n5',cefr:'A2',title:'Coisas 5',name:'Trabalho e dinheiro · o trabalho, a conta',forms:['sb:trabalho','sb:emprego','sb:empresa','sb:chefe','sb:colega','sb:cliente','sb:gerente','sb:reunião','sb:conta','sb:preço','sb:salário','sb:negócio','sb:contrato','sb:equipe','sb:horário','sb:serviço','sb:compra','sb:troco','sb:dívida','sb:aluguel'],steps:[
    {id:'n5-aprender-1',type:'aprender',n:10,forms:['sb:trabalho','sb:emprego','sb:empresa','sb:chefe','sb:colega','sb:cliente','sb:gerente','sb:reunião','sb:conta','sb:preço']},
-   {id:'n5-aprender-2',type:'aprender',n:10,forms:['sb:salário','sb:negócio','sb:contrato','sb:equipe','sb:horário','sb:serviço','sb:compra','sb:troco','sb:dívida','sb:aluguel']},...std('n5')]}
+   {id:'n5-aprender-2',type:'aprender',n:10,forms:['sb:salário','sb:negócio','sb:contrato','sb:equipe','sb:horário','sb:serviço','sb:compra','sb:troco','sb:dívida','sb:aluguel']},...std('n5')]},
+ {id:'n6',cefr:'A2',title:'Coisas 6',name:'Sentimentos · o amor, o medo, a vontade',forms:['sb:amor','sb:medo','sb:raiva','sb:vergonha','sb:orgulho','sb:dor','sb:sorte','sb:calma','sb:paz','sb:sonho','sb:vontade','sb:surpresa','sb:respeito','sb:coragem','sb:esperança','sb:culpa','sb:pressa','sb:confiança','sb:fome','sb:perdão'],steps:[
+   {id:'n6-aprender-1',type:'aprender',n:10,forms:['sb:amor','sb:medo','sb:raiva','sb:vergonha','sb:orgulho','sb:dor','sb:sorte','sb:calma','sb:paz','sb:sonho']},
+   {id:'n6-aprender-2',type:'aprender',n:10,forms:['sb:vontade','sb:surpresa','sb:respeito','sb:coragem','sb:esperança','sb:culpa','sb:pressa','sb:confiança','sb:fome','sb:perdão']},...std('n6')]},
+ {id:'n7',cefr:'A2',title:'Coisas 7',name:'Corpo e rotina · a vida, o banho, a saúde',forms:['sb:vida','sb:corpo','sb:voz','sb:pele','sb:rosto','sb:saúde','sb:doença','sb:cirurgia','sb:exame','sb:banho','sb:almoço','sb:jantar','sb:idade','sb:peso','sb:altura','sb:cheiro','sb:acidente','sb:emergência','sb:morte','sb:paciente'],steps:[
+   {id:'n7-aprender-1',type:'aprender',n:10,forms:['sb:vida','sb:corpo','sb:voz','sb:pele','sb:rosto','sb:saúde','sb:doença','sb:cirurgia','sb:exame','sb:banho']},
+   {id:'n7-aprender-2',type:'aprender',n:10,forms:['sb:almoço','sb:jantar','sb:idade','sb:peso','sb:altura','sb:cheiro','sb:acidente','sb:emergência','sb:morte','sb:paciente']},...std('n7')]},
+ {id:'n8',cefr:'A2',title:'Coisas 8',name:'Acontecimentos · o jogo, o encontro, a escolha',forms:['sb:jogo','sb:ajuda','sb:escolha','sb:decisão','sb:plano','sb:encontro','sb:visita','sb:entrevista','sb:mudança','sb:casamento','sb:beijo','sb:briga','sb:corrida','sb:aula','sb:prova','sb:erro','sb:mentira','sb:segredo','sb:piada','sb:show'],steps:[
+   {id:'n8-aprender-1',type:'aprender',n:10,forms:['sb:jogo','sb:ajuda','sb:escolha','sb:decisão','sb:plano','sb:encontro','sb:visita','sb:entrevista','sb:mudança','sb:casamento']},
+   {id:'n8-aprender-2',type:'aprender',n:10,forms:['sb:beijo','sb:briga','sb:corrida','sb:aula','sb:prova','sb:erro','sb:mentira','sb:segredo','sb:piada','sb:show']},...std('n8')]},
+ {id:'n9',cefr:'A2',title:'Coisas 9',name:'Informação · o número, a lista, o jeito',forms:['sb:número','sb:informação','sb:lista','sb:página','sb:nota','sb:resultado','sb:detalhe','sb:diferença','sb:opinião','sb:experiência','sb:memória','sb:regra','sb:lei','sb:direito','sb:caso','sb:jeito','sb:ponto','sb:tipo','sb:parte','sb:metade'],steps:[
+   {id:'n9-aprender-1',type:'aprender',n:10,forms:['sb:número','sb:informação','sb:lista','sb:página','sb:nota','sb:resultado','sb:detalhe','sb:diferença','sb:opinião','sb:experiência']},
+   {id:'n9-aprender-2',type:'aprender',n:10,forms:['sb:memória','sb:regra','sb:lei','sb:direito','sb:caso','sb:jeito','sb:ponto','sb:tipo','sb:parte','sb:metade']},...std('n9')]},
+ {id:'n10',cefr:'A2',title:'Coisas 10',name:'Sociedade · o povo, a polícia, o perigo',forms:['sb:governo','sb:presidente','sb:guerra','sb:polícia','sb:crime','sb:prisão','sb:advogado','sb:ladrão','sb:voto','sb:povo','sb:grupo','sb:sociedade','sb:segurança','sb:vítima','sb:perigo','sb:liberdade','sb:natureza','sb:energia','sb:campo','sb:ar'],steps:[
+   {id:'n10-aprender-1',type:'aprender',n:10,forms:['sb:governo','sb:presidente','sb:guerra','sb:polícia','sb:crime','sb:prisão','sb:advogado','sb:ladrão','sb:voto','sb:povo']},
+   {id:'n10-aprender-2',type:'aprender',n:10,forms:['sb:grupo','sb:sociedade','sb:segurança','sb:vítima','sb:perigo','sb:liberdade','sb:natureza','sb:energia','sb:campo','sb:ar']},...std('n10')]}
 ];
 const WORLDS=[
  {id:'w-pequenas',name:'Palavras pequenas',line:'esse, este, aquele · no, na, do, da · por, para',
@@ -213,9 +228,10 @@ const WORLDS=[
   groups:[{name:'Regulares',units:['v1','v2','v3']},{name:'Irregulares',units:['v4','v5','v6']},
           {name:'Ser ou estar?',units:['v7']},{name:'Tudo junto',units:['v8']}]},
  {id:'w-coisas',name:'Coisas',line:'o dia, a semana, o problema, a ideia',
-  units:['n1','n2','n3','n4','n5'],
+  units:['n1','n2','n3','n4','n5','n6','n7','n8','n9','n10'],
   groups:[{name:'O tempo',units:['n1']},{name:'Pessoas e lugares',units:['n2','n3']},
-          {name:'Conversa e trabalho',units:['n4','n5']}]},
+          {name:'Conversa e trabalho',units:['n4','n5']},
+          {name:'Sentimentos e rotina',units:['n6','n7']},{name:'Acontecimentos e ideias',units:['n8','n9']},{name:'Sociedade',units:['n10']}]},
  {id:'w-dequem',name:'De quem é?',line:'meu, seu, dele, dela',cefr:'A1–A2',soon:true,units:[]}
 ];
 const LOOKS={
@@ -239,7 +255,12 @@ const LOOKS={
  n3:{color:'#a3e635',shade:'#6f9e1c',light:'#e3f7c0',img:'art/map/planet_mars.webp'},
  v8:{color:'#7d8cff',shade:'#4b58c9',light:'#d3d8ff',ring:'#ffd23f',img:'art/map/planet_pink.webp'},
  n4:{color:'#38bdf8',shade:'#1e7fb0',light:'#c6ecfd',ring:'#ffd23f',img:'art/map/planet_ice.webp'},
- n5:{color:'#fbbf24',shade:'#b8860b',light:'#fdecb8',img:'art/map/planet_moon.webp'}
+ n5:{color:'#fbbf24',shade:'#b8860b',light:'#fdecb8',img:'art/map/planet_moon.webp'},
+ n6:{color:'#ff6fb5',shade:'#c43f83',light:'#ffd0e8',img:'art/map/planet_pink.webp'},
+ n7:{color:'#4fe0a0',shade:'#22a86e',light:'#c4f7df',img:'art/map/planet_green_ringed.webp'},
+ n8:{color:'#ff9f43',shade:'#c46f17',light:'#ffe0bd',img:'art/map/planet_lava.webp'},
+ n9:{color:'#7d8cff',shade:'#4b58c9',light:'#d3d8ff',img:'art/map/planet_ice.webp'},
+ n10:{color:'#5fd0ff',shade:'#2f95c4',light:'#c9f0ff',img:'art/map/planet_earth.webp'}
 };
 // cargo units (game 'objects') are drawn as the cargo satellite
 const STATION={color:'#3d7bd9',shade:'#2a5aa8',light:'#9fe8ff',img:'art/map/station.webp'};

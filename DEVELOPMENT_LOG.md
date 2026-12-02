@@ -2,6 +2,19 @@
 
 Newest first.
 
+## 2026-12-02 — N3: Coisas 6–10 (nouns toward ~1,000, batch 3)
+
+Owner's go-ahead: "go ahead". pt only, no save-format change. 368 → 468 nouns.
+- **Coisas 6–10** (`nouns-pt.js`, `trail.js`): 100 nouns, 200 sentences, all A2, after Coisas 5. Sentimentos · Corpo e
+  rotina · Acontecimentos · Informação · Sociedade. *paciente* and *presidente* are o / a nouns (meaning only).
+- No painted station: the pictures don't exist yet.
+- Two N2 sentences gave the gender away by another word (*Essa…*, *ótimo*): fixed, same ids (`n3-area-1`, `n5-servico-1`).
+- `test_nouns.py`: the variety check (loosened too far in N2) now requires every sentence of a step to come up, and
+  some as gender questions.
+- Friend check: list regenerated (140 Carga words, 400 sentences), new ⚑ notes.
+- Recordings: 642 new pt lines (6 old removed), 297 s, 0.46 s a line; 7,028 files, 51.8 MB.
+- Inspector: no errors, 13 warnings (none from this slice). Full suite: ALL PASS, default 8 at a time, 252 s, first run.
+
 ## 2026-12-02 — Test browsers on the GPU (experiment: no change), and why the suite is slow
 
 Owner: "Yes, queue it". The launch is unchanged.
@@ -88,7 +101,7 @@ Owner's go-ahead: "Yes, start N2". pt only, no save-format change (new step ids 
 - Tests: `test_nouns.py` allows any gender for an o / a noun's wrong tiles, and the Revisar variety check now asks for
   every sentence of its 6-word pool (capped at 20) instead of a flat 20; `test_side.py` (c12, c13), `test_worlds.py`
   (Coisas = A1–A2, n1–n5). Inspector: no errors, 12 old warnings. Full suite: ALL PASS with `-j 4` (213 s); two
-  default runs (8 at a time, ~175 s, the machine busy) each failed a different timing check (ios_bugs; upright +
+  default runs (8 at a time, ~175 s; cause not established then, see the later test fixes) each failed a different timing check (ios_bugs; upright +
   tap_words), all of which pass alone.
 
 ## 2026-12-02 — The inspector is tools/inspector.py (name clash fixed)

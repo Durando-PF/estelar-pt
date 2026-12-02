@@ -46,6 +46,13 @@ FLAG_ITEMS = {
     "n4-motivo-2": "*Por que motivo você chegou tarde?*: natural, or too formal?",
     "n5-servico-2": "*Estou cheio de serviço*: natural?",
     "n5-horario-2": "*chega no horário* = on time: natural?",
+    "n6-vergonha-2": "*tem vergonha* for being shy: natural?",
+    "n6-perdao-1": "*Errei e peço perdão*: natural, or *peço desculpas*?",
+    "n7-emergencia-2": "*só para uma emergência*: natural, or *só para emergências*?",
+    "n8-mudanca-2": "*A mudança de clima* for a change in the weather: natural, or *de tempo*?",
+    "n9-metade-2": "*Coma uma metade da pizza*: natural?",
+    "n10-vitima-2": "*A ambulância levou a vítima do acidente*: natural?",
+    "n10-povo-2": "*é o povo na rua!*: natural?",
     "n5-negocio-2": "*Fechado! É um bom negócio.*: natural?",
 }
 

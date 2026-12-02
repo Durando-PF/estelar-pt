@@ -45,7 +45,7 @@ E Cargo run, F Battle replay).
 ## Order (updated 2026-12-01)
 
 Done: M2 → H1 → M3 → H3a → V1 → H2 → L → CS → K → P → UP → W → V → H4 → N1 → N2.
-**Next: N3–N8 (nouns toward ~1,000, each batch its own go-ahead)
+**Next: N4–N8 (nouns toward ~1,000, each batch its own go-ahead)
 → PO (De quem é world) → C1 (Estação prototype) → H3b (Estação on the hub) → C2–C7 (Estação rungs) → R → T → AL**,
 then B (Shooter+).
 
@@ -340,7 +340,7 @@ sentences for the Brazilian friend to check: `docs/V_VERBOS_FRASES.md` (`tools/m
 **Follow-up slice:** the English course's *Verbs* world (`trail-en.js`, today one unit: do / does) grows with its own
 content for Brazilians learning English (the -s for he / she, to be, common irregulars). **Next: H4 ✅, then N.**
 
-## N — Nouns toward ~1,000 ⏳ (N1 ✅ N2 ✅ 2026-12-02) — plan: `docs/plans/N_NOUNS_PLAN.md`
+## N — Nouns toward ~1,000 ⏳ (N1 ✅ N2 ✅ N3 ✅ 2026-12-02) — plan: `docs/plans/N_NOUNS_PLAN.md`
 Goal: the ~1,000 most common nouns in batches, from an openly licensed frequency list (licence checked): picturable
 ones as themed Carga stations spread through the worlds, the rest in the Atirador with sentences (gender tiles,
 meaning from context). Emoji kept; painted pictures only where an emoji is missing, misleading or inconsistent
@@ -352,7 +352,9 @@ across devices. Approved 2026-12-02 (all recommended answers). Source: Frequency
 - **N2** ✅ Coisas 2–5 (Pessoas e família · Lugares · Conversa · Trabalho e dinheiro: 80 nouns, 160 sentences) ·
   Carga 12 Ferramentas e coisas de casa (v6) and Carga 13 Aventuras (v7), 40 words · sapato 👞 · Credits in the
   README. pt only. 248 → 368 nouns.
-- **Next: N3** (own go-ahead). English: EN-N later.
+- **N3** ✅ Coisas 6–10 (Sentimentos · Corpo e rotina · Acontecimentos · Informação · Sociedade): 100 nouns, 200
+  sentences, all A2. No painted station: the pictures don't exist yet. 368 → 468 nouns.
+- **Next: N4** (own go-ahead; decide the world split). English: EN-N later.
 
 ## PO — De quem é world ⏳ (after N; the rest of S)
 Goal: a *De quem é* world: possessives meu / seu / dele / dela and pronouns.
