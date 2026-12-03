@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-03 — New ship picture (branch new-ship, not online)
+## 2026-12-03 — New ship picture (online, owner's yes)
 
 Owner: replace the ship in all games with the new closed ship. Only pictures changed: `art/hub/rocket.webp` and `art/map/ship.webp` (same canvas sizes; source: `ship-plan/ship-outside.png`, turned nose up).
 - Not changed: app icons, logo, the *foguete* word picture, enemy ships, the simple drawn ship used if a picture fails.
