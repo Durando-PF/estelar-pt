@@ -27,7 +27,7 @@ CONTENT = f"""() => {{ const E = {E}, D = E.POSS, P = [], ids = new Set(), per =
   const Fp = F1.filter(w => w !== 'avó').map(pl), Mp = M1.map(pl).concat(['avós']);
   const people = s => words(s).map(w => F1.includes(w) ? 'f' : M1.includes(w) ? 'm' : Fp.includes(w) ? 'fp' : Mp.includes(w) ? 'mp' : null).filter(Boolean);
   const group = ps => ps.length === 1 ? ps[0] : ps.length ? (ps.every(x => x[0] === 'f') ? 'fp' : 'mp') : null;
-  const BAN = ['ti','contigo','teu','tua','teus','tuas','tu','óculos','ônibus','lápis','gente','senhor','senhora','pessoal','família'];
+  const BAN = ['ti','contigo','teu','tua','teus','tuas','tu','óculos','ônibus','lápis','senhor','senhora','pessoal','família'];
   for (const it of D.ITEMS) {{ const tag = it.id, a = E.possAns(it), wrong = E.possWrong(it), all = [a, ...wrong];
     if (!it.id || ids.has(it.id)) P.push(tag + ': missing or repeated id'); ids.add(it.id);
     if (texts.has(it.s)) P.push(tag + ': sentence used twice'); texts.add(it.s);
@@ -71,7 +71,7 @@ CONTENT = f"""() => {{ const E = {E}, D = E.POSS, P = [], ids = new Set(), per =
       if (wrong.some(w => !D.AFTER.includes(w) && !Object.values(fam).includes(w))) P.push(tag + ': tiles ' + wrong); }}
     if (it.k === 'E') {{ const prep = ['para','de','por','sem','sobre','contra','com'].includes(before);
       if (!/^[.?!]$/.test(post)) P.push(tag + ': the gap must end the sentence');
-      if (['comigo','conosco'].includes(a) ? prep : !prep || (['mim','nós'].includes(a) && before === 'com')) P.push(tag + ': "' + before + '" before ' + a);
+      if (a === 'comigo' ? prep : !prep || (a === 'mim' && before === 'com') || (a === 'a gente' && (['de','por'].includes(before) || wrong.includes('nós')))) P.push(tag + ': "' + before + '" before ' + a);
       if (['ele','ela','eles','elas'].includes(a)) {{ const own = group(people(it.s.split('. ')[0])); if (['ele','ela','eles','elas'][['m','f','mp','fp'].indexOf(own)] !== a) P.push(tag + ': person ' + own); }} }} }}
   for (const f of Object.keys(per)) if (per[f] < (f === 'pr:ele' ? 10 : 8)) P.push(f + ': only ' + per[f] + ' sentences');
   const w = E.WORLDS.find(x => x.id === 'w-dequem'), ps = f => E.FORMS[f] && E.FORMS[f].kind === 'poss';

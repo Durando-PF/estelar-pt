@@ -362,6 +362,10 @@ Eight units, A1–A2: meu · seu · nosso · dele / dela · seu ou dele? · whic
 Left out for now: object pronouns (*me / te / o / lhe*), *um amigo meu*, *o senhor*, *da gente*.
 **Next: N4** (nouns, own go-ahead), then C1 (Estação).
 
+## AG — *a gente* instead of *nós* ✅ (2026-12-03, built, not pushed) — plan: `docs/plans/AG_A_GENTE_PLAN.md`
+
+Waiting: the friend's check (`docs/A_GENTE_FRASES.md`), then the owner's yes to push.
+
 ## S — Shooter content expansion (mostly data) ⏳ (split 2026-12-01: verbs and ser / estar → V, possessives → PO)
 New planets, mostly new rows in content files:
 - **ser vs estar**, using Fran's personality (ser: inteligente, tímido…) and mood (estar: feliz, cansado…)

@@ -515,7 +515,7 @@ Each sentence is asked two ways. **Meaning:** the noun is the gap and the player
 | 287 | Pensei muito e tomei uma ___. | **decisão** (a decisão) | aula (lesson, class) · piada (joke) · corrida (race; run) | **uma** decisão (not *um*) | I thought a lot and made a decision. |  |
 | 288 | O juiz tomou a ___ final. | **decisão** (a decisão) | aula (lesson, class) · piada (joke) · visita (visit; visitor) | — | The judge made the final decision. |  |
 | 289 | Qual é o ___ para o fim de semana? | **plano** (o plano) | erro (mistake) · beijo (kiss) · século (century) | **o** plano (not *a*) | What's the plan for the weekend? |  |
-| 290 | Chove muito: precisamos de um ___ B. | **plano** (o plano) | beijo (kiss) · erro (mistake) · show (concert; show) | — | It's raining hard: we need a plan B. |  |
+| 290 | Chove muito: a gente precisa de um ___ B. | **plano** (o plano) | beijo (kiss) · erro (mistake) · show (concert; show) | — | It's raining hard: we need a plan B. |  |
 | 291 | Tenho um ___ com a Ana às oito. | **encontro** (o encontro) | erro (mistake) · século (century) · troco (change (money back)) | **um** encontro (not *uma*) | I've got a date with Ana at eight. |  |
 | 292 | Nosso primeiro ___ foi num café. | **encontro** (o encontro) | século (century) · erro (mistake) · troco (change (money back)) | — | Our first date was in a café. |  |
 | 293 | Fiz uma ___ à minha avó no domingo. | **visita** (a visita) | mentira (lie) · prova (exam, test; proof) · decisão (decision) | **uma** visita (not *um*) | I paid my grandma a visit on Sunday. |  |
@@ -616,9 +616,9 @@ Each sentence is asked two ways. **Meaning:** the noun is the gap and the player
 | 378 | O candidato ganhou por um ___. | **voto** (o voto) | ladrão (thief) · crime (crime) · povo (people (of a country); nation) | — | The candidate won by one vote. |  |
 | 379 | O ___ do Brasil gosta de futebol. | **povo** (o povo) | crime (crime) · voto (vote) · perigo (danger) | **O** povo (not *a*) | The people of Brazil like football. |  |
 | 380 | Milhões de pessoas: é o ___ na rua! | **povo** (o povo) | voto (vote) · crime (crime) · ar (air) | — | Millions of people: it's the people in the streets! | *é o povo na rua!*: natural? |
-| 381 | Somos um ___ de dez alunos. | **grupo** (o grupo) | voto (vote) · crime (crime) · perigo (danger) | **um** grupo (not *uma*) | We're a group of ten students. |  |
-| 382 | Trabalhamos juntos em ___. | **grupo** (o grupo) | crime (crime) · voto (vote) · povo (people (of a country); nation) | — | We work together as a group. |  |
-| 383 | Todos nós vivemos em ___. | **sociedade** (a sociedade) | vítima (victim) · polícia (police;a polícia = the police (singular)) · prisão (prison; arrest) | — | We all live in society. |  |
+| 381 | A gente é um ___ de dez alunos. | **grupo** (o grupo) | voto (vote) · crime (crime) · perigo (danger) | **um** grupo (not *uma*) | We're a group of ten students. |  |
+| 382 | A gente trabalha em ___. | **grupo** (o grupo) | crime (crime) · voto (vote) · povo (people (of a country); nation) | — | We work as a group. |  |
+| 383 | A gente vive em ___. | **sociedade** (a sociedade) | vítima (victim) · polícia (police;a polícia = the police (singular)) · prisão (prison; arrest) | — | We live in society. |  |
 | 384 | A ___ precisa respeitar os mais velhos. | **sociedade** (a sociedade) | energia (energy; electricity) · guerra (war) · prisão (prison; arrest) | **A** sociedade (not *o*) | Society needs to respect older people. |  |
 | 385 | Use o cinto: é para sua ___. | **segurança** (a segurança) | prisão (prison; arrest) · guerra (war) · vítima (victim) | **sua** segurança (not *seu*) | Wear your seat belt: it's for your safety. |  |
 | 386 | O capacete dá mais ___ ao motociclista. | **segurança** (a segurança) | guerra (war) · prisão (prison; arrest) · vítima (victim) | — | A helmet gives a motorcyclist more safety. |  |

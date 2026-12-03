@@ -48,7 +48,7 @@ Each topic with its main game and status. Levels are approximate. ✅ = playable
 | A1 | everyday nouns + gender | Carga | ✅ |
 | A1 | adjective agreement | Carga (colours: *o carro vermelho / a casa vermelha*, K2) / Atirador | partial |
 | A1–A2 | ser / estar: the forms (A1, Verbos 4), which one (A2, Verbos 7: who / what someone is vs how / where they are now) | Atirador (Verbos world, V), later Alfândega | ✅ Atirador (V); Alfândega later |
-| A1 | present tense, regular -ar / -er / -ir (eu, você / ele / ela, nós, vocês / eles / elas; *a gente*) | Atirador (Verbos 1–3, V) | ✅ (V) |
+| A1 | present tense, regular -ar / -er / -ir (eu, você / ele / ela, *a gente*, vocês / eles / elas) | Atirador (Verbos 1–3, V) | ✅ (V) |
 | A1–A2 | possessives (*meu, seu, nosso, dele / dela*), pronouns after a preposition (*para mim, comigo*) | Atirador (De quem é? world, PO) | ✅ |
 | A1 | *tem* = there is | Estação | planned |
 | A1 | question words | Alfândega | promising |
@@ -92,16 +92,16 @@ Present tense only, A1–A2 (past tenses and *ir* + infinitive come later). Ever
 | Unit | Badge | What the player decides | Memory items (forms) |
 |---|---|---|---|
 | Verbos 1 · -ar | A1 | the ending for the person: *falo / fala / falamos / falam* | `vb:ar:<person>` (4) |
-| Verbos 2 · -er / -ir | A1 | the same with -er / -ir (*nós comemos* / *nós abrimos*) | `vb:er:…`, `vb:ir:…` (8) |
-| Verbos 3 · Quem faz? | A1 | the person from any subject: names, nouns, *a gente*, *a Ana e eu*, *você e o Pedro* | the 12 regular forms |
+| Verbos 2 · -er / -ir | A1 | the same with -er / -ir (*a gente come* / *a gente abre*) | `vb:er:…`, `vb:ir:…` (8) |
+| Verbos 3 · Quem faz? | A1 | the person from any subject: names, nouns, *a gente*, *você e o Pedro* | the 12 regular forms |
 | Verbos 4 · ser, estar, ter, ir | A1 | the irregular form | `vb:<verb>:<person>` (16; the verb *ir*: `vb:verbo-ir:…`) |
 | Verbos 5 · fazer, poder, querer, dizer | A1 | the irregular form | 16 |
-| Verbos 6 · vir, ver, dar, saber | A2 | the irregular form (*vem / vêm*, *vê / veem*) | 15 (*nós vimos* not asked) |
+| Verbos 6 · vir, ver, dar, saber | A2 | the irregular form (*vem / vêm*, *vê / veem*) | 16 |
 | Verbos 7 · Ser ou estar? | A2 | which verb: who / what someone is or is like (ser) vs how / where they are now (estar) | `se:quem`, `se:jeito`, `se:humor`, `se:lugar` |
 | Verbos 8 · Tudo junto | A2 | everything mixed | all |
 
-- **Persons:** eu · você / ele / ela · nós · vocês / eles / elas. *Tu* and *vós* are not taught (never a tile).
-  *A gente* (from Verbos 3) takes the *ele* form and is recorded on it; *a gente falamos* is a wrong tile.
+- **Persons:** eu · você / ele / ela · a gente · vocês / eles / elas. *Tu* and *vós* are not taught (never a tile).
+  "We" is always *a gente* (AG): the *ele* form, with its own memory (`vb:…:gente`); the *nós* form is only a wrong tile.
 - **Why these memory items:** for a regular verb the skill is the ending rule, so one item per conjugation and person;
   each irregular form is its own fact, so one item per verb and person; ser vs estar is a choice of verb, so one item
   per use. A wrong tile is a language error on the question's item.
@@ -119,7 +119,7 @@ Present tense only, A1–A2 (past tenses and *ir* + infinitive come later). Ever
 | 4 Dele, dela | A1 | the form that matches the **owner**; it comes after the thing | `po:dele / dela / deles / delas` |
 | 5 Seu ou dele? | A2 | yours before the thing (*seu*), his / hers after it (*dele*) | `pd:seu / sua / dele / dela` |
 | 6 Meu, seu, nosso ou dele? | A2 | which owner, from a question and its answer | `pq:eu / voce / nos / voces / ele` |
-| 7 Comigo, para mim | A2 | the pronoun after a preposition | `pr:mim / comigo / nos / conosco / ele` |
+| 7 Comigo, para mim | A2 | the pronoun after a preposition | `pr:mim / comigo / gente / comgente / ele` |
 | 8 Tudo junto | A2 | everything mixed | all |
 
 - **Exactly one right tile:** each sentence has a kind that decides its wrong tiles. *Seu* is never a wrong tile when the

@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-03 — AG: *a gente* instead of *nós* (not pushed)
+
+Owner: too many lessons use *nós*; "Yes, build it". Plan: `docs/plans/AG_A_GENTE_PLAN.md`. Friend check: `docs/A_GENTE_FRASES.md`.
+- Verbos: 65 *nós* sentences replaced, 3 new (*a gente vem*), new ids. The *nós* form is always a wrong tile with *a gente*.
+- Memory: `vb:…:gente`, `pr:gente`, `pr:comgente`. The old `…:nos` / `pr:conosco` items stay in the save, unused. No version bump.
+- De quem é? 7: *para a gente*, *com a gente*; *nós* is not a wrong tile (*para nós* is right too). Three sentences with
+  *de* / *por* were rewritten (*da gente*, *pela gente* would join).
+- Changed from the plan: *A gente é bem diferente* became *A gente é gente boa* (*está* could also be right).
+- Six other sentences reworded (4 Coisas, 2 Atirador).
+- Not checked: the Portuguese (friend).
+
 ## 2026-12-03 — CH: dictation directions per device (only with ?dev, not pushed)
 
 Owner: "better directions on how to change dictation voices depending on the platform". Ditar shows the language steps for

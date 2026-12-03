@@ -37,6 +37,7 @@ CONTENT = f"""() => {{ const E = {E}, V = E.VERBDATA, P = [], ids = new Set(), p
       P.push(tag + ': "' + w + '" (' + V.PERSONS[q].label + ') before the gap');
     const ag = !!it.subj && /^a gente$/i.test(it.subj);
     if (ag !== !!it.ag) P.push(tag + ': a gente needs ag:1 (and only a gente)');
+    if (it.p === 'nos' || /\\bnós\\b/i.test(it.s)) P.push(tag + ': we is a gente (AG)');
     if (it.ag && it.p !== 'ele') P.push(tag + ': a gente takes the ele form');
     if (/\\b(tu|vós)\\b/i.test(it.s)) P.push(tag + ': tu / vós are not taught');
     const forms = V.ORDER.map(p => E.conj(it.v, p));
@@ -113,9 +114,9 @@ def main():
                 c.ok("Who?" in why and ("The rule" in why or "Ser or estar?" in why) and ("regular <b>-" in why or "irregular" in why or "Ser or estar?" in why) and "Why not the others?" in why,
                      f"Por quê? should name the subject, the rule and the other tiles: {why[:300]}")
         ag = page.evaluate(f"""(() => {{ const E = {E}; E.startRun('step', 'v3-praticar'); let q;
-          for (let i = 0; i < 400; i++) {{ q = E.makeQuestion('vb:ar:ele', ['vb:ar:ele'], null); if (q.vb.it.ag) break; }}
+          for (let i = 0; i < 400; i++) {{ q = E.makeQuestion('vb:ar:gente', ['vb:ar:gente'], null); if (q.vb.it.ag) break; }}
           const w = E.friendly(q); E.quitRun(); return [q.vb.it.ag, w]; }})()""")
-        c.ok(ag[0] and "a gente" in ag[1] and "like <i>ele</i>" in ag[1], f"Por quê? for a gente should explain the ele form: {ag[1][:300]}")
+        c.ok(ag[0] and "a gente" in ag[1] and "is correct too" in ag[1] and "like <i>ele</i>" in ag[1], f"Por quê? for a gente should explain the ele form: {ag[1][:300]}")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 2b. Verbos 7: a sentence where ser and estar both fit (also:1): the other one counts for the run, not for memory
@@ -149,6 +150,18 @@ def main():
           return out; }})()""")
         c.ok(all(n == 0 for n in pools.values()), f"Revisar / Chefe pools should stay in their world: {pools}")
         c.ok(not errors, f"JS errors: {errors}")
+
+    # AG: the retired nós memory stays in an old save, unused; a gente starts as new
+    with game_page() as (page, errors):
+        r = page.evaluate(f"""(() => {{ const E = {E}, S = E.save, past = Date.now() - 9e7;
+          E.completeStep(E.STEP['v1-praticar'], 10, 10); const stars = JSON.stringify(S.trail), xp = S.trail.xp;
+          for (const k of ['vb:ar:nos', 'pr:nos', 'pr:conosco']) S.forms[k] = {{att: 6, cor: 6, box: 4, hist: [1,1,1], rtSum: 9, rtN: 6, m: {{ivl: 2.5, due: past, streak: 3, lapses: 0, last: past - 9e7, relearn: 0}}}};
+          S.conf['vb:ar:nos>falo'] = 3;
+          const old = JSON.stringify(S.forms); E.showScreen('dash'); E.openWorld('w-verbos');
+          const out = {{due: E.dueForms('shooter'), kept: JSON.stringify(S.forms) === old, stars: JSON.stringify(S.trail) === stars, g: !!(S.forms['vb:ar:gente'] || {{}}).att}};
+          E.startRun('step', 'v1-revisar'); out.pool = E.sess.poolFn(); E.quitRun(); return out; }})()""")
+        c.ok(not r["due"] and r["kept"] and r["stars"] and not r["g"] and r["pool"] and not any(f.endswith(":nos") for f in r["pool"]), f"old nós memory: {r}")
+        c.ok(not errors, f"old nós memory JS errors: {errors}")
 
     # Jogar's order across worlds: the A1 verb units come right after Unidade 6 (badges never go down along UNITS)
     with game_page() as (page, errors):

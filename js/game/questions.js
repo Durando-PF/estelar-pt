@@ -252,14 +252,14 @@ function genVerb(f){
   const options=shuffle([ans,...wrong]);
   const parts=it.s.split('{_}');
   const objs=wordTiles(options,ans);
-  const P=VD.PERSONS[it.p],i=VD.ORDER.indexOf(it.p),R=F.g&&VD.RULES[F.g];
+  const who=it.ag?'a gente':VD.PERSONS[it.p].label,i=VD.ORDER.indexOf(it.p),R=F.g&&VD.RULES[F.g];
   const U=F.se&&VD.USES[F.se];
   let hint=U?(tier===0?U.cue:tier===1?'ser = o que é · estar = como / onde está agora':null)
-    :tier===0?P.label+' → '+(R?'-'+R.end[i]:ans):tier===1?(R?VD.ORDER.map((p,j)=>(p==='nos'?'nós':p)+': -'+R.end[j]).join(' · '):'quem? → '+(it.ag?'a gente = ele':P.label)):null;
+    :tier===0?who+' → '+(R?'-'+R.end[i]:ans):tier===1?(R?VD.ORDER.map((p,j)=>(p==='nos'?'nós':p)+': -'+R.end[j]).join(' · '):'quem? → '+(it.ag?'a gente = ele':who)):null;
   if(cf&&cf.hint==='none')hint=null;
   const hinted=!!(cf&&cf.hint==='easy')||(!!hint&&tier===0);
   const full=cap((parts[0]+ans+parts[1]).replace(/\s+/g,' ').trim());
-  return {type:'comp',vb:{it,ans,v:it.v,p:it.p,g:F.g},f,parts,ans,en:it.en,note:U?U.label+' → '+ans:P.label+' → '+(R?'-'+R.end[i]+' ('+ans+')':ans),
+  return {type:'comp',vb:{it,ans,v:it.v,p:it.p,g:F.g},f,parts,ans,en:it.en,note:U?U.label+' → '+ans:who+' → '+(R?'-'+R.end[i]+' ('+ans+')':ans),
     key:'V:'+it.id,hint,hinted,full,scene:{act:'shoot',zones:false,objs,need:1}};
 }
 /* Coisas (N): a gap sentence written for one noun. Meaning (about 2 in 3): the noun is the gap; the tiles are the noun

@@ -12,7 +12,8 @@
    ITEMS: id (saved in the attempt log as 'P:'+id: never rename or reuse), u unit, k kind, f memory item, s sentence
    ({_} = the gap), a the answer (D, E; in A–C it follows from f), en English.
    Memory items f: po:<owner>:<agreement>, po:dele…, pd: (before or after?), pq: (which owner?), pr: (pronouns).
-   Never tiles anywhere: ti, contigo, teu, com nós, a gente. Friend check: docs/PO_DE_QUEM_FRASES.md. */
+   Never tiles anywhere: ti, contigo, teu, com nós. Us is a gente (AG, 2026-12-03): nós is never a tile
+   with it (para nós is also right); no de / por before it (da gente, pela gente). pr:nos, pr:conosco: retired, never reuse. Friend check: docs/PO_DE_QUEM_FRASES.md. */
 (function(){
 'use strict';
 const AGR=['m','f','mp','fp'];
@@ -22,22 +23,22 @@ const AFTER=['dele','dela','deles','delas'];
 // D: wrong owners that can't also be right (meu / seu / nosso agree with the thing; ele also gets the other dele words)
 const SAFE={eu:['seu','dele','dela'],voce:['meu','dele','dela'],nos:['dele','dela','deles','seu'],voces:['dele','dela','deles','meu'],ele:['meu','nosso']};
 // E: the other tiles of each answer
-const FAM={mim:['eu','me','comigo'],comigo:['mim','eu','me'],'nós':['nos','nosso','conosco'],conosco:['nós','nos','nosso'],
+const FAM={mim:['eu','me','comigo'],comigo:['mim','eu','me'],'a gente':['conosco','nos','nosso'],
  ele:['ela','eles','dele'],ela:['ele','elas','dela'],eles:['elas','ele','deles'],elas:['eles','ela','delas']};
 // English of each owner word (by its first form) and pronoun, for Por quê?
 const EN={meu:'my, mine',seu:'your, yours (você)',nosso:'our, ours','de vocês':'yours (more than one of you)',
  dele:'his',dela:'her, hers',deles:'their, theirs (men, or men and women)',delas:'their, theirs (women only)',
  mim:'me, after a preposition',comigo:'with me',eu:'I (the one who does it)',me:'me, with a verb, never after a preposition',
- 'nós':'we; us after a preposition',conosco:'with us',nos:'us, with a verb (also em + os), never after a preposition',
+ 'a gente':'we, us',conosco:'with us (com is already inside it)',nos:'us, with a verb (also em + os), never after a preposition',
  ele:'he, him',ela:'she, her',eles:'they, them (men, or men and women)',elas:'they, them (women only)'};
 const LABELS={'pd:seu':'seu … (seu ou dele?)','pd:sua':'sua … (seu ou dele?)','pd:dele':'… dele (seu ou dele?)','pd:dela':'… dela (seu ou dele?)',
  'pq:eu':'de quem? · eu → meu','pq:voce':'de quem? · você → seu','pq:nos':'de quem? · nós → nosso','pq:voces':'de quem? · vocês → de vocês','pq:ele':'de quem? · ele / ela → dele / dela',
- 'pr:mim':'para mim','pr:comigo':'comigo','pr:nos':'para nós','pr:conosco':'conosco','pr:ele':'com ele / ela'};
+ 'pr:mim':'para mim','pr:comigo':'comigo','pr:gente':'para a gente','pr:comgente':'com a gente','pr:ele':'com ele / ela'};
 // first hint (Aprender; hinted) and, per kind, the second one (no answer in it)
 const HINTS={'po:dele':'um homem → dele','po:dela':'uma mulher → dela','po:deles':'eles → deles','po:delas':'só mulheres → delas',
  'pd:seu':'antes: seu · depois: dele','pd:sua':'antes: sua · depois: dele','pd:dele':'o Rui → dele','pd:dela':'a Ana → dela',
  'pq:eu':'eu → meu','pq:voce':'você → seu','pq:nos':'nós → nosso','pq:voces':'vocês → de vocês','pq:ele':'do Rui → dele · da Ana → dela',
- 'pr:mim':'para + eu → para mim','pr:comigo':'com + eu → comigo','pr:nos':'para + nós → para nós','pr:conosco':'com + nós → conosco','pr:ele':'o Rui → ele · a Ana → ela'};
+ 'pr:mim':'para + eu → para mim','pr:comigo':'com + eu → comigo','pr:gente':'nós = a gente → para a gente','pr:comgente':'nós = a gente → com a gente','pr:ele':'o Rui → ele · a Ana → ela'};
 const HINT2={A:'o ou a? um ou mais?',B:'quem é o dono?',C:'antes ou depois?',D:'de quem é?',E:'o que vem antes?'};
 // things that are not in NOUNS (nouns-pt.js) or OBJECTS (objects-pt.js): gender
 const THINGS={mala:'f',foto:'f',documento:'m',quarto:'m',passaporte:'m',voo:'m',apartamento:'m',time:'m',mesa:'f',sorriso:'m',banda:'f',comida:'f',carteira:'f'};
@@ -285,24 +286,24 @@ const ITEMS=[
  {id:'p7-comigo-6',u:'p7',k:'E',f:'pr:comigo',a:'comigo',s:'A Ana vai viajar {_}.',en:'Ana is going to travel with me.'},
  {id:'p7-comigo-7',u:'p7',k:'E',f:'pr:comigo',a:'comigo',s:'Você vem almoçar {_}?',en:'Are you coming to have lunch with me?'},
  {id:'p7-comigo-8',u:'p7',k:'E',f:'pr:comigo',a:'comigo',s:'O Rui está bravo {_}.',en:'Rui is angry with me.'},
- // E · p7 nos
- {id:'p7-nos-1',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'A vovó fez um bolo para {_}.',en:'Grandma made a cake for us.'},
- {id:'p7-nos-2',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'Eles não vão embora sem {_}.',en:'They won\'t leave without us.'},
- {id:'p7-nos-3',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'Vocês se esqueceram de {_}?',en:'Did you forget about us?'},
- {id:'p7-nos-4',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'O jornal falou sobre {_}.',en:'The newspaper talked about us.'},
- {id:'p7-nos-5',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'Todos gostam de {_}.',en:'Everybody likes us.'},
- {id:'p7-nos-6',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'Esta mesa é para {_}?',en:'Is this table for us?'},
- {id:'p7-nos-7',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'O time joga contra {_}.',en:'The team is playing against us.'},
- {id:'p7-nos-8',u:'p7',k:'E',f:'pr:nos',a:'nós',s:'Você pode decidir por {_}?',en:'Can you decide for us?'},
- // E · p7 conosco
- {id:'p7-conosco-1',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'Eles vão jantar {_}.',en:'They\'re having dinner with us.'},
- {id:'p7-conosco-2',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'Quer viajar {_}?',en:'Do you want to travel with us?'},
- {id:'p7-conosco-3',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'Meu avô mora {_}.',en:'My grandfather lives with us.'},
- {id:'p7-conosco-4',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'A Bia estuda {_}.',en:'Bia studies with us.'},
- {id:'p7-conosco-5',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'Você vem {_}?',en:'Are you coming with us?'},
- {id:'p7-conosco-6',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'O cachorro corre {_}.',en:'The dog runs with us.'},
- {id:'p7-conosco-7',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'A professora conversou {_}.',en:'The teacher talked with us.'},
- {id:'p7-conosco-8',u:'p7',k:'E',f:'pr:conosco',a:'conosco',s:'O Téo quer jogar {_}.',en:'Téo wants to play with us.'},
+ // E · p7 para a gente (AG)
+ {id:'p7-gente-1',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'A vovó fez um bolo para {_}.',en:'Grandma made a cake for us.'},
+ {id:'p7-gente-2',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'Eles não vão embora sem {_}.',en:'They won\'t leave without us.'},
+ {id:'p7-gente-3',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'Eles vão viajar sem {_}?',en:'Are they travelling without us?'},
+ {id:'p7-gente-4',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'O jornal falou sobre {_}.',en:'The newspaper talked about us.'},
+ {id:'p7-gente-5',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'Todos olham para {_}.',en:'Everybody is looking at us.'},
+ {id:'p7-gente-6',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'Esta mesa é para {_}?',en:'Is this table for us?'},
+ {id:'p7-gente-7',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'O time joga contra {_}.',en:'The team is playing against us.'},
+ {id:'p7-gente-8',u:'p7',k:'E',f:'pr:gente',a:'a gente',s:'Você pode cozinhar para {_}?',en:'Can you cook for us?'},
+ // E · p7 com a gente (AG)
+ {id:'p7-comgente-1',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'Eles vão jantar com {_}.',en:'They\'re having dinner with us.'},
+ {id:'p7-comgente-2',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'Quer viajar com {_}?',en:'Do you want to travel with us?'},
+ {id:'p7-comgente-3',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'Meu avô mora com {_}.',en:'My grandfather lives with us.'},
+ {id:'p7-comgente-4',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'A Bia estuda com {_}.',en:'Bia studies with us.'},
+ {id:'p7-comgente-5',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'Você vem com {_}?',en:'Are you coming with us?'},
+ {id:'p7-comgente-6',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'O cachorro corre com {_}.',en:'The dog runs with us.'},
+ {id:'p7-comgente-7',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'A professora conversou com {_}.',en:'The teacher talked with us.'},
+ {id:'p7-comgente-8',u:'p7',k:'E',f:'pr:comgente',a:'a gente',s:'O Téo quer jogar com {_}.',en:'Téo wants to play with us.'},
  // E · p7 ele
  {id:'p7-ele-1',u:'p7',k:'E',f:'pr:ele',a:'ele',s:'O Rui está sozinho. Vou almoçar com {_}.',en:'Rui is alone. I\'m going to have lunch with him.'},
  {id:'p7-ele-2',u:'p7',k:'E',f:'pr:ele',a:'ela',s:'A Ana faz aniversário hoje. Comprei flores para {_}.',en:'It\'s Ana\'s birthday today. I bought flowers for her.'},

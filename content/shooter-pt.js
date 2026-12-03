@@ -74,7 +74,7 @@ const FRAMES=[
  {id:'E8',p:'em',t:'Ele está pensando {X} {N}.',en:'He is thinking about {D} {n}.',nouns:['nave','lua','estação','planeta','cometa','portal','foguete'],bad:['de',''],note:'pensar em = to think about',noPl:1},
  {id:'E9',p:'em',t:'Coloque o cristal {X} {N}.',en:'Put the crystal in {D} {n}.',nouns:['caixa','cápsula','contêiner','foguete'],bad:[''],note:'colocar em = to put in'},
  {id:'D1',p:'de',t:'Eu gosto {X} {N}.',en:'I like {D} {n}.',nouns:['nave','lua','estação','nebulosa','planeta','foguete','cometa','anel','portal'],bad:['em',''],note:'gostar de = to like'},
- {id:'D3',p:'de',t:'Precisamos {X} {N}.',en:'We need {D} {n}.',nouns:['nave','caixa','cápsula','sonda','foguete','satélite','mapa'],bad:['em'],note:'precisar de = to need'},
+ {id:'D3',p:'de',t:'A gente precisa {X} {N}.',en:'We need {D} {n}.',nouns:['nave','caixa','cápsula','sonda','foguete','satélite','mapa'],bad:['em'],note:'precisar de = to need'},
  {id:'D5',p:'de',t:'Tenho medo {X} {N}.',en:"I'm afraid of {D} {n}.",nouns:['nave','nebulosa','asteroide','cometa','portal','planeta'],bad:[''],note:'ter medo de = to be afraid of'},
  {id:'D6',p:'de',t:'O motor {X} {N} quebrou.',en:'The engine of {D} {n} broke.',nouns:['nave','sonda','cápsula','foguete','satélite'],bad:[''],note:'de = of (belonging to)'},
  {id:'D8',p:'de',t:'Eu me lembro {X} {N}.',en:'I remember {D} {n}.',nouns:['lua','estação','nave','planeta','cometa','portal'],bad:['em',''],note:'lembrar-se de = to remember'},
@@ -140,7 +140,7 @@ const PREPITEMS=[
  {a:'para',t:'Este presente é ___ você.',en:'This gift is for you.',gl:'for (recipient)',bad:['em','por']},
  {a:'para',t:'Eu economizo dinheiro ___ comprar uma casa.',en:'I save money to buy a house.',gl:'in order to',bad:['de','por']},
  {a:'para',t:'Ligue ___ mim amanhã.',en:'Call me tomorrow.',gl:'to (call someone)',bad:['em','de']},
- {a:'para',t:'Precisamos terminar isso ___ sexta-feira.',en:'We need to finish this by Friday.',gl:'by (deadline)',bad:['em','por']},
+ {a:'para',t:'A gente precisa terminar isso ___ sexta-feira.',en:'We need to finish this by Friday.',gl:'by (deadline)',bad:['em','por']},
  {a:'para',t:'Vamos ___ a praia!',en:"Let's go to the beach!",gl:'to (destination)',bad:['de','por']}
 ];
 const COLORS={

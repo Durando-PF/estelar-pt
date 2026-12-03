@@ -95,7 +95,7 @@ function friendly(q){
 function verbWhy(q){
   const VD=VERBDATA,{it,ans,v,p,g}=q.vb,P=VD.PERSONS[p],V=VD.VERBS[v]||{},R=g&&VD.RULES[g],i=VD.ORDER.indexOf(p);
   const sub=it.subj||P.pron.find(w=>new RegExp('(^|[^\\p{L}])'+w+'(?![\\p{L}])','iu').test(it.s.split('{_}')[0]))||P.label;
-  const who=it.ag?`The subject is <b>a gente</b>: it means <i>we</i>, but grammatically it's like <i>ele</i>, so it takes the <b>você / ele / ela</b> form. Brazilians say it more than <i>nós</i> in conversation.`
+  const who=it.ag?`The subject is <b>a gente</b>: it means <i>we</i>, but grammatically it's like <i>ele</i>, so it takes the <b>você / ele / ela</b> form. Brazilians say it more than <i>nós</i> in conversation. <i>Nós ${esc(conj(v,'nos'))}</i> is correct too, but this sentence says <i>a gente</i>.`
     :`The subject is <b>${esc(sub)}</b>`+(VD.PRON_EN[sub.toLowerCase()]?` (${esc(VD.PRON_EN[sub.toLowerCase()])}).`:` → <b>${esc(P.label)}</b>.`);
   const out=[`<h2>Por que <span style="color:var(--ink)">${esc(ans)}</span>?</h2><p class="ex-s"><b>${esc(q.full)}</b> · <i>${esc(q.en)}</i></p>`,
     `<p><b>Who?</b> ${who}</p>`];
@@ -150,9 +150,9 @@ function possWhy(q){
   else if(k==='D')out.push(`<p>${b('Whose?')} The question tells you. ${b(a)} = ${esc(en(a))}.</p>`,
     own(a)?`<p>It also matches the thing, which is ${GN[g]}.</p>`:`<p>It doesn't change with the thing.</p>`);
   else out.push(`<p>${b(a)} = ${esc(en(a))}.</p>`,
-    a==='comigo'||a==='conosco'?`<p><i>com</i> joins the pronoun: com + eu = ${b('comigo')}, com + nós = ${b('conosco')} (in speech also <i>com a gente</i>).</p>`
+    a==='comigo'?`<p><i>com</i> joins the pronoun: com + eu = ${b('comigo')}. For us, people say <i>com a gente</i>.</p>`
     :a==='mim'?`<p>After <i>para, de, por, sem…</i> the word for me is ${b('mim')}. Before a verb it's <i>eu</i>: <i>para eu fazer</i>. With <i>com</i> it's ${b('comigo')}.</p>`
-    :a==='nós'?`<p>After <i>para, de, por, sem…</i> the word for us is ${b('nós')}, with an accent. <i>nos</i> is another word. With <i>com</i> it's ${b('conosco')}.</p>`
+    :a==='a gente'?`<p>In everyday Brazil, us after a preposition is ${b('a gente')}: <i>com a gente, para a gente</i> (de + a gente = <i>da gente</i>, por + a gente = <i>pela gente</i>). <i>Conosco</i> (with us) and <i>para nós</i> (for us) are correct too, but <i>conosco</i> already has <i>com</i> inside.</p>`
     :`<p>It matches the person: man or woman, one or more. After <i>com, para, de…</i> it doesn't change.</p>`);
   if(k==='C'||k==='B'||it.f==='pq:ele')out.push(`<p>In everyday Brazil <i>seu</i> usually means your, so for his / her people say ${b('dele / dela')}. In formal writing <i>seu</i> can also mean his / her.</p>`);
   const others=q.scene.objs.map(o=>o.word).filter(w=>w!==a),AG=['one masculine thing','one feminine thing','masculine things','feminine things'];

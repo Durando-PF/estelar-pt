@@ -17,9 +17,8 @@ FLAGS = {
     "p6-ele-1": "*É, é dele*: natural?",
     "p7-mim-4": "*Eles gostam de mim*: could *comigo* ever fit? (It is a wrong tile.)",
     "p7-comigo-2": "*Você quer dançar comigo?*: any other right tile?",
-    "p7-nos-3": "*Vocês se esqueceram de nós?*: natural, or only *da gente*?",
-    "p7-conosco-1": "*conosco*: natural in speech, or too formal? (*com a gente* is not a tile.)",
-    "p7-nos-8": "*decidir por nós*: natural?",
+    "p7-comgente-1": "Wrong tile *conosco*: *com conosco* is always wrong, yes? (here and in the next seven)",
+    "p7-gente-1": "Wrong tile *conosco*: *para conosco* is wrong here, yes? (here and in the next seven)",
 }
 JS = """() => { const E = window.__estelar;
   return E.WORLDS.find(w => w.id === 'w-dequem').units.map(u => ({title: u.title, name: u.name, cefr: u.cefr,

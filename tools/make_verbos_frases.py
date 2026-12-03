@@ -20,18 +20,18 @@ FLAGS = [
     (r"para (a|o|casa)", "speech says *pra*: is *para* fine written in a game?"),
     (r"\bte\b", "*te* with *você* (not *tu*): normal in everyday speech?"),
     (r"^Todo mundo", "*todo mundo* + the ele form: right?"),
-    (r"^Eu e você|^Você e eu", "*eu e você* or *você e eu*: which is more natural?"),
+    (r"tripulação", "*a gente é a tripulação*: natural?"),
     (r"já {_} frio", "only *está* here, or could *é* also work?"),
     (r"muito alto", "only *é* here (could *está muito alto* also be said)?"),
     (r"sempre tão", "*são* is the answer; *estão* also counts as right. OK?"),
-    (r"animados", "only *estamos* here?"),
+    (r"feliz com", "only *está* here?"),
 ]
 
 
 def flag(it):
     notes = [n for rx, n in FLAGS if re.search(rx, it["s"])]
     if it.get("ag"):
-        notes.append("*a gente* + ele form; *a gente falamos* is counted wrong. OK for a learner game?")
+        notes.append("natural after *a gente*?")
     return " ".join(notes)
 
 
@@ -59,8 +59,7 @@ def main():
            "**Please check:** (1) Is every sentence natural Brazilian Portuguese, and is the English right? (2) Is there "
            "exactly **one** right tile? Especially in Verbos 7, could the other verb also be said? (3) The ⚑ notes.",
            "",
-           "⚑ *vir* with *nós* (**vimos**) is never asked: it is rare in speech (people say *a gente vem*) and is also "
-           "*vimos* \"we saw\". It still appears as a wrong tile. OK?",
+           "⚑ \"We\" is always *a gente* + the ele form; the *nós* form (*a gente falamos*) is only a wrong tile. OK for a learner game?",
            ""]
     n = 0
     for u in units:

@@ -112,18 +112,18 @@ const UNITS=[
    {id:'c5-escrever',type:'escrever'},{id:'c5-chefe',type:'chefe',write:0.3}]},
  // Verbos world (V): A1 verb units after world 1's A1 part, A2 ones after u8, so Jogar mixes the worlds by level
  // and the level badges never go down along UNITS. forms: content/verbs-pt.js memory items ('vb:ar:eu'…).
- {id:'v1',cefr:'A1',title:'Verbos 1',name:'Verbos em -ar',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles'],steps:[
+ {id:'v1',cefr:'A1',title:'Verbos 1',name:'Verbos em -ar',forms:['vb:ar:eu','vb:ar:ele','vb:ar:gente','vb:ar:eles'],steps:[
    {id:'v1-aprender-1',type:'aprender',forms:['vb:ar:eu','vb:ar:ele']},
-   {id:'v1-aprender-2',type:'aprender',forms:['vb:ar:nos','vb:ar:eles']},...std('v1')]},
+   {id:'v1-aprender-2',type:'aprender',forms:['vb:ar:gente','vb:ar:eles']},...std('v1')]},
  {id:'c7',cefr:'A1',game:'objects',side:'v1',title:'Carga 7',name:'Escola e escritório',steps:[
    {id:'c7-aprender-1',type:'aprender',forms:['papel','caneta','lápis','caderno','régua','clipe','pasta']},
    {id:'c7-aprender-2',type:'aprender',forms:['mapa','calendário','carta','cartão','jornal','caixa','lixeira']},
    {id:'c7-aprender-3',type:'aprender',forms:['telefone','câmera','teclado','bateria','lanterna','cadeado']},
    {id:'c7-praticar',type:'praticar',n:12},{id:'c7-ouvir',type:'ouvir'},
    {id:'c7-escrever',type:'escrever'},{id:'c7-chefe',type:'chefe',write:0.3}]},
- {id:'v2',cefr:'A1',title:'Verbos 2',name:'Verbos em -er e -ir',forms:['vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles'],steps:[
-   {id:'v2-aprender-1',type:'aprender',forms:['vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles']},
-   {id:'v2-aprender-2',type:'aprender',forms:['vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles']},...std('v2')]},
+ {id:'v2',cefr:'A1',title:'Verbos 2',name:'Verbos em -er e -ir',forms:['vb:er:eu','vb:er:ele','vb:er:gente','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:gente','vb:ir:eles'],steps:[
+   {id:'v2-aprender-1',type:'aprender',forms:['vb:er:eu','vb:er:ele','vb:er:gente','vb:er:eles']},
+   {id:'v2-aprender-2',type:'aprender',forms:['vb:ir:eu','vb:ir:ele','vb:ir:gente','vb:ir:eles']},...std('v2')]},
  {id:'c8',cefr:'A1',game:'objects',side:'v2',title:'Carga 8',name:'À mesa',steps:[
    {id:'c8-aprender-1',type:'aprender',forms:['água','suco','cerveja','vinho','garrafa','gelo']},
    {id:'c8-aprender-2',type:'aprender',forms:['carne','frango','arroz','batata','sal','sanduíche']},
@@ -131,26 +131,26 @@ const UNITS=[
    {id:'c8-aprender-4',type:'aprender',forms:['prato','colher','faca']},
    {id:'c8-praticar',type:'praticar',n:12},{id:'c8-ouvir',type:'ouvir'},
    {id:'c8-escrever',type:'escrever'},{id:'c8-chefe',type:'chefe',write:0.3}]},
- {id:'v3',cefr:'A1',title:'Verbos 3',name:'Quem faz? · a gente, a Ana e eu',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles'],steps:[
-   {id:'v3-aprender',type:'aprender',forms:['vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:ele','vb:ir:nos']},...std('v3')]},
+ {id:'v3',cefr:'A1',title:'Verbos 3',name:'Quem faz? · a gente e nomes',forms:['vb:ar:eu','vb:ar:ele','vb:ar:gente','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:gente','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:gente','vb:ir:eles'],steps:[
+   {id:'v3-aprender',type:'aprender',forms:['vb:ar:ele','vb:ar:gente','vb:ar:eles','vb:er:ele','vb:er:gente','vb:er:eles','vb:ir:ele','vb:ir:gente']},...std('v3')]},
  {id:'c9',cefr:'A1',game:'objects',side:'v3',title:'Carga 9',name:'Música e diversão',steps:[
    {id:'c9-aprender-1',type:'aprender',forms:['música','filme','festa','ingresso','balão']},
    {id:'c9-aprender-2',type:'aprender',forms:['piano','guitarra','violino','tambor','trompete','microfone','rádio']},
    {id:'c9-aprender-3',type:'aprender',forms:['bola','dado','xadrez','videogame','pipa','brinquedo','troféu','medalha']},
    {id:'c9-praticar',type:'praticar',n:12},{id:'c9-ouvir',type:'ouvir'},
    {id:'c9-escrever',type:'escrever'},{id:'c9-chefe',type:'chefe',write:0.3}]},
- {id:'v4',cefr:'A1',title:'Verbos 4',name:'Ser, estar, ter, ir',forms:['vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles'],steps:[
-   {id:'v4-aprender-1',type:'aprender',forms:['vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles']},
-   {id:'v4-aprender-2',type:'aprender',forms:['vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles']},...std('v4')]},
+ {id:'v4',cefr:'A1',title:'Verbos 4',name:'Ser, estar, ter, ir',forms:['vb:ser:eu','vb:ser:ele','vb:ser:gente','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:gente','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:gente','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:gente','vb:verbo-ir:eles'],steps:[
+   {id:'v4-aprender-1',type:'aprender',forms:['vb:ser:eu','vb:ser:ele','vb:ser:gente','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:gente','vb:estar:eles']},
+   {id:'v4-aprender-2',type:'aprender',forms:['vb:ter:eu','vb:ter:ele','vb:ter:gente','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:gente','vb:verbo-ir:eles']},...std('v4')]},
  {id:'c10',cefr:'A1',game:'objects',side:'v4',title:'Carga 10',name:'Na cidade',steps:[
    {id:'c10-aprender-1',type:'aprender',forms:['escola','hospital','hotel','prédio','igreja','castelo','banco','loja']},
    {id:'c10-aprender-2',type:'aprender',forms:['ponte','torre','estátua','fonte','estádio','barraca']},
    {id:'c10-aprender-3',type:'aprender',forms:['ambulância','metrô','semáforo','posto','roda-gigante','navio']},
    {id:'c10-praticar',type:'praticar',n:12},{id:'c10-ouvir',type:'ouvir'},
    {id:'c10-escrever',type:'escrever'},{id:'c10-chefe',type:'chefe',write:0.3}]},
- {id:'v5',cefr:'A1',title:'Verbos 5',name:'Fazer, poder, querer, dizer',forms:['vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles'],steps:[
-   {id:'v5-aprender-1',type:'aprender',forms:['vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles']},
-   {id:'v5-aprender-2',type:'aprender',forms:['vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles']},...std('v5')]},
+ {id:'v5',cefr:'A1',title:'Verbos 5',name:'Fazer, poder, querer, dizer',forms:['vb:fazer:eu','vb:fazer:ele','vb:fazer:gente','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:gente','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:gente','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:gente','vb:dizer:eles'],steps:[
+   {id:'v5-aprender-1',type:'aprender',forms:['vb:fazer:eu','vb:fazer:ele','vb:fazer:gente','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:gente','vb:poder:eles']},
+   {id:'v5-aprender-2',type:'aprender',forms:['vb:querer:eu','vb:querer:ele','vb:querer:gente','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:gente','vb:dizer:eles']},...std('v5')]},
  {id:'c11',cefr:'A1',game:'objects',side:'v5',title:'Carga 11',name:'O tempo e o céu',steps:[
    {id:'c11-aprender-1',type:'aprender',forms:['chuva','neve','vento','raio','tempestade','arco-íris']},
    {id:'c11-aprender-2',type:'aprender',forms:['fogo','fumaça','vulcão','ilha','deserto','folha','cacto']},
@@ -190,9 +190,9 @@ const UNITS=[
    {id:'c6-praticar',type:'praticar',n:12},{id:'c6-ouvir',type:'ouvir'},
    {id:'c6-escrever',type:'escrever'},{id:'c6-chefe',type:'chefe',write:0.3}]},
  {id:'u8',cefr:'A2',level:8,name:'Tudo junto',steps:std('u8')},
- {id:'v6',cefr:'A2',title:'Verbos 6',name:'Vir, ver, dar, saber',forms:['vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles'],steps:[
-   {id:'v6-aprender-1',type:'aprender',forms:['vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles']},
-   {id:'v6-aprender-2',type:'aprender',forms:['vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles']},...std('v6')]},
+ {id:'v6',cefr:'A2',title:'Verbos 6',name:'Vir, ver, dar, saber',forms:['vb:vir:eu','vb:vir:ele','vb:vir:gente','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:gente','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:gente','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:gente','vb:saber:eles'],steps:[
+   {id:'v6-aprender-1',type:'aprender',forms:['vb:vir:eu','vb:vir:ele','vb:vir:gente','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:gente','vb:ver:eles']},
+   {id:'v6-aprender-2',type:'aprender',forms:['vb:dar:eu','vb:dar:ele','vb:dar:gente','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:gente','vb:saber:eles']},...std('v6')]},
  {id:'c12',cefr:'A2',game:'objects',side:'v6',title:'Carga 12',name:'Ferramentas e coisas de casa',steps:[
    {id:'c12-aprender-1',type:'aprender',forms:['martelo','serrote','machado','parafuso','ferramenta','ímã','balde']},
    {id:'c12-aprender-2',type:'aprender',forms:['esponja','sabonete','frigideira','bule','tigela','agulha','lã']},
@@ -208,17 +208,17 @@ const UNITS=[
    {id:'c13-aprender-3',type:'aprender',forms:['escudo','arco','caveira','bomba','lobo','dinossauro']},
    {id:'c13-praticar',type:'praticar',n:12},{id:'c13-ouvir',type:'ouvir'},
    {id:'c13-escrever',type:'escrever'},{id:'c13-chefe',type:'chefe',write:0.3}]},
- {id:'v8',cefr:'A2',title:'Verbos 8',name:'Tudo junto',forms:['vb:ar:eu','vb:ar:ele','vb:ar:nos','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:nos','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:nos','vb:ir:eles','vb:ser:eu','vb:ser:ele','vb:ser:nos','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:nos','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:nos','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:nos','vb:verbo-ir:eles','vb:fazer:eu','vb:fazer:ele','vb:fazer:nos','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:nos','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:nos','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:nos','vb:dizer:eles','vb:vir:eu','vb:vir:ele','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:nos','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:nos','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:nos','vb:saber:eles','se:quem','se:jeito','se:humor','se:lugar'],steps:std('v8')},
+ {id:'v8',cefr:'A2',title:'Verbos 8',name:'Tudo junto',forms:['vb:ar:eu','vb:ar:ele','vb:ar:gente','vb:ar:eles','vb:er:eu','vb:er:ele','vb:er:gente','vb:er:eles','vb:ir:eu','vb:ir:ele','vb:ir:gente','vb:ir:eles','vb:ser:eu','vb:ser:ele','vb:ser:gente','vb:ser:eles','vb:estar:eu','vb:estar:ele','vb:estar:gente','vb:estar:eles','vb:ter:eu','vb:ter:ele','vb:ter:gente','vb:ter:eles','vb:verbo-ir:eu','vb:verbo-ir:ele','vb:verbo-ir:gente','vb:verbo-ir:eles','vb:fazer:eu','vb:fazer:ele','vb:fazer:gente','vb:fazer:eles','vb:poder:eu','vb:poder:ele','vb:poder:gente','vb:poder:eles','vb:querer:eu','vb:querer:ele','vb:querer:gente','vb:querer:eles','vb:dizer:eu','vb:dizer:ele','vb:dizer:gente','vb:dizer:eles','vb:vir:eu','vb:vir:ele','vb:vir:gente','vb:vir:eles','vb:ver:eu','vb:ver:ele','vb:ver:gente','vb:ver:eles','vb:dar:eu','vb:dar:ele','vb:dar:gente','vb:dar:eles','vb:saber:eu','vb:saber:ele','vb:saber:gente','vb:saber:eles','se:quem','se:jeito','se:humor','se:lugar'],steps:std('v8')},
  {id:'p5',cefr:'A2',title:'De quem é? 5',name:'Seu ou dele?',forms:['pd:seu','pd:sua','pd:dele','pd:dela'],steps:[
    {id:'p5-aprender-1',type:'aprender',forms:['pd:seu','pd:sua']},
    {id:'p5-aprender-2',type:'aprender',forms:['pd:dele','pd:dela']},...std('p5')]},
  {id:'p6',cefr:'A2',title:'De quem é? 6',name:'Meu, seu, nosso ou dele?',forms:['pq:eu','pq:voce','pq:ele','pq:nos','pq:voces'],steps:[
    {id:'p6-aprender-1',type:'aprender',forms:['pq:eu','pq:voce','pq:ele']},
    {id:'p6-aprender-2',type:'aprender',forms:['pq:nos','pq:voces']},...std('p6')]},
- {id:'p7',cefr:'A2',title:'De quem é? 7',name:'Comigo, para mim',forms:['pr:mim','pr:comigo','pr:ele','pr:nos','pr:conosco'],steps:[
+ {id:'p7',cefr:'A2',title:'De quem é? 7',name:'Comigo, para mim',forms:['pr:mim','pr:comigo','pr:ele','pr:gente','pr:comgente'],steps:[
    {id:'p7-aprender-1',type:'aprender',forms:['pr:mim','pr:comigo','pr:ele']},
-   {id:'p7-aprender-2',type:'aprender',forms:['pr:nos','pr:conosco']},...std('p7')]},
- {id:'p8',cefr:'A2',title:'De quem é? 8',name:'Tudo junto',forms:['po:meu:m','po:meu:f','po:meu:mp','po:meu:fp','po:seu:m','po:seu:f','po:seu:mp','po:seu:fp','po:nosso:m','po:nosso:f','po:nosso:mp','po:nosso:fp','po:dele','po:dela','po:deles','po:delas','pd:seu','pd:sua','pd:dele','pd:dela','pq:eu','pq:voce','pq:ele','pq:nos','pq:voces','pr:mim','pr:comigo','pr:ele','pr:nos','pr:conosco'],steps:std('p8')},
+   {id:'p7-aprender-2',type:'aprender',forms:['pr:gente','pr:comgente']},...std('p7')]},
+ {id:'p8',cefr:'A2',title:'De quem é? 8',name:'Tudo junto',forms:['po:meu:m','po:meu:f','po:meu:mp','po:meu:fp','po:seu:m','po:seu:f','po:seu:mp','po:seu:fp','po:nosso:m','po:nosso:f','po:nosso:mp','po:nosso:fp','po:dele','po:dela','po:deles','po:delas','pd:seu','pd:sua','pd:dele','pd:dela','pq:eu','pq:voce','pq:ele','pq:nos','pq:voces','pr:mim','pr:comigo','pr:ele','pr:gente','pr:comgente'],steps:std('p8')},
  {id:'n4',cefr:'A2',title:'Coisas 4',name:'Conversa · a coisa, o problema, a ideia',forms:['sb:coisa','sb:problema','sb:ideia','sb:verdade','sb:pergunta','sb:resposta','sb:palavra','sb:nome','sb:história','sb:notícia','sb:mensagem','sb:assunto','sb:favor','sb:desculpa','sb:certeza','sb:dúvida','sb:razão','sb:motivo','sb:exemplo','sb:conversa'],steps:[
    {id:'n4-aprender-1',type:'aprender',n:10,forms:['sb:coisa','sb:problema','sb:ideia','sb:verdade','sb:pergunta','sb:resposta','sb:palavra','sb:nome','sb:história','sb:notícia']},
    {id:'n4-aprender-2',type:'aprender',n:10,forms:['sb:mensagem','sb:assunto','sb:favor','sb:desculpa','sb:certeza','sb:dúvida','sb:razão','sb:motivo','sb:exemplo','sb:conversa']},...std('n4')]},
