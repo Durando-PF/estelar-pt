@@ -1,6 +1,6 @@
 # Plan: *a gente* instead of *nós*
 
-Status: **built 2026-12-03, not pushed** (owner's yes to build). Changes from this plan: DEVELOPMENT_LOG.
+Status: **built 2026-12-03, online** (owner's yes to build). Changes from this plan: DEVELOPMENT_LOG.
 Owner, 2026-12-03: too many lessons use *nós*. Sentences to check: `docs/A_GENTE_FRASES.md`.
 
 **The player can** say "we" the everyday way: *a gente fala*, not *nós falamos*.

@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-03 — AG: *a gente* instead of *nós* (not pushed)
+## 2026-12-03 — AG: *a gente* instead of *nós* (online, owner's yes)
 
 Owner: too many lessons use *nós*; "Yes, build it". Plan: `docs/plans/AG_A_GENTE_PLAN.md`. Friend check: `docs/A_GENTE_FRASES.md`.
 - Verbos: 65 *nós* sentences replaced, 3 new (*a gente vem*), new ids. The *nós* form is always a wrong tile with *a gente*.
@@ -13,7 +13,7 @@ Owner: too many lessons use *nós*; "Yes, build it". Plan: `docs/plans/AG_A_GENT
 - Six other sentences reworded (4 Coisas, 2 Atirador).
 - Not checked: the Portuguese (friend).
 
-## 2026-12-03 — CH: dictation directions per device (only with ?dev, not pushed)
+## 2026-12-03 — CH: dictation directions per device (online, only with ?dev)
 
 Owner: "better directions on how to change dictation voices depending on the platform". Ditar shows the language steps for
 iPhone / iPad, Android, Mac or Windows the first time; after that a short tip with *Wrong language?* back to them. The
