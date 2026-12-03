@@ -103,12 +103,22 @@ function med(a){if(!a.length)return 0;const s=a.slice().sort((x,y)=>x-y);return 
 // toque = ms between the last finger-down and the start of the slow frame (where: stage / bar / ui)
 function line(h){return `${h.gap}ms @${h.at}s · js ${h.js} · save ${h.save}${h.saves?' ('+h.saveKB+'KB)':''} · fala ${h.speak} · vp ${h.vv} · canvas ${h.cw} · dedo ${h.ptr} · dom ${h.dom} · resp ${h.ans} · part ${h.parts} · scroll ${h.scr} · toque ${h.down<60000?h.down+'ms '+h.on:'-'}${h.ts?' (novo)':''} · ${h.phase}${h.sincePhase<60000?' há '+h.sincePhase+'ms':''}${h.playing?'':' · sem modo jogo'}`+
   (h.objs==null?'':`\n   bolhas ${h.objs} · novas ${h.newObj} (última ${h.sinceNew<60000?h.sinceNew+'ms antes':'-'}) · 1ª imagem ${h.first} · canvas novo ${h.newCv} · voz ${h.sinceVoice<60000?'começou '+h.sinceVoice+'ms antes':'-'}${h.sinceVoiceEnd!=null&&h.sinceVoiceEnd<60000?' · terminou '+h.sinceVoiceEnd+'ms antes':''}${h.sinceHushEnd!=null&&h.sinceHushEnd<60000?' · silêncio terminou '+h.sinceHushEnd+'ms antes':''}${h.talking?' (falando)':''}`)}
+// the sizes the layout depends on (black strip under the Home Screen app, 2026-12-03)
+function sizes(){
+  const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;visibility:hidden;pointer-events:none';document.body.appendChild(e);
+  const px=v=>{e.style.height='';e.style.height=v;return e.style.height?Math.round(e.getBoundingClientRect().height):'-'};
+  const inset=k=>px('env(safe-area-inset-'+k+',0px)'),vv=window.visualViewport,b=document.getElementById('box');
+  const out='medidas: screen '+screen.width+'x'+screen.height+' · client '+document.documentElement.clientWidth+'x'+document.documentElement.clientHeight
+    +' · vv '+(vv?Math.round(vv.width)+'x'+Math.round(vv.height)+' +'+Math.round(vv.offsetTop):'-')+' · 100vh '+px('100vh')+' · lvh '+px('100lvh')+' · dvh '+px('100dvh')
+    +' · margens t'+inset('top')+' b'+inset('bottom')+' l'+inset('left')+' r'+inset('right')+' · palco '+(b?Math.round(b.getBoundingClientRect().height):'-')+' · standalone '+navigator.standalone;
+  e.remove();return out}
 function report(){
   const E=window.__estelar,S=E&&E.save;let kb=0;try{kb=Math.round((localStorage.getItem((window.EstelarSave||{}).KEY)||'').length/1024)}catch(e){}
   const st=!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches);
   const cv=document.getElementById('cv');
   return ['Estelar perf — '+new Date().toISOString(),
     navigator.userAgent,'app (ícone): '+st+' · tela '+innerWidth+'x'+innerHeight+' @'+devicePixelRatio+' · canvas '+(cv?cv.width+'x'+cv.height:'-'),
+    sizes(),
     'save '+kb+' KB · log '+(S&&S.log?S.log.length:0)+' · gráficos '+(E&&E.ST?E.ST.quality+(typeof fxAuto!=='undefined'&&fxAuto?' (leves automático)':''):'-')+' · ligado por '+(new URLSearchParams(location.search).has('perf')?'?perf':'botão escondido')+' · sessão de áudio '+(navigator.audioSession?navigator.audioSession.type:'-'),
     `frames ${P.frames} · mediana ${med(P.gaps)} ms · >50ms ${P.over50} · >100ms ${P.over100} · ${Math.round((now()-P.start)/1000)} s`,
     ...P.worst.map(line),

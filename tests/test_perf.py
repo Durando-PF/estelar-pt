@@ -140,7 +140,7 @@ def main():
           requestAnimationFrame(() => { const t = performance.now(); while (performance.now() - t < 120) {} res(); }); })""")
         c.ok(wait_until(page, "window.__perf.worst.some(h => h.sinceVoiceEnd < 1000)"), f"voice end not timed: {page.evaluate('window.__perf.worst')}")
         r = page.evaluate("window.__perf.report()")
-        c.ok("sessão de áudio auto" in r and "terminou" in r, f"report misses the audio session / voice end: {r[:600]}")
+        c.ok("medidas: screen" in r and "lvh" in r and "margens t" in r and "sessão de áudio auto" in r and "terminou" in r, f"report misses the audio session / voice end: {r[:600]}")
         c.ok(not errors, f"JS errors: {errors}")
     return c.done()
 

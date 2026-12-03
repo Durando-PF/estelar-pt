@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-03 — The black strip under the iPhone Home Screen app
+
+Owner's report: 402x812 reported on a 402x874 screen, black below; the missing 62 px is the status bar. Likely cause (not
+proven): iOS reports a height short by the status bar while drawing the page under it.
+- `strippedHeight` / `fit` (screens.js): only in the installed iOS app (`navigator.standalone`), upright, full width, and
+  when the missing height equals the top inset (±2 px), the stage uses `screen.height`; html / body get that height, and
+  at least 34 px stay clear for the home bar. It switches itself off when iOS reports the right height. Safari tabs, sideways and desktop unchanged.
+- `?perf` report: a `medidas` line (screen, client, visual viewport, 100vh / lvh / dvh, insets, stage height). If the
+  strip is still black while `palco` equals the screen height, iOS is clipping the web view and this fix can't reach it.
+- Tests: `test_ios_bugs.py` (nine faked phones), `test_perf.py`. Can only be proven on the owner's phone.
+
 ## 2026-12-03 — Fair questions: no wrong tile that is also right
 
 Owner approved the fixes of the 2026-12-03 audit (`docs/audits/AUDIT_2026-12-03.md`, with the list for the friend). pt

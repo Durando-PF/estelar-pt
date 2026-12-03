@@ -16,8 +16,18 @@ function viewSize(){ // the area the browser really shows: smallest of the layou
   return [w,h];
 }
 const safeProbe=(()=>{const e=document.createElement('div');e.style.cssText='position:fixed;left:0;top:0;width:0;height:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(e);return e})();
+/* iPhone Home Screen app, upright (owner's report 2026-12-03: 402x812 on a 402x874 screen): iOS can report a height short
+   by exactly the status bar while it draws the page from the very top, which leaves a black strip at the bottom. Only then
+   (installed iOS app, full width, missing height = top inset) the stage takes the whole screen; otherwise null. */
+const HOMEBAR=34; // upright home bar (CSS px): the strip holds it, whatever bottom inset iOS reports meanwhile
+function strippedHeight(vw,vh,st){
+  return navigator.standalone===true&&st>=20&&vw<vh&&Math.abs(vw-screen.width)<=1&&Math.abs(screen.height-vh-st)<=2?screen.height:null;
+}
 function fit(){
-  const [vw,vh]=viewSize(),was=PORTRAIT;
+  const [vw,vh0]=viewSize(),was=PORTRAIT;
+  const cs=getComputedStyle(safeProbe),st=parseFloat(cs.paddingTop)||0,full=strippedHeight(vw,vh0,st),vh=full||vh0;
+  const sb=Math.max(parseFloat(cs.paddingBottom)||0,full?HOMEBAR:0);
+  for(const e of [document.documentElement,document.body])e.style.height=full?full+'px':''; // so iOS has page to paint there
   PORTRAIT=vh>vw;
   document.body.classList.toggle('portrait',PORTRAIT);
   document.body.classList.toggle('touch',IS_TOUCH);
@@ -26,7 +36,6 @@ function fit(){
   STG={s,x:(vw-bw*s)/2,y:(vh-bh*s)/2};
   const box=$('#box');box.style.width=bw+'px';box.style.height=bh+'px';
   box.style.transform=`translate(${STG.x}px,${STG.y}px) scale(${s})`;
-  const cs=getComputedStyle(safeProbe),st=parseFloat(cs.paddingTop)||0,sb=parseFloat(cs.paddingBottom)||0;
   SAFE=PORTRAIT?{t:Math.round(Math.max(0,st-STG.y)/s),b:Math.round(Math.max(0,sb-STG.y)/s)}:{t:0,b:0}; // the part of the inset the stage really covers
   box.style.setProperty('--sat',SAFE.t+'px');box.style.setProperty('--sab',SAFE.b+'px');
   const resized=W!==bw||H!==bh;W=bw;H=bh;
