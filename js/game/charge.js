@@ -91,12 +91,32 @@ function chargeHelp(){
   if(C_.help>=2&&sayDays(C_.it)<2){if(!C_.tiles)chargeTiles()}
   else chargeMsg('<span class="chl">'+esc(CH.letters(C_.it.pt))+'</span>');
 }
-function chargeMic(){
+// dictation follows the device's own language setting: what to do on each device (checked against the makers' help pages 2026-12-03)
+const DITAR={
+  iphone:{tip:'Tap the 🎤 on your keyboard.',name:'iPhone / iPad',set:['Open <b>Settings → General → Keyboard → Keyboards → Add New Keyboard</b>.','Choose <b>Portuguese (Brazil)</b>.','Back here: hold 🌐 or the emoji key and pick <b>Português</b>.','Tap the 🎤 on the keyboard.']},
+  android:{tip:'Tap the 🎤 on your keyboard.',name:'Android (Gboard)',set:['Open Gboard\'s <b>Settings → Languages → Add keyboard</b>.','Choose <b>Portuguese (Brazil)</b>.','Back here: hold the space bar and pick <b>Português</b>.','Tap the 🎤 on the keyboard.']},
+  mac:{tip:'Use your dictation shortcut.',name:'Mac',set:['Open <b>System Settings → Keyboard → Dictation</b>.','Turn it on. Next to <b>Languages</b>, click <b>Edit</b> and add <b>Portuguese (Brazil)</b>.','Back here: press your dictation shortcut.','Click the language by the cursor and pick <b>Português</b>.']},
+  windows:{tip:'Press Win + H.',name:'Windows',set:['Open <b>Settings → Time &amp; language → Language &amp; region</b>.','Click <b>Add a language</b> and choose <b>Portuguese (Brazil)</b>.','Back here: press <b>Win + Space</b> until it says <b>Português</b>.','Press <b>Win + H</b> and speak.']},
+  other:{tip:'Start your device\'s dictation.',name:'This device',set:['Set your keyboard or dictation to <b>Portuguese (Brazil)</b>.','Click the box, then start your device\'s dictation.']}
+};
+function ditarDevice(){
+  const ua=navigator.userAgent;
+  return /iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&IS_TOUCH)?'iphone':/Android/.test(ua)?'android':/Mac/.test(ua)?'mac':/Win/.test(ua)?'windows':'other';
+}
+function chargeMic(){ // the first time: how to set it up; after that one short tip, with the way back to the steps
   if(!G.charge||G.charge.wait)return;
-  const ua=navigator.userAgent,first=!S.meta.ditarTold;$('#ch-in').focus({preventScroll:true});
-  const tip=IS_TOUCH?'Tap the 🎤 on your keyboard.':/Mac/.test(ua)?'Use your dictation shortcut.':/Win/.test(ua)?'Press Win + H.':'Start your device\'s dictation.';
-  chargeMsg(tip+(first?' First set it to Portuguese (Brazil).':''));
-  if(first){S.meta.ditarTold=1;save()}
+  if(!S.meta.ditarTold){ditarHelp();return}
+  ditarTip();
+}
+function ditarTip(){
+  chargeMsg(`${DITAR[ditarDevice()].tip} <button class="btn" id="ch-lang">Wrong language?</button>`);
+  $('#ch-lang').onclick=ditarHelp;$('#ch-in').focus({preventScroll:true});
+}
+function ditarHelp(){
+  const D=DITAR[ditarDevice()];sfx('ui');
+  if(!S.meta.ditarTold){S.meta.ditarTold=1;save()}
+  chargeWait(`<div class="chsteps"><div class="chm">Dictate in Portuguese · ${D.name}</div><ol>${D.set.map(x=>`<li>${x}</li>`).join('')}</ol></div>`,'Entendi ▸',()=>{
+    G.charge.wait=false;$('#ch-area').classList.remove('hidden');ditarTip()});
 }
 function chargeLog(r,typed){
   const C_=G.charge;

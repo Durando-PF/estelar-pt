@@ -257,7 +257,7 @@ def controller(c, ctx):
 
 def phones(c):
     for w, h in ((393, 852), (375, 667), (844, 390), (667, 375)):
-        with context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, device_scale_factor=2) as ctx:
+        with context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True, device_scale_factor=2, user_agent="Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)") as ctx:
             page, errors = start(ctx)
             at = f"{w}x{h}"
             ch = page.evaluate(PLAY, "v1-praticar")
@@ -271,7 +271,14 @@ def phones(c):
                 c.ok(left >= 0 and right <= w and top >= 0 and bot <= h * kb, f"{at}: {i} off screen or under the keyboard: {left, right, top, bot}")
             for i in ("ch-ok", "ch-mic", "ch-help", "ch-skip", "ch-in"):
                 c.ok(page.evaluate("i => document.getElementById(i).getBoundingClientRect().height", i) >= 28, f"{at}: {i} too small")
+            page.fill("#ch-in", "meu texto")
             page.tap("#ch-mic")
+            b = page.evaluate("(() => { const r = document.getElementById('ch-next').getBoundingClientRect(); return [r.top, r.bottom]; })()")
+            c.ok(page.evaluate("document.querySelectorAll('.chsteps li').length") >= 2 and b[0] >= 0 and b[1] <= h, f"{at}: dictation steps missing or off screen {b}")
+            page.tap("#ch-next")
+            c.ok(page.input_value("#ch-in") == "meu texto", f"{at}: the dictation steps lost the typed text")
+            page.tap("#ch-mic")
+            c.ok(page.evaluate("!!document.getElementById('ch-lang')") and not page.evaluate("G.charge.wait"), f"{at}: the steps came back by themselves")
             c.ok("keyboard" in page.inner_text("#ch-msg") and page.evaluate("document.activeElement.id") == "ch-in", f"{at}: Ditar")
             # the phone keyboard shrinks the window: no pause, the stage stays
             s0 = page.evaluate("JSON.stringify(STG)")

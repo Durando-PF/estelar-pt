@@ -384,11 +384,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .chbox .row{justify-content:center;margin-top:12px;flex-wrap:nowrap}.chbox .row .btn{flex:1;min-height:60px;text-align:center;white-space:nowrap}
 #ch-msg{margin-top:10px;font-size:22px;line-height:1.35;color:var(--dim)}#ch-msg:empty{display:none}
 #ch-msg>b{color:var(--ok);font-size:30px}#ch-msg .chg{color:var(--yl);font-size:26px;font-weight:700}#ch-msg .chm{color:var(--ink)}#ch-msg .chm b{color:var(--yl)}#ch-msg .chl{font-size:28px;letter-spacing:.06em;color:var(--ink)}
+#ch-msg .chsteps{text-align:left}#ch-msg .chsteps ol{margin:8px 0 0;padding-left:30px}#ch-msg .chsteps li{margin:6px 0;color:var(--ink)}#ch-lang{display:inline-block;min-height:48px;font-size:18px}
 /* phone sideways: everything above the phone keyboard (about half the screen) */
 .touch:not(.portrait) .chbox{width:1180px;top:4px;padding:6px 16px 8px}.touch:not(.portrait) #ch-t{display:none}
 .touch:not(.portrait) #ch-en{margin:4px 60px 6px}.touch:not(.portrait) #ch-area:not(.hidden){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .touch:not(.portrait) #ch-in{flex:1 1 480px;width:auto;min-width:0}.touch:not(.portrait) .chbox .row{margin-top:0;flex:0 0 auto}.touch:not(.portrait) #ch-tiles{order:3;flex:1 0 100%;margin:0}
-.touch:not(.portrait) #ch-msg{margin-top:6px}
+.touch:not(.portrait) #ch-msg{margin-top:6px}.touch:not(.portrait) .chsteps{padding-left:70px}
 /* ---- touch devices (phones, tablets) ---- */
 button,select,input,label,#settitle{touch-action:manipulation}
 #touch{position:absolute;inset:0;touch-action:none;display:none}

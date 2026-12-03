@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-03 — CH: dictation directions per device (only with ?dev, not pushed)
+
+Owner: "better directions on how to change dictation voices depending on the platform". Ditar shows the language steps for
+iPhone / iPad, Android, Mac or Windows the first time; after that a short tip with *Wrong language?* back to them. The
+steps come from the makers' help pages; none was tried on a real device.
+
 ## 2026-12-03 — CH: weapon charging (first version, only with ?dev)
 
 Owner: "Yes, build it". pt only, no save-format change (new memory items `say:<id>`). Plan: `docs/plans/CH_WEAPON_CHARGE_PLAN.md`.
