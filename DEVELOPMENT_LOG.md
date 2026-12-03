@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-03 — CH: weapon charging (first version, only with ?dev, not pushed)
+
+Owner: "Yes, build it". pt only, no save-format change (new memory items `say:<id>`). Plan: `docs/plans/CH_WEAPON_CHARGE_PLAN.md`.
+- After questions 4, 6 and 8 of Verbos 1 Praticar / Revisar, the English of a sentence shot at least two questions ago:
+  type, dictate (the device's own) or build the Portuguese. Right first try without Help: gold shot, +50 points.
+- 20 sentences and 6 changed ones (`charge-pt.js`), checker right / known mistake / not understood.
+- Changed from the plan: *ajuda eu* and *cada dia* are "not understood" until the friend answers. The 6 new sentences
+  have no recording (device voice) until the friend has checked them.
+- fit() ignores the phone keyboard while the player types in the charge box (it looked like a turn).
+- Not tested: real iPhone keyboard, real dictation, real controller, the Portuguese.
+- Found, not fixed: the ring of `boom` (render.js) has no vx / vy, so it becomes NaN and is never seen after one frame.
+
 ## 2026-12-03 — The black strip under the iPhone Home Screen app
 
 Owner's report: 402x812 reported on a 402x874 screen, black below; the missing 62 px is the status bar. Likely cause (not

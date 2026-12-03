@@ -11,7 +11,7 @@ The wrong person of the verb (*eu fala*) counts as a mistake in every sentence.
 | # | English shown | Answer | Also accepted | Mistakes the game explains |
 |---|---|---|---|---|
 | 1 | I speak Portuguese at home. | Eu falo português em casa. | Em casa eu falo português. | *na casa* |
-| 2 | I buy bread every day. | Eu compro pão todo dia. | todos os dias | *cada dia* |
+| 2 | I buy bread every day. | Eu compro pão todo dia. | todos os dias | (is *cada dia* a mistake?) |
 | 3 | I like Brazilian music. | Eu gosto de música brasileira. | | no *de*; *brasileiro* |
 | 4 | I live in a small apartment. | Eu moro num apartamento pequeno. | num pequeno apartamento | *numa*; no *em / num* |
 | 5 | I work Monday to Friday. | Eu trabalho de segunda a sexta. | de segunda à sexta; de segunda até sexta | |
@@ -21,7 +21,7 @@ The wrong person of the verb (*eu fala*) counts as a mistake in every sentence.
 | 9 | Do you live near here? *(one person)* | Você mora perto daqui? | mora perto daqui?; mora aqui perto? | *perto aqui* |
 | 10 | She works at a hospital. | Ela trabalha num hospital. | no hospital? | *numa*; *a um hospital* |
 | 11 | He always arrives late. | Ele sempre chega atrasado. | Ele chega sempre atrasado; chega tarde | *atrasada* |
-| 12 | Can you help me? *(one person)* | Você me ajuda? | Você pode me ajudar?; pode me ajudar?; me ajuda? | *ajuda eu* (or do people say it?) |
+| 12 | Can you help me? *(one person)* | Você me ajuda? | Você pode me ajudar?; pode me ajudar?; me ajuda? | (is *ajuda eu* a mistake, or do people say it?) |
 | 13 | She cooks really well. | Ela cozinha muito bem. | bem demais; super bem | *muito bom / boa* |
 | 14 | He plays football with his friends. | Ele joga futebol com os amigos. | joga bola; com os amigos dele; com seus amigos | *brinca futebol*; *toca futebol* |
 | 15 | Do you like chocolate? *(one person)* | Você gosta de chocolate? | gosta de chocolate? | no *de* |

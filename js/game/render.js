@@ -54,7 +54,7 @@ let saveT=0;
 function update(dt){
   const gs=ST.gs,q=G.q;
   sess.time+=dt;S.time+=dt;dayRec().t+=dt;saveT+=dt;if(saveT>10){saveT=0;save()}
-  if(G.explainOpen||G.writeOpen)return;
+  if(G.explainOpen||G.writeOpen||G.charge)return;
   // player
   let mx=0,my=0;
   if(keys.has('arrowleft')||keys.has('a'))mx-=1;if(keys.has('arrowright')||keys.has('d'))mx+=1;
@@ -111,7 +111,7 @@ function update(dt){
   if(G.phase==='active'&&isFinite(q.limit)){const el=(now()-q.t0)/1000;$('#tfill').style.width=clamp(100-el/q.limit*100,0,100)+'%';if(el>q.limit)wrong(null,'time')}
   if(G.phase==='resolved'&&q.scene.stream&&G.pt>(ST.readFull&&MODE()!=='text'?2:0.9)/Math.sqrt(gs)){nextQuestion();return} // orders follow each other (time to hear the sentence)
   if(G.phase==='resolved'&&ST.adv!=='space'&&G.pt>G.resDelay){G.phase='leave';G.pt=0;G.warp=1.6}
-  if(G.phase==='leave'&&G.pt>0.55){nextQuestion()}
+  if(G.phase==='leave'&&G.pt>0.55){if(!chargeBreak())nextQuestion()}
   // fx
   for(const p of G.parts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=0.98;p.vy*=0.98;p.life-=dt}
   G.parts=G.parts.filter(p=>p.life>0);
@@ -395,10 +395,11 @@ function render(dt,t){
   }
   // bullets
   ctx.globalCompositeOperation='lighter';
-  for(const b of G.bullets){const ux=b.dx||0,uy=b.dy||-1;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-ux*22,b.y-uy*22);glow('#ff3fd2',3)}
+  for(const b of G.bullets){const ux=b.dx||0,uy=b.dy||-1;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.lineTo(b.x-ux*22,b.y-uy*22);glow(sess&&sess.gold?'#ffd23f':'#ff3fd2',sess&&sess.gold?9:3)}
   for(const p of G.parts){const a=clamp(p.life/p.max,0,1);if(p.ring){ctx.beginPath();ctx.arc(p.x,p.y,p.r*(1.8-a),0,6.28);glow(p.col,3*a+0.5,a)}else{ctx.globalAlpha=a;ctx.fillStyle=p.col;ctx.fillRect(p.x-p.sz/2,p.y-p.sz/2,p.sz,p.sz)}}
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   if(G.state==='play'&&TP.id!=null&&TP.cx!=null){ctx.beginPath();ctx.arc(TP.cx,TP.cy,26,0,6.28);glow('#3ff0ff',2,0.55);ctx.beginPath();ctx.arc(TP.cx,TP.cy,6,0,6.28);fillA('#3ff0ff',0.5)}
+  if(sess&&sess.gold&&G.state==='play'){ctx.beginPath();ctx.arc(G.player.x,G.player.y,46+Math.sin(t*5)*4,0,6.28);glow('#ffd23f',4)} // charged (CH)
   if(G.state==='play'||G.state==='paused')drawPlayer(t);
   for(const p of G.pops){ctx.globalAlpha=clamp(p.life,0,1);ctx.fillStyle=p.col;ctx.font='800 24px Orbitron,sans-serif';ctx.textAlign='center';ctx.fillText(p.txt,p.x,p.y)}
   ctx.globalAlpha=1;

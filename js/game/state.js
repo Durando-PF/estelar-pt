@@ -240,6 +240,7 @@ function answer(o,how,bx){
     o.done=true;
     if(how==='shot'){boom(o.x,o.y,o.color,o.r);sfx('boom')}else{sparkle(o.x,o.y,o.color);sfx('get')}
     if(o.parent){o.parent.done=true}
+    if(sess.gold&&G.phase==='active'&&!q.recorded)goldShot(o);
     q.hits++;
     if(q.hits<q.scene.need){pop(o.x,o.y-30,'1/'+q.scene.need,'#fff');return}
     resolve();
@@ -247,6 +248,7 @@ function answer(o,how,bx){
 }
 function resolve(variant){
   const q=G.q,first=G.phase==='active'&&!q.recorded;
+  chargeSeen(q);
   if(first){
     q.recorded=true;const rt=q.firstRt;
     logAttempt(q,variant?'variant':'ok',variant?G.variantObj:null);
@@ -486,8 +488,8 @@ function countXP(){
     if(k>0&&bar&&!bar.dataset.go){bar.dataset.go=1;bar.style.width=bar.dataset.to+'%'}if(k<1)requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
 }
-function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');stopVoice()}
-function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}
-function quitRun(){G.state='menu';$('#hud').classList.add('hidden');G.objs=[];G.q=null;stopVoice();save();const g=runGame();if(g)openMap(g);else showScreen('menu')}
+function pauseGame(){if(G.state!=='play')return;G.state='paused';G.pausedAt=now();showScreen('pause');chargeShow(false);stopVoice()}
+function resumeGame(){if(G.state!=='paused')return;G.state='play';showScreen(null);chargeShow(true);if(G.q&&G.q.t0)G.q.t0+=now()-G.pausedAt;}
+function quitRun(){G.state='menu';closeCharge();$('#hud').classList.add('hidden');G.objs=[];G.q=null;stopVoice();save();const g=runGame();if(g)openMap(g);else showScreen('menu')}
 // The game a trail run belongs to (a step's unit, or a Revisão's game); null for Prática livre runs.
 const runGame=()=>!sess?null:sess.step?sess.step.unit.game:sess.mode==='review'?sess.arg:null;

@@ -24,6 +24,7 @@ function strippedHeight(vw,vh,st){
   return navigator.standalone===true&&st>=20&&vw<vh&&Math.abs(vw-screen.width)<=1&&Math.abs(screen.height-vh-st)<=2?screen.height:null;
 }
 function fit(){
+  if(chargeTyping())return; // the phone keyboard is open: not a turn
   const [vw,vh0]=viewSize(),was=PORTRAIT;
   const cs=getComputedStyle(safeProbe),st=parseFloat(cs.paddingTop)||0,full=strippedHeight(vw,vh0,st),vh=full||vh0;
   const sb=Math.max(parseFloat(cs.paddingBottom)||0,full?HOMEBAR:0);
@@ -625,5 +626,6 @@ window.__estelar={classifyMiss,SV,get save(){return S},friendly,G,S,FORMS,FRAMES
   UNITS,STEPS,STEP,stepPool,completeStep,rankOf,recommend,nextStep,playRecommended,answer,showScreen,quitRun,importText,
   PLACES,openMap,get mapGame(){return mapGame},showUnit,stepUnit,WORLDS,worldOf,openWorld,nextWorld,renderWorlds,get mapUnit(){return mapUnit},get mapSide(){return mapSide},openSide,closeSide,starsOf,runGame,get ST(){return ST},TTS,REC,recPlan,voiceKey,vHash,stopVoice,loadVoices,revealText,isVariant,renderPanel,replay,pauseGame,resumeGame,
   PLAYART,PICS,BASER,pic,picSrc,sprite,loadPlayArt,drawObj,get ctx(){return ctx},UP,placeTiles,get SAFE(){return SAFE},get W(){return W},get H(){return H},
+  CH_ON,CHD,chargeCheck,chargePool,
   genVerb,VERBDATA,VFORMS,ALLFORMS,conj,vFormOf,genNoun,NOUNDATA,NFORMS,genPoss,POSS,PFORMS,possAns,possWrong,twinOf,
   get simSpeed(){return SIMX},set simSpeed(v){SIMX=Math.max(1,Math.min(20,v|0))}};

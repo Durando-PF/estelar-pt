@@ -8,6 +8,7 @@ let lastPad=false;
 addEventListener('keydown',e=>{
   audioInit();lastPad=false;
   const k=e.key;
+  if(G.charge&&G.state==='play'){chargeKey(e);return}
   if(G.writeOpen){ // the write screen owns the keyboard (letters must not move the ship or toggle full screen)
     const inInput=document.activeElement&&document.activeElement.id==='wr-in';
     if(k==='Enter'&&inInput){e.preventDefault();writeSubmit()}
@@ -94,6 +95,7 @@ function pollPad(dt){
   if(cur[14])ax=-1;if(cur[15])ax=1;if(cur[12])ay=-1;if(cur[13])ay=1;
   pad.ax=[ax,ay];
   if(cur.some((b,i)=>b&&!prev[i])){audioInit();lastPad=true}
+  if(G.state==='play'&&G.charge){chargePad(pressed,ax,ay,dt);return}
   if(G.state==='play'&&G.writeOpen){
     if(!G.write.tiles&&!G.write.res){G.write.tiles=true;renderWrite()} // controller: switch to tiles
     pad.navT-=dt;let dir=0;if(ay<-0.5||ax<-0.5)dir=-1;else if(ay>0.5||ax>0.5)dir=1;

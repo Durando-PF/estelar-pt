@@ -371,6 +371,24 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #wr-area .row,#wr-res .row{justify-content:center;margin-top:12px}
 #wr-res{font-size:22px;line-height:1.4}#wr-res .g{color:var(--ok)}#wr-res .r{color:var(--bad)}#wr-res .n{color:var(--dim);font-size:17px}
 .portrait .wrbox{width:auto;margin:0 14px}
+/* ---- weapon charging (CH; js/game/charge.js) ---- */
+#charge{position:absolute;inset:0;z-index:5;background:rgba(3,2,12,.45)}
+.chbox{position:absolute;top:12px;left:50%;width:720px;transform:translateX(-50%);background:var(--panel);border:2px solid var(--cy);border-radius:14px;padding:14px 22px 16px;text-align:center}
+.portrait .chbox{top:calc(var(--sat,0px) + 14px);width:auto;left:12px;right:12px;transform:none}
+#ch-pause{position:absolute;left:10px;top:8px}
+#ch-t{color:var(--yl);font:700 20px/44px Orbitron,sans-serif}
+#ch-en{font-size:36px;line-height:1.2;font-weight:700;margin:4px 0 12px}#ch-en small{font-size:20px;color:var(--dim);font-weight:400;white-space:nowrap}
+#ch-in{width:100%;min-height:68px;font:700 30px 'Exo 2',sans-serif;text-align:center;color:var(--ink);background:#141046;border:2px solid var(--line);border-radius:10px;padding:8px;-webkit-user-select:text;user-select:text;touch-action:manipulation}
+#ch-in:focus{outline:none;border-color:var(--cy)}
+#ch-tiles{margin:12px 0 0}#ch-tiles:empty{display:none}
+.chbox .row{justify-content:center;margin-top:12px;flex-wrap:nowrap}.chbox .row .btn{flex:1;min-height:60px;text-align:center;white-space:nowrap}
+#ch-msg{margin-top:10px;font-size:22px;line-height:1.35;color:var(--dim)}#ch-msg:empty{display:none}
+#ch-msg>b{color:var(--ok);font-size:30px}#ch-msg .chg{color:var(--yl);font-size:26px;font-weight:700}#ch-msg .chm{color:var(--ink)}#ch-msg .chm b{color:var(--yl)}#ch-msg .chl{font-size:28px;letter-spacing:.06em;color:var(--ink)}
+/* phone sideways: everything above the phone keyboard (about half the screen) */
+.touch:not(.portrait) .chbox{width:1180px;top:4px;padding:6px 16px 8px}.touch:not(.portrait) #ch-t{display:none}
+.touch:not(.portrait) #ch-en{margin:4px 60px 6px}.touch:not(.portrait) #ch-area:not(.hidden){display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.touch:not(.portrait) #ch-in{flex:1 1 480px;width:auto;min-width:0}.touch:not(.portrait) .chbox .row{margin-top:0;flex:0 0 auto}.touch:not(.portrait) #ch-tiles{order:3;flex:1 0 100%;margin:0}
+.touch:not(.portrait) #ch-msg{margin-top:6px}
 /* ---- touch devices (phones, tablets) ---- */
 button,select,input,label,#settitle{touch-action:manipulation}
 #touch{position:absolute;inset:0;touch-action:none;display:none}
