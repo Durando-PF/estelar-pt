@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-03 — CH: weapon charging (first version, only with ?dev, not pushed)
+## 2026-12-03 — CH: weapon charging (first version, only with ?dev)
 
 Owner: "Yes, build it". pt only, no save-format change (new memory items `say:<id>`). Plan: `docs/plans/CH_WEAPON_CHARGE_PLAN.md`.
 - After questions 4, 6 and 8 of Verbos 1 Praticar / Revisar, the English of a sentence shot at least two questions ago:

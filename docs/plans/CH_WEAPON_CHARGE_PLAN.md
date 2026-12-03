@@ -1,6 +1,6 @@
 # CH: weapon charging in the Atirador (plan)
 
-Status: **approved 2026-12-03, built with `?dev` only; waiting for the owner to play it.** Not pushed.
+Status: **approved 2026-12-03, built with `?dev` only; the owner played it and liked it; online only with `?dev`.**
 Sentences: `docs/CARREGAR_FRASES.md`. Mockup: `docs/plans/CH_WEAPON_CHARGE_MOCKUP.html`.
 
 **The player can** say a short everyday Portuguese sentence after reading only the English.
