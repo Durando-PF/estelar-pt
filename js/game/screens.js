@@ -555,19 +555,20 @@ const BACKUP_FAIL='Não foi possível guardar uma cópia do progresso atual (arm
 function exportProgress(){
   const prev=S.meta.lastExport;S.meta.lastExport=Date.now();save(); // optional field: old saves simply have none
   try{
-    const blob=new Blob([SV.exportText(S)],{type:'application/json'});
+    const blob=new Blob([SV.exportText(S,SHIP_ON?SHIP.forExport(localStorage):null)],{type:'application/json'});
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=(window.ESTELAR_DIR==='en'?'estelar-english-progress-':'estelar-progresso-')+today()+'.json';
     document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);
     toast('Progresso exportado: '+a.download);
   }catch(e){S.meta.lastExport=prev;save();toast('Não foi possível exportar neste navegador.')}
 }
-let pendingImport=null;
+let pendingImport=null,pendingText='';
+const SHIP=window.EstelarShip,SHIP_ON=!!SHIP&&window.ESTELAR_DIR!=='en'; // Nave: the export file carries the ship
 const profLine=x=>`${x.answered} respostas · ${x.answered?Math.round(x.correct/x.answered*100):0}% de acerto · ${fmtTime(x.time)} · ${esc(rankOf(x.player.xp).r.name)} (${x.player.xp} XP) · ${Object.values(x.trail.steps).reduce((a,r)=>a+r.stars,0)} ★`;
 function importText(text){
   const res=SV.parseImport(text,DEF_SETTINGS);
   if(res.error==='otherdir'){pendingImport=null;toast('Este arquivo é do outro curso. Mude o curso em Configurações e importe de novo.');return false}
   if(res.error){pendingImport=null;toast(res.error==='newer'?'Este arquivo é de uma versão mais nova do jogo. Atualize a página e tente de novo.':'Este arquivo não é um progresso do Estelar.');return false}
-  pendingImport=res.state;
+  pendingImport=res.state;pendingText=text;
   $('#im-body').innerHTML=`<p><b>Do arquivo:</b> ${profLine(res.state)}</p><p><b>Neste navegador agora:</b> ${profLine(S)}</p><p style="color:var(--dim)">O progresso deste navegador será substituído pelo do arquivo. Uma cópia do atual fica guardada no navegador.</p>`;
   showScreen('import');return true;
 }
@@ -580,6 +581,7 @@ $('#im-go').onclick=()=>{
   let raw=null;try{raw=saveRO?localStorage.getItem(SKEY):JSON.stringify(S)}catch(e){}
   if(raw!=null&&!SV.backup(localStorage,'beforeimport',raw)){toast(BACKUP_FAIL);return}
   try{localStorage.setItem(SKEY,JSON.stringify(pendingImport))}catch(e){toast('Não foi possível salvar o progresso importado.');return}
+  if(SHIP_ON)SHIP.fromImport(localStorage,pendingText);
   location.reload();
 };
 function renderSettings(){

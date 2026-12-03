@@ -35,6 +35,7 @@ window.ESTELAR_DIR=dir;
 // Developer mode: ?dev in the address (not remembered). Its own save key (js/save.js), so real progress is never touched.
 let dev=false;try{dev=new URLSearchParams(location.search).has('dev')}catch(e){}
 window.ESTELAR_DEV=dev;
+if(!dev&&pt.hub)pt.hub.PLACES=pt.hub.PLACES.filter(p=>!p.dev); // hub places only for ?dev (Nave)
 window.ESTELAR_CONTENT=dir==='pt'?pt:Object.assign({},pt,PACKS[dir]);
 if(dir!=='pt'){
   const m=window.ESTELAR_CONTENT.meta;

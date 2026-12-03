@@ -115,7 +115,8 @@ function upgrade(s,defSettings){
 const APP='estelar-pt';
 // dir (L6): the course the save belongs to ('pt' | 'en'); files without one are pt (made before L6).
 const DIR=window.ESTELAR_DIR||'pt';
-function exportText(s){return JSON.stringify({app:APP,format:1,dir:DIR,exported:new Date().toISOString(),save:s})}
+// ship: the Nave save (js/nave-save.js), an optional extra part; readers of the progress ignore it.
+function exportText(s,ship){return JSON.stringify({app:APP,format:1,dir:DIR,exported:new Date().toISOString(),save:s,...(ship?{ship}:{})})}
 function parseImport(text,defSettings){
   let o;try{o=JSON.parse(text)}catch(e){return {error:'unreadable'}}
   if(o&&typeof o==='object'&&o.app===APP&&o.save){if((o.dir||'pt')!==DIR)return {error:'otherdir',dir:o.dir||'pt'};o=o.save}

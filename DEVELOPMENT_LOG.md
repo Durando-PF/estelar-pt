@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-03 — Nave, slice 1 (branch nave, only with ?dev)
+
+Owner: the ship is its own area like Vida; tap a room to customize it; "Yes, build step 1". New page `nave.html`: roof on / off, 3 rooms (garden, bedroom, free room), 12 free things drawn in code. Own save, carried by Exportar. Hub rows can have `dev:true`.
+- Nothing in it teaches or pays. No energy yet.
+- Not checked: a real iPhone; the card line *Entre na sua nave e decore.* (friend).
+
 ## 2026-12-03 — New ship picture (online, owner's yes)
 
 Owner: replace the ship in all games with the new closed ship. Only pictures changed: `art/hub/rocket.webp` and `art/map/ship.webp` (same canvas sizes; source: `ship-plan/ship-outside.png`, turned nose up).
