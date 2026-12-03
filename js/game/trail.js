@@ -90,7 +90,6 @@ function recommend(game){
   const step=nextStep();
   return n.objects+n.shooter>=RECO.reviewDue?{kind:'review',game:g,n:n[g],step}:{kind:'step',step};
 }
-const curStep=nextStep;
 // The end screen's "Próximo" (B4, owner 2026-12-02: "Same world"): it walks the units the trail's ‹ › walk, never into
 // another world. A grammar unit: its world's units (world order); a Carga side station: only itself (it is a stop
 // beside one grammar unit; the next station sits beside another unit, maybe in another world); a unit in no world:

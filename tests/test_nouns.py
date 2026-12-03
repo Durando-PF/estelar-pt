@@ -99,6 +99,14 @@ ANSWER = f"""async (right) => {{ const E = {E}, s = ms => new Promise(r => setTi
   E.quitRun(); return out; }}"""
 
 
+# wrong nouns that also fitted (audit 2026-12-03): never again in these sentences
+ALSO_FIT = {"n1-epoca-2": ["data"], "n2-crianca-2": ["família"], "n3-fila-1": ["esquina", "região", "sala"], "n3-area-1": ["fila", "sala", "esquina"],
+            "n4-pergunta-2": ["resposta", "certeza", "razão", "dúvida", "palavra"], "n4-assunto-2": ["exemplo", "problema"],
+            "n4-conversa-1": ["palavra"], "n4-razao-2": ["dúvida", "palavra"], "n4-resposta-2": ["ideia", "palavra"],
+            "n5-emprego-1": ["contrato", "salário"], "n5-preco-1": ["troco", "aluguel"], "n5-compra-2": ["equipe", "reunião", "dívida"],
+            "n5-salario-2": ["troco", "preço", "horário"], "n5-troco-1": ["salário", "contrato"], "n10-ladrao-1": ["advogado", "governo"]}
+
+
 def main():
     c = Checker("nouns")
 
@@ -124,6 +132,9 @@ def main():
         for kind, must in (("m", ["week", "feminine", "Why not the others?"]), ("g", ["week", "feminine", "na</b>"])):
             k, why = page.evaluate(WHY, kind)
             c.ok(k == kind and all(m in why for m in must), f"Por quê? ({kind}) should give the meaning, the gender and {must}: {why[:300]}")
+        xs = page.evaluate(f"Object.fromEntries({E}.NOUNDATA.ITEMS.map(it => [it.id, it.x]))")
+        for k, ws in ALSO_FIT.items():
+            c.ok(k in xs and not set(ws) & set(xs[k]), f"{k}: a wrong noun that also fits: {xs.get(k)}")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 3. memory and pools

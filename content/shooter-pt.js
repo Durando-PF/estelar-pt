@@ -88,7 +88,9 @@ const FRAMES=[
  {id:'P3',p:'por',t:'O cometa passou {X} {N}.',en:'The comet passed by {D} {n}.',nouns:['lua','estação','base','planeta','satélite'],bad:[],note:'passar por = to pass by'},
  {id:'P4',p:'por',t:'Obrigado {X} {N}!',en:'Thanks for {D} {n}!',nouns:['ajuda','informação','aviso','mapa'],bad:[],note:'obrigado por = thanks for'}
 ];
-/* Neutral demonstratives (no noun follows). ___ = answer slot. */
+/* Neutral demonstratives (no noun follows). ___ = answer slot. bad: as in FRAMES.
+   cue = words of the isso / isto / aquilo set that the sentence itself rules out (aqui: not aquilo); without it, isso /
+   isto and aquilo are never offered against each other (both fit). Lá doesn't rule out isso in speech: no cue. */
 const NEUTRAL=[
  {a:'isso',t:'___ é perigoso!',en:'That is dangerous!',bad:['em','de']},
  {a:'isso',t:'O que é ___?',en:'What is that?',bad:['em','de']},
@@ -101,12 +103,12 @@ const NEUTRAL=[
  {a:'disso',t:'Eu preciso ___.',en:'I need that.',bad:['em'],note:'precisar de = to need'},
  {a:'disso',t:'Tenho medo ___.',en:"I'm afraid of that.",bad:['em',''],note:'ter medo de = to be afraid of'},
  {a:'disso',t:'Não sei nada ___.',en:"I don't know anything about that.",bad:['em',''],note:'saber de = to know about'},
- {a:'isto',t:'O que é ___ aqui?',en:'What is this here?',bad:['em','de']},
+ {a:'isto',t:'O que é ___ aqui?',en:'What is this here?',bad:['em','de'],cue:['aquilo']},
  {a:'isto',t:'Leia ___.',en:'Read this.',bad:['em','de']},
  {a:'isto',t:'___ é meu.',en:'This is mine.',bad:['em','de']},
  {a:'nisto',t:'Eu acredito ___.',en:'I believe this.',bad:['de',''],note:'acreditar em = to believe (a claim) / believe in'},
- {a:'nisto',t:'Clique ___ aqui.',en:'Click on this here.',bad:['de',''],note:'clicar em = to click on'},
- {a:'disto',t:'Eu preciso ___ aqui.',en:'I need this here.',bad:['em'],note:'precisar de = to need'},
+ {a:'nisto',t:'Clique ___ aqui.',en:'Click on this here.',bad:['de',''],cue:['aquilo'],note:'clicar em = to click on'},
+ {a:'disto',t:'Eu preciso ___ aqui.',en:'I need this here.',bad:['em'],cue:['aquilo'],note:'precisar de = to need'},
  {a:'disto',t:'Gosto muito ___.',en:'I really like this.',bad:['em',''],note:'gostar de = to like'},
  {a:'aquilo',t:'O que é ___ lá longe?',en:'What is that over there?',bad:['em','de']},
  {a:'aquilo',t:'Você viu ___?',en:'Did you see that?',bad:['em','de']},
@@ -117,27 +119,29 @@ const NEUTRAL=[
  {a:'daquilo',t:'Você se lembra ___?',en:'Do you remember that?',bad:['em',''],note:'lembrar-se de = to remember'},
  {a:'daquilo',t:'Tenho medo ___ lá.',en:"I'm afraid of that thing over there.",bad:['em',''],note:'ter medo de = to be afraid of'},
 ];
-/* Bare prepositions. gl = gloss shown as the easy hint. */
+/* Bare prepositions. gl = gloss shown as the easy hint.
+   bad = the prepositions that are safely WRONG in this sentence, the only ones offered (2 or 3). Not listed: one that
+   also fits, or would fit once contracted (no, na, nesse…). */
 const PREPITEMS=[
- {a:'em',t:'Eu moro ___ Curitiba.',en:'I live in Curitiba.',gl:'in (a city)'},
- {a:'em',t:'Ela está ___ casa.',en:'She is at home.',gl:'at'},
- {a:'em',t:'O filme começa ___ cinco minutos.',en:'The movie starts in five minutes.',gl:'in (time)'},
- {a:'em',t:'Eu nasci ___ 1995.',en:'I was born in 1995.',gl:'in (a year)'},
- {a:'de',t:'Eu sou ___ Salvador.',en:"I'm from Salvador.",gl:'from'},
- {a:'de',t:'Um copo ___ água, por favor.',en:'A glass of water, please.',gl:'of'},
- {a:'de',t:'A camisa é ___ algodão.',en:'The shirt is made of cotton.',gl:'made of'},
- {a:'de',t:'Ela precisa ___ ajuda.',en:'She needs help.',gl:'precisar ___'},
- {a:'de',t:'Tenho medo ___ altura.',en:"I'm afraid of heights.",gl:'of'},
- {a:'por',t:'Obrigado ___ tudo!',en:'Thanks for everything!',gl:'for (thanks)'},
- {a:'por',t:'Eu corro duas vezes ___ semana.',en:'I run twice a week.',gl:'per'},
- {a:'por',t:'O livro foi escrito ___ Machado de Assis.',en:'The book was written by Machado de Assis.',gl:'by (author)'},
- {a:'por',t:'Ela fez isso ___ amor.',en:'She did it out of love.',gl:'for / out of (reason)'},
- {a:'por',t:'Paguei vinte reais ___ esse livro.',en:'I paid twenty reais for this book.',gl:'for (exchange)'},
- {a:'para',t:'Este presente é ___ você.',en:'This gift is for you.',gl:'for (recipient)'},
- {a:'para',t:'Eu economizo dinheiro ___ comprar uma casa.',en:'I save money to buy a house.',gl:'in order to'},
- {a:'para',t:'Ligue ___ mim amanhã.',en:'Call me tomorrow.',gl:'to (call someone)'},
- {a:'para',t:'Precisamos terminar isso ___ sexta-feira.',en:'We need to finish this by Friday.',gl:'by (deadline)'},
- {a:'para',t:'Vamos ___ a praia!',en:"Let's go to the beach!",gl:'to (destination)'}
+ {a:'em',t:'Eu moro ___ Curitiba.',en:'I live in Curitiba.',gl:'in (a city)',bad:['de','para']},
+ {a:'em',t:'Ela está ___ casa.',en:'She is at home.',gl:'at',bad:['de','para']},
+ {a:'em',t:'O filme começa ___ cinco minutos.',en:'The movie starts in five minutes.',gl:'in (time)',bad:['de','por','para']},
+ {a:'em',t:'Eu nasci ___ 1995.',en:'I was born in 1995.',gl:'in (a year)',bad:['de','para']},
+ {a:'de',t:'Eu sou ___ Salvador.',en:"I'm from Salvador.",gl:'from',bad:['em','para']},
+ {a:'de',t:'Um copo ___ água, por favor.',en:'A glass of water, please.',gl:'of',bad:['em','por']},
+ {a:'de',t:'A camisa é ___ algodão.',en:'The shirt is made of cotton.',gl:'made of',bad:['por','para']},
+ {a:'de',t:'Ela precisa ___ ajuda.',en:'She needs help.',gl:'precisar ___',bad:['em','por','para']},
+ {a:'de',t:'Tenho medo ___ altura.',en:"I'm afraid of heights.",gl:'of',bad:['por','para']},
+ {a:'por',t:'Obrigado ___ tudo!',en:'Thanks for everything!',gl:'for (thanks)',bad:['em','de','para']},
+ {a:'por',t:'Eu corro duas vezes ___ semana.',en:'I run twice a week.',gl:'per',bad:['em','de','para']},
+ {a:'por',t:'O livro foi escrito ___ Machado de Assis.',en:'The book was written by Machado de Assis.',gl:'by (author)',bad:['em','de']},
+ {a:'por',t:'Ela fez isso ___ amor.',en:'She did it out of love.',gl:'for / out of (reason)',bad:['de','para']},
+ {a:'por',t:'Paguei vinte reais ___ esse livro.',en:'I paid twenty reais for this book.',gl:'for (exchange)',bad:['de','para']},
+ {a:'para',t:'Este presente é ___ você.',en:'This gift is for you.',gl:'for (recipient)',bad:['em','por']},
+ {a:'para',t:'Eu economizo dinheiro ___ comprar uma casa.',en:'I save money to buy a house.',gl:'in order to',bad:['de','por']},
+ {a:'para',t:'Ligue ___ mim amanhã.',en:'Call me tomorrow.',gl:'to (call someone)',bad:['em','de']},
+ {a:'para',t:'Precisamos terminar isso ___ sexta-feira.',en:'We need to finish this by Friday.',gl:'by (deadline)',bad:['em','por']},
+ {a:'para',t:'Vamos ___ a praia!',en:"Let's go to the beach!",gl:'to (destination)',bad:['de','por']}
 ];
 const COLORS={
  vermelho:{m:'vermelho',f:'vermelha',mp:'vermelhos',fp:'vermelhas',en:'red',hex:'#ff4a4a'},

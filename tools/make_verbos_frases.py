@@ -23,7 +23,7 @@ FLAGS = [
     (r"^Eu e você|^Você e eu", "*eu e você* or *você e eu*: which is more natural?"),
     (r"já {_} frio", "only *está* here, or could *é* also work?"),
     (r"muito alto", "only *é* here (could *está muito alto* also be said)?"),
-    (r"sempre tão", "only *são* here, or could *estão* also work?"),
+    (r"sempre tão", "*são* is the answer; *estão* also counts as right. OK?"),
     (r"animados", "only *estamos* here?"),
 ]
 

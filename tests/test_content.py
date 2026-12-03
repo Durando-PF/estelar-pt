@@ -111,6 +111,42 @@ CHECK_JS = r"""
 """
 
 
+# Exactly one right tile (2026-12-03): what the sentence questions really offer, with 4 tiles (Chefe), also for a player
+# whose old confusion records put every unfair tile first.
+FAIR_JS = r"""
+() => {
+  const C = window.ESTELAR_CONTENT.shooter, E = window.__estelar, P = new Set(), PREPS = ['em', 'de', 'por', 'para'], N3 = ['isso', 'isto', 'aquilo'];
+  const split = w => { for (const p of ['', 'n', 'd']) for (const b of N3) if (p + b === w) return [p, b]; return null; };
+  const neu = [...new Set(C.NEUTRAL.map(i => i.a))], seenCue = new Set(), seenPrep = new Set();
+  for (const it of C.NEUTRAL) for (const b of it.cue || []) {
+    if (!N3.includes(b) || it.a.endsWith(b)) P.add(`"${it.t}": bad cue ${b}`);
+    if (b === 'aquilo' ? !/\baqui\b/.test(it.t) : true) P.add(`"${it.t}": nothing in it rules out ${b}`); }
+  for (const it of C.PREPITEMS) {
+    if (!Array.isArray(it.bad) || it.bad.length < 2) P.add(`"${it.t}": needs at least 2 wrong prepositions`);
+    if ((it.bad || []).some(b => !PREPS.includes(b) || b === it.a)) P.add(`"${it.t}": bad wrong preposition`); }
+  // second right answers found by the audit: never offered
+  const ALSO = {'Um copo ___ água, por favor.': ['para'], 'O livro foi escrito ___ Machado de Assis.': ['para'], 'Ligue ___ mim amanhã.': ['por'],
+    'Este presente é ___ você.': ['de'], 'Eu sou ___ Salvador.': ['por'], 'Vamos ___ a praia!': ['em'], 'Paguei vinte reais ___ esse livro.': ['em']};
+  for (const t in ALSO) { const it = C.PREPITEMS.find(i => i.t === t); if (!it) P.add('no item ' + t); else for (const w of ALSO[t]) if (it.bad.includes(w)) P.add(`"${t}": ${w} also fits`); }
+  E.startRun('step', 'u7-chefe'); let n = 0;
+  if (E.sess.cfg.opts !== 4) P.add('the boss should ask for 4 tiles');
+  for (const unfair of [false, true]) for (const f of [...neu, ...PREPS]) {
+    if (unfair) for (const w of [...neu, ...PREPS]) if (w !== f) E.save.conf[f + '>' + w] = 99;
+    for (let i = 0; i < 150; i++) { const q = E.genComp(f), ws = q.scene.objs.map(o => o.word), t = q.key.slice(2); n++;
+      if (new Set(ws).size !== ws.length || ws.length < 3) P.add(`"${t}": tiles ${ws}`);
+      if (q.scene.objs.filter(o => o.isT).length !== 1) P.add(`"${t}": right tiles ${ws}`);
+      if (PREPS.includes(f)) { const it = C.PREPITEMS.find(x => x.t === t); if (ws.some(w => w !== f && !it.bad.includes(w))) P.add(`"${t}": unsafe tile in ${ws}`); seenPrep.add(t); continue; }
+      const it = C.NEUTRAL.find(x => x.t === t && x.a === f), [p, b] = split(f);
+      if (ws.length !== 4) P.add(`"${t}": not enough wrong tiles: ${ws}`);
+      for (const w of ws) { const x = split(w); if (!x || w === f) continue;
+        const far = (x[1] === 'aquilo') !== (b === 'aquilo');
+        if (x[0] === p && far) { if ((it.cue || []).includes(x[1])) seenCue.add(t); else P.add(`"${t}": ${w} also fits (answer ${f})`); } } } }
+  E.quitRun();
+  return {problems: [...P], n, cues: seenCue.size, preps: seenPrep.size, total: C.PREPITEMS.length};
+}
+"""
+
+
 def main():
     c = Checker("content")
     with game_page() as (page, errors):
@@ -118,6 +154,13 @@ def main():
         for p in r["problems"]:
             c.ok(False, p)
         c.ok(r["nForms"] == 43, f"expected 43 small-word forms (Verbos forms apart), got {r['nForms']}")
+        c.ok(not errors, f"JS errors: {errors}")
+    with game_page() as (page, errors):
+        r = page.evaluate(FAIR_JS)
+        for p in r["problems"]:
+            c.ok(False, p)
+        c.ok(r["cues"] == 3, f"aquilo should still be a wrong tile beside aqui (3 sentences), got {r['cues']}")
+        c.ok(r["preps"] == r["total"], f"not every preposition sentence came up: {r}")
         c.ok(not errors, f"JS errors: {errors}")
     return c.done()
 

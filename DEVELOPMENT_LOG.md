@@ -2,6 +2,18 @@
 
 Newest first.
 
+## 2026-12-03 — Fair questions: no wrong tile that is also right
+
+Owner approved the fixes of the 2026-12-03 audit (`docs/audits/AUDIT_2026-12-03.md`, with the list for the friend). pt
+only, no save-format change, no new sentence, id or recording.
+- **isso / isto / aquilo:** offered against each other only with a `cue` in the sentence (3 with *aqui*); else wrong prepositions.
+- **em / de / por / para:** each sentence lists its safe wrong tiles (`bad`); some Chefe questions now have 3 tiles.
+- **Coisas:** new wrong nouns in 15 sentences. **Verbos 7:** *estão* in `v7-jeito-6` counts as right, memory unchanged (`also`).
+- Por quê? no longer calls *aquilo* a distance mistake when the real mistake is the preposition.
+- Unused code, setting and CSS removed; Coisas added to the world lists.
+- **Tests:** fairness checks in `test_content.py`, `test_nouns.py`, `test_verbos.py`. Inspector: no errors, 9 warnings (old).
+  Full suite: ALL PASS, first run (281 s).
+
 ## 2026-12-02 — PO: the De quem é? world (possessives and pronouns)
 
 Owner: "Yes, build it" (all the plan's recommended answers). pt only, no save-format change (new step ids and memory items only).

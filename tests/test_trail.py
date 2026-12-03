@@ -187,7 +187,6 @@ def main():
              "the next step should be the next one of the same game (H3a: a Carga unit sits between u4 and u5 on the path)")
         c.ok("aberta" not in page.text_content("#s-summary"), "the summary still says a unit was opened")
         page.evaluate(f"{E}.showScreen('trail')")
-        c.ok(page.locator(".unit-h.lock").count() == 0, "unit headers marked locked")
         c.ok(not errors, f"JS errors: {errors}")
 
     # 4. Keyboard and Xbox controller on the trail (CS2: Carga has no map of its own; Carga 1 is played, so the

@@ -118,6 +118,22 @@ def main():
         c.ok(ag[0] and "a gente" in ag[1] and "like <i>ele</i>" in ag[1], f"Por quê? for a gente should explain the ele form: {ag[1][:300]}")
         c.ok(not errors, f"JS errors: {errors}")
 
+    # 2b. Verbos 7: a sentence where ser and estar both fit (also:1): the other one counts for the run, not for memory
+    with game_page() as (page, errors):
+        page.evaluate(START, "v7-praticar")
+        r = page.evaluate(f"""(() => {{ const E = {E}, S = E.save, key = 'se:jeito'; let q, other = null;
+          for (let i = 0; i < 500; i++) {{ const x = E.genVerb(key); if (x.vb.it.id === 'v7-jeito-6') q = x; else if (!x.vb.it.also) other = x; if (q && other) break; }}
+          const est = q.scene.objs.find(o => o.word === 'estão'), no = q.scene.objs.find(o => o.word !== 'estão' && !o.isT);
+          const oe = E.conj('estar', other.vb.p), rules = [E.isVariant(q, est), E.isVariant(q, no), E.isVariant(other, {{fit: oe, isT: false}})];
+          q.scene.objs.forEach(o => {{ o.r = 30; o.dead = false; o.done = false; }});
+          Object.assign(q, {{hits: 0, firstRt: null, limit: Infinity, t0: E.G.q.t0}}); E.G.q = q; E.G.objs = q.scene.objs; E.G.phase = 'active';
+          const before = JSON.stringify([S.forms[key] || null, S.conf]); E.answer(est, 'shot', est.x);
+          return {{rules, same: before === JSON.stringify([S.forms[key] || null, S.conf]), phase: E.G.phase, log: S.log.slice(-1)[0], fb: document.querySelector('#fb').innerText, why: E.friendly(q)}}; }})()""")
+        c.ok(r["rules"] == [True, False, False], f"isVariant on ser / estar: {r['rules']}")
+        c.ok(r["same"] and r["phase"] == "resolved" and r["log"]["r"] == "variant", f"estão should be right for the run and change no memory: {r}")
+        c.ok("também vale" in r["fb"] and "also fine" in r["why"], f"the feedback should say estão is fine too: {r['fb']}")
+        c.ok(not errors, f"JS errors: {errors}")
+
     # 3. memory and pools
     with game_page() as (page, errors):
         ok = page.evaluate(ANSWER, True)

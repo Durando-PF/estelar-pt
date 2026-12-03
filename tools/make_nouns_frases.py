@@ -53,6 +53,12 @@ FLAG_ITEMS = {
     "n9-metade-2": "*Coma uma metade da pizza*: natural?",
     "n10-vitima-2": "*A ambulância levou a vítima do acidente*: natural?",
     "n10-povo-2": "*é o povo na rua!*: natural?",
+    "n1-epoca-2": "Could any wrong tile be said here?",
+    "n4-assunto-2": "*mudar de fim / segundo*: surely wrong?",
+    "n4-resposta-2": "*a verdade certa*: surely wrong?",
+    "n4-razao-2": "*a resposta da sua viagem*: surely wrong?",
+    "n5-emprego-1": "*um aluguel na área de saúde*: surely wrong?",
+    "n5-troco-1": "*Fique com o preço!*: surely wrong?",
     "n5-negocio-2": "*Fechado! É um bom negócio.*: natural?",
 }
 

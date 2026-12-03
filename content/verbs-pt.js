@@ -342,6 +342,7 @@ const ITEMS=[
  {id:'v6-saber-eles-1',u:'v6',v:'saber',p:'eles',s:'Vocês {_} o endereço?',en:'Do you know the address?'},
  {id:'v6-saber-eles-2',u:'v6',v:'saber',p:'eles',s:'Eles {_} tudo sobre futebol.',en:'They know everything about football.'},
  {id:'v6-saber-eles-3',u:'v6',v:'saber',p:'eles',s:'Elas {_} dançar forró.',en:'They can dance forró.'},
+ // also:1 = the other of ser / estar fits too: its tile counts as right, memory unchanged (isVariant)
  // Verbos 7 · ser ou estar? (the crew: capitã Lia, Rui the pilot, Bia the mechanic, Téo the cook); use = the memory item
  {id:'v7-quem-1',u:'v7',use:'quem',v:'ser',p:'ele',subj:'A Bia',s:'A Bia {_} mecânica.',en:'Bia is a mechanic.'},
  {id:'v7-quem-2',u:'v7',use:'quem',v:'ser',p:'ele',subj:'O Rui',s:'O Rui {_} de Recife.',en:'Rui is from Recife.'},
@@ -358,7 +359,7 @@ const ITEMS=[
  {id:'v7-jeito-3',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'O Rui',s:'O Rui {_} muito alto.',en:'Rui is very tall.'},
  {id:'v7-jeito-4',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'A Bia',s:'A Bia {_} tímida, mas muito inteligente.',en:'Bia is shy, but very smart.'},
  {id:'v7-jeito-5',u:'v7',use:'jeito',v:'ser',p:'nos',s:'Nós {_} pessoas organizadas.',en:'We\'re organised people.'},
- {id:'v7-jeito-6',u:'v7',use:'jeito',v:'ser',p:'eles',s:'Vocês {_} sempre tão simpáticos!',en:'You\'re always so nice!'},
+ {id:'v7-jeito-6',u:'v7',use:'jeito',v:'ser',p:'eles',s:'Vocês {_} sempre tão simpáticos!',en:'You\'re always so nice!',also:1},
  {id:'v7-jeito-7',u:'v7',use:'jeito',v:'ser',p:'eu',s:'Eu {_} uma pessoa curiosa.',en:'I\'m a curious person.'},
  {id:'v7-jeito-8',u:'v7',use:'jeito',v:'ser',p:'ele',subj:'A nave',s:'A nave {_} grande e rápida.',en:'The ship is big and fast.'},
  {id:'v7-jeito-9',u:'v7',use:'jeito',v:'ser',p:'eles',subj:'Os robôs da base',s:'Os robôs da base {_} muito antigos.',en:'The base\'s robots are very old.'},

@@ -77,8 +77,10 @@ const HQ=()=>ST.quality!=='low'&&!fxAuto;
 const hasVoice=()=>recOn()||(TTS.ok&&TTS.voices.length>0);
 // E12 (owner, 2026-11-29): este/esta/isto and esse/essa/isso are interchangeable in everyday Brazilian speech.
 // A swap (same preposition, same gender, same noun) is a variant: right for the run, logged 'variant'. Pure.
+// also: 1 on a Verbos 7 sentence: the other of ser / estar is right too (same person), counted the same way.
 function isVariant(q,o){
   if(!q||!o||!o.fit||o.isT||(q.type!=='comp'&&q.type!=='instr'))return false;
+  if(q.vb)return !!q.vb.it.also&&o.fit===conj(q.vb.v==='ser'?'estar':'ser',q.vb.p);
   const A=FORMS[q.ans],X=FORMS[o.fit];if(!A||!X||A.kind!=='word'||X.kind!=='word')return false;
   const fa=BASES[A.b].fam,fx=BASES[X.b].fam;
   if(!((fa==='est'&&fx==='ess')||(fa==='ess'&&fx==='est')))return false;

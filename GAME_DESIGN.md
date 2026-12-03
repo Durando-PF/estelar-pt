@@ -84,7 +84,7 @@ are off in `Gráficos: Leves` and with reduced motion. Sketch: https://claude.ai
 **Grammar worlds (W, owner 2026-12-01; replaced the free-planet map idea).**
 - The Atirador opens on a **world picker**: one world per kind of grammar, each running A1 → A2 → B1 inside with
   level badges on its units. Português: *Palavras pequenas* (demonstratives, contractions, por / para), *Verbos*
-  (V ✅: present tense of regular and 12 irregular verbs, then ser or estar; eight units A1–A2), *De quem é?* (PO ✅: possessives, then pronouns after a preposition; eight units A1–A2); English: *Little words*, *Whose is it?*, *Verbs*. Future worlds show as "em breve".
+  (V ✅: present tense of regular and 12 irregular verbs, then ser or estar; eight units A1–A2), *De quem é?* (PO ✅: possessives, then pronouns after a preposition; eight units A1–A2), *Coisas* (N, growing: nouns you can't picture, meaning and gender; ten units A1–A2); English: *Little words*, *Whose is it?*, *Verbs*. Future worlds show as "em breve".
 - A world opens its unit screen (H2: one unit at a time, steps going down, Carga stations beside their grammar
   unit). Stars stay as progress; the world of the recommended step is marked.
 - **Every unit is playable from the start.** Jogar starts due reviews first, else the unit you were working on,

@@ -22,7 +22,8 @@ function whyWrong(w,q){
     else if(!x.p)why.push(`it's missing the <b>${A.p}</b> that the verb needs`);
     else why.push(`it has <b>${x.p}</b> (${PREP_EN[x.p]}) inside, but here you need <b>${A.p}</b>`);
   }
-  if(x.b!==A.b){
+  // isso / aquilo with the wrong preposition: the preposition is the reason (the other word is no mistake by itself)
+  if(x.b!==A.b&&!(x.p!==A.p&&B.g==='n'&&B0.g==='n')){
     if(B.fam!==B0.fam&&B0.fam!=='art'&&B.fam!=='aq'&&B0.fam!=='aq'&&x.p===A.p&&B.g===B0.g)return `<b>${esc(cap(w))}</b>${x.p?` (${x.p} + ${x.b})`:''}: also fine. In everyday Brazilian speech <i>${B.fam==='est'?'este':'esse'}</i> and <i>${B0.fam==='est'?'este':'esse'}</i> are used for the same thing, so the game counts it as right.`;
     if(B.fam!==B0.fam&&B0.fam!=='art'&&(B.fam==='aq'||B0.fam==='aq'))why.push(`it's an ${B.fam==='est'?'est-':B.fam==='ess'?'ess-':'aquel-'} word, a different distance (aquele = far from both of you)`);
     else if(B.g==='n'&&B0.g!=='n')why.push(`it's the neutral form, and neutral words (isso, isto, aquilo) can never go in front of a noun`);
@@ -110,6 +111,7 @@ function verbWhy(q){
   out.push(`<p>${VD.ORDER.map(x=>`${esc(VD.PERSONS[x].label)} <b${x===p?' style="color:var(--ink)"':''}>${esc(conj(v,x))}</b>`).join(' · ')}</p>`);
   const others=q.scene.objs.map(o=>o.word).filter(w=>w!==ans);
   if(others.length)out.push(`<p><b>Why not the others?</b></p><ul>${others.map(w=>{const x=VD.ORDER.find(y=>conj(v,y)===w);if(!x&&U){const o=v==='ser'?'estar':'ser',y=VD.ORDER.find(z=>conj(o,z)===w);
+      if(it.also&&y===p)return `<li><b>${esc(w)}</b> (<b>${o}</b>): also fine here, so the game counts it as right.</li>`;
       return `<li><b>${esc(w)}</b> is <b>${o}</b>${y&&y!==p?`, and it goes with ${esc(VD.PERSONS[y].label)}`:''}.</li>`}
     return `<li><b>${esc(w)}</b> goes with ${esc(x?VD.PERSONS[x].label:'another person')}.</li>`}).join('')}</ul>`);
   if(p==='ele'&&!it.ag)out.push(`<p class="ex-s">In parts of Brazil you'll hear <i>tu</i>; in everyday speech it usually takes this same form (<i>tu ${esc(ans)}</i>). The game uses <i>você</i>.</p>`);

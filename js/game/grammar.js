@@ -97,10 +97,3 @@ function explain(f){
   if(!F.p) return {eq:cap(f),txt:m+' — no preposition'};
   return {eq:cap(f)+' = '+F.p+' + '+F.b,txt:PREP_EN[F.p]+' + '+m};
 }
-// any label (may be a bare article like "o")
-function explainLabel(w){
-  if(FORMS[w]) return explain(w);
-  if(BASES[w]){const B=BASES[w];return {eq:cap(w),txt:B.fam==='art'?'the — no preposition':FAMS[B.fam].en+' — no preposition'}}
-  for(const p of ['em','de','por'])for(const b in BASES)if(C(p,b)===w){return {eq:cap(w)+' = '+p+' + '+b,txt:PREP_EN[p]}}
-  return {eq:cap(w),txt:''};
-}

@@ -3,14 +3,17 @@
 'use strict';
 /* ================= QUESTION GENERATION ================= */
 const tierOf=f=>{const b=fs(f).box;return b<2?0:b<4?1:2};
-function distractors(f,bad,nounCtx,n){
+/* Only tiles that are wrong for sure: another preposition (bad), or (with a noun) another gender. Without a noun,
+   isso / isto and aquilo both fit unless something in the sentence settles it: `cue` (NEUTRAL) names the words it rules
+   out. este <-> esse stays a tile: isVariant counts it as right. */
+function distractors(f,bad,nounCtx,n,cue){
   const F=FORMS[f],fam=BASES[F.b].fam;
   const others=Object.keys(BASES).filter(b=>BASES[b].fam===fam&&b!==F.b);
   const A=bad.filter(q=>q!==F.p).map(q=>C(q,F.b));
   const Bv=nounCtx?others.map(b=>C(F.p,b)):[];
-  const D=nounCtx?others.flatMap(b=>bad.filter(q=>q!==F.p).map(q=>C(q,b))):[];
-  const Cn=!nounCtx?['isso','isto','aquilo'].filter(b=>b!==F.b).map(b=>C(F.p,b)):[];
-  let order=[...shuffle(A),...shuffle(Bv),...shuffle(D),...shuffle(Cn)];
+  const D=(nounCtx?others:['isso','isto','aquilo'].filter(b=>b!==F.b)).flatMap(b=>bad.filter(q=>q!==F.p).map(q=>C(q,b)));
+  const Cn=!nounCtx?['isso','isto','aquilo'].filter(b=>b!==F.b&&(fam!=='aq'&&BASES[b].fam!=='aq'||(cue||[]).includes(b))).map(b=>C(F.p,b)):[];
+  let order=[...shuffle(A),...shuffle(Bv),...shuffle(Cn),...shuffle(D)];
   // words the learner confuses with this one go first
   const conf=order.filter(w=>S.conf[f+'>'+w]).sort((a,b)=>S.conf[f+'>'+b]-S.conf[f+'>'+a]);
   order=[...conf,...order];
@@ -34,12 +37,12 @@ function genComp(f){
   if(F.kind==='prep'){
     const it=pick(PREPITEMS.filter(i=>i.a===f));
     parts=it.t.split('___');en=it.en;key='P:'+it.t;extra.gl=it.gl;note=f+' = '+PREPGLOSS[f];
-    opts=shuffle(['em','de','por','para'].filter(x=>x!==f)).slice(0,nOpt);
+    opts=shuffle(it.bad).slice(0,nOpt);
     hint=tier===0?it.gl:'em · de · por · para';
   } else if(BASES[F.b].g==='n'){
     const it=pick(NEUTRAL.filter(i=>i.a===f));
     parts=it.t.split('___');en=it.en;key='N:'+it.t;note=it.note||'isso / isto / aquilo stand alone — no noun after them';
-    opts=distractors(f,it.bad,false,nOpt);hint=hintFor(f,tier);
+    opts=distractors(f,it.bad,false,nOpt,it.cue);hint=hintFor(f,tier);
   } else {
     const B=BASES[F.b],pl=!!B.pl;
     const frames=FRAMES.filter(fr=>fr.p===F.p&&!(pl&&fr.noPl)&&fr.nouns.some(n=>NOUNS[n].g===B.g&&(!pl||NOUNS[n].pl)));
