@@ -50,7 +50,7 @@ const THINGS=[
 // Crew: paper dolls (tools/crew_doll.py): a suit (a walking body) with a head on it → art/ship/crew/<suit>-<head>.webp
 // 12 walking frames. Heads with turn:1 have all 4 views; the others show their front every way until the owner's
 // turnaround pictures come (../ship-plan/crew-walk-prompt.md). Head and suit ids are saved (js/nave-save.js): never rename.
-const HEADS=['patrick','beto','davi','lia','ken','ayo','rafa','mei','omar','zuri'].map(id=>({id,turn:id==='patrick'||id==='beto'}));
+const HEADS=['patrick','beto','davi','lia','ken','ayo','rafa','mei','omar','zuri'].map(id=>({id,turn:['patrick','beto','lia','ken','ayo'].includes(id)}));
 const SUITS=['purple','teal'];
 // the crew at the start: the commander and two more (more join later). Name and head can be changed (saved); room = where
 // they start (where they are is not saved). ids are saved: never rename.

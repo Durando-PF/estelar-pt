@@ -16,6 +16,11 @@ VIEW = [0, 1, 2, 3, 0, 0, 1, 1, 2, 2, 3, 3]  # frame → head view (front, back,
 SRC = "../ship-plan/"  # the owner's pictures (not shipped with the game)
 BODIES = {"purple": SRC + "body-purple.webp", "teal": SRC + "body-teal.webp"}  # 12-pose sheets (tools/crew_cutout.py --sheet)
 SHEET_HEADS = {"patrick": BODIES["purple"], "beto": BODIES["teal"]}  # 4 views from a sheet
+# turnarounds from the owner (prompt in ../ship-plan/crew-walk-prompt.md): a picture, the people in it top to bottom;
+# each row is front, back, left, right on white. They replace the front-only head of the same id.
+CLEAR = 4  # px of the old neck under the cut line also taken off (the new head's neck fills it)
+MORE = 8  # px of extra neck under a turnaround head (the collar covers it)
+TURNS = [(SRC + "heads-lia-ken-ayo.webp", ["lia", "ken", "ayo"])]
 TEAM = (SRC + "crew-team-source.webp", ["davi", "lia", "ken", "ayo", "rafa", "mei", "omar", "zuri"])
 OUT = "art/ship/crew"
 
@@ -52,14 +57,51 @@ def team_heads():
         p = p.resize((round(p.width * TALL / p.height), TALL), Image.LANCZOS)
         f = Image.new("RGBA", (W, H))
         f.alpha_composite(p, ((W - p.width) // 2, H - p.height))
-        out[hid] = [np.array(f)] * 4  # front only for now
+        out[hid] = [cut_head(np.array(f))] * 4  # front only until a turnaround comes
+    return out
+
+
+def cut_head(frame):
+    """A head as (picture, its middle x) from a standing figure in a frame: the top CHIN of the figure."""
+    vt, vb = rows(frame)
+    return (*head_of(frame, round((vb - vt) * CHIN)), 0)
+
+
+def turn_heads(front):
+    """Heads with 4 views from turnaround pictures, sized like that person's front head from the team picture."""
+    import crew_cutout  # the same white-background removal
+    out = {}
+    for src, ids in TURNS:
+        im = crew_cutout.unwhite(Image.open(src))
+        cw, ch = im.width // 4, im.height // len(ids)
+        for r, hid in enumerate(ids):
+            ref = front[hid][0][0]
+            rw = ref.getbbox()[2] - ref.getbbox()[0]
+            cells = []
+            for k in range(4):
+                a = np.array(im.crop((k * cw, r * ch, k * cw + cw, r * ch + ch)))
+                lab, n = ndimage.label(a[..., 3] > 100)
+                big = 1 + int(np.argmax(ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))))
+                a[..., 3] = np.where(ndimage.binary_dilation(lab == big, iterations=1), a[..., 3], 0)
+                cells.append(Image.fromarray(a))
+            box = cells[0].getbbox()
+            k = rw / (box[2] - box[0])  # the front as wide as the team picture's front
+            top = round(box[1] * k)
+            views = []
+            for c in cells:
+                c = c.resize((round(c.width * k), round(c.height * k)), Image.LANCZOS)
+                h = c.crop((0, top, c.width, top + ref.height + MORE))  # the same rows in every view; MORE neck goes behind the collar
+                b = h.getbbox()
+                views.append((h, (b[0] + b[2]) / 2, MORE))
+            out[hid] = views
     return out
 
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    heads = {h: frames(p)[:4] for h, p in SHEET_HEADS.items()}
+    heads = {h: [cut_head(v) for v in frames(p)[:4]] for h, p in SHEET_HEADS.items()}
     heads.update(team_heads())
+    heads.update(turn_heads(heads))
     for suit, path in BODIES.items():
         body = frames(path)
         t0, b0 = rows(body[0])
@@ -70,12 +112,10 @@ def main():
                 top, _ = rows(a)
                 _, cx = head_of(a, hh)
                 b = a.copy()
-                b[:top + hh, :, 3] = 0  # take the body's own head off
-                v = views[VIEW[i]]
-                vt, vb = rows(v)
-                hp, hx = head_of(v, round((vb - vt) * CHIN))
+                b[:top + hh + CLEAR, :, 3] = 0  # take the body's own head off (and CLEAR rows of its neck)
+                hp, hx, more = views[VIEW[i]]
                 f = Image.new("RGBA", (W, H))
-                f.alpha_composite(hp, (int(round(cx - hx)), top + hh + TUCK - hp.height))
+                f.alpha_composite(hp, (int(round(cx - hx)), top + hh + TUCK + more - hp.height))
                 f.alpha_composite(Image.fromarray(b))  # the collar goes over the neck
                 sheet.paste(f, (i * W, 0))
             sheet.save(f"{OUT}/{suit}-{hid}.webp", quality=82, method=6)
