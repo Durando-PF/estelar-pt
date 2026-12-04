@@ -61,7 +61,7 @@ function html(places,info){
   // and shows on its own when there is no img, or the img fails to load (onerror adds .noimg)
   const art=p=>p.img?`<span class="pl-art pl-pic">${ART[p.art]||ART.planet}`+
     `<img class="pl-ped" src="art/hub/${pp&&pp.id===p.id?'pedestal_active':'pedestal'}.webp" alt="" onerror="this.parentNode.classList.add('noimg')">`+
-    `<img class="pl-hero hub-float" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"></span>`
+    `<img class="pl-hero ${p.spin?'hub-spin':'hub-float'}" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"></span>`
     :`<span class="pl-art">${ART[p.art]||ART.planet}</span>`;
   const card=p=>{
     const soon=!playable(p),st=p.game&&stars[p.game];

@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-03 — Vida card: spinning warp
+
+Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida's warp (`art/hub/warp.webp`, cut from Vida's `art/intro/warp.webp`) turning slowly above the stand; new `spin` field in `content/hub.js`. It stays still with Gráficos: Leves or reduced motion. `art/hub/vida.webp` removed (unused).
+- Not checked: a real iPhone.
+
 ## 2026-12-03 — Nave: drag things anywhere (only with ?dev)
 
 Owner: drag and place, not set squares. The fixed spots are gone: drag a thing from the strip into the room and anywhere inside the walls, or tap it to add it; tap a placed thing to choose it, then *Take it away*. Same thing as often as you like, 24 a room; rugs lie under the rest. Keyboard / controller: Enter / A picks up, arrows / D-pad move, Enter / A puts down, Delete / X takes away. `js/nave-room.js`.
