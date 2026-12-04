@@ -385,11 +385,36 @@ with context(reduced_motion="reduce") as ctx:
     page = open_nave(ctx, [])
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.nv-roof')).opacity") == "1", "reduced motion: the roof starts on")
     c.ok(page.evaluate("(() => { const z = e => +getComputedStyle(e).zIndex || 0, r = z(document.querySelector('.nv-roof')); return [...document.querySelectorAll('.nv-man, .nv-door, .nv-area, .nv-area b')].every(e => z(e) < r); })()"), "the roof covers the crew and doors while it is on")
+    c.ok(page.evaluate("(() => { const z = e => +getComputedStyle(e).zIndex || 0, low = Math.min(...[...document.querySelectorAll('.nv-man')].map(z)); return [...document.querySelectorAll('.nv-area')].every(e => z(e) === 1 && z(e) < low); })()"), "a room and its things sit under the people (and the roof)")
     c.ok(wait_until(page, "getComputedStyle(document.querySelector('.nv-roof')).opacity === '0'"), "reduced motion: the roof fades off")
     page.click('.nv-face[data-a="crew:leo"]')
     room_tap(page, "bedroom")
     c.ok(page.evaluate("EstelarWalk.where().walking"), "reduced motion: they still walk")
     c.ok(wait_until(page, "!EstelarWalk.where().walking && EstelarWalk.where().room === 'bedroom'"), "reduced motion: they arrive")
+
+# two fingers on the phone: pinch the ship smaller (down to the map's width) and back bigger
+def pinch(page, cx, cy, d0, d1):
+    t = page.context.new_cdp_session(page)
+    pts = lambda d: [{"x": cx - d / 2, "y": cy, "id": 0}, {"x": cx + d / 2, "y": cy, "id": 1}]
+    t.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": pts(d0)})
+    for i in range(1, 11):
+        t.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": pts(d0 + (d1 - d0) * i / 10)})
+    t.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_timeout(150)
+
+
+with context(viewport={"width": 390, "height": 844}, is_mobile=True, has_touch=True) as ctx:
+    page = open_nave(ctx, [])
+    pw = "document.querySelector('.nv-pan').offsetWidth"
+    w0 = page.evaluate(pw)
+    r = page.evaluate("(() => { const b = document.getElementById('nvmap').getBoundingClientRect(); return [b.left + b.width / 2, b.top + b.height / 2, b.width]; })()")
+    pinch(page, r[0], r[1], 220, 60)
+    w1 = page.evaluate(pw)
+    c.ok(w1 < w0 * .7 and w1 >= r[2] * .9, f"pinch in: the ship gets smaller, the whole width fits ({w0} -> {w1}, map {r[2]})")
+    pinch(page, r[0], r[1], 60, 200)
+    c.ok(page.evaluate(pw) > w1 * 1.5, "pinch out: the ship gets bigger again")
+    page.click('.nv-face[data-a="crew:leo"]')
+    c.ok(page.evaluate(pw) > w1 * 1.5, "the zoom stays after choosing someone")
 
 # Navegação: the sector map (nave-sector.html, test only)
 with context() as ctx:

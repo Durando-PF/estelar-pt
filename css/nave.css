@@ -8,7 +8,7 @@ header{display:flex;align-items:center;gap:8px;min-height:36px}
 h1{flex:1;margin:0;font:800 16px 'Orbitron',system-ui,sans-serif;text-align:center;display:flex;align-items:baseline;justify-content:center;gap:6px}
 .nv-back{width:44px;min-height:44px;padding:0;border-width:1px;border-radius:10px}.nv-back.home{display:flex;align-items:center;justify-content:center}.nv-back svg{width:18px}
 .nv-dev{font:700 10px system-ui,sans-serif;color:#ffd45c;letter-spacing:.06em}.nv-nav{min-height:44px;padding:0 12px;font-size:14px;border-width:1px;border-radius:10px}
-.nv-map{overflow:auto;border-radius:16px;background:#101428;overscroll-behavior:contain}
+.nv-map{overflow:auto;border-radius:16px;background:#101428;overscroll-behavior:contain;touch-action:pan-x pan-y} /* two fingers: our own zoom (js/nave.js pinch) */
 /* parked in the cargo bay (art/ship/bay.webp, 1858 x 846): the ship's hull (rows 24-1025 of its 1086) covers the berth
    (x 300-1557, y 168-672), centred on it. --pw = the ship's width; the bay is 1 / .3925 of that and the map shows its middle. */
 #nvmap{--pw:860px}
@@ -16,7 +16,7 @@ h1{flex:1;margin:0;font:800 16px 'Orbitron',system-ui,sans-serif;text-align:cent
 .nv-pan{position:absolute;left:30.38%;top:17.3%;width:var(--pw);container-type:inline-size}
 .nv-pan img{display:block;width:100%}.nv-pan .nv-roof{position:absolute;inset:0;z-index:300;opacity:0;pointer-events:none;transition:opacity .5s}
 .roofon .nv-roof{opacity:1!important}
-.nv-area{position:absolute;min-height:0;padding:0;background:none;border:2px solid #bfeaffaa;border-radius:8px;touch-action:pan-x pan-y}
+.nv-area{position:absolute;z-index:1;min-height:0;padding:0;background:none;border:2px solid #bfeaffaa;border-radius:8px;touch-action:pan-x pan-y} /* z-index 1: a room and its things stay under the people (z 10+) */
 .nv-area.later{border-color:transparent}.nv-area:focus-visible,.nv-area.sel{background:#ffe28a22;border-color:#ffe28a}
 .nv-area b{display:none;position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:40;pointer-events:none;font-size:clamp(9px,1.52cqw,16px);line-height:1.2;background:#141a33e0;border-radius:8px;padding:2px 7px;white-space:nowrap}
 .nv-area.sel b,.nv-area:focus-visible b{display:block} /* names only when picked or focused: they never cover the crew */

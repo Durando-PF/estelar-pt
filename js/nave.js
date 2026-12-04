@@ -50,11 +50,30 @@ function draw(focus){
   const m=document.getElementById('nvmap');if(m){left=m.scrollLeft;up=m.scrollTop}
   app.innerHTML=view?roomView():shipView();
   const n=document.getElementById('nvmap');
+  if(n&&zoom)n.style.setProperty('--pw',zoom+'px');
   if(n)W.mount(n.querySelector('.nv-pan'));else W.unmount();
   const mid=()=>{n.scrollLeft=(n.firstChild.offsetWidth-n.clientWidth)/2;n.scrollTop=(n.firstChild.offsetHeight-n.clientHeight)/2}; // the berth's middle
   if(n){if(left==null){mid();requestAnimationFrame(mid)}else{n.scrollLeft=left;n.scrollTop=up}}
   if(focus){const f=app.querySelector(`[data-a="${focus}"]`);if(f)f.focus({preventScroll:true})}
 }
+// pinch with two fingers on the ship: zoom out to see it whole, or in (this visit only). The ship's width --pw goes from
+// the map's width (the whole ship) to 1700 px; the point between the fingers stays where it is.
+let zoom=null,pinch=null;
+const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+app.addEventListener('touchstart',e=>{
+  const n=e.target.closest&&e.target.closest('#nvmap');if(!n||e.touches.length!==2){pinch=null;return}
+  pinch={d:gap(e.touches),pw:n.querySelector('.nv-pan').offsetWidth};
+},{passive:true});
+app.addEventListener('touchmove',e=>{
+  const n=document.getElementById('nvmap');if(!pinch||!n||e.touches.length!==2)return;
+  const old=n.querySelector('.nv-pan').offsetWidth,lo=Math.min(pinch.pw,n.clientWidth*.92),pw=Math.max(lo,Math.min(1700,pinch.pw*gap(e.touches)/pinch.d));
+  if(Math.abs(pw-old)<1)return;
+  const b=n.getBoundingClientRect(),mx=(e.touches[0].clientX+e.touches[1].clientX)/2-b.left,my=(e.touches[0].clientY+e.touches[1].clientY)/2-b.top,k=pw/old;
+  const x=n.scrollLeft+mx,y=n.scrollTop+my;
+  zoom=pw;n.style.setProperty('--pw',pw+'px');
+  n.scrollLeft=x*k-mx;n.scrollTop=y*k-my;
+},{passive:true});
+app.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null},{passive:true});
 function back(){
   note='';
   if(view&&R.drop())return;
