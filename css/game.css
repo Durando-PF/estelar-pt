@@ -521,3 +521,20 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 .portrait #s-welcome h2{font-size:26px;padding:0 90px}
 .portrait .wl-games{grid-template-columns:1fr}
 .portrait .wl-gift{grid-template-columns:repeat(4,72px);gap:10px}.portrait .wl-gift li{width:72px;height:72px}.portrait .wl-gift svg{width:54px;height:54px}
+
+/* Keep the unit and its next stop in focus on the trail. */
+#ranktoggle{display:none}
+#rankdetails{display:grid;gap:10px}
+.portrait #tprog{flex-wrap:wrap;justify-content:space-between;padding:0;gap:4px 10px}
+.portrait #ranktoggle{display:block;min-height:44px;padding:4px 10px;color:var(--yl)}
+.portrait #ranktoggle::after{content:" +"}
+.portrait #ranktoggle[aria-expanded=true]::after{content:" −"}
+.portrait #rankdetails{display:none}
+.portrait #ranktoggle[aria-expanded=true]+#rankdetails{display:flex;order:1;width:100%;align-items:center;gap:12px}
+.portrait #rankdetails #rankname{display:none}
+.portrait #rankdetails #rankxp,.portrait #revbtn.main .rv-t{display:inline}
+.portrait #map::before{content:"";position:absolute;inset:0 0 auto;height:285px;pointer-events:none;background:var(--trail-planet) right -92px top 16px / 225px auto no-repeat;opacity:.11}
+#path .node.open:not(.cur) .dot.pic img{opacity:.84}
+#path .node.done:not(.cur) .dot.pic img{filter:none}
+#path .node.cur .lab b{color:var(--cy)}
+#unitcard.complete{border-color:#826caa;box-shadow:none}

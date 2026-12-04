@@ -10,7 +10,7 @@ const STEP_TYPES={
  aprender:{name:'Learn',icon:'📖',n:8,hint:'easy',opts:3,bubbles:8,mode:null,pool:'step',desc:'First contact, with hints.',img:'art/map/node_aprender.webp'},
  praticar:{name:'Practice',icon:'🎯',n:10,hint:'auto',opts:null,mode:null,pool:'step',desc:'Normal practice; the hints fade as you get it right.',img:'art/map/node_praticar.webp'},
  ouvir:{name:'Listen',icon:'🎧',n:10,hint:'auto',opts:null,mode:'audio',pool:'step',desc:'Audio only: listen and answer. The text shows afterwards.',img:'art/map/node_ouvir.webp'},
- revisar:{name:'Review',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Your weakest words, from earlier units too.',img:'art/map/node_revisar.webp',imgIcon:true},
+ revisar:{name:'Review',icon:'🔁',n:10,hint:'auto',opts:null,mode:null,pool:'review',desc:'Your weakest words, from earlier units too.',img:'art/map/node_revisar.webp'},
  escrever:{name:'Write',icon:'✍️',n:8,hint:'auto',opts:3,mode:null,pool:'step',write:1,desc:"Write each object's name, then grab it.",img:'art/map/node_escrever.webp'},
  chefe:{name:'Boss',icon:'👾',n:12,hint:'none',opts:4,mode:null,pool:'boss',boss:true,desc:'No hints, four options. The unit test.',img:'art/map/node_chefe.webp'}
 };

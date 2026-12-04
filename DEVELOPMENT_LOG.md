@@ -2,6 +2,16 @@
 
 Newest first.
 
+## 2026-12-04 — Trail art: rank folds away upright, the unit's planet behind the trail
+
+From the handoff patch `docs/handoffs/atirador-trail-art.patch` (owner approved the release). Phone upright: the
+progress line shows the rank name as a button (+ / −) that opens the rank bar, XP and stars, so the unit and its next
+stop stay in focus. The unit's planet shows faintly behind the top of the trail (`--trail-planet`, not on Carga side
+stations). Open and done step pictures a little clearer, the current step's name cyan, a complete unit card without
+the glow. English Revisar no longer draws the icon over its picture (same as pt). New `docs/ART_DIRECTION.md` (art
+references and how to ask for art; its garbled *Vá para o túnel* fixed). Checks: `--changed` plus mobile, reward,
+side, directions, worlds, dev: all pass; inspector no errors. Not checked: a real iPhone.
+
 ## 2026-12-04 — Tests: no full runs by accident
 
 Owner: stop full test runs for simple cosmetic changes (they slowed the PC). `tests/run_all.py` with no choice now only

@@ -131,6 +131,10 @@ function renderReview(){
             :`<button class="btn" disabled style="opacity:.55">${GAME_NAME[g]}<small>nada para revisar ✓</small></button>`}).join('');
   $$('#rv-btns [data-rev]').forEach(b=>b.onclick=()=>startRun('review',b.dataset.rev));
 }
+$('#ranktoggle').onclick=()=>{
+  const toggle=$('#ranktoggle');
+  toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));
+};
 $('#revbtn').onclick=()=>{sfx('ui');showScreen('review')};
 /* ---------- hub (home screen, H3a): one place per game; data content/hub.js, markup js/hub.js ---------- */
 const HUB=window.EstelarHub||null,PLACES=(window.ESTELAR_CONTENT&&window.ESTELAR_CONTENT.hub&&window.ESTELAR_CONTENT.hub.PLACES)||[];
@@ -264,6 +268,7 @@ function focalStep(u,rec){return rec.step&&rec.step.unit===u?rec.step:u.steps.fi
 function renderTrail(dir){
   const R=rankOf(S.player.xp);
   $('#rankname').textContent=R.r.name;
+  $('#ranktoggle').textContent=R.r.name;
   $('#rankbar').style.width=(R.next?Math.round((S.player.xp-R.r.xp)/(R.next.xp-R.r.xp)*100):100)+'%';
   $('#rankxp').textContent=R.next?S.player.xp+' / '+R.next.xp+' XP → '+R.next.name:S.player.xp+' XP · patente máxima';
   const due=dueForms('objects').length+dueForms('shooter').length;
@@ -296,6 +301,7 @@ function renderTrail(dir){
   // the unit card
   const got=u.steps.reduce((a,st)=>a+starsOf(st),0),played=u.steps.filter(st=>stepDone(st)).length;
   $('#upic').innerHTML=planetPic(u);$('#upic').dataset.unit=u.id;
+  $('#map').style.setProperty('--trail-planet',!side && u.look && u.look.img?'url("'+new URL(u.look.img,document.baseURI).href+'")':'none');
   $('#utitle').textContent=(side?sideLabel(u):u.title).toUpperCase()+(u.cefr?' · '+u.cefr:'');
   // the header names the world; the card names the group in it
   const gl=wd?host.group||'':'';$('#ugroup').textContent=gl.toUpperCase();$('#ugroup').classList.toggle('hidden',!gl);
