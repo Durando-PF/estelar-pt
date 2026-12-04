@@ -37,9 +37,10 @@ function choose(id){
 }
 // one compact strip under the ship: who is chosen › the room picked last (Later when it can't be decorated yet) · Decorate
 function bar(){const r=room(sel),c=D.CREW.find(x=>x.id===who);
-  const w=c?`<span class="nv-who">${face(c)}<b>${c.name}</b></span>`:'<span class="nv-who nv-dim">Pick a crew member</span>';
-  const p=r?`<span class="nv-where"><b>${r.name}</b>${r.open||r.hall?'':'<em>Later</em>'}</span>`:`<span class="nv-where nv-dim">${c?'then a room':'or a room'}</span>`;
-  return w+'<span class="nv-sep" aria-hidden="true">›</span>'+p+(r&&r.open?`<button class="nv-go" data-a="enter:${r.id}">Decorate</button>`:'')}
+  if(!r)return c?`<span class="nv-who">${face(c)}<b>${c.name}</b></span><span class="nv-dim">${TOUCH?'Toque':'Clique'} em uma sala</span>`:'<span class="nv-dim">Escolha alguém da tripulação</span>';
+  const w=c?`<span class="nv-who">${face(c)}<b>${c.name}</b></span><span class="nv-sep" aria-hidden="true">›</span>`:'';
+  return w+`<span class="nv-where"><b>${r.name}</b>${r.open||r.hall?'':'<em>Later</em>'}</span>`+(r.open?`<button class="nv-go" data-a="enter:${r.id}">Decorate</button>`:'')}
+const TOUCH=matchMedia('(pointer:coarse)').matches; // "Toque" where a finger is the main input, "Clique" with a mouse
 const R=window.EstelarRoom({D,app,pic,thing,items:()=>items,view:()=>view,note:t=>{note=t;const p=app.querySelector('.nv-note');if(p)p.textContent=t},
   // keep a change on screen even when it can't be saved
   place:q=>{const n=SH.place(localStorage,q);if(n){items=n.items;return true}const i=items.findIndex(o=>o.id===q.id);items=i<0?[...items,q]:items.map(o=>o.id===q.id?q:o);return false},

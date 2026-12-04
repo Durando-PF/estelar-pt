@@ -4,10 +4,10 @@ html,body{margin:0;background:#080a18;color:#eef1ff;font:17px/1.4 'Exo 2',system
 #nave{max-width:1100px;min-height:100dvh;margin:auto;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);display:flex;flex-direction:column;gap:12px}
 button{font:inherit;color:#fff;background:#1c2446;border:2px solid #3c4d86;border-radius:14px;min-height:48px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffe28a;outline-offset:2px}
-header{display:flex;align-items:center;gap:10px;min-height:44px}
-h1{flex:1;margin:0;font:800 18px 'Orbitron',system-ui,sans-serif;text-align:center;display:flex;align-items:baseline;justify-content:center;gap:8px}
-.nv-back{width:44px;min-height:44px;padding:0}.nv-back.home{display:flex;align-items:center;justify-content:center}.nv-back svg{width:22px}
-.nv-dev{font:700 10px system-ui,sans-serif;color:#ffd45c;letter-spacing:.06em}.nv-nav{min-height:44px;padding:0 14px;font-size:15px;border-radius:12px}
+header{display:flex;align-items:center;gap:8px;min-height:36px}
+h1{flex:1;margin:0;font:800 16px 'Orbitron',system-ui,sans-serif;text-align:center;display:flex;align-items:baseline;justify-content:center;gap:6px}
+.nv-back{width:44px;min-height:44px;padding:0;border-width:1px;border-radius:10px}.nv-back.home{display:flex;align-items:center;justify-content:center}.nv-back svg{width:18px}
+.nv-dev{font:700 10px system-ui,sans-serif;color:#ffd45c;letter-spacing:.06em}.nv-nav{min-height:44px;padding:0 12px;font-size:14px;border-width:1px;border-radius:10px}
 .nv-map{overflow:auto;border-radius:16px;background:#101428;overscroll-behavior:contain}
 /* parked in the cargo bay (art/ship/bay.webp, 1858 x 846): the ship's hull (rows 24-1025 of its 1086) covers the berth
    (x 300-1557, y 168-672), centred on it. --pw = the ship's width; the bay is 1 / .3925 of that and the map shows its middle. */
@@ -45,20 +45,22 @@ svg{display:block;width:100%;height:auto;pointer-events:none}
 .nv-man.on::before{background:#ffd45c;box-shadow:0 0 10px 3px #ffd45caa;height:18%;bottom:-8%}.nv-man:focus-visible{outline:3px solid #ffd45c;outline-offset:2px}
 .nv-man::before{content:'';position:absolute;left:18%;right:18%;bottom:-5%;height:14%;border-radius:50%;background:#0006}
 .nv-man i{position:absolute;inset:0;background:0 0/1200% 100% no-repeat}
-.nv-crew{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.nv-crew{display:flex;justify-content:safe center;gap:4px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;padding:2px}.nv-crew::-webkit-scrollbar{display:none}
 .nv-man.walk i{animation:nvbob .32s ease-in-out infinite alternate}@keyframes nvbob{to{transform:translateY(-6%)}} /* one-picture people (any reduced-motion setting, owner's choice) */
-.nv-face{position:relative;display:flex;flex-direction:column;align-items:center;width:58px;min-height:0;padding:3px 0 2px;border-radius:12px;gap:1px}
-.nv-face.on{border-color:#ffd45c;box-shadow:0 0 0 2px #ffd45c;background:#3a3410}.nv-face span{font-size:11px;font-weight:700;line-height:1.1;max-width:54px;overflow:hidden;text-overflow:ellipsis}
-.nv-face.boss::after{content:'★';position:absolute;top:-4px;right:-2px;font-size:13px;color:#ffd45c;text-shadow:0 0 3px #000}
-.nv-pic{display:block;width:40px;height:40px;border-radius:50%;background:#1d2246 -20px -6px no-repeat;background-size:calc(var(--f)*80px) 102px;flex:none}
-#nvbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;min-height:48px;padding:2px 10px;background:#141a33;border:2px solid #2b3768;border-radius:14px;width:fit-content;max-width:100%;margin:0 auto}
-.nv-who,.nv-where{display:flex;align-items:center;gap:6px}.nv-who .nv-pic{width:30px;height:30px;background-position:-15px -4px;background-size:calc(var(--f)*60px) 76px}
+.nv-face{position:relative;flex:none;display:flex;flex-direction:column;align-items:center;width:48px;min-height:48px;padding:2px 0 1px;border-width:1px;border-radius:10px;gap:0}
+.nv-face.on{border-color:#ffd45c;box-shadow:0 0 0 2px #ffd45c;background:#3a3410}.nv-face span{font-size:10px;font-weight:700;line-height:1.1;max-width:46px;overflow:hidden;text-overflow:ellipsis}
+.nv-face.boss::after{content:'★';position:absolute;top:-3px;right:0;font-size:11px;color:#ffd45c;text-shadow:0 0 3px #000}
+.nv-pic{display:block;width:34px;height:34px;border-radius:50%;background:#1d2246 -17px -5px no-repeat;background-size:calc(var(--f)*68px) 87px;flex:none}
+#nvbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px;min-height:36px;margin:0 auto;font-size:15px} /* one short line under the crew */
+.nv-who,.nv-where{display:flex;align-items:center;gap:6px}.nv-who .nv-pic{width:24px;height:24px;background-position:-12px -3px;background-size:calc(var(--f)*48px) 61px}
 .nv-where em{font-style:normal;font-size:12px;color:#ffd45c;border:1px solid #ffd45c88;border-radius:8px;padding:0 6px}.nv-dim{opacity:.7}.nv-sep{opacity:.5}
-.nv-go{background:#ffd45c;color:#241c00;border-color:#ffd45c;font-weight:700;padding:0 18px;min-height:44px}
+.nv-go{background:#ffd45c;color:#241c00;border-color:#ffd45c;font-weight:700;padding:0 14px;min-height:40px;border-width:1px}
 /* computers and tablets: the whole ship fits the window (phones: drag, so rooms stay big enough to tap) */
-@media (hover:hover) and (pointer:fine),(min-width:700px) and (min-height:601px){#nave{max-width:1500px}#nvmap{--pw:min(calc(100vw - 80px),max(300px,calc((100dvh - 250px)*1448/1086/1.15)))}.nv-map{max-height:none!important;height:calc(var(--pw)*1086/1448*1.15);overflow:hidden}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));overflow:visible}}
+@media (hover:hover) and (pointer:fine),(min-width:700px) and (min-height:601px){#nave{max-width:1500px}#nave:has(#nvmap){gap:6px;padding-top:8px;padding-bottom:8px}#nvmap{--ph:calc(100dvh - 160px);--pw:min(calc(100vw - 60px),max(300px,calc(var(--ph)*.95*1448/1086)))}.nv-map{max-height:none!important;height:min(var(--ph),calc(var(--pw)*1086/1448/.95));overflow:hidden}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));overflow:visible}}
 @media (orientation:landscape) and (max-height:600px){.nv-two{flex-direction:row}.nv-room{width:min(48vw,calc((100dvh - 100px)*var(--ar)));align-self:flex-start;margin:0}.nv-side{max-height:calc(100dvh - 90px)}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));overflow:auto}.nv-pick button{touch-action:pan-y}.nv-map{max-height:calc(100dvh - 140px)}}
 @media (min-width:900px) and (min-height:601px) and (orientation:landscape){.nv-two{flex-direction:row;justify-content:center}.nv-room{width:min(56vw,calc((100dvh - 150px)*var(--ar)));align-self:flex-start;margin:0;flex:none}.nv-side{max-width:420px}}
-@media (orientation:portrait) and (max-width:699px){.nv-map{max-height:max(300px,calc(100dvh - 270px))}} /* the crew list and the bar stay on screen */
-/* phones on their side: the ship on the left, the crew and the strip beside it */
-@media (orientation:landscape) and (max-height:600px){#nave:has(#nvmap){display:grid;grid-template-columns:minmax(0,1fr) 196px;grid-template-rows:auto auto auto 1fr;gap:8px 10px;align-items:start}#nave:has(#nvmap) header{grid-column:1/-1}#nave:has(#nvmap) .nv-map{grid-row:2/5;max-height:calc(100dvh - 76px)}#nave:has(#nvmap) .nv-crew{grid-column:2}#nave:has(#nvmap) #nvbar{grid-column:2;width:100%}#nave:has(#nvmap) .nv-note{grid-column:2}}
+@media (orientation:portrait) and (max-width:699px){.nv-map{max-height:max(300px,calc(100dvh - 196px))}} /* the crew bar and its line stay on screen */
+
+@media (orientation:landscape) and (max-height:600px){#nave:has(#nvmap){gap:6px;padding-top:calc(env(safe-area-inset-top) + 6px);padding-bottom:calc(env(safe-area-inset-bottom) + 6px)}#nave:has(#nvmap) .nv-map{max-height:calc(100dvh - 164px)}#nave:has(#nvmap) .nv-note:empty{display:none}}
+@media (hover:hover) and (pointer:fine){.nv-back,.nv-nav{min-height:36px}.nv-back{width:36px}.nv-go{min-height:34px}} /* mouse: smaller buttons; touch keeps 44 px */
+#nave:has(#nvmap) .nv-note:empty{display:none}

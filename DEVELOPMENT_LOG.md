@@ -55,6 +55,7 @@ Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida'
 
 Owner's brief: the ship stands centred on the berth of the owner's cargo-bay picture (`art/ship/bay.webp`, source `../ship-plan/cargo-bay-source.webp`). Slimmer header (Navegação on the right). Crew as small portraits (one row on computers, two on an upright iPhone, beside the ship on a phone on its side). One strip under the ship: chosen crew › picked room (*Later* when it can't be decorated yet) · Decorate. Room names show only for the picked room or keyboard focus, so they never cover the crew.
 - Computers: the whole ship still fits the window; the bay's sides may be cut off. Not checked: a real iPhone.
+- Owner's second brief, same day: the ship about 45% bigger on computers (the bay fills the play area, outer crates cropped, the ship still on the berth lines); smaller header (36 px buttons with a mouse, 44 px by touch); crew in one row of small portraits (sideways scroll on narrow screens, also on a phone on its side); the box under it is now one short line: *Escolha alguém da tripulação* / name + *Toque (Clique) em uma sala* / name › room *Later* · Decorate.
 
 ## 2026-12-04 — Nave: crew, you choose who moves (only with ?dev)
 

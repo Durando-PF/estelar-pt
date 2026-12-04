@@ -299,8 +299,9 @@ with context(viewport={"width": 390, "height": 844}) as ctx:
     walking = "() => EstelarWalk.CREW.filter(c => EstelarWalk.where(c.id).walking).map(c => c.id)"
     c.ok(page.locator(".nv-face").count() == 9 and page.locator(".nv-man").count() == 9 and "Patrick" in page.inner_text(".nv-face") and "commander" in page.get_attribute(".nv-face", "aria-label") and page.locator(".nv-face.on").count() == 0, "the commander and 8 crew, nobody chosen")
     room_tap(page, "weapons")
-    c.ok(page.evaluate(walking) == [] and "crew member" in page.inner_text("#nvbar") and "Weapons" in page.inner_text("#nvbar"), "a room alone: nobody walks, the room is picked")
+    c.ok(page.evaluate(walking) == [] and "Weapons" in page.inner_text("#nvbar") and page.locator("#nvbar .nv-who").count() == 0, "a room alone: nobody walks, the room is picked")
     page.click('.nv-face[data-a="crew:davi"]')
+    c.ok("Escolha" not in page.inner_text("#nvbar") and "Davi" in page.inner_text("#nvbar"), "the line names who is chosen")
     c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:davi" and page.locator('.nv-man.on').get_attribute("data-a") == "crew:davi", "a face chooses Davi, on the ship too")
     room_tap(page, "weapons")
     c.ok(page.evaluate(walking) == ["davi"], "only the chosen one walks")
