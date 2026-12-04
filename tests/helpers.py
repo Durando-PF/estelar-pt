@@ -25,7 +25,8 @@ SEED = """(items) => { window.__toasts = [];
   new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.classList && n.classList.contains('toast')) window.__toasts.push(n.textContent); })))
     .observe(document, {childList: true, subtree: true});
   try { if (sessionStorage.getItem('__test_seeded')) return; sessionStorage.setItem('__test_seeded', '1'); } catch (e) { return; }
-  localStorage.clear(); localStorage.setItem('estelar_dir', 'pt'); for (const k in items) localStorage.setItem(k, items[k]); }"""
+  localStorage.clear(); localStorage.setItem('estelar_dir', 'pt'); localStorage.setItem('estelar_welcome_pt_v1_dev', '1');
+  for (const k in items) if (items[k] === null) localStorage.removeItem(k); else localStorage.setItem(k, items[k]); }"""
 
 
 def _stop():
@@ -66,7 +67,7 @@ def context(**opts):
 
 
 def seed(page, storage=None):
-    """Make this page start like game_page: localStorage cleared, estelar_dir = pt, plus `storage`, before the game loads."""
+    """Make this page start like game_page: localStorage cleared, estelar_dir = pt, the welcome seen, plus `storage` (None = remove), before the game loads."""
     page.add_init_script(f"({SEED})({json.dumps(storage or {})})")
 
 

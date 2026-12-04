@@ -7,6 +7,12 @@ Newest first.
 Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida's warp (`art/hub/warp.webp`, cut from Vida's `art/intro/warp.webp`) turning slowly above the stand; new `spin` field in `content/hub.js`. It stays still with Gráficos: Leves, but spins whatever the reduced-motion setting, like Vida and Nave (the owner's Windows has animation effects off). `art/hub/vida.webp` removed (unused).
 - Not checked: a real iPhone.
 
+## 2026-12-04 — Welcome and the ship's gift (only with ?dev)
+
+Owner: when the game starts, a simple overview of each game, then the awards for the free decorations. First hub visit (test mode, pt): *Bem-vindo à Estelar!* with one line per game (Atirador, Carga, Vida, Nave), Portuguese with English under it; *Continuar* → *Um presente para a sua nave!*: the 12 decorations pop in, *Ir para a nave* or *Depois*. Owner's choices: all 12 as a gift (later ones cost energy), Portuguese + English, once then a ? button on the hub. `js/welcome.js`; `content/nave.js` now also loads in index.html.
+- Nothing is saved but "seen". Pops whatever the reduced-motion setting (as Nave).
+- Not checked: the Portuguese lines by a native speaker; a real iPhone.
+
 ## 2026-12-03 — Nave: drag things anywhere (only with ?dev)
 
 Owner: drag and place, not set squares. The fixed spots are gone: drag a thing from the strip into the room and anywhere inside the walls, or tap it to add it; tap a placed thing to choose it, then *Take it away*. Same thing as often as you like, 24 a room; rugs lie under the rest. Keyboard / controller: Enter / A picks up, arrows / D-pad move, Enter / A puts down, Delete / X takes away. `js/nave-room.js`.

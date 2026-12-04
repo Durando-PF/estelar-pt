@@ -40,7 +40,7 @@ addEventListener('keydown',e=>{
   } else if(G.state==='paused'&&(k==='Escape'||k==='p'||k==='P'))resumeGame();
   else if(['ArrowLeft','ArrowRight','PageUp','PageDown'].includes(k)&&visScreen()&&visScreen().id==='s-trail'){
     e.preventDefault();stepUnit(k==='ArrowLeft'||k==='PageUp'?-1:1)}
-  else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&visScreen()&&['s-hub','s-worlds','s-trail','s-step','s-import','s-menu','s-summary'].includes(visScreen().id)){
+  else if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)&&visScreen()&&['s-hub','s-welcome','s-worlds','s-trail','s-step','s-import','s-menu','s-summary'].includes(visScreen().id)){
     e.preventDefault();menuNav(visScreen(),k==='ArrowUp'||k==='ArrowLeft'?-1:1,0)}
   else if(k==='Escape'){const b=visScreen()&&visScreen().querySelector('[data-back]');if(b)b.click()}
 });

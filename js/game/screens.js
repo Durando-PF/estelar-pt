@@ -99,7 +99,7 @@ function showScreen(id){
   setPlaying(!id&&G.state==='play');
   if(!id)return;
   const el=$('#s-'+id);el.classList.remove('hidden');el.scrollTop=0;
-  if(id==='hub'){renderHub();backupNudge()}if(id==='trail'){renderTrail();backupNudge()}if(id==='worlds')renderWorlds();if(id==='review')renderReview();
+  if(id==='hub'){renderHub();backupNudge()}if(id==='welcome')renderWelcome(1);if(id==='trail'){renderTrail();backupNudge()}if(id==='worlds')renderWorlds();if(id==='review')renderReview();
   if(id==='menu')renderMenu();if(id==='levels')renderLevels();if(id==='custom')renderCustom();if(id==='dash')renderDash();if(id==='settings')renderSettings();
   if(!IS_TOUCH){const f=(id==='trail'&&shipAt&&shipAt.startsWith('side:')&&el.querySelector(`[data-side="${shipAt.slice(5)}"]`))||el.querySelector('.node.cur,#wlist .wcard.cur')||el.querySelector('#wlist .wcard:not(.soon)')||el.querySelector('#sc-go,#im-go,#hubplay')||[...el.querySelectorAll('button,select,input')].find(e=>e.offsetParent!==null);if(f)setTimeout(()=>f.focus({preventScroll:true}),30)}
   updRotate();
@@ -163,6 +163,19 @@ function renderHub(){
     if(p.url&&HUB.playable(p)){location.href=p.url;return} // a separate game (Estelar Vida)
     if(!HUB.playable(p)||!gameUnits(p.game).length){toast(p.soonText||p.name+': em breve.');return}
     mapUnit=null;mapSide=null;if(p.game===SIDE_GAME&&WORLDS.length)showScreen('worlds');else openMap(p.game)});
+  // the welcome: only while Nave is on the hub (?dev, pt); by itself once, then from the ? button
+  if(WEL&&PLACES.some(p=>p.id==='nave')){
+    $('#s-hub .hub-icons').insertAdjacentHTML('afterbegin','<button class="btn hub-ico wl-help" data-go="welcome" aria-label="Como funciona / How it works">?</button>');
+    if(!WEL.seen()){WEL.mark();queueMicrotask(()=>showScreen('welcome'))}
+  }
+}
+const WEL=window.EstelarWelcome||null;
+function renderWelcome(page){
+  const el=$('#s-welcome');el.innerHTML=WEL.html(page,PLACES,(window.ESTELAR_NAVE||{}).THINGS);el.scrollTop=0;
+  const n=$('#wl-next'),s=$('#wl-ship');
+  if(n)n.onclick=()=>{sfx('ui');renderWelcome(2)};
+  if(s)s.onclick=()=>{sfx('ui');location.href='nave.html?dev'};
+  const f=n||s;if(f&&!IS_TOUCH)setTimeout(()=>f.focus({preventScroll:true}),40); // after showScreen's own focus
 }
 /* ---------- world picker (W2): the Atirador's grammar worlds (trail.js WORLDS) ---------- */
 /* Hub → Atirador opens this screen: one card per world (its units' planets, name, examples, level range, stars of its

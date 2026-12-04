@@ -40,6 +40,7 @@
 <div id="rotate" class="hidden"><div class="ico">📱</div><h2>Gire o celular</h2><p>Turn your phone sideways to play Carga. The game is paused until then.</p><button class="btn" id="rotback">◂ Voltar</button></div>
 
 <section class="screen" id="s-hub"></section>
+<section class="screen hidden" id="s-welcome" role="dialog" aria-label="Bem-vindo / Welcome"></section><!-- js/welcome.js, only with ?dev -->
 
 <section class="screen hidden" id="s-worlds"><!-- W2: the Atirador's grammar worlds; screens.js renderWorlds -->
   <div class="thead">
@@ -271,6 +272,8 @@
 <script src="content/hub-en.js"></script>
 <script src="js/direction.js"></script><!-- picks pt / en; before save.js (each direction has its own save) -->
 <script src="js/hub.js"></script>
+<script src="content/nave.js"></script><!-- the welcome gift shows the ship's decorations -->
+<script src="js/welcome.js"></script>
 <script src="js/memory.js"></script>
 <script src="js/charge.js"></script><!-- weapon charging: answer checker -->
 <script src="js/save.js"></script>

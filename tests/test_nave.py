@@ -166,6 +166,53 @@ with game_page() as (page, errors):
     c.ok(wait_until(page, f"(JSON.parse(localStorage.getItem('{KEY}')).items[0] || {{}}).room === 'free1'"), "Importar brings the ship, from an old file too")
     c.ok(not errors, f"errors: {errors}")
 
+# the welcome: what each game is, then the gift (only with ?dev, once by itself, then from the ? button)
+WK = "estelar_welcome_pt_v1_dev"
+with context() as ctx:
+    errs = []
+    page = ctx.new_page(); page.route("http*://**", lambda r: r.abort()); page.on("pageerror", lambda e: errs.append(str(e)))
+    seed(page, {WK: None}); page.add_init_script(FAKE_PAD)
+    page.goto(PAGE); page.wait_for_function("window.__estelar !== undefined")
+    c.ok(page.locator("#s-welcome").is_hidden() and get(page, WK) is None and page.locator(".wl-help").count() == 0, "without ?dev: no welcome")
+    page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
+    c.ok(page.locator("#s-welcome").is_visible() and page.locator("#s-hub").is_hidden(), "the first visit opens the welcome")
+    c.ok(page.locator(".wl-games li").count() == 4 and "Carga" in page.inner_text(".wl-games") and "Shoot the right word" in page.inner_text(".wl-games"), "one line per game, Portuguese and English")
+    page.keyboard.press("Enter")
+    c.ok(wait_until(page, "document.querySelectorAll('.wl-gift li').length === 12"), "Enter: the gift, 12 decorations")
+    c.ok(get(page, WK) == "1", "seen is remembered")
+    pad_tap(page, 1)
+    c.ok(wait_until(page, "!document.getElementById('s-hub').classList.contains('hidden')"), "controller B closes it")
+    page.reload(); page.wait_for_function("window.__estelar !== undefined")
+    c.ok(page.locator("#s-welcome").is_hidden(), "the next visit goes straight to the games")
+    page.click(".wl-help")
+    c.ok(page.locator("#s-welcome").is_visible() and page.locator(".wl-games li").count() == 4, "the ? button opens it again")
+    page.keyboard.press("Escape")
+    c.ok(page.locator("#s-hub").is_visible(), "Esc closes it")
+    page.click(".wl-help"); page.click("#wl-next"); page.click("#wl-ship")
+    c.ok(wait_until(page, "location.pathname.endsWith('nave.html')"), "Go to the ship opens Nave")
+    c.ok(get(page, KEY) is None, "the gift saves nothing in the ship")
+    c.ok(not errs, f"errors: {errs}")
+with context() as ctx:  # storage that can't be written: once per visit, no error
+    errs = []
+    page = ctx.new_page(); page.route("http*://**", lambda r: r.abort()); page.on("pageerror", lambda e: errs.append(str(e)))
+    seed(page, {WK: None}); page.add_init_script("() => { const s = Storage.prototype.setItem; Storage.prototype.setItem = function (k, v) { if (k.startsWith('estelar_welcome')) throw new Error('full'); return s.call(this, k, v); }; }")
+    page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
+    page.click('#s-welcome [data-back]')
+    page.evaluate("() => document.querySelector('[data-go=dash]').click()"); page.keyboard.press("Escape")
+    c.ok(page.locator("#s-hub").is_visible() and not errs, f"can't remember it: shown once per visit {errs}")
+for w, h in [(390, 844), (844, 390), (375, 667)]:
+    with context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True) as ctx:
+        page = ctx.new_page(); page.route("http*://**", lambda r: r.abort())
+        seed(page, {WK: None}); page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
+        for step in (1, 2):
+            m = page.evaluate("""() => { const b = [...document.querySelectorAll('#s-welcome button')].map(e => e.getBoundingClientRect());
+              return {wide: document.documentElement.scrollWidth, small: b.filter(r => r.width < 44 || r.height < 44).length}; }""")
+            c.ok(m["wide"] <= w and not m["small"], f"welcome {step} {w}x{h}: {m}")
+            if step == 1: page.click("#wl-next")
+        page.wait_for_timeout(1700)
+        page.locator("#wl-ship").scroll_into_view_if_needed()
+        c.ok(page.locator("#wl-ship").is_visible(), f"{w}x{h}: Go to the ship can be reached")
+
 # keyboard and controller
 with context() as ctx:
     errs = []
