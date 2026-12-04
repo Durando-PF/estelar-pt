@@ -36,6 +36,11 @@ time at low priority. CLAUDE.md, AGENTS.md, README and PROJECT_INSTRUCTIONS upda
 Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida's warp (`art/hub/warp.webp`, cut from Vida's `art/intro/warp.webp`) turning slowly above the stand; new `spin` field in `content/hub.js`. It stays still with Gráficos: Leves, but spins whatever the reduced-motion setting, like Vida and Nave (the owner's Windows has animation effects off). `art/hub/vida.webp` removed (unused).
 - Not checked: a real iPhone.
 
+## 2026-12-04 — Nave: parked in the cargo bay, compact crew and one strip (only with ?dev)
+
+Owner's brief: the ship stands centred on the berth of the owner's cargo-bay picture (`art/ship/bay.webp`, source `../ship-plan/cargo-bay-source.webp`). Slimmer header (Navegação on the right). Crew as small portraits (one row on computers, two on an upright iPhone, beside the ship on a phone on its side). One strip under the ship: chosen crew › picked room (*Later* when it can't be decorated yet) · Decorate. Room names show only for the picked room or keyboard focus, so they never cover the crew.
+- Computers: the whole ship still fits the window; the bay's sides may be cut off. Not checked: a real iPhone.
+
 ## 2026-12-04 — Nave: crew, you choose who moves (only with ?dev)
 
 Owner: Nave is just for fun (no Portuguese; plan rewritten in `../ship-plan`: crew, travel map, FTL-like battles). Step 2: 4 crew (Leo, Bia, Kai, Nina). Bia, Kai and Nina are recoloured copies of the owner's character (`tools/crew_colors.py`) until there is real art. Nobody is chosen at first: tap a face in the crew list under the ship, or the person, then a room. Tapping a room alone only picks it (Decorate). Keys 1-4, controller LB / RB. People in one room stand apart; doors open for anyone walking. Nothing saved.

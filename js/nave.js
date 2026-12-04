@@ -16,27 +16,30 @@ let items=first.state.items,note=first.notice||'',view=null,left=null,up=null,se
 const W=window.EstelarWalk;
 // the ship goes home to the games (a house), a room goes back to the ship (◂)
 const HOME='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
-const head=(t,lab,home)=>`<header><button class="nv-back${home?' home':''}" data-a="back" aria-label="${lab}">${home?HOME:'◂'}</button><h1>${t}</h1>   ${home?'<button data-a="navigation">Navegação</button>':''}<span class="nv-dev">TEST</span></header>`;
+const head=(t,lab,home)=>`<header><button class="nv-back${home?' home':''}" data-a="back" aria-label="${lab}">${home?HOME:'◂'}</button><h1>${t}<span class="nv-dev">TEST</span></h1>${home?'<button class="nv-nav" data-a="navigation">Navegação</button>':''}</header>`;
 const says=()=>`<p class="nv-note" role="status">${note}</p>`;
 
 function shipView(){
   const pct=(v,t)=>v/t*100+'%',at=([x,y,X,Y])=>`left:${pct(x,D.W)};top:${pct(y,D.H)};width:${pct(X-x,D.W)};height:${pct(Y-y,D.H)}`;
   const areas=D.ROOMS.map(r=>{
-    return `<button class="nv-area${r.open?'':' later'}" data-a="room:${r.id}" aria-label="Go to: ${r.name}" style="${at(r.box)}${r.shape?`;clip-path:polygon(${r.shape})`:''}">`+
-      R.pics(r)+(r.hall||R.inRoom(r).length?'':`<b>${r.name}${r.open?'':'<small>Later</small>'}</b>`)+'</button>'}).join('');
-  return head('Nave','Home: back to the games',1)+`<div class="nv-map" id="nvmap"><div class="nv-pan"><img src="art/ship/inside.webp" alt=""><img class="nv-roof" src="art/ship/outside.webp" alt="">${areas}${W.html(at,who)}</div></div>${crewList()}<div id="nvbar">${bar()}</div>`+says();
+    // the name shows only when the room is picked or has the keyboard focus (css), so it never covers the crew
+    return `<button class="nv-area${r.open?'':' later'}${r.id===sel?' sel':''}" data-a="room:${r.id}" aria-label="${r.name}${r.open?'':', later'}" style="${at(r.box)}${r.shape?`;clip-path:polygon(${r.shape})`:''}">`+
+      R.pics(r)+`<b>${r.name}</b></button>`}).join('');
+  return head('Nave','Home: back to the games',1)+`<div class="nv-map" id="nvmap"><div class="nv-bay"><img class="nv-bayimg" src="art/ship/bay.webp" alt="" onerror="this.remove()"><div class="nv-pan"><img src="art/ship/inside.webp" alt=""><img class="nv-roof" src="art/ship/outside.webp" alt="">${areas}${W.html(at,who)}</div></div></div>${crewList()}<div id="nvbar">${bar()}</div>`+says();
 }
-// the crew, like a ship game's crew list: a face to tap (1-4 on a keyboard, LB / RB on a controller)
-const crewList=()=>'<div class="nv-crew" role="group" aria-label="Crew">'+D.CREW.map((c,i)=>`<button class="nv-face${c.id===who?' on':''}" data-a="crew:${c.id}" aria-pressed="${c.id===who}" aria-label="${c.name}${c.boss?', commander':''} (${i+1})"><i style="background-image:url(art/ship/${c.art});--f:${c.frames}"></i><span>${c.boss?'★ ':''}${c.name}</span></button>`).join('')+'</div>';
+// the crew: compact portraits to tap (1-9 on a keyboard, LB / RB on a controller); one row on computers, wrapping on phones
+const face=c=>`<i class="nv-pic" style="background-image:url(art/ship/${c.art});--f:${c.frames}"></i>`;
+const crewList=()=>'<div class="nv-crew" role="group" aria-label="Crew">'+D.CREW.map((c,i)=>`<button class="nv-face${c.id===who?' on':''}${c.boss?' boss':''}" data-a="crew:${c.id}" aria-pressed="${c.id===who}" aria-label="${c.name}${c.boss?', commander':''} (${i+1})">${face(c)}<span>${c.name}</span></button>`).join('')+'</div>';
 function choose(id){
   who=who===id?null:id;
   app.querySelectorAll('[data-a^="crew:"]').forEach(b=>{const on=b.dataset.a==='crew:'+who;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
   const n=document.getElementById('nvbar');if(n)n.innerHTML=bar();
 }
-// under the ship: who is chosen, the room chosen last
+// one compact strip under the ship: who is chosen › the room picked last (Later when it can't be decorated yet) · Decorate
 function bar(){const r=room(sel),c=D.CREW.find(x=>x.id===who);
-  if(!r)return c?`<p><b>${c.name}</b>: tap a room to send them there.</p>`:'<p>Tap a crew member, then a room.</p>';
-  return `<b>${r.name}</b>`+(r.open?`<button class="nv-go" data-a="enter:${r.id}">Decorate</button>`:r.hall?'':'<span>Decorating comes later</span>')+(c?'':'<span class="nv-hint">Tap a crew member to send them.</span>')}
+  const w=c?`<span class="nv-who">${face(c)}<b>${c.name}</b></span>`:'<span class="nv-who nv-dim">Pick a crew member</span>';
+  const p=r?`<span class="nv-where"><b>${r.name}</b>${r.open||r.hall?'':'<em>Later</em>'}</span>`:`<span class="nv-where nv-dim">${c?'then a room':'or a room'}</span>`;
+  return w+'<span class="nv-sep" aria-hidden="true">›</span>'+p+(r&&r.open?`<button class="nv-go" data-a="enter:${r.id}">Decorate</button>`:'')}
 const R=window.EstelarRoom({D,app,pic,thing,items:()=>items,view:()=>view,note:t=>{note=t;const p=app.querySelector('.nv-note');if(p)p.textContent=t},
   // keep a change on screen even when it can't be saved
   place:q=>{const n=SH.place(localStorage,q);if(n){items=n.items;return true}const i=items.findIndex(o=>o.id===q.id);items=i<0?[...items,q]:items.map(o=>o.id===q.id?q:o);return false},
@@ -46,8 +49,9 @@ function draw(focus){
   const m=document.getElementById('nvmap');if(m){left=m.scrollLeft;up=m.scrollTop}
   app.innerHTML=view?roomView():shipView();
   const n=document.getElementById('nvmap');
-  if(n)W.mount(n.firstChild);else W.unmount();
-  if(n){n.scrollLeft=left==null?(n.firstChild.offsetWidth-n.clientWidth)/2:left;n.scrollTop=up==null?(n.firstChild.offsetHeight-n.clientHeight)/2:up}
+  if(n)W.mount(n.querySelector('.nv-pan'));else W.unmount();
+  const mid=()=>{n.scrollLeft=(n.firstChild.offsetWidth-n.clientWidth)/2;n.scrollTop=(n.firstChild.offsetHeight-n.clientHeight)/2}; // the berth's middle
+  if(n){if(left==null){mid();requestAnimationFrame(mid)}else{n.scrollLeft=left;n.scrollTop=up}}
   if(focus){const f=app.querySelector(`[data-a="${focus}"]`);if(f)f.focus({preventScroll:true})}
 }
 function back(){
@@ -61,7 +65,7 @@ function act(a,b){
   if(k==='back'){if(view)R.drop();return back()} // the ◂ button leaves the room even with a thing chosen
   note='';
   if(k==='crew')return choose(v);
-  if(k==='room'){sel=v;if(who)W.go(who,v);document.getElementById('nvbar').innerHTML=bar();const p=app.querySelector('.nv-note');if(p)p.textContent='';return}
+  if(k==='room'){sel=v;if(who)W.go(who,v);app.querySelectorAll('.nv-area').forEach(e=>e.classList.toggle('sel',e.dataset.a===a));document.getElementById('nvbar').innerHTML=bar();const p=app.querySelector('.nv-note');if(p)p.textContent='';return}
   if(k==='navigation'){location.href='nave-sector.html'+location.search;return}
   if(k==='door')return W.toggle(+v);
   if(k==='enter'){view=v;return draw('back')}

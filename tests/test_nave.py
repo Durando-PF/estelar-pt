@@ -107,7 +107,7 @@ with game_page() as (page, errors):
     c.ok(page.locator('[data-a="room:garden"] svg').count() == 1, "after a reload the plant is still there")
     c.ok(page.locator(".nv-back.home svg").count() == 1 and "Home" in page.get_attribute(".nv-back", "aria-label"), "the ship's back button is a house")
     tap(page, "room:shields")
-    c.ok("later" in page.inner_text("#nvbar") and page.locator(".nv-go").count() == 0, "a later room says so and has no Decorate")
+    c.ok("Later" in page.inner_text("#nvbar") and page.locator(".nv-go").count() == 0, "a later room says so and has no Decorate")
     tap(page, "enter:garden")
     page.click("[data-thing=lamp]"); page.click("[data-thing=lamp]")
     lamps = [q for q in items(page) if q["thing"] == "lamp"]
@@ -371,12 +371,12 @@ with context(viewport={"width": 390, "height": 844}) as ctx:
     c.ok(get(page) is None, "walking and doors save nothing")
     c.ok(not errs, f"errors: {errs}")
 
-# computers: the whole ship on one screen, nothing to scroll, the crew member scales with it
+# computers: the whole ship on one screen (parked in the middle of the bay, whose sides may be cut off), nothing to scroll, the crew member scales with it
 for w, h in [(1920, 950), (1280, 720), (1280, 600), (1024, 560), (820, 1180)]:
     with context(viewport={"width": w, "height": h}) as ctx:
         page = open_nave(ctx, [])
         m = page.evaluate("""() => { const p = document.querySelector('.nv-pan').getBoundingClientRect(), n = document.getElementById('nvmap'), r = document.querySelector('.nv-man').getBoundingClientRect();
-          return {fit: p.left >= 0 && p.right <= innerWidth && p.top >= 0 && p.bottom <= innerHeight, page: document.documentElement.scrollHeight <= innerHeight, side: n.scrollWidth <= n.clientWidth, man: Math.abs(r.width / p.width - .0512) < .003}; }""")
+          return {fit: p.left >= 0 && p.right <= innerWidth && p.top >= 0 && p.bottom <= innerHeight, page: document.documentElement.scrollHeight <= innerHeight, side: getComputedStyle(n).overflowX === 'hidden' && p.left >= n.getBoundingClientRect().left && p.right <= n.getBoundingClientRect().right, man: Math.abs(r.width / p.width - .0512) < .003}; }""")
         c.ok(all(m.values()), f"whole ship fits {w}x{h}: {m}")
 
 # the device asks for less motion: everything still moves (the owner's choice)

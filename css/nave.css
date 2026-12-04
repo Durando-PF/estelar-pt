@@ -4,17 +4,22 @@ html,body{margin:0;background:#080a18;color:#eef1ff;font:17px/1.4 'Exo 2',system
 #nave{max-width:1100px;min-height:100dvh;margin:auto;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 14px) calc(env(safe-area-inset-left) + 14px);display:flex;flex-direction:column;gap:12px}
 button{font:inherit;color:#fff;background:#1c2446;border:2px solid #3c4d86;border-radius:14px;min-height:48px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:3px solid #ffe28a;outline-offset:2px}
-header{display:flex;align-items:center;gap:12px}
-h1{flex:1;margin:0;font:800 22px 'Orbitron',system-ui,sans-serif;text-align:center}
-.nv-back{width:52px}.nv-back.home{display:flex;align-items:center;justify-content:center;padding:0}.nv-dev{width:52px;text-align:center;font-size:12px;color:#ffd45c}
+header{display:flex;align-items:center;gap:10px;min-height:44px}
+h1{flex:1;margin:0;font:800 18px 'Orbitron',system-ui,sans-serif;text-align:center;display:flex;align-items:baseline;justify-content:center;gap:8px}
+.nv-back{width:44px;min-height:44px;padding:0}.nv-back.home{display:flex;align-items:center;justify-content:center}.nv-back svg{width:22px}
+.nv-dev{font:700 10px system-ui,sans-serif;color:#ffd45c;letter-spacing:.06em}.nv-nav{min-height:44px;padding:0 14px;font-size:15px;border-radius:12px}
 .nv-map{overflow:auto;border-radius:16px;background:#101428;overscroll-behavior:contain}
-.nv-pan{position:relative;margin:auto;width:860px;container-type:inline-size}
+/* parked in the cargo bay (art/ship/bay.webp, 1858 x 846): the ship's hull (rows 24-1025 of its 1086) covers the berth
+   (x 300-1557, y 168-672), centred on it. --pw = the ship's width; the bay is 1 / .3925 of that and the map shows its middle. */
+#nvmap{--pw:860px}
+.nv-bay{position:relative;width:calc(var(--pw)/.3925);aspect-ratio:1858/846;margin:auto}.nv-bayimg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nv-pan{position:absolute;left:30.38%;top:17.3%;width:var(--pw);container-type:inline-size}
 .nv-pan img{display:block;width:100%}.nv-pan .nv-roof{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;transition:opacity .5s}
 .roofon .nv-roof{opacity:1!important}
 .nv-area{position:absolute;min-height:0;padding:0;background:none;border:2px solid #bfeaffaa;border-radius:8px;touch-action:pan-x pan-y}
-.nv-area.later{border-color:transparent}.nv-area:focus-visible{background:#ffe28a22}.nv-area.later b{opacity:.75;bottom:50%;transform:translate(-50%,50%)}
-.nv-area b{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);font-size:clamp(9px,1.52cqw,16px);line-height:1.2;background:#141a33e0;border-radius:8px;padding:2px 7px;white-space:nowrap}
-.nv-area small{display:block;font-weight:400;font-size:.92em}
+.nv-area.later{border-color:transparent}.nv-area:focus-visible,.nv-area.sel{background:#ffe28a22;border-color:#ffe28a}
+.nv-area b{display:none;position:absolute;left:50%;top:4px;transform:translateX(-50%);z-index:40;pointer-events:none;font-size:clamp(9px,1.52cqw,16px);line-height:1.2;background:#141a33e0;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.nv-area.sel b,.nv-area:focus-visible b{display:block} /* names only when picked or focused: they never cover the crew */
 .nv-area i,.nv-ghost svg{pointer-events:none}.nv-area i{position:absolute;transform:translate(-50%,-50%)}
 svg{display:block;width:100%;height:auto;pointer-events:none}
 .nv-two{display:flex;flex-direction:column;gap:12px}
@@ -40,15 +45,20 @@ svg{display:block;width:100%;height:auto;pointer-events:none}
 .nv-man.on::before{background:#ffd45c;box-shadow:0 0 10px 3px #ffd45caa;height:18%;bottom:-8%}.nv-man:focus-visible{outline:3px solid #ffd45c;outline-offset:2px}
 .nv-man::before{content:'';position:absolute;left:18%;right:18%;bottom:-5%;height:14%;border-radius:50%;background:#0006}
 .nv-man i{position:absolute;inset:0;background:0 0/1200% 100% no-repeat}
-.nv-crew{display:flex;justify-content:safe center;gap:8px;margin-top:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px;scrollbar-width:thin}.nv-face{flex:none}
+.nv-crew{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .nv-man.walk i{animation:nvbob .32s ease-in-out infinite alternate}@keyframes nvbob{to{transform:translateY(-6%)}} /* one-picture people (any reduced-motion setting, owner's choice) */
-.nv-face{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;min-height:52px}.nv-face.on{border-color:#ffd45c;box-shadow:0 0 0 2px #ffd45c;background:#3a3410}
-.nv-face i{width:42px;height:42px;border-radius:50%;background:#1d2246 -21px -6px no-repeat;background-size:calc(var(--f)*84px) 107px;flex:none}.nv-face span{font-weight:700}
-.nv-hint{opacity:.75;font-size:14px}
-#nvbar{display:flex;align-items:center;justify-content:center;gap:14px;min-height:52px}#nvbar p{margin:0;text-align:center}.nv-go{background:#ffd45c;color:#241c00;border-color:#ffd45c;font-weight:700;padding:0 22px}
+.nv-face{position:relative;display:flex;flex-direction:column;align-items:center;width:58px;min-height:0;padding:3px 0 2px;border-radius:12px;gap:1px}
+.nv-face.on{border-color:#ffd45c;box-shadow:0 0 0 2px #ffd45c;background:#3a3410}.nv-face span{font-size:11px;font-weight:700;line-height:1.1;max-width:54px;overflow:hidden;text-overflow:ellipsis}
+.nv-face.boss::after{content:'★';position:absolute;top:-4px;right:-2px;font-size:13px;color:#ffd45c;text-shadow:0 0 3px #000}
+.nv-pic{display:block;width:40px;height:40px;border-radius:50%;background:#1d2246 -20px -6px no-repeat;background-size:calc(var(--f)*80px) 102px;flex:none}
+#nvbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 10px;min-height:48px;padding:2px 10px;background:#141a33;border:2px solid #2b3768;border-radius:14px;width:fit-content;max-width:100%;margin:0 auto}
+.nv-who,.nv-where{display:flex;align-items:center;gap:6px}.nv-who .nv-pic{width:30px;height:30px;background-position:-15px -4px;background-size:calc(var(--f)*60px) 76px}
+.nv-where em{font-style:normal;font-size:12px;color:#ffd45c;border:1px solid #ffd45c88;border-radius:8px;padding:0 6px}.nv-dim{opacity:.7}.nv-sep{opacity:.5}
+.nv-go{background:#ffd45c;color:#241c00;border-color:#ffd45c;font-weight:700;padding:0 18px;min-height:44px}
 /* computers and tablets: the whole ship fits the window (phones: drag, so rooms stay big enough to tap) */
-@media (hover:hover) and (pointer:fine),(min-width:700px) and (min-height:601px){#nave{max-width:1500px}.nv-pan{width:min(100%,max(300px,calc((100dvh - 275px)*1448/1086)))}.nv-map{max-height:none!important;overflow:hidden}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));overflow:visible}}
+@media (hover:hover) and (pointer:fine),(min-width:700px) and (min-height:601px){#nave{max-width:1500px}#nvmap{--pw:min(calc(100vw - 80px),max(300px,calc((100dvh - 250px)*1448/1086/1.15)))}.nv-map{max-height:none!important;height:calc(var(--pw)*1086/1448*1.15);overflow:hidden}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));overflow:visible}}
 @media (orientation:landscape) and (max-height:600px){.nv-two{flex-direction:row}.nv-room{width:min(48vw,calc((100dvh - 100px)*var(--ar)));align-self:flex-start;margin:0}.nv-side{max-height:calc(100dvh - 90px)}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));overflow:auto}.nv-pick button{touch-action:pan-y}.nv-map{max-height:calc(100dvh - 140px)}}
 @media (min-width:900px) and (min-height:601px) and (orientation:landscape){.nv-two{flex-direction:row;justify-content:center}.nv-room{width:min(56vw,calc((100dvh - 150px)*var(--ar)));align-self:flex-start;margin:0;flex:none}.nv-side{max-width:420px}}
-@media (max-width:440px){.nv-crew{gap:4px}.nv-face{gap:4px;padding:3px 7px 3px 3px;min-height:48px}.nv-face i{width:38px;height:38px;background-position:-19px -5px;background-size:calc(var(--f)*76px) 97px}.nv-face span{font-size:13px}}
-@media (orientation:portrait) and (max-width:699px){.nv-map{max-height:max(300px,calc(100dvh - 215px))}} /* the crew list and the bar stay on screen */
+@media (orientation:portrait) and (max-width:699px){.nv-map{max-height:max(300px,calc(100dvh - 270px))}} /* the crew list and the bar stay on screen */
+/* phones on their side: the ship on the left, the crew and the strip beside it */
+@media (orientation:landscape) and (max-height:600px){#nave:has(#nvmap){display:grid;grid-template-columns:minmax(0,1fr) 196px;grid-template-rows:auto auto auto 1fr;gap:8px 10px;align-items:start}#nave:has(#nvmap) header{grid-column:1/-1}#nave:has(#nvmap) .nv-map{grid-row:2/5;max-height:calc(100dvh - 76px)}#nave:has(#nvmap) .nv-crew{grid-column:2}#nave:has(#nvmap) #nvbar{grid-column:2;width:100%}#nave:has(#nvmap) .nv-note{grid-column:2}}
