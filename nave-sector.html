@@ -8,8 +8,8 @@
 .beacon:hover .hover-ring{stroke:transparent}
 .beacon:focus-visible .hover-ring,.choice{stroke:#d7e8eb;stroke-width:1;opacity:.76}
 @media(prefers-reduced-motion:reduce){.surface{transition:none}}
-.beacon.visited .surface{filter:url(#visited-green);opacity:1}
-#ship{color:#c3eef2;padding:8px;text-decoration:underline}</style><article><header><h1>Carta de navegação</h1><small>Setor Aurora</small><a id="ship" href="nave.html?dev">Voltar à nave</a></header><svg viewBox="0 0 800 480" aria-label="Mapa de saltos"><defs><filter id="visited-green" color-interpolation-filters="sRGB"><feColorMatrix values=".14 .45 .05 0 0 .21 .72 .07 0 0 .13 .44 .05 0 0 0 0 0 1 0"/></filter><radialGradient id="mist"><stop stop-color="#dab3d5" stop-opacity=".56"/><stop offset=".55" stop-color="#ac64a9" stop-opacity=".28"/><stop offset="1" stop-color="#793c8a" stop-opacity="0"/></radialGradient><filter id="cloud" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".012 .019" numOctaves="4" seed="19" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="105"/></filter></defs><g filter="url(#cloud)" fill="url(#mist)"><ellipse cx="245" cy="220" rx="245" ry="245"/><ellipse cx="175" cy="110" rx="135" ry="95"/><ellipse cx="290" cy="320" rx="132" ry="140"/></g><g id="stars"></g><g id="routes"></g><g id="beacons"></g><g id="marks" pointer-events="none"></g></svg><footer><span id="status" role="status">Escolha um sinal ao alcance da nave.</span><button id="jump" disabled>Saltar</button></footer></article><script>
+.beacon.visited .surface{filter:grayscale(1) brightness(.89) sepia(.7) hue-rotate(62deg) saturate(1.9);opacity:.82} /* visited: the same muted look, tinted green */
+#ship{color:#c3eef2;padding:8px;text-decoration:underline}</style><article><header><h1>Carta de navegação</h1><small>Setor Aurora</small><a id="ship" href="nave.html?dev">Voltar à nave</a></header><svg viewBox="0 0 800 480" aria-label="Mapa de saltos"><defs><radialGradient id="mist"><stop stop-color="#dab3d5" stop-opacity=".56"/><stop offset=".55" stop-color="#ac64a9" stop-opacity=".28"/><stop offset="1" stop-color="#793c8a" stop-opacity="0"/></radialGradient><filter id="cloud" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".012 .019" numOctaves="4" seed="19" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="105"/></filter></defs><g filter="url(#cloud)" fill="url(#mist)"><ellipse cx="245" cy="220" rx="245" ry="245"/><ellipse cx="175" cy="110" rx="135" ry="95"/><ellipse cx="290" cy="320" rx="132" ry="140"/></g><g id="stars"></g><g id="routes"></g><g id="beacons"></g><g id="marks" pointer-events="none"></g></svg><footer><span id="status" role="status">Escolha um sinal ao alcance da nave.</span><button id="jump" disabled>Saltar</button></footer></article><script>
 const points=[[88,350],[105,191],[145,72],[198,267],[225,395],[251,155],[326,66],[322,324],[368,212],[406,412],[446,106],[464,290],[532,189],[554,371],[616,77],[644,249],[684,412],[731,156]];
 const range=180;
 const bodies=['planet','star','ring','planet','moon','star','planet','ring','moon','star','planet','moon','star','ring','moon','planet','star','planet'];
@@ -35,6 +35,7 @@ try{
  const history=JSON.parse(sessionStorage.getItem(visitedKey)||'[]');
  if(Array.isArray(history))for(const i of history)if(Number.isInteger(i)&&points[i])visited.add(i);
 }catch{}
+visited.add(here); // where the ship starts counts as visited
 document.getElementById('ship').href='nave.html'+location.search;
 function random(){seed=seed*16807%2147483647;return seed/2147483647}
 const el=id=>document.getElementById(id);
