@@ -2,6 +2,11 @@
 
 Newest first.
 
+## 2026-12-03 — Nave: crew member and doors (branch nave, only with ?dev)
+
+Owner: add their character, doors like FTL. Tap a room: the character walks there through the shortest doors. A door slides open for them and shuts behind; a tap holds it open. Decorate is now a button under the ship. Nothing new is saved. Art: `art/ship/crew.webp` (owner's picture, cut out).
+- Not built: closing a door against someone, air, the airlock's outside door. Not checked: a real iPhone.
+
 ## 2026-12-03 — Nave, slice 1 (online, only with ?dev, owner's yes)
 
 Owner: the ship is its own area like Vida; tap a room to customize it; "Yes, build step 1". New page `nave.html`: the roof fades off by itself on opening (no button; owner's change), 3 rooms (garden, bedroom, free room), 12 free things drawn in code. Own save, carried by Exportar. Hub rows can have `dev:true`.

@@ -26,5 +26,16 @@ svg{display:block;width:100%;height:auto;pointer-events:none}
 .nv-pick button{padding:6px 4px;display:flex;flex-direction:column;align-items:center}.nv-pick svg{width:52px}.nv-pick span{font-size:13px}
 .nv-pick [aria-pressed=true]{border-color:#ffd45c}
 .nv-note{margin:0;min-height:1.4em;color:#ffe28a;text-align:center}
-@media (orientation:landscape) and (max-height:600px){.nv-two{flex-direction:row}.nv-room{width:min(48vw,calc((100dvh - 100px)*var(--ar)));align-self:flex-start;margin:0}.nv-side{max-height:calc(100dvh - 90px);overflow:auto}.nv-map{max-height:calc(100dvh - 90px)}}
-@media (prefers-reduced-motion:reduce){.nv-pan .nv-roof{transition:none}}
+.nv-door{position:absolute;min-height:0;padding:0;border:0;border-radius:3px;background:none;touch-action:pan-x pan-y}
+.nv-door::before{content:'';position:absolute;inset:-8px}
+.nv-door span{box-shadow:inset 0 0 6px #0009;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.nv-leaf{position:absolute;background-image:url(../art/ship/inside.webp);transition:transform .18s}
+.up .nv-leaf{left:0;width:100%;height:50.5%}.up .l0{top:0}.up .l1{bottom:0}.flat .nv-leaf{top:0;height:100%;width:50.5%}.flat .l0{left:0}.flat .l1{right:0}
+.up.open .l0{transform:translateY(-88%)}.up.open .l1{transform:translateY(88%)}.flat.open .l0{transform:translateX(-88%)}.flat.open .l1{transform:translateX(88%)}
+.nv-door.held{box-shadow:0 0 0 2px #ffd45c}
+.nv-man{position:absolute;width:44px;height:56px;transform:translate(-50%,-100%);pointer-events:none}
+.nv-man::before{content:'';position:absolute;left:8px;right:8px;bottom:-3px;height:8px;border-radius:50%;background:#0006}
+.nv-man i{position:absolute;inset:0;background:url(../art/ship/crew.webp) 0 0/1200% 100%}
+#nvbar{display:flex;align-items:center;justify-content:center;gap:14px;min-height:52px}#nvbar p{margin:0;text-align:center}.nv-go{background:#ffd45c;color:#241c00;border-color:#ffd45c;font-weight:700;padding:0 22px}
+@media (orientation:landscape) and (max-height:600px){.nv-two{flex-direction:row}.nv-room{width:min(48vw,calc((100dvh - 100px)*var(--ar)));align-self:flex-start;margin:0}.nv-side{max-height:calc(100dvh - 90px);overflow:auto}.nv-map{max-height:calc(100dvh - 140px)}}
+@media (prefers-reduced-motion:reduce){.nv-pan .nv-roof,.nv-leaf{transition:none}}

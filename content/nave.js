@@ -1,23 +1,34 @@
 /* Estelar — Nave (the player's ship): rooms, spots and things to place. Pure data, read by js/nave.js.
    Room: box = [x0,y0,x1,y1] in the 1448 × 1086 ship picture (art/ship/inside.webp); spots = [x %, y %] inside the box.
+   floor = its colour (seen through an open door), stand = where the crew member stands (feet).
    open: false = "coming later". Never rename a room or thing id, or reorder a room's spots: they are saved (js/nave-save.js).
    Thing: svg = drawing seen from above, 100 × 100 (no words, no learning: looks only). → window.ESTELAR_NAVE */
 (function(){
 'use strict';
 const ROOMS=[
- {id:'garden',name:'Garden',open:true,box:[580,165,862,458],spots:[[20,24],[50,30],[80,24],[20,74],[50,68],[80,74]]},
- {id:'bedroom',name:'Bedroom',open:true,box:[885,570,1143,702],spots:[[17,28],[50,28],[83,28],[33,72],[67,72]]},
- {id:'free1',name:'Free room',open:true,box:[295,568,555,702],spots:[[17,28],[50,28],[83,28],[33,72],[67,72]]},
- {id:'bridge',name:'Bridge',box:[1165,215,1370,820]},
- {id:'weapons',name:'Weapons',box:[580,570,862,870]},
- {id:'engine',name:'Engine',box:[130,200,275,830]},
- {id:'cargo',name:'Cargo',box:[298,730,433,870]},
- {id:'shields',name:'Shields',box:[295,165,555,300]},
- {id:'life',name:'Life support',box:[295,320,555,458]},
- {id:'medical',name:'Medical',box:[885,165,1143,300]},
- {id:'kitchen',name:'Kitchen',box:[885,320,1143,458]},
- {id:'free2',name:'Free room',box:[885,730,1143,870]},
- {id:'airlock',name:'Airlock',box:[455,730,556,870]}
+ {id:'garden',floor:'#629c6c',stand:[721,330],name:'Garden',open:true,box:[580,165,862,458],spots:[[20,24],[50,30],[80,24],[20,74],[50,68],[80,74]]},
+ {id:'bedroom',floor:'#7d5aa6',stand:[1015,660],name:'Bedroom',open:true,box:[885,570,1143,702],spots:[[17,28],[50,28],[83,28],[33,72],[67,72]]},
+ {id:'free1',floor:'#5486b8',stand:[425,660],name:'Free room',open:true,box:[295,568,555,702],spots:[[17,28],[50,28],[83,28],[33,72],[67,72]]},
+ {id:'bridge',floor:'#4166ae',stand:[1240,520],name:'Bridge',box:[1165,215,1370,820]},
+ {id:'weapons',floor:'#925a77',stand:[721,740],name:'Weapons',box:[580,570,862,870]},
+ {id:'engine',floor:'#6a4fa0',stand:[210,520],name:'Engine',box:[130,200,275,830]},
+ {id:'cargo',floor:'#947460',stand:[365,815],name:'Cargo',box:[298,730,433,870]},
+ {id:'shields',floor:'#5b5fb0',stand:[425,265],name:'Shields',box:[295,165,555,300]},
+ {id:'life',floor:'#55a0a8',stand:[425,425],name:'Life support',box:[295,320,555,458]},
+ {id:'medical',floor:'#6b90bd',stand:[1015,265],name:'Medical',box:[885,165,1143,300]},
+ {id:'kitchen',floor:'#a98a6c',stand:[1015,425],name:'Kitchen',box:[885,320,1143,458]},
+ {id:'free2',floor:'#a98a6c',stand:[1015,815],name:'Free room',box:[885,730,1143,870]},
+ {id:'airlock',floor:'#7276ad',stand:[505,815],name:'Airlock',box:[455,730,556,870]},
+ {id:'hall',floor:'#edb87c',stand:[721,522],name:'Hallway',hall:true,box:[297,482,1141,545]}
+];
+// Doors: [room on the left / above, room on the right / below, x0, y0, x1, y1]; taller than wide = in an upright wall.
+const V=(a,b,x0,x1,y0,y1)=>[a,b,x0,y0,x1,y1],DOORS=[
+ V('engine','shields',273,297,213,273),V('engine','life',273,297,366,428),V('engine','hall',271,295,488,540),V('engine','free1',273,297,606,667),V('engine','cargo',273,297,758,818),
+ V('shields','garden',554,583,213,273),V('life','garden',554,583,367,428),V('free1','weapons',554,583,606,667),V('cargo','airlock',431,457,754,817),V('airlock','weapons',554,583,758,818),
+ V('garden','medical',857,888,213,273),V('garden','kitchen',857,888,367,428),V('weapons','bedroom',857,888,606,667),V('weapons','free2',857,888,758,818),
+ V('medical','bridge',1141,1167,215,274),V('kitchen','bridge',1141,1167,367,428),V('hall','bridge',1144,1168,488,538),V('bedroom','bridge',1141,1167,609,669),V('free2','bridge',1141,1167,758,818),
+ V('shields','life',455,502,302,332),V('life','hall',393,451,457,482),V('garden','hall',689,747,457,482),V('medical','kitchen',922,971,302,332),V('kitchen','hall',983,1041,457,482),
+ V('hall','free1',393,451,545,580),V('hall','weapons',689,747,545,580),V('hall','bedroom',983,1041,545,580),V('free1','cargo',350,403,702,733),V('free1','airlock',476,529,702,733),V('bedroom','free2',926,977,702,733)
 ];
 const L='stroke="#2a1f4d" stroke-width="3" stroke-linejoin="round"';
 const leaf=(a,c)=>`<ellipse cx="50" cy="26" rx="11" ry="22" fill="${c}" ${L} transform="rotate(${a} 50 50)"/>`;
@@ -35,5 +46,5 @@ const THINGS=[
  {id:'screen',name:'Computer',svg:`<rect x="10" y="34" width="80" height="46" rx="8" fill="#4a4278" ${L}/><path d="M18 22h64l-6 22H24z" fill="#37e0ff" ${L}/><path d="M28 28h30M28 35h20" stroke="#dffaff" stroke-width="3"/><rect x="28" y="54" width="44" height="18" rx="4" fill="#8a80c8"/><path d="M33 60h34M33 66h34" stroke="#4a4278" stroke-width="3" stroke-dasharray="5 3"/>`},
  {id:'tank',name:'Fish tank',svg:`<rect x="6" y="22" width="88" height="56" rx="10" fill="#d9e2f5" ${L}/><rect x="13" y="29" width="74" height="42" rx="6" fill="#2f9fd6"/><path d="M28 46q10-10 20 0q-10 10-20 0zM28 46l-8-6v12z" fill="#ff9d3c"/><path d="M58 59q8-8 16 0q-8 8-16 0zM74 59l7-5v10z" fill="#ffe14d"/><circle cx="72" cy="37" r="3" fill="#bfeaff"/><circle cx="24" cy="63" r="3" fill="#bfeaff"/>`}
 ];
-window.ESTELAR_NAVE={W:1448,H:1086,ROOMS,THINGS};
+window.ESTELAR_NAVE={W:1448,H:1086,ROOMS,DOORS,THINGS};
 })();
