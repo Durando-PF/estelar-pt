@@ -28,6 +28,7 @@ Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida'
 ## 2026-12-04 — Nave: crew, you choose who moves (only with ?dev)
 
 Owner: Nave is just for fun (no Portuguese; plan rewritten in `../ship-plan`: crew, travel map, FTL-like battles). Step 2: 4 crew (Leo, Bia, Kai, Nina). Bia, Kai and Nina are recoloured copies of the owner's character (`tools/crew_colors.py`) until there is real art. Nobody is chosen at first: tap a face in the crew list under the ship, or the person, then a room. Tapping a room alone only picks it (Decorate). Keys 1-4, controller LB / RB. People in one room stand apart; doors open for anyone walking. Nothing saved.
+- Same day, owner's new crew picture: Leo (the original) is the commander (★); 8 crew from the picture replace the recoloured copies (`tools/crew_cutout.py`, source `../ship-plan/crew-team-source.webp`). They have one front picture each, so they bob instead of stepping. The crew list scrolls sideways on phones.
 - Not checked: a real iPhone. Names are placeholders.
 
 ## 2026-12-04 — Welcome and the ship's gift (only with ?dev)

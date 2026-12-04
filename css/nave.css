@@ -40,14 +40,15 @@ svg{display:block;width:100%;height:auto;pointer-events:none}
 .nv-man.on::before{background:#ffd45c;box-shadow:0 0 10px 3px #ffd45caa;height:18%;bottom:-8%}.nv-man:focus-visible{outline:3px solid #ffd45c;outline-offset:2px}
 .nv-man::before{content:'';position:absolute;left:18%;right:18%;bottom:-5%;height:14%;border-radius:50%;background:#0006}
 .nv-man i{position:absolute;inset:0;background:0 0/1200% 100% no-repeat}
-.nv-crew{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.nv-crew{display:flex;justify-content:safe center;gap:8px;margin-top:8px;overflow-x:auto;overscroll-behavior-x:contain;padding:2px;scrollbar-width:thin}.nv-face{flex:none}
+.nv-man.walk i{animation:nvbob .32s ease-in-out infinite alternate}@keyframes nvbob{to{transform:translateY(-6%)}} /* one-picture people (any reduced-motion setting, owner's choice) */
 .nv-face{display:flex;align-items:center;gap:6px;padding:4px 12px 4px 4px;min-height:52px}.nv-face.on{border-color:#ffd45c;box-shadow:0 0 0 2px #ffd45c;background:#3a3410}
-.nv-face i{width:42px;height:42px;border-radius:50%;background:#1d2246 -21px -6px/1008px 107px no-repeat;flex:none}.nv-face span{font-weight:700}
+.nv-face i{width:42px;height:42px;border-radius:50%;background:#1d2246 -21px -6px no-repeat;background-size:calc(var(--f)*84px) 107px;flex:none}.nv-face span{font-weight:700}
 .nv-hint{opacity:.75;font-size:14px}
 #nvbar{display:flex;align-items:center;justify-content:center;gap:14px;min-height:52px}#nvbar p{margin:0;text-align:center}.nv-go{background:#ffd45c;color:#241c00;border-color:#ffd45c;font-weight:700;padding:0 22px}
 /* computers and tablets: the whole ship fits the window (phones: drag, so rooms stay big enough to tap) */
 @media (hover:hover) and (pointer:fine),(min-width:700px) and (min-height:601px){#nave{max-width:1500px}.nv-pan{width:min(100%,max(300px,calc((100dvh - 275px)*1448/1086)))}.nv-map{max-height:none!important;overflow:hidden}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));overflow:visible}}
 @media (orientation:landscape) and (max-height:600px){.nv-two{flex-direction:row}.nv-room{width:min(48vw,calc((100dvh - 100px)*var(--ar)));align-self:flex-start;margin:0}.nv-side{max-height:calc(100dvh - 90px)}.nv-pick{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));overflow:auto}.nv-pick button{touch-action:pan-y}.nv-map{max-height:calc(100dvh - 140px)}}
 @media (min-width:900px) and (min-height:601px) and (orientation:landscape){.nv-two{flex-direction:row;justify-content:center}.nv-room{width:min(56vw,calc((100dvh - 150px)*var(--ar)));align-self:flex-start;margin:0;flex:none}.nv-side{max-width:420px}}
-@media (max-width:440px){.nv-crew{flex-wrap:nowrap;gap:4px}.nv-face{gap:4px;padding:3px 7px 3px 3px;min-height:48px}.nv-face i{width:38px;height:38px;background-position:-19px -5px;background-size:912px 97px}.nv-face span{font-size:13px}}
+@media (max-width:440px){.nv-crew{gap:4px}.nv-face{gap:4px;padding:3px 7px 3px 3px;min-height:48px}.nv-face i{width:38px;height:38px;background-position:-19px -5px;background-size:calc(var(--f)*76px) 97px}.nv-face span{font-size:13px}}
 @media (orientation:portrait) and (max-width:699px){.nv-map{max-height:max(300px,calc(100dvh - 215px))}} /* the crew list and the bar stay on screen */

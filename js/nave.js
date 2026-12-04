@@ -27,7 +27,7 @@ function shipView(){
   return head('Nave','Home: back to the games',1)+`<div class="nv-map" id="nvmap"><div class="nv-pan"><img src="art/ship/inside.webp" alt=""><img class="nv-roof" src="art/ship/outside.webp" alt="">${areas}${W.html(at,who)}</div></div>${crewList()}<div id="nvbar">${bar()}</div>`+says();
 }
 // the crew, like a ship game's crew list: a face to tap (1-4 on a keyboard, LB / RB on a controller)
-const crewList=()=>'<div class="nv-crew" role="group" aria-label="Crew">'+D.CREW.map((c,i)=>`<button class="nv-face${c.id===who?' on':''}" data-a="crew:${c.id}" aria-pressed="${c.id===who}" aria-label="${c.name} (${i+1})"><i style="background-image:url(art/ship/${c.art})"></i><span>${c.name}</span></button>`).join('')+'</div>';
+const crewList=()=>'<div class="nv-crew" role="group" aria-label="Crew">'+D.CREW.map((c,i)=>`<button class="nv-face${c.id===who?' on':''}" data-a="crew:${c.id}" aria-pressed="${c.id===who}" aria-label="${c.name}${c.boss?', commander':''} (${i+1})"><i style="background-image:url(art/ship/${c.art});--f:${c.frames}"></i><span>${c.boss?'★ ':''}${c.name}</span></button>`).join('')+'</div>';
 function choose(id){
   who=who===id?null:id;
   app.querySelectorAll('[data-a^="crew:"]').forEach(b=>{const on=b.dataset.a==='crew:'+who;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
