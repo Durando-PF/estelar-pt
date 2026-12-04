@@ -17,7 +17,7 @@ const says=()=>`<p class="nv-note" role="status">${note}</p>`;
 function shipView(){
   const pct=(v,t)=>v/t*100+'%',at=([x,y,X,Y])=>`left:${pct(x,D.W)};top:${pct(y,D.H)};width:${pct(X-x,D.W)};height:${pct(Y-y,D.H)}`;
   const areas=D.ROOMS.map(r=>{const [x,,X]=r.box;
-    return `<button class="nv-area${r.open?'':' later'}" data-a="room:${r.id}" aria-label="Go to: ${r.name}" style="${at(r.box)}">`+
+    return `<button class="nv-area${r.open?'':' later'}" data-a="room:${r.id}" aria-label="Go to: ${r.name}" style="${at(r.box)}${r.shape?`;clip-path:polygon(${r.shape})`:''}">`+
       (r.open?r.spots.map(([a,b],i)=>{const p=put[r.id+'.'+i];return p?`<i style="left:${a}%;top:${b}%;width:${62/(X-x)*100}%">${pic(p)}</i>`:''}).join(''):'')+(r.open&&r.spots.some((q,i)=>thing(put[r.id+'.'+i]))||r.hall?'':`<b>${r.name}${r.open?'':'<small>Later</small>'}</b>`)+'</button>'}).join('');
   return head('Nave','Back to the games')+`<div class="nv-map" id="nvmap"><div class="nv-pan"><img src="art/ship/inside.webp" alt=""><img class="nv-roof" src="art/ship/outside.webp" alt="">${areas}${W.html(at)}</div></div><div id="nvbar">${bar()}</div>`+says();
 }

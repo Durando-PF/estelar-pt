@@ -178,6 +178,14 @@ with context(viewport={"width": 390, "height": 844}) as ctx:
     c.ok(get(page) is None, "walking and doors save nothing")
     c.ok(not errs, f"errors: {errs}")
 
+# computers: the whole ship on one screen, nothing to scroll, the crew member scales with it
+for w, h in [(1920, 950), (1280, 720), (1280, 600), (1024, 560), (820, 1180)]:
+    with context(viewport={"width": w, "height": h}) as ctx:
+        page = open_nave(ctx, [])
+        m = page.evaluate("""() => { const p = document.querySelector('.nv-pan').getBoundingClientRect(), n = document.getElementById('nvmap'), r = document.querySelector('.nv-man').getBoundingClientRect();
+          return {fit: p.left >= 0 && p.right <= innerWidth && p.top >= 0 && p.bottom <= innerHeight, page: document.documentElement.scrollHeight <= innerHeight, side: n.scrollWidth <= n.clientWidth, man: Math.abs(r.width / p.width - .0512) < .003}; }""")
+        c.ok(all(m.values()), f"whole ship fits {w}x{h}: {m}")
+
 # the device asks for less motion: everything still moves (the owner's choice)
 with context(reduced_motion="reduce") as ctx:
     page = open_nave(ctx, [])

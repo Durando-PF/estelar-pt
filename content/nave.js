@@ -1,6 +1,7 @@
 /* Estelar — Nave (the player's ship): rooms, spots and things to place. Pure data, read by js/nave.js.
    Room: box = [x0,y0,x1,y1] in the 1448 × 1086 ship picture (art/ship/inside.webp); spots = [x %, y %] inside the box.
    floor = its colour (seen through an open door), stand = where the crew member stands (feet).
+   shape = corners inside the box, for rooms with slanted walls (only that part can be tapped).
    open: false = "coming later". Never rename a room or thing id, or reorder a room's spots: they are saved (js/nave-save.js).
    Thing: svg = drawing seen from above, 100 × 100 (no words, no learning: looks only). → window.ESTELAR_NAVE */
 (function(){
@@ -9,9 +10,9 @@ const ROOMS=[
  {id:'garden',floor:'#629c6c',stand:[721,330],name:'Garden',open:true,box:[580,165,862,458],spots:[[20,24],[50,30],[80,24],[20,74],[50,68],[80,74]]},
  {id:'bedroom',floor:'#7d5aa6',stand:[1015,660],name:'Bedroom',open:true,box:[885,570,1143,702],spots:[[17,28],[50,28],[83,28],[33,72],[67,72]]},
  {id:'free1',floor:'#5486b8',stand:[425,660],name:'Free room',open:true,box:[295,568,555,702],spots:[[17,28],[50,28],[83,28],[33,72],[67,72]]},
- {id:'bridge',floor:'#4166ae',stand:[1240,520],name:'Bridge',box:[1165,215,1370,820]},
+ {id:'bridge',floor:'#4166ae',stand:[1240,520],name:'Bridge',shape:'0 0,22% 4%,100% 37%,100% 62%,22% 96%,0 100%',box:[1165,215,1368,820]},
  {id:'weapons',floor:'#925a77',stand:[721,740],name:'Weapons',box:[580,570,862,870]},
- {id:'engine',floor:'#6a4fa0',stand:[210,520],name:'Engine',box:[130,200,275,830]},
+ {id:'engine',floor:'#6a4fa0',stand:[210,520],name:'Engine',shape:'100% 0,100% 100%,0 81%,0 23%',box:[130,170,273,865]},
  {id:'cargo',floor:'#947460',stand:[365,815],name:'Cargo',box:[298,730,433,870]},
  {id:'shields',floor:'#5b5fb0',stand:[425,265],name:'Shields',box:[295,165,555,300]},
  {id:'life',floor:'#55a0a8',stand:[425,425],name:'Life support',box:[295,320,555,458]},
