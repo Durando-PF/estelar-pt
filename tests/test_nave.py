@@ -140,11 +140,22 @@ with context() as ctx:
     tap(page, "enter:garden"); page.click("[data-thing=lamp]")
     s2 = json.loads(get(page))
     by = {q["id"]: q for q in s2["items"]}
-    c.ok(s2["v"] == 2 and len(by) == 4 and by["garden.0"]["x"] == 20 and by["garden.0"]["y"] == 24 and by["free1.4"]["x"] == 67 and by["bedroom.1"]["thing"] == "newthing"
+    c.ok(s2["v"] == 3 and s2["crew"] == {} and len(by) == 4 and by["garden.0"]["x"] == 20 and by["garden.0"]["y"] == 24 and by["free1.4"]["x"] == 67 and by["bedroom.1"]["thing"] == "newthing"
          and s2["old"] == {"attic.0": "bed"}, f"v1 is carried over, unknown parts too: {s2}")
     c.ok(page.evaluate("([k, w]) => Object.keys(localStorage).some(x => x.startsWith(k + '_backup_') && localStorage.getItem(x) === w)", [KEY, V1]) and not errs, "the v1 save is copied first")
 
-for bad in ["{oops", json.dumps({"v": 99, "items": []}), json.dumps({"v": 1, "put": []}), json.dumps({"v": 2, "items": [{"id": "a", "room": "garden", "thing": "bed", "x": None, "y": 1}]})]:
+# a v2 ship (before the crew could change): carried over to v3 with nobody changed, a copy first
+V2 = json.dumps({"v": 2, "items": [{"id": "a", "room": "garden", "thing": "tree", "x": 40, "y": 50}], "t": 9})
+with context() as ctx:
+    errs = []
+    page = open_nave(ctx, errs, {KEY: V2})
+    c.ok(get(page) == V2 and page.locator('[data-a="room:garden"] svg').count() == 1, "a v2 ship shows its things, nothing rewritten by looking")
+    page.click('.nv-face[data-a="crew:lia"]'); tap(page, "edit:lia"); tap(page, "head:omar")
+    s3 = json.loads(get(page))
+    c.ok(s3["v"] == 3 and s3["items"] == json.loads(V2)["items"] and s3["crew"] == {"lia": {"head": "omar"}}, f"v2 → v3 at the first change: {s3}")
+    c.ok(page.evaluate("([k, w]) => Object.keys(localStorage).some(x => x.startsWith(k + '_backup_') && localStorage.getItem(x) === w)", [KEY, V2]) and not errs, "the v2 save is copied first")
+
+for bad in ["{oops", json.dumps({"v": 3, "items": [], "crew": {"lia": {"name": 5}}}), json.dumps({"v": 99, "items": []}), json.dumps({"v": 1, "put": []}), json.dumps({"v": 2, "items": [{"id": "a", "room": "garden", "thing": "bed", "x": None, "y": 1}]})]:
     with context() as ctx:
         errs = []
         page = open_nave(ctx, errs, {KEY: bad})
@@ -156,7 +167,7 @@ for bad in ["{oops", json.dumps({"v": 99, "items": []}), json.dumps({"v": 1, "pu
 # export / import (index.html, test mode)
 with game_page() as (page, errors):
     one = lambda room, t: [{"id": "a", "room": room, "thing": t, "x": 40, "y": 50}]
-    ship = {"v": 2, "items": one("garden", "tree"), "t": 1000}
+    ship = {"v": 3, "items": one("garden", "tree"), "crew": {}, "t": 1000}
     page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
     plain = page.evaluate("JSON.parse(EstelarSave.exportText(window.__estelar.save))")
     c.ok("ship" not in plain, "no ship: the file has no ship part")
@@ -292,12 +303,12 @@ for w, h in [(375, 667), (390, 844), (844, 390), (667, 375)]:
             tap(page, "back")
         c.ok(not errs, f"errors: {errs}")
 
-# several crew: nobody is chosen at first; you pick who moves (face, the person, 1-4, LB / RB)
+# the crew (the commander and two more): nobody is chosen at first; you pick who moves (face, the person, 1-3, LB / RB)
 with context(viewport={"width": 390, "height": 844}) as ctx:
     errs = []
     page = open_nave(ctx, errs, pad=True)
     walking = "() => EstelarWalk.CREW.filter(c => EstelarWalk.where(c.id).walking).map(c => c.id)"
-    c.ok(page.locator(".nv-face").count() == 9 and page.locator(".nv-man").count() == 9 and "Patrick" in page.inner_text(".nv-face") and "commander" in page.get_attribute(".nv-face", "aria-label") and page.locator(".nv-face.on").count() == 0, "the commander and 8 crew, nobody chosen")
+    c.ok(page.locator(".nv-face").count() == 3 and page.locator(".nv-man").count() == 3 and "Patrick" in page.inner_text(".nv-face") and "commander" in page.get_attribute(".nv-face", "aria-label") and page.locator(".nv-face.on").count() == 0, "the commander and 2 crew, nobody chosen")
     room_tap(page, "weapons")
     c.ok(page.evaluate(walking) == [] and "Weapons" in page.inner_text("#nvbar") and page.locator("#nvbar .nv-who").count() == 0, "a room alone: nobody walks, the room is picked")
     page.click('.nv-face[data-a="crew:davi"]')
@@ -314,15 +325,26 @@ with context(viewport={"width": 390, "height": 844}) as ctx:
     c.ok(d > 30, f"two in one room stand apart: {d:.0f}")
     page.click('.nv-face[data-a="crew:lia"]')
     c.ok(page.locator(".nv-face.on").count() == 0, "a second tap lets go")
-    page.keyboard.press("9")
-    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:zuri", "key 9 chooses Zuri")
+    page.keyboard.press("3")
+    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:lia", "key 3 chooses Lia")
     pad_tap(page, 5)
     c.ok(wait_until(page, "document.querySelector('.nv-face.on')?.dataset.a === 'crew:leo'"), "controller RB: the next one (round to the first)")
     pad_tap(page, 4)
-    c.ok(wait_until(page, "document.querySelector('.nv-face.on')?.dataset.a === 'crew:zuri'"), "controller LB: the one before")
+    c.ok(wait_until(page, "document.querySelector('.nv-face.on')?.dataset.a === 'crew:lia'"), "controller LB: the one before")
     tap(page, "enter:garden"); tap(page, "back")
-    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:zuri", "Decorate and back: still chosen")
+    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:lia", "Decorate and back: still chosen")
     c.ok(get(page) is None and not errs, f"choosing and walking save nothing {errs}")
+    # their page: a new name and a head, saved; keys don't choose crew while typing
+    tap(page, "edit:lia")
+    c.ok(page.locator(".nv-head").count() == 10 and page.locator(".nv-head.on").get_attribute("data-a") == "head:lia" and page.evaluate("document.activeElement.dataset.a") == "head:lia", "Lia's page: 10 heads, hers marked and focused")
+    page.fill("#nvname", "Bia 2"); page.keyboard.press("Enter")
+    tap(page, "head:ken")
+    c.ok(page.locator(".nv-head.on").get_attribute("data-a") == "head:ken" and "teal-ken" in page.get_attribute(".nv-doll i", "style") and page.inner_text("h1").startswith("Bia 2"), "a new head and name show at once")
+    page.fill("#nvname", ""); page.keyboard.press("Escape")
+    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:lia" and "Bia 2" in page.inner_text(".nv-crew") and "teal-ken" in page.get_attribute('.nv-man[data-a="crew:lia"] i', "style"), "back on the ship: the list and the person changed (an empty name keeps the last)")
+    c.ok(json.loads(get(page))["crew"] == {"lia": {"name": "Bia 2", "head": "ken"}}, "name and head are saved")
+    page.reload(); page.wait_for_timeout(300)
+    c.ok("Bia 2" in page.inner_text(".nv-crew") and "teal-ken" in page.get_attribute('.nv-man[data-a="crew:lia"] i', "style") and not errs, f"and kept after a reload {errs}")
 for w, h in [(375, 667), (667, 375), (844, 390)]:
     with context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True) as ctx:
         page = open_nave(ctx, [])

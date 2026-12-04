@@ -3,9 +3,9 @@ art/ship/crew-<id>.webp: one standing picture each, 132 x 168 like one frame of 
 walking sheet), feet on the bottom edge, about the same height.
 python tools/crew_cutout.py ../ship-plan/crew-team-source.webp
 A walking sheet (12 poses in one row, in the order of crew.webp, white or see-through background; prompt in
-../ship-plan/crew-walk-prompt.md) becomes art/ship/crew-<id>.webp, 12 frames of 132 x 168, all at one scale:
-python tools/crew_cutout.py --sheet davi ../ship-plan/crew-davi-sheet-source.webp
-(then give that crew member frames:12 in content/nave.js)"""
+../ship-plan/crew-walk-prompt.md) becomes a body for the paper-doll crew, ../ship-plan/body-<suit>.webp, 12 frames of
+132 x 168, all at one scale; then run tools/crew_doll.py (add the suit to its BODIES):
+python tools/crew_cutout.py --sheet teal ../ship-plan/crew-davi-sheet-source.webp"""
 import sys
 
 import numpy as np
@@ -73,8 +73,8 @@ def sheet(cid, src):
         p = p.resize((max(1, round(p.width * k)), max(1, round(p.height * k))), Image.LANCZOS)
         assert p.width <= W, f"pose {i + 1} is too wide ({p.width})"
         out.alpha_composite(p, (i * W + (W - p.width) // 2, H - p.height))
-    out.save(f"art/ship/crew-{cid}.webp", quality=90, method=6)
-    print(f"art/ship/crew-{cid}.webp", out.size, "scale", round(k, 3))
+    out.save(f"../ship-plan/body-{cid}.webp", quality=90, method=6)
+    print(f"../ship-plan/body-{cid}.webp", out.size, "scale", round(k, 3))
 
 
 if __name__ == "__main__":

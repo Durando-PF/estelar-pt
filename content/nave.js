@@ -47,19 +47,20 @@ const THINGS=[
  {id:'screen',size:50,name:'Computer',svg:`<rect x="10" y="34" width="80" height="46" rx="8" fill="#4a4278" ${L}/><path d="M18 22h64l-6 22H24z" fill="#37e0ff" ${L}/><path d="M28 28h30M28 35h20" stroke="#dffaff" stroke-width="3"/><rect x="28" y="54" width="44" height="18" rx="4" fill="#8a80c8"/><path d="M33 60h34M33 66h34" stroke="#4a4278" stroke-width="3" stroke-dasharray="5 3"/>`},
  {id:'tank',size:62,name:'Fish tank',svg:`<rect x="6" y="22" width="88" height="56" rx="10" fill="#d9e2f5" ${L}/><rect x="13" y="29" width="74" height="42" rx="6" fill="#2f9fd6"/><path d="M28 46q10-10 20 0q-10 10-20 0zM28 46l-8-6v12z" fill="#ff9d3c"/><path d="M58 59q8-8 16 0q-8 8-16 0zM74 59l7-5v10z" fill="#ffe14d"/><circle cx="72" cy="37" r="3" fill="#bfeaff"/><circle cx="24" cy="63" r="3" fill="#bfeaff"/>`}
 ];
-// Crew (owner's pictures). art in art/ship/: frames 12 = a walking sheet (the commander), 1 = one standing picture
-// (cut out of ../ship-plan/crew-team-source.webp by tools/crew_cutout.py; they bob while walking). room = where they
-// start (where they are is not saved). Names are placeholders.
+// Crew: paper dolls (tools/crew_doll.py): a suit (a walking body) with a head on it → art/ship/crew/<suit>-<head>.webp
+// 12 walking frames. Heads with turn:1 have all 4 views; the others show their front every way until the owner's
+// turnaround pictures come (../ship-plan/crew-walk-prompt.md). Head and suit ids are saved (js/nave-save.js): never rename.
+const HEADS=['patrick','beto','davi','lia','ken','ayo','rafa','mei','omar','zuri'].map(id=>({id,turn:id==='patrick'||id==='beto'}));
+const SUITS=['purple','teal'];
+// the crew at the start: the commander and two more (more join later). Name and head can be changed (saved); room = where
+// they start (where they are is not saved). ids are saved: never rename.
 const CREW=[
- {id:'leo',name:'Patrick',art:'crew.webp',frames:12,room:'hall',boss:true},
- {id:'davi',name:'Davi',art:'crew-davi.webp',frames:12,room:'garden'},
- {id:'lia',name:'Lia',art:'crew-lia.webp',frames:1,room:'bedroom'},
- {id:'ken',name:'Ken',art:'crew-ken.webp',frames:1,room:'bridge'},
- {id:'ayo',name:'Ayo',art:'crew-ayo.webp',frames:1,room:'free1'},
- {id:'rafa',name:'Rafa',art:'crew-rafa.webp',frames:1,room:'weapons'},
- {id:'mei',name:'Mei',art:'crew-mei.webp',frames:1,room:'medical'},
- {id:'omar',name:'Omar',art:'crew-omar.webp',frames:1,room:'engine'},
- {id:'zuri',name:'Zuri',art:'crew-zuri.webp',frames:1,room:'kitchen'}
+ {id:'leo',name:'Patrick',head:'patrick',suit:'purple',room:'hall',boss:true},
+ {id:'davi',name:'Davi',head:'davi',suit:'teal',room:'garden'},
+ {id:'lia',name:'Lia',head:'lia',suit:'teal',room:'bedroom'}
 ];
-window.ESTELAR_NAVE={W:1448,H:1086,ROOMS,DOORS,THINGS,CREW};
+const doll=(suit,head)=>`art/ship/crew/${suit}-${head}.webp`;
+const dress=c=>{c.art=doll(c.suit,c.head);c.frames=12;return c}; // the picture for a crew member's look
+CREW.forEach(dress);
+window.ESTELAR_NAVE={W:1448,H:1086,ROOMS,DOORS,THINGS,CREW,HEADS,SUITS,dress,doll};
 })();

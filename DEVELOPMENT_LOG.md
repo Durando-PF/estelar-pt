@@ -3,6 +3,14 @@
 Newest first.
 
 
+
+## 2026-12-04 — Nave: paper-doll crew you can change (ship save v3)
+Owner's idea: one walking body for everyone, swappable heads; start with the commander and 2 crew; change name and head.
+- `tools/crew_doll.py`: 2 suits (purple from Patrick's sheet, teal from the new Davi sheet) × 10 heads → art/ship/crew/<suit>-<head>.webp (12 walking frames each; the body's own head is taken off, the new one tucked under the collar). Patrick's and the "beto" head (from the new sheet) have 4 views; the 8 heads from the team picture show their front every way until the owner sends turnarounds (prompt in ../ship-plan/crew-walk-prompt.md; all heads in ../ship-plan/crew-heads.png).
+- Crew: Patrick (commander), Davi, Lia. The chosen one's chip under the ship (✎) opens their page: name (12 letters), 10 heads, Pronto. Keyboard / controller / touch.
+- Save v3 = v2 + `crew:{id:{name, head}}`; v1 / v2 carried over (copied first), tests for both.
+- The single crew pictures and old commander sheet left art/ship (sources moved to ../ship-plan).
+Next: more heads with 4 views as the owner sends them; unlocking more crew; equipment (suits).
 ## 2026-12-04 — Nave: Davi walks with real steps
 The owner made a 12-pose walking sheet for Davi (prompt: ../ship-plan/crew-walk-prompt.md). `tools/crew_cutout.py --sheet davi <picture>` removes the white background, finds the 12 poses and puts them on one scale in art/ship/crew-davi.webp; Davi has `frames:12`. Only one-picture crew still bob (`.nv-man.one`). Next: sheets for Lia, Ken, Ayo, Rafa, Mei, Omar, Zuri.
 ## 2026-12-04 — Navegação: visited signals turn green

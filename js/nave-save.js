@@ -3,22 +3,30 @@
    v1: {v:1, put:{'<room id>.<spot 0-5>':'<thing id>'}, t}: fixed spots.
    v2: {v:2, items:[{id, room, thing, x, y}], t: last change (ms)}: things anywhere; x, y = the thing's middle, in % of the
        room's box. id is unique, so two open tabs can be combined. old: v1 entries with no known spot, kept as they were.
-   A v1 save is copied first, then rewritten at the first change. Room / thing ids this version doesn't know stay in the
+   v3: v2 + crew:{<crew id>:{name, head}}: what the player changed (name, head; content/nave.js CREW / HEADS); empty = as
+       they start. v1 / v2 become v3 with crew {}.
+   An older save is copied first, then rewritten at the first change. Room / thing ids this version doesn't know stay in the
    save (they are just not drawn). A save that can't be read or is newer is copied, kept, and never overwritten (readonly).
    The progress export file carries it as `ship` (js/save.js ignores it). → window.EstelarShip */
 (function(){
 'use strict';
-const KEY='estelar_ship_pt_v1'+(window.ESTELAR_DEV?'_dev':''),CURRENT=2,KEEP=2;
+const KEY='estelar_ship_pt_v1'+(window.ESTELAR_DEV?'_dev':''),CURRENT=3,KEEP=2;
 const obj=o=>!!o&&typeof o==='object'&&!Array.isArray(o);
-const fresh=()=>({v:CURRENT,items:[],t:0});
+const fresh=()=>({v:CURRENT,items:[],crew:{},t:0});
 const parse=raw=>{try{return JSON.parse(raw)}catch(e){return null}};
 // where v1's spots were (% of the room's box); frozen, only for old saves
 const FIVE=[[17,28],[50,28],[83,28],[33,72],[67,72]];
 const SPOTS1={garden:[[20,24],[50,30],[80,24],[20,74],[50,68],[80,74]],bedroom:FIVE,free1:FIVE};
 const okItem=q=>obj(q)&&['id','room','thing'].every(k=>typeof q[k]==='string')&&Number.isFinite(q.x)&&Number.isFinite(q.y);
-// a parsed save of any known version → v2, or null when it can't be read (or is newer)
+const okCrew=c=>obj(c)&&Object.values(c).every(m=>obj(m)&&(m.name===undefined||typeof m.name==='string')&&(m.head===undefined||typeof m.head==='string'));
+// a parsed save of any known version → v3, or null when it can't be read (or is newer)
 function upgrade(s){
   if(!obj(s))return null;
+  if(s.v===3)return Array.isArray(s.items)&&s.items.every(okItem)&&okCrew(s.crew)?s:null;
+  const two=upTo2(s);
+  return two?{...two,v:3,crew:{}}:null;
+}
+function upTo2(s){
   if(s.v===1){
     if(!obj(s.put)||!Object.values(s.put).every(x=>typeof x==='string'))return null;
     const n={v:2,items:[],t:+s.t||0},old={};
@@ -61,6 +69,8 @@ function change(st,f){
 // add a thing, or move the one with this id
 const place=(st,item)=>change(st,s=>{const i=s.items.findIndex(q=>q.id===item.id);if(i<0)s.items.push({...item});else s.items[i]={...s.items[i],...item}});
 const remove=(st,id)=>change(st,s=>{s.items=s.items.filter(q=>q.id!==id)});
+// a crew member's new name and / or head: crew(st, 'davi', {name:'Bia'})
+const crew=(st,id,look)=>change(st,s=>{s.crew[id]={...s.crew[id],...look}});
 // for the export file: the stored ship (current format), or null
 function forExport(st){try{return upgrade(parse(st.getItem(KEY)))}catch(e){return null}}
 // from an import file: the newer ship wins; the present one is copied first. 'none' | 'kept' | 'taken' | 'failed'
@@ -70,5 +80,5 @@ function fromImport(st,text){
   if((+n.t||0)<=(+r.state.t||0))return 'kept';
   try{const raw=st.getItem(KEY);if(raw!=null&&!backup(st,raw))return 'failed';st.setItem(KEY,JSON.stringify(n));return 'taken'}catch(e){return 'failed'}
 }
-window.EstelarShip={KEY,CURRENT,load,place,remove,forExport,fromImport};
+window.EstelarShip={KEY,CURRENT,load,place,remove,crew,forExport,fromImport};
 })();

@@ -677,10 +677,11 @@ def check_files(texts):
                     add("error", "missing-file", f"{f}:{i + 1}", f"{p} does not exist")
     alltext = "\n".join(texts.values())
     tprefix = set(re.findall(r"([\w-]+[_-])\$\{", alltext))  # art/map/mascot_${…}.webp names every mascot_*
+    tfolder = set(re.findall(r"(art/[\w/-]+/)\$\{", alltext))  # art/ship/crew/${…}.webp names everything in that folder
     for p in sorted((ROOT / "art").rglob("*")):
         if p.is_file():
             stem = p.stem
-            if stem not in alltext and rel(p) not in named and not any(stem.startswith(x) for x in tprefix):
+            if stem not in alltext and rel(p) not in named and not any(stem.startswith(x) for x in tprefix) and not any(rel(p).startswith(x) for x in tfolder):
                 add("warn", "art-unused", rel(p), f"nothing names it ({p.stat().st_size // 1024} KB)")
     # voice
     for folder in ("voice", "voice/en"):
