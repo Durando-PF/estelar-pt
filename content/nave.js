@@ -52,7 +52,7 @@ const THINGS=[
 // start (where they are is not saved). Names are placeholders.
 const CREW=[
  {id:'leo',name:'Patrick',art:'crew.webp',frames:12,room:'hall',boss:true},
- {id:'davi',name:'Davi',art:'crew-davi.webp',frames:1,room:'garden'},
+ {id:'davi',name:'Davi',art:'crew-davi.webp',frames:12,room:'garden'},
  {id:'lia',name:'Lia',art:'crew-lia.webp',frames:1,room:'bedroom'},
  {id:'ken',name:'Ken',art:'crew-ken.webp',frames:1,room:'bridge'},
  {id:'ayo',name:'Ayo',art:'crew-ayo.webp',frames:1,room:'free1'},

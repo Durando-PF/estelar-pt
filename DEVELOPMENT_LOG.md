@@ -2,6 +2,9 @@
 
 Newest first.
 
+
+## 2026-12-04 — Nave: Davi walks with real steps
+The owner made a 12-pose walking sheet for Davi (prompt: ../ship-plan/crew-walk-prompt.md). `tools/crew_cutout.py --sheet davi <picture>` removes the white background, finds the 12 poses and puts them on one scale in art/ship/crew-davi.webp; Davi has `frames:12`. Only one-picture crew still bob (`.nv-man.one`). Next: sheets for Lia, Ken, Ayo, Rafa, Mei, Omar, Zuri.
 ## 2026-12-04 — Navegação: visited signals turn green
 
 From the handoff patch `docs/handoffs/nave-map-visited.patch` (owner approved the push). A signal the ship has

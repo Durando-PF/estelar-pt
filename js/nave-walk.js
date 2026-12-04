@@ -63,7 +63,7 @@ function html(at,chosen){
     const half=k=>{const hw=d.up?w:w/2,hh=d.up?h/2:h,hx=x+(d.up?0:k*hw),hy=y+(d.up?k*hh:0);
       return `<i class="nv-leaf l${k}" style="background-size:${D.W/hw*100}% ${D.H/hh*100}%;background-position:${hx/(D.W-hw)*100}% ${hy/(D.H-hh)*100}%"></i>`};
     return `<button class="nv-door ${d.up?'up':'flat'}${held.has(d.i)?' open held':''}" data-a="door:${d.i}" aria-pressed="${held.has(d.i)}" aria-label="Door: ${d.rooms.map(r=>room(r).name).join(' and ')}" style="${at(d.box)}"><span style="background:linear-gradient(${d.up?'90deg':'180deg'},${a} 46%,#2c2547 46%,#2c2547 54%,${b} 54%)">${half(0)}${half(1)}</span></button>`;
-  }).join('')+crew.map(w=>`<button class="nv-man${w.id===chosen?' on':''}" data-a="crew:${w.id}" aria-pressed="${w.id===chosen}" aria-label="${w.c.name}${w.c.boss?', commander':''}"><i style="background-image:url(art/ship/${w.c.art});background-size:${w.c.frames*100}% 100%"></i></button>`).join('');
+  }).join('')+crew.map(w=>`<button class="nv-man${w.id===chosen?' on':''}${w.c.frames<N?' one':''}" data-a="crew:${w.id}" aria-pressed="${w.id===chosen}" aria-label="${w.c.name}${w.c.boss?', commander':''}"><i style="background-image:url(art/ship/${w.c.art});background-size:${w.c.frames*100}% 100%"></i></button>`).join('');
 }
 const el=i=>pan&&pan.querySelector(`[data-a="door:${i}"]`);
 function paint(w,t){
