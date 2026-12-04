@@ -538,3 +538,7 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 #path .node.done:not(.cur) .dot.pic img{filter:none}
 #path .node.cur .lab b{color:var(--cy)}
 #unitcard.complete{border-color:#826caa;box-shadow:none}
+
+.pl-pic.pl-floating .pl-hero{bottom:20px;object-position:center}
+.portrait .pl-pic.pl-floating .pl-hero{bottom:10px}
+.place[data-place=estacao] .pl-art{filter:brightness(.82)}
