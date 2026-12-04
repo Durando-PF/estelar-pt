@@ -94,6 +94,7 @@ with game_page() as (page, errors):
     c.ok(len(items(page)) == 1, "let go outside the room: nothing is added")
     page.reload()
     c.ok(page.locator('[data-a="room:garden"] svg').count() == 1, "after a reload the plant is still there")
+    c.ok(page.locator(".nv-back.home svg").count() == 1 and "Home" in page.get_attribute(".nv-back", "aria-label"), "the ship's back button is a house")
     tap(page, "room:shields")
     c.ok("later" in page.inner_text("#nvbar") and page.locator(".nv-go").count() == 0, "a later room says so and has no Decorate")
     tap(page, "enter:garden")

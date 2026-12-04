@@ -12,7 +12,9 @@ const pic=id=>{const t=thing(id);return t?`<svg viewBox="0 0 100 100" aria-hidde
 const first=SH.load(localStorage);
 let items=first.state.items,note=first.notice||'',view=null,left=null,sel=null;
 const W=window.EstelarWalk;
-const head=(t,lab)=>`<header><button class="nv-back" data-a="back" aria-label="${lab}">◂</button><h1>${t}</h1><span class="nv-dev">TEST</span></header>`;
+// the ship goes home to the games (a house), a room goes back to the ship (◂)
+const HOME='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
+const head=(t,lab,home)=>`<header><button class="nv-back${home?' home':''}" data-a="back" aria-label="${lab}">${home?HOME:'◂'}</button><h1>${t}</h1><span class="nv-dev">TEST</span></header>`;
 const says=()=>`<p class="nv-note" role="status">${note}</p>`;
 
 function shipView(){
@@ -20,7 +22,7 @@ function shipView(){
   const areas=D.ROOMS.map(r=>{
     return `<button class="nv-area${r.open?'':' later'}" data-a="room:${r.id}" aria-label="Go to: ${r.name}" style="${at(r.box)}${r.shape?`;clip-path:polygon(${r.shape})`:''}">`+
       R.pics(r)+(r.hall||R.inRoom(r).length?'':`<b>${r.name}${r.open?'':'<small>Later</small>'}</b>`)+'</button>'}).join('');
-  return head('Nave','Back to the games')+`<div class="nv-map" id="nvmap"><div class="nv-pan"><img src="art/ship/inside.webp" alt=""><img class="nv-roof" src="art/ship/outside.webp" alt="">${areas}${W.html(at)}</div></div><div id="nvbar">${bar()}</div>`+says();
+  return head('Nave','Home: back to the games',1)+`<div class="nv-map" id="nvmap"><div class="nv-pan"><img src="art/ship/inside.webp" alt=""><img class="nv-roof" src="art/ship/outside.webp" alt="">${areas}${W.html(at)}</div></div><div id="nvbar">${bar()}</div>`+says();
 }
 // under the ship: the room chosen last
 function bar(){const r=room(sel);return !r?'<p>Tap a room to walk there. Tap a door to hold it open.</p>':`<b>${r.name}</b>`+(r.open?`<button class="nv-go" data-a="enter:${r.id}">Decorate</button>`:r.hall?'':'<span>Decorating comes later</span>')}

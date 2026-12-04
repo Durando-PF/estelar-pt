@@ -6,7 +6,7 @@ button{font:inherit;color:#fff;background:#1c2446;border:2px solid #3c4d86;borde
 button:focus-visible{outline:3px solid #ffe28a;outline-offset:2px}
 header{display:flex;align-items:center;gap:12px}
 h1{flex:1;margin:0;font:800 22px 'Orbitron',system-ui,sans-serif;text-align:center}
-.nv-back{width:52px}.nv-dev{width:52px;text-align:center;font-size:12px;color:#ffd45c}
+.nv-back{width:52px}.nv-back.home{display:flex;align-items:center;justify-content:center;padding:0}.nv-dev{width:52px;text-align:center;font-size:12px;color:#ffd45c}
 .nv-map{overflow:auto;border-radius:16px;background:#101428;overscroll-behavior:contain}
 .nv-pan{position:relative;margin:auto;width:860px;container-type:inline-size}
 .nv-pan img{display:block;width:100%}.nv-pan .nv-roof{position:absolute;inset:0;z-index:1;opacity:0;pointer-events:none;transition:opacity .5s}
