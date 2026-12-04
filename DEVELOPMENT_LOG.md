@@ -2,6 +2,13 @@
 
 Newest first.
 
+## 2026-12-04 — Navegação: visited signals turn green
+
+From the handoff patch `docs/handoffs/nave-map-visited.patch` (owner approved the push). A signal the ship has
+jumped to is drawn green (`visited-green` filter) and its name says *local visitado*; the list of visited signals
+lives in sessionStorage with the position (nothing saved). Saltar now ignores a signal out of range.
+`test_nave.py`: a visited signal turns green and stays after a reload.
+
 ## 2026-12-04 — Nave stands on the lit pedestal
 
 Owner: Nave's pedestal should be the one the Atirador had (the lit one). The lit pedestal only went under the game
