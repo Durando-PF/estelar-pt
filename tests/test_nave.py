@@ -177,8 +177,10 @@ with context() as ctx:
     page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
     c.ok(page.locator("#s-welcome").is_visible() and page.locator("#s-hub").is_hidden(), "the first visit opens the welcome")
     c.ok(page.locator(".wl-games li").count() == 4 and "Carga" in page.inner_text(".wl-games") and "Shoot the right word" in page.inner_text(".wl-games"), "one line per game, Portuguese and English")
+    page.evaluate("() => { window.__gift = 0; const g = window.giftSound; window.giftSound = (...a) => { window.__gift = a[0]; g(...a); }; }")
     page.keyboard.press("Enter")
     c.ok(wait_until(page, "document.querySelectorAll('.wl-gift li').length === 12"), "Enter: the gift, 12 decorations")
+    c.ok(page.evaluate("window.__gift") == 12, "the gift plays its sound, one pop per thing")
     c.ok(get(page, WK) == "1", "seen is remembered")
     pad_tap(page, 1)
     c.ok(wait_until(page, "!document.getElementById('s-hub').classList.contains('hidden')"), "controller B closes it")
@@ -206,12 +208,14 @@ for w, h in [(390, 844), (844, 390), (375, 667)]:
         seed(page, {WK: None}); page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
         for step in (1, 2):
             m = page.evaluate("""() => { const b = [...document.querySelectorAll('#s-welcome button')].map(e => e.getBoundingClientRect());
-              return {wide: document.documentElement.scrollWidth, small: b.filter(r => r.width < 44 || r.height < 44).length}; }""")
-            c.ok(m["wide"] <= w and not m["small"], f"welcome {step} {w}x{h}: {m}")
+              const x = document.querySelector('.wl-x').getBoundingClientRect();
+              return {wide: document.documentElement.scrollWidth, small: b.filter(r => r.width < 44 || r.height < 44).length, x: x.top >= 0 && x.right <= innerWidth && x.left >= 0}; }""")
+            c.ok(m["wide"] <= w and not m["small"] and m["x"], f"welcome {step} {w}x{h}: {m}")
             if step == 1: page.click("#wl-next")
         page.wait_for_timeout(1700)
         page.locator("#wl-ship").scroll_into_view_if_needed()
-        c.ok(page.locator("#wl-ship").is_visible(), f"{w}x{h}: Go to the ship can be reached")
+        x = page.evaluate("(() => { const r = document.querySelector('.wl-x').getBoundingClientRect(); return r.top >= 0 && r.right <= innerWidth; })()")
+        c.ok(page.locator("#wl-ship").is_visible() and x, f"{w}x{h}: Go to the ship can be reached, ✕ stays on screen")
 
 # keyboard and controller
 with context() as ctx:

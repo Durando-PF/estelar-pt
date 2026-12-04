@@ -19,6 +19,7 @@ Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida'
 
 Owner: when the game starts, a simple overview of each game, then the awards for the free decorations. First hub visit (test mode, pt): *Bem-vindo à Estelar!* with one line per game (Atirador, Carga, Vida, Nave), Portuguese with English under it; *Continuar* → *Um presente para a sua nave!*: the 12 decorations pop in, *Ir para a nave* or *Depois*. Owner's choices: all 12 as a gift (later ones cost energy), Portuguese + English, once then a ? button on the hub. `js/welcome.js`; `content/nave.js` now also loads in index.html.
 - Nothing is saved but "seen". Pops whatever the reduced-motion setting (as Nave).
+- Owner, after trying it: less text (one short line per game, *Boas-vindas!*, *Um presente!*), a sound (chime, a rising pop per thing, a sparkle: `giftSound` in js/game/audio.js), the ✕ stays in the top corner (it scrolled off).
 - Not checked: the Portuguese lines by a native speaker; a real iPhone.
 
 ## 2026-12-03 — Nave: drag things anywhere (only with ?dev)

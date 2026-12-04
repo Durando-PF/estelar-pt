@@ -501,24 +501,23 @@ html.playing .exbox{touch-action:pan-y} /* the Por quê? box still scrolls durin
 #pfs{display:none}.portrait #pfs{display:block} /* upright ⛶ lives on the pause screen (hidden where the browser has no full screen: iPhone) */
 .portrait.touch #mlab{display:none} /* upright phone: the run label would crowd the strip (the step card named it) */
 /* the welcome (js/welcome.js, only with ?dev): what each game is, then the ship's decorations as a gift */
-#s-welcome{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+#s-welcome{display:flex;flex-direction:column;align-items:center;justify-content:safe center;text-align:center;gap:18px}
 #s-welcome.hidden{display:none}
 #s-welcome h2{margin:0;font-size:34px}
-.wl-x{position:absolute;top:14px;right:18px;width:84px;height:84px;min-height:0;padding:0;font-size:30px}
+.wl-x{position:fixed;top:14px;right:14px;width:84px;height:84px;min-height:0;padding:0;font-size:30px;display:flex;align-items:center;justify-content:center;text-align:center;z-index:2}
 .wl-pt,.wl-en{display:block}.wl-en{color:var(--dim);font-size:.62em;font-family:inherit;font-weight:400;margin-top:2px}
 #s-welcome h2 .wl-en{font-family:sans-serif;font-size:18px}
-.wl-sub{margin:0;font-size:20px}.wl-sub .wl-en{font-size:15px}
 .wl-games{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px;width:min(100%,980px)}
 .wl-games li{display:flex;align-items:center;gap:14px;text-align:left;background:rgba(20,16,70,.75);border:2px solid var(--line);border-radius:14px;padding:12px 16px}
 .wl-games b{display:block;font-size:22px;color:var(--cy)}.wl-games .wl-pt{font-size:19px}.wl-games .wl-en{font-size:16px}
-.wl-ico{font-size:40px;line-height:1}
+.wl-ico{font-size:40px;line-height:1}.wl-games .wl-pt{font-weight:600}
 .wl-gift{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,84px);gap:12px}
 .wl-gift li{width:84px;height:84px;display:flex;align-items:center;justify-content:center;background:rgba(20,16,70,.75);border:2px solid var(--yl);border-radius:16px;
   box-shadow:0 0 16px rgba(255,225,77,.35);animation:wlpop .45s cubic-bezier(.3,1.6,.5,1) both} /* pops with reduced motion too (owner's choice) */
 .wl-gift svg{width:64px;height:64px}
 @keyframes wlpop{0%{transform:scale(0) rotate(-25deg);opacity:0}100%{transform:none;opacity:1}}
-.wl-go{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:4px}.wl-go .btn{min-height:84px;min-width:170px}.wl-go .btn small{display:block;font-size:14px;opacity:.75}
+.wl-go{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:4px}.wl-go .btn{min-height:84px;min-width:170px;text-align:center}.wl-go .btn small{display:block;font-size:14px;opacity:.75}
 .wl-help{font-family:Orbitron,sans-serif;font-size:28px;font-weight:800;color:var(--cy)}
-.portrait #s-welcome h2{font-size:26px;padding:0 76px}
+.portrait #s-welcome h2{font-size:26px;padding:0 90px}
 .portrait .wl-games{grid-template-columns:1fr}
 .portrait .wl-gift{grid-template-columns:repeat(4,72px);gap:10px}.portrait .wl-gift li{width:72px;height:72px}.portrait .wl-gift svg{width:54px;height:54px}

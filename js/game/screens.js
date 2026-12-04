@@ -175,6 +175,7 @@ function renderWelcome(page){
   const n=$('#wl-next'),s=$('#wl-ship');
   if(n)n.onclick=()=>{sfx('ui');renderWelcome(2)};
   if(s)s.onclick=()=>{sfx('ui');location.href='nave.html?dev'};
+  if(page===2)giftSound(el.querySelectorAll('.wl-gift li').length,WEL.AT,WEL.GAP);
   const f=n||s;if(f&&!IS_TOUCH)setTimeout(()=>f.focus({preventScroll:true}),40); // after showScreen's own focus
 }
 /* ---------- world picker (W2): the Atirador's grammar worlds (trail.js WORLDS) ---------- */

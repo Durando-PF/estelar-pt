@@ -34,6 +34,14 @@ function sfx(n){
   else if(n==='unlock')[392,523,659,784,1047].forEach((f,i)=>tone(f,0.2,'triangle',0.13,0,t+i*0.08));
   else if(n==='ping')tone(1500,0.06,'sine',0.06);
 }
+// the welcome's gift (js/welcome.js): a chime, then a soft pop as each of n things appears (every `gap` s from `at` s),
+// rising up a pentatonic scale, and a sparkle at the end. All scheduled on the audio clock: no timers.
+function giftSound(n,at,gap){
+  if(!AU.ctx||ST.sfx<=0)return;const t=AU.ctx.currentTime,P=[0,2,4,7,9];
+  [523,659,784].forEach((f,i)=>tone(f,0.5,'triangle',0.1,0,t+i*0.07));
+  for(let i=0;i<n;i++){const f=440*Math.pow(2,(P[i%5]+12*Math.floor(i/5))/12);tone(f,0.12,'sine',0.11,f*1.5,t+at+i*gap)}
+  [1568,2093,2637].forEach((f,i)=>tone(f,0.35,'sine',0.05,0,t+at+n*gap+0.1+i*0.06));
+}
 const mN=n=>440*Math.pow(2,(n-69)/12);
 const BASS=[45,0,45,0,52,0,45,0,41,0,41,0,48,0,43,0];
 const CHORDS=[[57,60,64],[57,60,64],[53,57,60],[55,59,62]];
