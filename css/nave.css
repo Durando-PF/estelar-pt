@@ -38,4 +38,3 @@ svg{display:block;width:100%;height:auto;pointer-events:none}
 .nv-man i{position:absolute;inset:0;background:url(../art/ship/crew.webp) 0 0/1200% 100%}
 #nvbar{display:flex;align-items:center;justify-content:center;gap:14px;min-height:52px}#nvbar p{margin:0;text-align:center}.nv-go{background:#ffd45c;color:#241c00;border-color:#ffd45c;font-weight:700;padding:0 22px}
 @media (orientation:landscape) and (max-height:600px){.nv-two{flex-direction:row}.nv-room{width:min(48vw,calc((100dvh - 100px)*var(--ar)));align-self:flex-start;margin:0}.nv-side{max-height:calc(100dvh - 90px);overflow:auto}.nv-map{max-height:calc(100dvh - 140px)}}
-@media (prefers-reduced-motion:reduce){.nv-pan .nv-roof,.nv-leaf{transition:none}}

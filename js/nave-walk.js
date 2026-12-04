@@ -1,7 +1,8 @@
 /* Estelar — Nave: the crew member and the doors (the ship view of js/nave.js). Doors work like a spaceship's: they slide
    open for whoever walks through and shut behind them; a tap holds one open or lets it shut (this visit only, never saved).
    Positions are in ship-picture units (content/nave.js); a spot is where the feet are. The way is the shortest through the
-   doors; inside a room people walk in straight lines. requestAnimationFrame runs only while walking. → window.EstelarWalk */
+   doors; inside a room people walk in straight lines. requestAnimationFrame runs only while walking.
+   It ignores the device's reduced-motion setting on purpose, like Vida (the owner's choice: their Windows has it on). → window.EstelarWalk */
 (function(){
 'use strict';
 const D=window.ESTELAR_NAVE,SPEED=300,NEAR=70,STEP=130; // units a second · a door opens this close · ms per step picture
@@ -36,7 +37,6 @@ let pan=null,man=null,raf=0,last=0,t0=0;
 let pos=[...room('hall').stand],inRoom='hall',path=[],face='front',goal=null;
 const held=new Set(),shown=new Set();
 const FRAMES={front:[0,4,0,5],back:[1,6,1,7],left:[2,8,2,9],right:[3,10,3,11]},N=12;
-const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // doors (each half is a piece of the ship picture, so a shut door looks like the picture) and the person
 function html(at){
@@ -80,7 +80,6 @@ function go(id){
   goal=id;
   if(path.length&&path[0].door)path=[path[0],...way(path[0].to,path[0].room,id)]; // in a doorway: step through first
   else path=way(pos,inRoom,id);
-  if(still()){finish();doors();paint(false);return}
   if(!raf){last=t0=performance.now();raf=requestAnimationFrame(tick)}
 }
 function finish(){if(path.length)arrive(path[path.length-1]);path=[];goal=null;face='front';doors.back=null}

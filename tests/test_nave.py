@@ -178,10 +178,13 @@ with context(viewport={"width": 390, "height": 844}) as ctx:
     c.ok(get(page) is None, "walking and doors save nothing")
     c.ok(not errs, f"errors: {errs}")
 
+# the device asks for less motion: everything still moves (the owner's choice)
 with context(reduced_motion="reduce") as ctx:
     page = open_nave(ctx, [])
+    c.ok(page.evaluate("getComputedStyle(document.querySelector('.nv-roof')).opacity") == "1", "reduced motion: the roof starts on")
+    c.ok(wait_until(page, "getComputedStyle(document.querySelector('.nv-roof')).opacity === '0'"), "reduced motion: the roof fades off")
     page.click('[data-a="room:bedroom"]', position={"x": 30, "y": 30})
-    c.ok(page.evaluate("EstelarWalk.where().room") == "bedroom", "reduced motion: they are there at once")
-    c.ok(page.evaluate("getComputedStyle(document.querySelector('.nv-roof')).opacity") == "0", "reduced motion: no roof fade")
+    c.ok(page.evaluate("EstelarWalk.where().walking"), "reduced motion: they still walk")
+    c.ok(wait_until(page, "!EstelarWalk.where().walking && EstelarWalk.where().room === 'bedroom'"), "reduced motion: they arrive")
 
 sys.exit(c.done())

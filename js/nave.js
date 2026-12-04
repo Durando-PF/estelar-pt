@@ -80,9 +80,8 @@ function poll(t){
 const padOn=()=>{if(!polling&&navigator.getGamepads&&[...navigator.getGamepads()].some(p=>p&&p.connected)){polling=true;was=new Array(17).fill(true);requestAnimationFrame(poll)}};
 addEventListener('gamepadconnected',padOn);
 draw();padOn();
-// opening the page only: the roof is on (nave.html class roofon), then fades away; rooms can be tapped at once
+// opening the page only: the roof is on (nave.html class roofon), then fades away, whatever the device's reduced-motion setting (the owner's choice); rooms can be tapped at once
 const roof=app.querySelector('.nv-roof');
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)app.classList.remove('roofon');else{
-  const lift=()=>setTimeout(()=>app.classList.remove('roofon'),500);
-  roof.decode?roof.decode().then(lift,lift):lift()}
+const lift=()=>setTimeout(()=>app.classList.remove('roofon'),500);
+roof.decode?roof.decode().then(lift,lift):lift();
 })();
