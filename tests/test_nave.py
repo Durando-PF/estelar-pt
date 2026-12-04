@@ -58,9 +58,13 @@ def swipe(page, a, b):  # a real finger: the browser may take the gesture for sc
 
 
 def room_tap(page, rid):  # a real tap on a part of the room nobody stands on
-    p = page.evaluate("""id => { const e = document.querySelector(`[data-a="room:${id}"]`); e.scrollIntoView({block: "nearest", inline: "center"}); const r = e.getBoundingClientRect();
-      for (let fy = .5; fy < 1; fy += .1) for (let fx = .1; fx < 1; fx += .1) { const x = r.left + r.width * fx, y = r.top + r.height * fy;
-        if (document.elementFromPoint(x, y)?.closest('[data-a]') === e) return [x, y]; } return null; }""", rid)
+    for _ in range(20):  # the page may still be drawing
+        p = page.evaluate("""id => { const e = document.querySelector(`[data-a="room:${id}"]`); e.scrollIntoView({block: "nearest", inline: "center"}); const r = e.getBoundingClientRect();
+          for (let fy = .5; fy < 1; fy += .1) for (let fx = .1; fx < 1; fx += .1) { const x = r.left + r.width * fx, y = r.top + r.height * fy;
+            if (document.elementFromPoint(x, y)?.closest('[data-a]') === e) return [x, y]; } return null; }""", rid)
+        if p:
+            break
+        page.wait_for_timeout(150)
     page.mouse.click(*p)
 
 
@@ -293,7 +297,7 @@ with context(viewport={"width": 390, "height": 844}) as ctx:
     errs = []
     page = open_nave(ctx, errs, pad=True)
     walking = "() => EstelarWalk.CREW.filter(c => EstelarWalk.where(c.id).walking).map(c => c.id)"
-    c.ok(page.locator(".nv-face").count() == 9 and page.locator(".nv-man").count() == 9 and "Leo" in page.inner_text(".nv-face") and "commander" in page.get_attribute(".nv-face", "aria-label") and page.locator(".nv-face.on").count() == 0, "the commander and 8 crew, nobody chosen")
+    c.ok(page.locator(".nv-face").count() == 9 and page.locator(".nv-man").count() == 9 and "Patrick" in page.inner_text(".nv-face") and "commander" in page.get_attribute(".nv-face", "aria-label") and page.locator(".nv-face.on").count() == 0, "the commander and 8 crew, nobody chosen")
     room_tap(page, "weapons")
     c.ok(page.evaluate(walking) == [] and "crew member" in page.inner_text("#nvbar") and "Weapons" in page.inner_text("#nvbar"), "a room alone: nobody walks, the room is picked")
     page.click('.nv-face[data-a="crew:davi"]')

@@ -51,7 +51,7 @@ const THINGS=[
 // (cut out of ../ship-plan/crew-team-source.webp by tools/crew_cutout.py; they bob while walking). room = where they
 // start (where they are is not saved). Names are placeholders.
 const CREW=[
- {id:'leo',name:'Leo',art:'crew.webp',frames:12,room:'hall',boss:true},
+ {id:'leo',name:'Patrick',art:'crew.webp',frames:12,room:'hall',boss:true},
  {id:'davi',name:'Davi',art:'crew-davi.webp',frames:1,room:'garden'},
  {id:'lia',name:'Lia',art:'crew-lia.webp',frames:1,room:'bedroom'},
  {id:'ken',name:'Ken',art:'crew-ken.webp',frames:1,room:'bridge'},
