@@ -32,9 +32,9 @@ Several agents may work on this game at once. Each one works in **its own copy**
 1. `git fetch`, then bring the latest `origin/main` into the branch (merge or rebase on the branch, never on `main`).
 2. Fix conflicts by keeping **both** sides' work. `DEVELOPMENT_LOG.md`: keep both entries, in date order.
    New content ids: check they do not clash with ids `main` gained meanwhile. Never rename or reuse an id.
-3. Run the test files for what changed (`python tests/run_all.py <words>`) and `python tools/inspector.py`.
-   The owner does not want long full runs: run the full suite (`python tests/run_all.py`, in the background) only
-   if the merge had conflicts in code, the change is large or risky, or the owner asks.
+3. Run `python tests/run_all.py --changed` and `python tools/inspector.py`. Looks-only changes (css, art, wording
+   in docs) then run just the smoke test. The owner does not want long full runs: `--full` only if the merge had
+   conflicts in code, the change is large or risky (saves, scoring), or the owner asks. Tell the owner first.
 4. Merge into `main` and push (only with the owner's yes). Never force-push.
 5. Check the live site got the new files (GitHub Pages can lag a minute or two).
 6. Remove your line from the board. Remove your worktree and branch once merged.

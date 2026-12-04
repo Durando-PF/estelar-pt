@@ -2,6 +2,14 @@
 
 Newest first.
 
+## 2026-12-04 — Tests: no full runs by accident
+
+Owner: stop full test runs for simple cosmetic changes (they slowed the PC). `tests/run_all.py` with no choice now only
+prints its help. New `--changed`: picks the tests for the files changed since origin/main (looks only: css, art,
+docs, .md → just the smoke test; a js file → the tests named after it, else the quick set; content → test_content).
+`--full` runs everything, only for big or risky changes and after telling the owner. Earlier today: 4 files at a
+time at low priority. CLAUDE.md, AGENTS.md, README and PROJECT_INSTRUCTIONS updated.
+
 ## 2026-12-03 — Vida card: spinning warp
 
 Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida's warp (`art/hub/warp.webp`, cut from Vida's `art/intro/warp.webp`) turning slowly above the stand; new `spin` field in `content/hub.js`. It stays still with Gráficos: Leves, but spins whatever the reduced-motion setting, like Vida and Nave (the owner's Windows has animation effects off). `art/hub/vida.webp` removed (unused).

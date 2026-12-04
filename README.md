@@ -12,7 +12,7 @@ Docs: [CLAUDE.md](CLAUDE.md) (rules for development) · [GAME_DESIGN.md](GAME_DE
 [DEVELOPMENT_LOG.md](DEVELOPMENT_LOG.md)
 
 Test (optional): `pip install playwright && python -m playwright install chromium`, then
-`python tests/run_all.py`.
+`python tests/run_all.py --changed` (the tests for what you changed; `--full` runs everything).
 
 Keep the `content/`, `css/`, `js/`, `art/` and `voice/` folders next to `index.html`.
 

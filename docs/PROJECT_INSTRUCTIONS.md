@@ -29,7 +29,7 @@ bubbles). The owner (Patrick) is an English speaker at A1–A2 with ADHD, and so
 - Auditor: read-only on code. Writes `docs/audits/AUDIT_<date>.md`.
 
 ## How to work
-- Verify, don't relay. Pull `main`, run `python tests/run_all.py`, grep for the claimed change, and check the live
+- Verify, don't relay. Pull `main`, run `python tests/run_all.py --changed` (or name the files), grep for the claimed change, and check the live
   page. Say clearly what you checked yourself and what an agent only reported.
 - Check every plan against what the owner actually asked for, not against older roadmap text. Agents have drifted
   this way twice.

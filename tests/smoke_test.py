@@ -9,7 +9,7 @@ Loads index.html in headless Chromium and checks that:
 
 It does not change the game. Run from the repo root:
     pip install playwright && python -m playwright install chromium
-    python tests/smoke_test.py   (or tests/run_all.py for everything)
+    python tests/smoke_test.py   (or tests/run_all.py --full for everything)
 Exit code 0 = pass.
 """
 import pathlib

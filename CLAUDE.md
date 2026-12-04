@@ -71,7 +71,7 @@ localStorage for this address; the save-compatibility rules above protect it.
 
 1. Inspect the relevant code first. 2. List dependencies and possible regressions.
 3. Propose a focused plan and get approval. 4. Implement only that scope.
-5. Run `python tests/run_all.py` (must print ALL PASS) plus any new milestone tests.
+5. Run `python tests/run_all.py --changed` (must print ALL PASS) plus any new milestone tests (see Testing).
 6. Play-test the existing shooter: menu, one campaign run, settings, dashboard,
    controller if available. 7. Update DEVELOPMENT_LOG.md (and ROADMAP.md status).
 8. Commit with a descriptive message. One milestone per commit series; no unrelated features.
@@ -105,7 +105,7 @@ Avoid premature abstraction: extract a shared system only when a second mode nee
 | `voice/` | recorded voice (generated, don't edit): `<hash>.mp3` per spoken line, `index.js` (`window.ESTELAR_VOICE`: which lines have one, its `lang` and folder), `lines.tsv` (hash → text, for people); English in `voice/en/` (`window.ESTELAR_VOICE_EN`). Made by `tools/make_voice.py` (pt: **Azure** `pt-BR-Thalita:DragonHDLatestNeural`, owner's free F0 Speech resource, key in the Windows user variables `AZURE_SPEECH_KEY` / `AZURE_SPEECH_REGION`, never in the repo; Azure records `--jobs` lines at once, default 4, ~0.85 s a line instead of ~3; `--rate R` caps requests a minute, default no cap; a 429 pauses every worker; the run ends with where the time went; `--lang en --models <kokoro folder>`: free offline **Kokoro** `af_heart` (add `--gpu` and run it with the CUDA venv `../tools-scratch/cudavenv/Scripts/python.exe` for ~3x speed on the owner's NVIDIA laptop; setup at the top of make_voice.py); light ship-AI effect `ia` on both; Piper + `comando` still possible); audio.js plays the set whose `lang` matches the pack's `meta.speech`. **After adding or changing content, run it** for each language (`test_voice.py` fails until you do) |
 | `art/` | picture art (WebP): `art/hub/` (places, pedestals, logo, icons, hangar), `art/map/` (step nodes, planets, ship), `art/play/` (play-screen objects; made by the dev tool `tools/make_play_art.py` from the painted source art in `../assets`). Named from the content files (`img`) or `PLAYART` in render.js; a missing picture falls back to the vector drawing |
 | `manifest.webmanifest`, `icons/` | Add-to-Home-Screen app (full screen, any orientation since UP: the Atirador plays upright) |
-| `tests/` | Playwright tests; `python tests/run_all.py` |
+| `tests/` | Playwright tests; `python tests/run_all.py --changed` |
 | `tools/inspector.py` | codebase inspector (dev tool, Python standard library; Node optional): `python tools/inspector.py` (~1 s) prints ERRORS (block a push: a name defined twice across the shared-scope scripts, a duplicate object key, a missing file, a voice entry without its mp3, no `'use strict'`, `console.log` / `eval`, unbalanced brackets, content step / sentence ids reused) and WARNINGS (unused names and settings, repeated code, unused CSS / art / recordings, listeners never removed, long functions, step ids gone from the git history of `content/trail*.js`, CLAUDE.md vs the files); `-v` lists everything, `--json` for tools. `ALLOW` at its top = names it can't see used (say why). `tests/test_inspect.py` runs it and fails on ERRORS only. Last human audit built on it: `docs/audits/AUDIT_2026-12-02.md` |
 
 Never read `ST.mode` directly in play code: use `MODE()` (a step may override it for one run).
@@ -143,14 +143,17 @@ updates per frame, 1 unless a test sets it.
 Setup once: `pip install playwright && python -m playwright install chromium`. The owner often waits while tests
 run, so keep test time short:
 
-1. **While working:** run only the files for what you touched: `python tests/run_all.py trail hub` (words match file
-   names; a few seconds to ~30 s).
-2. **Before handing work back:** `python tests/run_all.py --quick` (~30 s: questions, content, saves, misses, memory,
-   pictures, cargo, the trail and its runs).
-3. **Once before every push:** the full suite, `python tests/run_all.py` (about 1-2 min, 4 files at a time at low priority, must print ALL
-   PASS). Run it in the background (Bash `run_in_background`) and keep working or wait for the notification.
-4. **After a failure:** fix it, rerun **only the failing file**, then the full suite once more. Never rerun the whole
-   suite after every fix, and don't run it before and after a change "to compare".
+`run_all.py` with no choice only prints its help: you must say how much to test.
+
+1. **Usual, before handing back or pushing:** `python tests/run_all.py --changed`. It picks the tests for the files
+   changed since origin/main. Looks only (css, art, docs, .md): just the smoke test (seconds). While working you may
+   also name files: `python tests/run_all.py trail hub` (words match file names).
+2. **Full suite, `--full`: only for big or risky changes** (save format, scoring or learning, shared code used by
+   many screens, a merge with code conflicts), and tell the owner first (owner, 2026-12-04: no full runs for
+   cosmetic changes). 1-2 min, 4 files at a time at low priority; run it in the background.
+   `--quick` (~30 s) is the middle step when unsure.
+3. **After a failure:** fix it and rerun **only the failing file**. Never rerun everything after every fix, and
+   don't run tests before and after a change "to compare".
 5. **The inspector:** `python tools/inspector.py` (~1 s, no browser) after removing or renaming code, content ids or
    pictures, and at the end of every milestone: fix its ERRORS (the suite fails on them via `test_inspect.py`); read
    the WARNINGS and fix the ones your slice caused (a name you left unused, CSS for markup you removed). Don't chase

@@ -1,9 +1,13 @@
 """Run the tests, several at once. Exit code 0 = all pass.
 
-  python tests/run_all.py                 every test, 4 at a time, low priority (about 1-2 min)
-  python tests/run_all.py --quick         the fast core checks (~30 s; before handing work back)
-  python tests/run_all.py smoke content   only the tests whose file name contains one of these words (while working)
-  python tests/run_all.py -j 1            one at a time
+Pick how much to test (with no choice it only prints this help; the owner does not want long full runs):
+  python tests/run_all.py --changed       picks the tests for what you changed (compared with origin/main).
+                                          Looks only (css, art, docs, .md): just the smoke test. Use this by default.
+  python tests/run_all.py smoke content   only the tests whose file name contains one of these words
+  python tests/run_all.py --quick         the fast core checks (~30 s)
+  python tests/run_all.py --full          every test, 4 at a time, low priority (1-2 min). Only for big or risky
+                                          changes (saves, scoring, shared code), and tell the owner first.
+  -j 1                                    one at a time (add to any of the above)
 
 Each test file opens its own headless browser and shares nothing with the others, so they can run side by side.
 A test's output is printed in one block when it finishes, with how long it took."""
@@ -36,8 +40,59 @@ except Exception:
     pass
 
 
+LOOKS = ("css/", "art/", "docs/", "assets/")
+LOOK_ENDS = (".md", ".webp", ".png", ".jpg", ".jpeg", ".svg", ".gif", ".mp3", ".ogg", ".wav", ".txt")
+
+
+def changed_files():
+    root = HERE.parent
+    def git(*a):
+        r = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
+        return [l.strip() for l in r.stdout.splitlines() if l.strip()]
+    return sorted(set(git("diff", "--name-only", "origin/main") + git("ls-files", "--others", "--exclude-standard")))
+
+
+def pick_changed():
+    """Tests for the files changed since origin/main; prints why."""
+    files = changed_files()
+    if not files:
+        print("No changes compared with origin/main: nothing to test.")
+        sys.exit(0)
+    looks = [f for f in files if f.startswith(LOOKS) or f.lower().endswith(LOOK_ENDS)]
+    code = [f for f in files if f not in looks]
+    picked, why = {"smoke_test.py"}, []
+    for f in code:
+        name = pathlib.PurePosixPath(f).name
+        stem = name.rsplit(".", 1)[0].lower()
+        if f.startswith("tests/"):
+            if name in TESTS:
+                picked.add(name)
+            continue
+        hits = [t for t in TESTS if stem.split("-")[0] in t.lower() or stem in t.lower()]
+        if f.startswith("content/"):
+            hits.append("test_content.py")
+        if f == "index.html":
+            hits += ["test_hub.py", "test_fresh.py"]
+        if hits:
+            picked.update(hits)
+        else:
+            picked.update(QUICK)
+            why.append(f"{f}: no test of its own, so the quick set")
+    print(f"Changed: {', '.join(files)}")
+    if not code:
+        print("Only looks changed (css, art, docs): smoke test only.")
+    for w in why:
+        print(w)
+    return [t for t in TESTS if t in picked]
+
+
 def parse(argv):
+    if not argv:
+        print(__doc__)
+        print(); print("Choose: --changed (usual), test words, --quick, or --full (big or risky changes only).")
+        sys.exit(2)
     jobs, words, quick, i = DEFAULT_JOBS, [], False, 0
+    full = changed = False
     while i < len(argv):
         a = argv[i]
         if a in ("-j", "--jobs") and i + 1 < len(argv):
@@ -47,13 +102,21 @@ def parse(argv):
             jobs = int(a[2:])
         elif a in ("-q", "--quick"):
             quick = True
+        elif a == "--full":
+            full = True
+        elif a == "--changed":
+            changed = True
         elif a in ("-h", "--help"):
             print(__doc__)
             sys.exit(0)
         else:
             words.append(a.lower())
         i += 1
-    tests = [t for t in (QUICK if quick else TESTS) if not words or any(w in t.lower() for w in words)]
+    if not (quick or full or changed or words):
+        print("Choose which tests: --changed (usual), test words, --quick, or --full.")
+        sys.exit(2)
+    pool = pick_changed() if changed else QUICK if quick else TESTS
+    tests = [t for t in pool if not words or any(w in t.lower() for w in words)]
     tests.sort(key=lambda t: -TIMES.get(t, 0))  # slowest first: they set the total time
     if not tests:
         print(f"No test matches {words}. Tests: {', '.join(TESTS)}")
