@@ -318,12 +318,12 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hub-float{animation:hubfloat 3.2s ease-in-out infinite}
 .hub-bob{animation:hubfloat 2.6s ease-in-out infinite}.hub-bob2{animation:hubfloat 3s ease-in-out .8s infinite}
 .hub-shadow{animation:hubshadow 3.2s ease-in-out infinite}
-.hub-spin{animation:hubspin 24s linear infinite}
+.hub-spin{animation:hubspin 24s linear infinite} /* spins with reduced motion too (owner, 2026-12-03); Leves stops it */
 @keyframes hubspin{to{transform:rotate(360deg)}}
 @keyframes hubfloat{50%{transform:translateY(-7px)}}
 @keyframes hubshadow{50%{transform:scale(.85);opacity:.35}}
 .lowfx #hubplay,.lowfx .hub-float,.lowfx .hub-spin,.lowfx .hub-bob,.lowfx .hub-bob2,.lowfx .hub-shadow{animation:none!important}
-@media (prefers-reduced-motion:reduce){#hubplay,.hub-float,.hub-spin,.hub-bob,.hub-bob2,.hub-shadow{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#hubplay,.hub-float,.hub-bob,.hub-bob2,.hub-shadow{animation:none!important}}
 .portrait .hub-top h1{font-size:30px}
 .portrait .hub-play{order:0;margin-top:4px}
 .portrait #hubplay{width:100%;min-width:0;min-height:104px;font-size:30px}
