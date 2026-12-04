@@ -60,7 +60,7 @@ function html(places,info){
   // picture on a pedestal (the recommended game's pedestal is lit); the vector drawing stays as the fallback
   // and shows on its own when there is no img, or the img fails to load (onerror adds .noimg)
   const art=p=>p.img?`<span class="pl-art pl-pic${p.pedestal===false?' pl-floating':''}">${ART[p.art]||ART.planet}`+
-    (p.pedestal===false?'':`<img class="pl-ped" src="art/hub/${pp&&pp.id===p.id?'pedestal_active':'pedestal'}.webp" alt="" onerror="this.parentNode.classList.add('noimg')">`)+
+    (p.pedestal===false?'':`<img class="pl-ped" src="art/hub/${p.pedestal==='lit'||pp&&pp.id===p.id?'pedestal_active':'pedestal'}.webp" alt="" onerror="this.parentNode.classList.add('noimg')">`)+
     `<img class="pl-hero ${p.spin?'hub-spin':'hub-float'}" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"></span>`
     :`<span class="pl-art">${ART[p.art]||ART.planet}</span>`;
   const card=p=>{

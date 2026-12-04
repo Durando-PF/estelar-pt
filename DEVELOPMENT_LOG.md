@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-04 — Nave stands on the lit pedestal
+
+Owner: Nave's pedestal should be the one the Atirador had (the lit one). The lit pedestal only went under the game
+Jogar starts, and the Atirador lost its pedestal in the artwork update, so Nave got the plain one. New place value
+`pedestal:'lit'` (content/hub.js): always the lit pedestal; Nave uses it.
+
 ## 2026-12-04 — Home screen artwork: new card pictures, no emojis in card titles
 
 From the handoff patch `docs/handoffs/hub-icons.patch` (owner approved the push). Atirador: a purple bullseye with a
