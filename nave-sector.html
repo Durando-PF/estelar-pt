@@ -1,0 +1,36 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Estelar · Carta de navegação</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:#080c17;color:#d5eaf2;font:16px system-ui}article{width:min(96vw,1050px);padding:2px;background:linear-gradient(135deg,#a1cdcf,#355569 48%,#806385);clip-path:polygon(16px 0,100% 0,100% calc(100% - 18px),calc(100% - 18px) 100%,0 100%,0 16px)}header,footer{background:#151d30;display:flex;align-items:center;justify-content:space-between;padding:12px 20px;gap:12px}h1{font:600 clamp(15px,2vw,21px) system-ui;letter-spacing:.04em;margin:0}header small{color:#a0b6c9}svg{display:block;width:100%;height:auto;background:linear-gradient(100deg,#703d6e4d,#080f1ccc),url(art/play/bg_nebula.webp) center/cover;background-color:#100f23}.beacon{cursor:pointer;outline:none}.hit{fill:transparent}.hover-ring{fill:none;stroke:transparent}.beacon:focus-visible .hover-ring,.beacon:hover .hover-ring{stroke:#ffd48d;stroke-width:1.4}.route{stroke:#a0dfe3;stroke-width:1;opacity:.42;stroke-dasharray:3 6}.choice{fill:none;stroke:#ffc375;stroke-width:2}text{fill:#a5ead9;font:bold 13px system-ui;letter-spacing:1px;paint-order:stroke;stroke:#13182b;stroke-width:4}footer{min-height:65px}button{border:1px solid #73cabc;background:#223844;color:#defbf3;padding:9px 16px;border-radius:4px;font:inherit}button:disabled{opacity:.45}#status{font-size:14px}@media(max-width:550px){article{width:100vw}header,footer{padding:10px}svg{min-height:55svh}}
+
+.surface{filter:grayscale(1) brightness(.89);opacity:.76;transition:filter .18s,opacity .18s}
+.beacon:focus-visible .surface,.beacon[aria-pressed=true] .surface{filter:none;opacity:1}
+@media(hover:hover){.beacon:hover .surface{filter:none;opacity:1}}
+.beacon:hover .hover-ring{stroke:transparent}
+.beacon:focus-visible .hover-ring,.choice{stroke:#d7e8eb;stroke-width:1;opacity:.76}
+@media(prefers-reduced-motion:reduce){.surface{transition:none}}
+#ship{color:#c3eef2;padding:8px;text-decoration:underline}</style><article><header><h1>Carta de navegação</h1><small>Setor Aurora</small><a id="ship" href="nave.html?dev">Voltar à nave</a></header><svg viewBox="0 0 800 480" aria-label="Mapa de saltos"><defs><radialGradient id="mist"><stop stop-color="#dab3d5" stop-opacity=".56"/><stop offset=".55" stop-color="#ac64a9" stop-opacity=".28"/><stop offset="1" stop-color="#793c8a" stop-opacity="0"/></radialGradient><filter id="cloud" x="-30%" y="-30%" width="160%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".012 .019" numOctaves="4" seed="19" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="105"/></filter></defs><g filter="url(#cloud)" fill="url(#mist)"><ellipse cx="245" cy="220" rx="245" ry="245"/><ellipse cx="175" cy="110" rx="135" ry="95"/><ellipse cx="290" cy="320" rx="132" ry="140"/></g><g id="stars"></g><g id="routes"></g><g id="beacons"></g><g id="marks" pointer-events="none"></g></svg><footer><span id="status" role="status">Escolha um sinal ao alcance da nave.</span><button id="jump" disabled>Saltar</button></footer></article><script>
+const points=[[88,350],[105,191],[145,72],[198,267],[225,395],[251,155],[326,66],[322,324],[368,212],[406,412],[446,106],[464,290],[532,189],[554,371],[616,77],[644,249],[684,412],[731,156]];
+const range=180;
+const bodies=['planet','star','ring','planet','moon','star','planet','ring','moon','star','planet','moon','star','ring','moon','planet','star','planet'];
+const palettes=[['#b6efe0','#418e9c','#254566'],['#ffddaa','#ce896b','#734568'],['#dac7ff','#9c7bc6','#4c4779']];
+function bodyArt(i){
+ const kind=bodies[i], [light,mid,dark]=palettes[i%3];
+ if(kind==='star')return '<circle r="12" fill="#ffd992" opacity=".08"/><path d="M0 -8 Q1 -1 7 0 Q1 1 0 8 Q-1 1 -7 0 Q-1 -1 0 -8" fill="#ffdc9c"/><circle r="1.8" fill="#fff7d8"/>';
+ const r=kind==='moon'?4.5:7;
+ const disk='<circle r="'+r+'" fill="url(#surface'+i+')"/>';
+ const ring='<ellipse rx="12" ry="3.3" transform="rotate(-24)" fill="none" stroke="'+light+'" stroke-width="1.6"/>';
+ return '<defs><radialGradient id="surface'+i+'" cx=".29" cy=".22" r=".85"><stop stop-color="'+light+'"/><stop offset=".6" stop-color="'+mid+'"/><stop offset="1" stop-color="'+dark+'"/></radialGradient></defs>'+disk+(kind==='ring'?ring:'')+(kind==='moon'?'<circle cx="1" cy="1" r="1.1" fill="'+dark+'" opacity=".6"/>':'');
+}
+function bodyName(i){return ({planet:'Planeta',ring:'Planeta com anéis',moon:'Lua',star:'Estrela'})[bodies[i]]+' '+String(i+1).padStart(2,'0')}
+let here=0,pick=null,seed=771;
+try{const saved=Number(sessionStorage.getItem('estelar_nave_sector_position'));if(Number.isInteger(saved)&&points[saved])here=saved}catch{}
+document.getElementById('ship').href='nave.html'+location.search;
+function random(){seed=seed*16807%2147483647;return seed/2147483647}
+const el=id=>document.getElementById(id);
+el('stars').innerHTML=Array.from({length:480},()=>`<circle cx="${random()*800}" cy="${random()*480}" r="${random()*.9+.22}" fill="#edf0ff" opacity="${random()*.57+.12}"/>`).join('');
+function near(i){return i!==here&&Math.hypot(points[i][0]-points[here][0],points[i][1]-points[here][1])<=range}
+function select(i){pick=i;el('status').textContent=i===here?'Sua posição atual.':near(i)?bodyName(i)+' ao alcance.':'Sinal fora de alcance.';draw()}
+points.forEach(([x,y],i)=>{const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform',`translate(${x} ${y})`);g.setAttribute('class','beacon');g.setAttribute('tabindex','0');g.setAttribute('role','button');g.setAttribute('aria-label',bodyName(i));g.innerHTML='<circle class="hit" r="23"/><circle class="hover-ring" r="14"/>'+'<g class="surface">'+bodyArt(i)+'</g>';g.onclick=()=>select(i);g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();select(i)}};el('beacons').append(g)});
+function draw(){Array.from(el('beacons').children).forEach((marker,i)=>marker.setAttribute('aria-pressed',String(i===pick)));const [x,y]=points[here];el('routes').innerHTML=points.map(([a,b],i)=>near(i)?`<line class="route" x1="${x}" y1="${y}" x2="${a}" y2="${b}"/>`:'').join('');el('marks').innerHTML=`<image aria-label="Sua nave" x="${x-32}" y="${y+3}" width="30" height="24" href="art/ship/outside.webp"/> `+(pick!==null&&pick!==here?`<circle class="choice" cx="${points[pick][0]}" cy="${points[pick][1]}" r="12"/>`:'');el('jump').disabled=pick===null||!near(pick)}
+el('jump').onclick=()=>{here=pick;try{sessionStorage.setItem('estelar_nave_sector_position',String(here))}catch{}pick=null;el('status').textContent='Salto concluído. '+bodyName(here)+'.';draw()};draw();
+</script></html>
