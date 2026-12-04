@@ -384,6 +384,7 @@ for w, h in [(1920, 950), (1280, 720), (1280, 600), (1024, 560), (820, 1180)]:
 with context(reduced_motion="reduce") as ctx:
     page = open_nave(ctx, [])
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.nv-roof')).opacity") == "1", "reduced motion: the roof starts on")
+    c.ok(page.evaluate("(() => { const z = e => +getComputedStyle(e).zIndex || 0, r = z(document.querySelector('.nv-roof')); return [...document.querySelectorAll('.nv-man, .nv-door, .nv-area, .nv-area b')].every(e => z(e) < r); })()"), "the roof covers the crew and doors while it is on")
     c.ok(wait_until(page, "getComputedStyle(document.querySelector('.nv-roof')).opacity === '0'"), "reduced motion: the roof fades off")
     page.click('.nv-face[data-a="crew:leo"]')
     room_tap(page, "bedroom")
