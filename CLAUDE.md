@@ -26,7 +26,10 @@ on one decision, keep feedback immediate, avoid clutter and long waits. Keep it 
 tap from opening to playing, few visible settings.
 
 **Work only in the GitHub repo** (`Durando-PF/estelar-pt`, branch `main`); fetch it fresh before
-starting. Do not work from or push from any other copy.
+starting. Do not work from or push from any other copy, except a git worktree of this repo made for your task.
+
+**Other agents may work at the same time** (other Claude chats, Codex). Follow **AGENTS.md**: your own worktree
+and branch, the board `WORKING_NOW.md`, one task per branch, and its merge steps.
 
 **Pre-release:** the owner is the only player so far. Don't spend effort on other players' old
 saves; protect the owner's progress and keep the save rules (hard constraint 6).
@@ -136,8 +139,8 @@ updates per frame, 1 unless a test sets it.
 
 ## Testing
 
-Setup once: `pip install playwright && python -m playwright install chromium`. The owner works with one building
-session at a time and waits while tests run, so keep test time short:
+Setup once: `pip install playwright && python -m playwright install chromium`. The owner often waits while tests
+run, so keep test time short:
 
 1. **While working:** run only the files for what you touched: `python tests/run_all.py trail hub` (words match file
    names; a few seconds to ~30 s).
