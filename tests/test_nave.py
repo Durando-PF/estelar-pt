@@ -431,6 +431,9 @@ with context() as ctx:
     c.ok(page.is_enabled("#jump"), "a signal in range can be chosen")
     page.click("#jump")
     c.ok("Salto concluído" in page.inner_text("#status"), "Saltar jumps there")
+    c.ok(page.evaluate(f"document.querySelectorAll('.beacon')[{near}].classList.contains('visited')"), "a visited signal turns green")
+    page.reload(); page.wait_for_selector("#jump")
+    c.ok(page.evaluate(f"document.querySelectorAll('.beacon')[{near}].classList.contains('visited')"), "visited signals are remembered until the app closes (sessionStorage)")
     c.ok(page.get_attribute("#ship", "href") == "nave.html?dev", "Voltar à nave keeps test mode")
     c.ok(not errs, f"sector map: no errors {errs}")
 
