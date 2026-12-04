@@ -59,8 +59,8 @@ function html(places,info){
   const pp0=info.playPlace,pp=pp0&&pp0.side?shown.find(p=>p.id===pp0.side)||pp0:pp0;
   // picture on a pedestal (the recommended game's pedestal is lit); the vector drawing stays as the fallback
   // and shows on its own when there is no img, or the img fails to load (onerror adds .noimg)
-  const art=p=>p.img?`<span class="pl-art pl-pic">${ART[p.art]||ART.planet}`+
-    `<img class="pl-ped" src="art/hub/${pp&&pp.id===p.id?'pedestal_active':'pedestal'}.webp" alt="" onerror="this.parentNode.classList.add('noimg')">`+
+  const art=p=>p.img?`<span class="pl-art pl-pic${p.pedestal===false?' pl-floating':''}">${ART[p.art]||ART.planet}`+
+    (p.pedestal===false?'':`<img class="pl-ped" src="art/hub/${pp&&pp.id===p.id?'pedestal_active':'pedestal'}.webp" alt="" onerror="this.parentNode.classList.add('noimg')">`)+
     `<img class="pl-hero ${p.spin?'hub-spin':'hub-float'}" src="${esc(p.img)}" alt="" onerror="this.parentNode.classList.add('noimg')"></span>`
     :`<span class="pl-art">${ART[p.art]||ART.planet}</span>`;
   const card=p=>{
@@ -68,7 +68,7 @@ function html(places,info){
     const meta=soon?'<span class="pl-soon">Em breve</span>':p.badge?`<span class="pl-soon">${esc(p.badge)}</span>`:st&&st[1]?`<span class="pl-stars">★ ${st[0]} / ${st[1]}</span>`:'';
     return `<button class="place${soon?' soon':''}${p.accent?' acc-'+esc(p.accent):''}" data-place="${esc(p.id)}" aria-label="${esc(p.name+': '+(soon?'em breve':p.rule))}">`+
       art(p).replace('<span class="pl-art','<span aria-hidden="true" class="pl-art')+
-      `<span class="pl-txt"><b>${p.icon?esc(p.icon)+' ':''}${esc(p.name)}</b><span class="pl-rule">${esc(p.rule||'')}</span>${meta}</span></button>`;
+      `<span class="pl-txt"><b>${esc(p.name)}</b><span class="pl-rule">${esc(p.rule||'')}</span>${meta}</span></button>`;
   };
   const fb=`onerror="this.parentNode.classList.add('noimg')"`; // picture missing → the text / vector icon shows
   return `<div class="hub-top"><h1 class="hub-logo"><img src="art/hub/logo.webp" alt="" ${fb}><span class="hub-logo-t">ESTELAR<span>//</span>PT</span></h1>`+

@@ -19,11 +19,11 @@
 (function(){
 'use strict';
 const PLACES=[
- {id:'atirador',game:'shooter',icon:'🎯',name:'Atirador',rule:'Gramática: atire na palavra certa · cargas de palavras ao lado.',art:'ship',img:'art/hub/rocket.webp',accent:'cyan'},
+ {id:'atirador',game:'shooter',icon:'🎯',name:'Atirador',rule:'Gramática: atire na palavra certa · cargas de palavras ao lado.',art:'ship',img:'art/hub/target.webp',pedestal:false,accent:'cyan'},
  {id:'carga',game:'objects',side:'atirador',icon:'📦',name:'Carga',rule:'Palavras: voe até o objeto que pedirem.',art:'cargo',img:'art/hub/cargo.webp',accent:'gold'},
- {id:'vida',game:null,url:'https://patrickcharlesflynn.com/estelar-vida/',badge:'Beta',icon:'🥖',name:'Estelar Vida',rule:'Um dia em São Paulo: trabalhe e converse.',img:'art/hub/warp.webp',spin:true,accent:'gold'},
+ {id:'vida',game:null,url:'https://patrickcharlesflynn.com/estelar-vida/',badge:'Beta',icon:'🥖',name:'Estelar Vida',rule:'Um dia em São Paulo: trabalhe e converse.',img:'art/hub/warp.webp',pedestal:false,spin:true,accent:'gold'},
  {id:'nave',dev:true,game:null,url:'nave.html?dev',badge:'Teste',icon:'🚀',name:'Nave',rule:'Entre na sua nave e decore.',img:'art/hub/rocket.webp',accent:'cyan'},
- {id:'estacao',game:null,status:'soon',icon:'🛰️',name:'Estação',rule:'Siga as ordens da tripulação.',art:'station',img:'art/hub/station.webp',
+ {id:'estacao',game:null,status:'soon',icon:'🛰️',name:'Estação',rule:'Siga as ordens da tripulação.',img:'art/map/planet_earth.webp',pedestal:false,
   soonText:'Estação: em breve — ainda em construção.'}
 ];
 window.ESTELAR_CONTENT=window.ESTELAR_CONTENT||{};
