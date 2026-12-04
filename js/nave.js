@@ -16,7 +16,7 @@ let items=first.state.items,note=first.notice||'',view=null,left=null,up=null,se
 const W=window.EstelarWalk;
 // the ship goes home to the games (a house), a room goes back to the ship (◂)
 const HOME='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>';
-const head=(t,lab,home)=>`<header><button class="nv-back${home?' home':''}" data-a="back" aria-label="${lab}">${home?HOME:'◂'}</button><h1>${t}</h1><span class="nv-dev">TEST</span></header>`;
+const head=(t,lab,home)=>`<header><button class="nv-back${home?' home':''}" data-a="back" aria-label="${lab}">${home?HOME:'◂'}</button><h1>${t}</h1>   ${home?'<button data-a="navigation">Navegação</button>':''}<span class="nv-dev">TEST</span></header>`;
 const says=()=>`<p class="nv-note" role="status">${note}</p>`;
 
 function shipView(){
@@ -62,6 +62,7 @@ function act(a,b){
   note='';
   if(k==='crew')return choose(v);
   if(k==='room'){sel=v;if(who)W.go(who,v);document.getElementById('nvbar').innerHTML=bar();const p=app.querySelector('.nv-note');if(p)p.textContent='';return}
+  if(k==='navigation'){location.href='nave-sector.html'+location.search;return}
   if(k==='door')return W.toggle(+v);
   if(k==='enter'){view=v;return draw('back')}
   if(view)R.act(k,b);

@@ -2,6 +2,17 @@
 
 Newest first.
 
+## 2026-12-04 — Nave: Navegação, a sector map to jump around (test only)
+
+From the handoff patch `docs/handoffs/nave-sector-release.patch` (owner approved it for live testing). The ship
+screen's header has a **Navegação** button that opens `nave-sector.html` (keeps `?dev`): *Carta de navegação ·
+Setor Aurora*, 18 signals (planets, stars, moons, ringed planets) on a nebula; signals within range are joined by
+dotted routes, pick one and **Saltar** moves the ship there. The position lives only in sessionStorage (nothing
+saved); **Voltar à nave** goes back. The patch file's accents were garbled; applied with the correct ones.
+`test_nave.py`: the arrow keys now pass Navegação before the rooms (house → Navegação → rooms), plus a check of the
+map (opens in test mode, 18 signals, Saltar waits for a signal in range, jumps, Voltar keeps `?dev`, no errors).
+Not checked: a real iPhone. Note: the owner now wants Nave just for fun; this page's text is Portuguese.
+
 ## 2026-12-04 — Trail art: rank folds away upright, the unit's planet behind the trail
 
 From the handoff patch `docs/handoffs/atirador-trail-art.patch` (owner approved the release). Phone upright: the

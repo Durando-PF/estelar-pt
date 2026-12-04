@@ -230,6 +230,8 @@ with context() as ctx:
     errs = []
     page = open_nave(ctx, errs, pad=True)
     page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowDown")
+    c.ok(page.evaluate("document.activeElement.dataset.a") == "navigation", "after the house button, the arrows reach Navegação (the sector map)")
+    page.keyboard.press("ArrowDown")
     c.ok(page.locator(".nv-area").count() == 14 and page.evaluate("document.activeElement.className.startsWith('nv-area')"), "arrows reach the rooms")
     c.ok(wait_until(page, "getComputedStyle(document.querySelector('.nv-roof')).opacity === '0'"), "the roof fades off by itself")
     page.focus('[data-a="room:bedroom"]'); page.keyboard.press("Enter")
@@ -382,5 +384,23 @@ with context(reduced_motion="reduce") as ctx:
     room_tap(page, "bedroom")
     c.ok(page.evaluate("EstelarWalk.where().walking"), "reduced motion: they still walk")
     c.ok(wait_until(page, "!EstelarWalk.where().walking && EstelarWalk.where().room === 'bedroom'"), "reduced motion: they arrive")
+
+# Navegação: the sector map (nave-sector.html, test only)
+with context() as ctx:
+    errs = []
+    page = open_nave(ctx, errs)
+    page.click('[data-a="navigation"]')
+    page.wait_for_selector("#jump")
+    c.ok("nave-sector.html?dev" in page.url, "Navegação opens the sector map, still in test mode")
+    c.ok(page.locator(".beacon").count() == 18 and page.is_disabled("#jump"), "18 signals, Saltar waits for a choice")
+    near = page.evaluate("""() => { const b = [...document.querySelectorAll('.beacon')];
+        const xy = g => g.getAttribute('transform').match(/[0-9.]+/g).map(Number);
+        const [hx, hy] = xy(b[0]); return b.findIndex((g, i) => i && Math.hypot(xy(g)[0] - hx, xy(g)[1] - hy) <= 180); }""")
+    page.locator(".beacon").nth(near).click()
+    c.ok(page.is_enabled("#jump"), "a signal in range can be chosen")
+    page.click("#jump")
+    c.ok("Salto concluído" in page.inner_text("#status"), "Saltar jumps there")
+    c.ok(page.get_attribute("#ship", "href") == "nave.html?dev", "Voltar à nave keeps test mode")
+    c.ok(not errs, f"sector map: no errors {errs}")
 
 sys.exit(c.done())
