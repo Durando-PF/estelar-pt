@@ -2,7 +2,7 @@
 
 Newest first.
 
-## 2026-12-03 — Nave: crew member and doors (branch nave, only with ?dev)
+## 2026-12-03 — Nave: crew member and doors (online, only with ?dev)
 
 Owner: add their character, doors like FTL. Tap a room: the character walks there through the shortest doors. A door slides open for them and shuts behind; a tap holds it open. Decorate is now a button under the ship. Nothing new is saved. Art: `art/ship/crew.webp` (owner's picture, cut out).
 - Not built: closing a door against someone, air, the airlock's outside door. Not checked: a real iPhone.
