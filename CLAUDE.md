@@ -146,7 +146,7 @@ run, so keep test time short:
    names; a few seconds to ~30 s).
 2. **Before handing work back:** `python tests/run_all.py --quick` (~30 s: questions, content, saves, misses, memory,
    pictures, cargo, the trail and its runs).
-3. **Once before every push:** the full suite, `python tests/run_all.py` (~50 s, 8 files at a time, must print ALL
+3. **Once before every push:** the full suite, `python tests/run_all.py` (about 1-2 min, 4 files at a time at low priority, must print ALL
    PASS). Run it in the background (Bash `run_in_background`) and keep working or wait for the notification.
 4. **After a failure:** fix it, rerun **only the failing file**, then the full suite once more. Never rerun the whole
    suite after every fix, and don't run it before and after a change "to compare".
