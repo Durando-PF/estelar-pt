@@ -424,6 +424,7 @@ with context() as ctx:
     page.wait_for_selector("#jump")
     c.ok("nave-sector.html?dev" in page.url, "Navegação opens the sector map, still in test mode")
     c.ok(page.locator(".beacon").count() == 18 and page.is_disabled("#jump"), "18 signals, Saltar waits for a choice")
+    c.ok(page.evaluate("document.querySelectorAll('.beacon')[0].classList.contains('visited')"), "the starting signal is already visited (green)")
     near = page.evaluate("""() => { const b = [...document.querySelectorAll('.beacon')];
         const xy = g => g.getAttribute('transform').match(/[0-9.]+/g).map(Number);
         const [hx, hy] = xy(b[0]); return b.findIndex((g, i) => i && Math.hypot(xy(g)[0] - hx, xy(g)[1] - hy) <= 180); }""")

@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-04 — Navegação: visited signals keep the muted look; the start is visited
+
+Owner (on the phone): the first signal should already be green, and visited ones lost the grey look. Visited
+signals now use the same grey filter as the others, tinted green (no full colour, same opacity), and the ship's
+starting signal counts as visited. The unused `visited-green` SVG filter is gone. Test added.
+
 ## 2026-12-04 — Navegação: visited signals turn green
 
 From the handoff patch `docs/handoffs/nave-map-visited.patch` (owner approved the push). A signal the ship has
