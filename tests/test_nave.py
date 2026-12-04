@@ -1,5 +1,5 @@
-"""Nave (the ship page, only with ?dev): hub card only with ?dev; roof, rooms, placing / taking away, reload keeps it; the
-game's own save is untouched; a broken or newer ship save is kept; export / import carry the ship; keyboard, controller; phone sizes."""
+"""Nave (the ship page, only with ?dev): hub card only with ?dev; roof, rooms, dragging things in and around, taking away, reload keeps it; the
+game's own save is untouched; a v1 ship (fixed spots) is carried over; a broken or newer ship save is kept; export / import carry the ship; keyboard, controller; phone sizes."""
 import json
 import sys
 
@@ -25,8 +25,40 @@ def get(page, key=KEY):
     return page.evaluate("k => localStorage.getItem(k)", key)
 
 
-def put(page, key=KEY):
-    return json.loads(get(page, key) or '{"put": null}')["put"]
+def items(page, key=KEY):
+    return json.loads(get(page, key) or '{"items": []}').get("items", [])
+
+
+def short(page):
+    return sorted(f"{q['room']}.{q['thing']}" for q in items(page))
+
+
+def mid(page, sel):
+    b = page.locator(sel).first.bounding_box()
+    return b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+
+
+def at(page, x, y):  # % of the room -> page pixels
+    b = page.locator(".nv-room").bounding_box()
+    return b["x"] + b["width"] * x / 100, b["y"] + b["height"] * y / 100
+
+
+def drag(page, a, b):  # mouse
+    page.mouse.move(*a); page.mouse.down(); page.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, steps=4)
+    page.mouse.move(*b, steps=4); page.mouse.up(); page.wait_for_timeout(120)
+
+
+def swipe(page, a, b):  # a real finger: the browser may take the gesture for scrolling
+    t = page.context.new_cdp_session(page)
+    t.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": a[0], "y": a[1]}]})
+    for i in range(1, 13):
+        t.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": a[0] + (b[0] - a[0]) * i / 12, "y": a[1] + (b[1] - a[1]) * i / 12}]})
+    t.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_timeout(150)
+
+
+def near(q, x, y, by=2.5):
+    return abs(q["x"] - x) < by and abs(q["y"] - y) < by
 
 
 def tap(page, a):
@@ -48,41 +80,71 @@ with game_page() as (page, errors):
     page.click("[data-place=nave]")
     c.ok(wait_until(page, "location.pathname.endsWith('nave.html') && !!document.querySelector('.nv-area')"), "the Nave card opens the ship")
     before = get(page, "estelar_pt_v1_dev")
-    tap(page, "enter:garden"); tap(page, "spot:0"); tap(page, "put:plant")
-    c.ok(put(page) == {"garden.0": "plant"}, "the plant is saved in the test ship")
+    tap(page, "enter:garden")
+    drag(page, mid(page, "[data-thing=plant]"), at(page, 30, 40))
+    c.ok(len(items(page)) == 1 and near(items(page)[0], 30, 40) and items(page)[0]["thing"] == "plant", f"dragged in from the strip: {items(page)}")
     c.ok(get(page, REAL) is None and get(page, "estelar_pt_v1_dev") == before, "no other save changes")
+    c.ok(page.locator(".nv-ghost").count() == 0, "nothing is left under the pointer")
+    drag(page, mid(page, ".nv-thing"), at(page, 70, 60))
+    c.ok(len(items(page)) == 1 and near(items(page)[0], 70, 60), f"dragged to another place: {items(page)}")
+    drag(page, mid(page, ".nv-thing"), (2, 2))
+    q = items(page)[0]
+    c.ok(0 < q["x"] < 30 and 0 < q["y"] < 40, f"it stops at the walls: {q}")
+    drag(page, mid(page, "[data-thing=bed]"), (3, 3))
+    c.ok(len(items(page)) == 1, "let go outside the room: nothing is added")
     page.reload()
     c.ok(page.locator('[data-a="room:garden"] svg').count() == 1, "after a reload the plant is still there")
     tap(page, "room:shields")
     c.ok("later" in page.inner_text("#nvbar") and page.locator(".nv-go").count() == 0, "a later room says so and has no Decorate")
-    tap(page, "enter:garden"); tap(page, "spot:0"); tap(page, "put:bed")
-    c.ok(put(page) == {"garden.0": "bed"}, "a thing can be swapped")
-    # another tab placed something meanwhile: both stay
-    page.evaluate("k => { const s = JSON.parse(localStorage.getItem(k)); s.put['free1.1'] = 'sofa'; s.put['old.9'] = 'gone'; localStorage.setItem(k, JSON.stringify(s)); }", KEY)
-    tap(page, "spot:1"); tap(page, "put:lamp")
-    c.ok(put(page) == {"garden.0": "bed", "garden.1": "lamp", "free1.1": "sofa", "old.9": "gone"}, "two tabs combine; unknown ids are kept")
-    tap(page, "spot:0"); tap(page, "put:")
-    c.ok("garden.0" not in put(page), "a thing can be taken away")
+    tap(page, "enter:garden")
+    page.click("[data-thing=lamp]"); page.click("[data-thing=lamp]")
+    lamps = [q for q in items(page) if q["thing"] == "lamp"]
+    c.ok(len(lamps) == 2 and (lamps[0]["x"], lamps[0]["y"]) != (lamps[1]["x"], lamps[1]["y"]), "a tap adds one too, not on top of the last")
+    page.click('[data-a="take"]')
+    c.ok(short(page) == ["garden.lamp", "garden.plant"], "the chosen thing can be taken away")
+    # another tab added and moved things meanwhile: both stay
+    page.evaluate("k => { const s = JSON.parse(localStorage.getItem(k)); s.items.push({id: 'z', room: 'free1', thing: 'sofa', x: 50, y: 50}, {id: 'y', room: 'gone', thing: 'gone', x: 1, y: 1}); localStorage.setItem(k, JSON.stringify(s)); }", KEY)
+    page.click("[data-thing=tree]")
+    c.ok(short(page) == ["free1.sofa", "garden.lamp", "garden.plant", "garden.tree", "gone.gone"], "two tabs combine; unknown ids are kept")
+    page.evaluate("k => { const s = JSON.parse(localStorage.getItem(k)); for (let i = 0; i < 24; i++) s.items.push({id: 'f' + i, room: 'bedroom', thing: 'crate', x: 50, y: 50}); localStorage.setItem(k, JSON.stringify(s)); }", KEY)
+    page.reload(); tap(page, "enter:bedroom"); page.click("[data-thing=bed]")
+    c.ok("full" in page.inner_text(".nv-note") and "bedroom.bed" not in short(page), "24 things fill a room")
+    tap(page, "back"); tap(page, "enter:garden")
     c.ok(page.evaluate("""() => { const D = ESTELAR_NAVE, ids = a => new Set(a.map(x => x.id)).size === a.length;
       return ids(D.ROOMS) && ids(D.THINGS) && D.ROOMS.filter(r => r.open).length === 3 && D.THINGS.length >= 12; }"""), "3 open rooms, 12 things, no id twice")
     # full storage: say so, keep going
     page.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('full'); }; }")
-    tap(page, "spot:2"); tap(page, "put:rug")
-    c.ok("not saved" in page.inner_text(".nv-note"), "a failed save says so")
+    page.click("[data-thing=rug]")
+    c.ok("not saved" in page.inner_text(".nv-note") and page.locator('.nv-thing[aria-label="Rug"]').count() == 1, "a failed save says so, the thing stays on screen")
     c.ok(not errors, f"errors: {errors}")
 
-for bad in ["{oops", json.dumps({"v": 99, "put": {}}), json.dumps({"v": 1, "put": []})]:
+# a v1 ship (fixed spots): everything stays where it was, a copy is kept, nothing is rewritten before the first change
+V1 = json.dumps({"v": 1, "put": {"garden.0": "plant", "free1.4": "sofa", "bedroom.1": "newthing", "attic.0": "bed"}, "t": 7})
+with context() as ctx:
+    errs = []
+    page = open_nave(ctx, errs, {KEY: V1})
+    c.ok(page.locator('[data-a="room:garden"] svg').count() == 1 and page.locator('[data-a="room:free1"] svg').count() == 1, "an old ship shows its things")
+    c.ok(get(page) == V1, "looking rewrites nothing")
+    tap(page, "enter:garden"); page.click("[data-thing=lamp]")
+    s2 = json.loads(get(page))
+    by = {q["id"]: q for q in s2["items"]}
+    c.ok(s2["v"] == 2 and len(by) == 4 and by["garden.0"]["x"] == 20 and by["garden.0"]["y"] == 24 and by["free1.4"]["x"] == 67 and by["bedroom.1"]["thing"] == "newthing"
+         and s2["old"] == {"attic.0": "bed"}, f"v1 is carried over, unknown parts too: {s2}")
+    c.ok(page.evaluate("([k, w]) => Object.keys(localStorage).some(x => x.startsWith(k + '_backup_') && localStorage.getItem(x) === w)", [KEY, V1]) and not errs, "the v1 save is copied first")
+
+for bad in ["{oops", json.dumps({"v": 99, "items": []}), json.dumps({"v": 1, "put": []}), json.dumps({"v": 2, "items": [{"id": "a", "room": "garden", "thing": "bed", "x": None, "y": 1}]})]:
     with context() as ctx:
         errs = []
         page = open_nave(ctx, errs, {KEY: bad})
-        tap(page, "enter:garden"); tap(page, "spot:0"); tap(page, "put:plant")
+        tap(page, "enter:garden"); page.click("[data-thing=plant]")
         page.reload()
         copies = page.evaluate("k => Object.keys(localStorage).filter(x => x.startsWith(k + '_backup_')).length", KEY)
         c.ok(get(page) == bad and copies == 1 and not errs, f"a refused save stays as it was, with one copy: {bad} {copies} {errs}")
 
 # export / import (index.html, test mode)
 with game_page() as (page, errors):
-    ship = {"v": 1, "put": {"garden.0": "tree"}, "t": 1000}
+    one = lambda room, t: [{"id": "a", "room": room, "thing": t, "x": 40, "y": 50}]
+    ship = {"v": 2, "items": one("garden", "tree"), "t": 1000}
     page.goto(PAGE + "?dev"); page.wait_for_function("window.__estelar !== undefined")
     plain = page.evaluate("JSON.parse(EstelarSave.exportText(window.__estelar.save))")
     c.ok("ship" not in plain, "no ship: the file has no ship part")
@@ -91,17 +153,17 @@ with game_page() as (page, errors):
     c.ok(json.loads(text)["ship"] == ship, "the file carries the ship")
     c.ok(page.evaluate("t => !EstelarSave.parseImport(t, {}).error", text), "a file with a ship still imports")
     imp = "t => EstelarShip.fromImport(localStorage, t)"
-    c.ok(page.evaluate(imp, json.dumps({"ship": {"v": 1, "put": {}, "t": 5}})) == "kept" and put(page) == ship["put"], "an older ship does not replace a newer one")
-    newer = {"v": 1, "put": {"bedroom.0": "bed"}, "t": 2000}
-    c.ok(page.evaluate(imp, json.dumps({"ship": newer})) == "taken" and put(page) == newer["put"], "a newer ship is taken")
+    c.ok(page.evaluate(imp, json.dumps({"ship": {"v": 2, "items": [], "t": 5}})) == "kept" and items(page) == ship["items"], "an older ship does not replace a newer one")
+    newer = {"v": 2, "items": one("bedroom", "bed"), "t": 2000}
+    c.ok(page.evaluate(imp, json.dumps({"ship": newer})) == "taken" and items(page) == newer["items"], "a newer ship is taken")
     c.ok(page.evaluate("([k, w]) => Object.keys(localStorage).some(x => x.startsWith(k + '_backup_') && localStorage.getItem(x) === w)",
                        [KEY, json.dumps(ship, separators=(",", ":"))]), "the replaced ship is copied first")
-    c.ok(page.evaluate(imp, json.dumps({"ship": {"v": 77, "put": {}, "t": 9000}})) == "none" and page.evaluate(imp, "nope") == "none"
-         and put(page) == newer["put"], "a bad ship part is ignored")
+    c.ok(page.evaluate(imp, json.dumps({"ship": {"v": 77, "items": [], "t": 9000}})) == "none" and page.evaluate(imp, "nope") == "none"
+         and items(page) == newer["items"], "a bad ship part is ignored")
     # the real import screen
     page.evaluate("t => { const o = JSON.parse(t); o.ship = {v: 1, put: {'free1.0': 'sofa'}, t: 3000}; window.__estelar.importText(JSON.stringify(o)); }", text)
     page.click("#im-go")
-    c.ok(wait_until(page, f"(JSON.parse(localStorage.getItem('{KEY}')) || {{put: {{}}}}).put['free1.0'] === 'sofa'"), "Importar brings the ship")
+    c.ok(wait_until(page, f"(JSON.parse(localStorage.getItem('{KEY}')).items[0] || {{}}).room === 'free1'"), "Importar brings the ship, from an old file too")
     c.ok(not errors, f"errors: {errors}")
 
 # keyboard and controller
@@ -112,9 +174,27 @@ with context() as ctx:
     c.ok(page.locator(".nv-area").count() == 14 and page.evaluate("document.activeElement.className.startsWith('nv-area')"), "arrows reach the rooms")
     c.ok(wait_until(page, "getComputedStyle(document.querySelector('.nv-roof')).opacity === '0'"), "the roof fades off by itself")
     page.focus('[data-a="room:bedroom"]'); page.keyboard.press("Enter")
-    page.focus('[data-a="enter:bedroom"]'); page.keyboard.press("Enter"); page.keyboard.press("Enter")
-    page.focus('[data-a="put:bed"]'); page.keyboard.press("Enter")
-    c.ok(put(page) == {"bedroom.0": "bed"}, "the keyboard places a thing")
+    page.focus('[data-a="enter:bedroom"]'); page.keyboard.press("Enter")
+    page.focus("[data-thing=bed]"); page.keyboard.press("Enter")
+    q0 = items(page)[0]
+    page.keyboard.press("ArrowRight"); page.keyboard.press("ArrowRight"); page.keyboard.press("ArrowUp")
+    q1 = items(page)[0]
+    c.ok(len(items(page)) == 1 and q1["x"] > q0["x"] and q1["y"] < q0["y"], f"the keyboard adds a thing and moves it: {q0} {q1}")
+    page.keyboard.press("Enter")
+    c.ok(len(items(page)) == 1 and page.locator(".nv-thing[aria-pressed=true]").count() == 0, "Enter puts it down")
+    page.keyboard.press("ArrowRight")
+    c.ok(items(page)[0] == q1, "put down, the arrows leave it alone")
+    page.focus(".nv-thing")
+    pad_tap(page, 0)
+    c.ok(wait_until(page, "!!document.querySelector('.nv-thing[aria-pressed=true]')"), "controller A picks it up")
+    pad_tap(page, 14)
+    c.ok(wait_until(page, f"JSON.parse(localStorage.getItem('{KEY}')).items[0].x < {q1['x']}"), "the D-pad moves it")
+    pad_tap(page, 0)
+    c.ok(wait_until(page, "!document.querySelector('.nv-thing[aria-pressed=true]')"), "controller A puts it down")
+    page.focus(".nv-thing"); page.keyboard.press("Enter"); page.keyboard.press("Delete")
+    c.ok(items(page) == [], "Delete takes it away")
+    page.focus("[data-thing=bed]"); page.keyboard.press("Enter"); page.keyboard.press("Escape")
+    c.ok(page.locator(".nv-room").count() == 1 and len(items(page)) == 1, "the first Esc only puts the thing down")
     page.keyboard.press("Escape")
     c.ok(page.locator("#nvmap").count() == 1, "Esc goes back to the ship")
     pad_tap(page, 0)
@@ -123,17 +203,27 @@ with context() as ctx:
     c.ok(wait_until(page, "!!document.querySelector('#nvmap')"), "controller B goes back")
     c.ok(not errs, f"errors: {errs}")
 
-# phones, both ways: no sideways page scroll, spots don't overlap, 44 px or more
+# phones, both ways: no sideways page scroll, a finger drags from the strip and moves things, everything 44 px or more and inside the walls
 for w, h in [(375, 667), (390, 844), (844, 390), (667, 375)]:
     with context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True) as ctx:
         errs = []
         page = open_nave(ctx, errs)
         for r in ["garden", "bedroom", "free1"]:
-            tap(page, "enter:" + r); tap(page, "spot:0")
-            m = page.evaluate("""() => { const b = [...document.querySelectorAll('.nv-spot')].map(e => e.getBoundingClientRect()), R = document.querySelector('.nv-room').getBoundingClientRect();
-              let hit = 0; b.forEach((p, i) => b.slice(i + 1).forEach(q => { if (p.left < q.right - 1 && q.left < p.right - 1 && p.top < q.bottom - 1 && q.top < p.bottom - 1) hit++; }));
-              return {wide: document.documentElement.scrollWidth, hit, min: Math.min(...b.map(x => x.width)), out: b.some(x => x.left < R.left - 2 || x.right > R.right + 2 || x.top < R.top - 2 || x.bottom > R.bottom + 2)}; }""")
-            c.ok(m["wide"] <= w and not m["hit"] and m["min"] >= 44 and not m["out"], f"{w}x{h} {r}: {m}")
+            tap(page, "enter:" + r)
+            n = len(items(page))
+            m = page.evaluate("""() => { const R = document.querySelector('.nv-room').getBoundingClientRect(), b = document.querySelector('.nv-pick button').getBoundingClientRect();
+              return {wide: document.documentElement.scrollWidth, top: R.top >= 0 && R.bottom <= innerHeight, strip: b.top >= 0 && b.bottom <= innerHeight && b.right <= innerWidth, h: Math.min(b.width, b.height)}; }""")
+            c.ok(m["wide"] <= w and m["top"] and m["strip"] and m["h"] >= 44, f"{w}x{h} {r}: room and strip on one screen {m}")
+            sel = "[data-thing=plant]"
+            swipe(page, mid(page, sel), at(page, 60, 50))
+            c.ok(len(items(page)) == n + 1 and near(items(page)[-1], 60, 50), f"{w}x{h} {r}: a finger drags it in {items(page)[n:]}")
+            swipe(page, mid(page, ".nv-thing"), at(page, 35, 45))
+            c.ok(len(items(page)) == n + 1 and near(items(page)[-1], 35, 45), f"{w}x{h} {r}: a finger moves it {items(page)[n:]}")
+            # the corner: still inside, and 44 px to touch
+            swipe(page, mid(page, ".nv-thing"), at(page, 120, 120))
+            m = page.evaluate("""() => { const t = document.querySelector('.nv-thing'), b = t.getBoundingClientRect(), R = document.querySelector('.nv-room').getBoundingClientRect(), s = getComputedStyle(t, '::before');
+              return {inside: b.left >= R.left - 1 && b.right <= R.right + 1 && b.top >= R.top - 1 && b.bottom <= R.bottom + 1, size: Math.min(parseFloat(s.width), parseFloat(s.height))}; }""")
+            c.ok(m["inside"] and m["size"] >= 44, f"{w}x{h} {r}: inside the walls, big enough {m}")
             tap(page, "back")
         c.ok(not errs, f"errors: {errs}")
 

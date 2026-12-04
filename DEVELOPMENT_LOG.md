@@ -2,6 +2,12 @@
 
 Newest first.
 
+## 2026-12-03 — Nave: drag things anywhere (only with ?dev)
+
+Owner: drag and place, not set squares. The fixed spots are gone: drag a thing from the strip into the room and anywhere inside the walls, or tap it to add it; tap a placed thing to choose it, then *Take it away*. Same thing as often as you like, 24 a room; rugs lie under the rest. Keyboard / controller: Enter / A picks up, arrows / D-pad move, Enter / A puts down, Delete / X takes away. `js/nave-room.js`.
+- Ship save v2 (x, y in % of the room). v1 is carried over to where its spots were and copied first; parts with no known spot stay under `old`.
+- Not checked: a real iPhone.
+
 ## 2026-12-03 — Nave: crew member and doors (online, only with ?dev)
 
 Owner: add their character, doors like FTL. Tap a room: the character walks there through the shortest doors. A door slides open for them and shuts behind; a tap holds it open. Decorate is now a button under the ship. Nothing new is saved. Art: `art/ship/crew.webp` (owner's picture, cut out).
