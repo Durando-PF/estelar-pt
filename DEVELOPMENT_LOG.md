@@ -25,6 +25,11 @@ time at low priority. CLAUDE.md, AGENTS.md, README and PROJECT_INSTRUCTIONS upda
 Owner: the man did not represent Estelar Vida well. Its hub card now shows Vida's warp (`art/hub/warp.webp`, cut from Vida's `art/intro/warp.webp`) turning slowly above the stand; new `spin` field in `content/hub.js`. It stays still with Gráficos: Leves, but spins whatever the reduced-motion setting, like Vida and Nave (the owner's Windows has animation effects off). `art/hub/vida.webp` removed (unused).
 - Not checked: a real iPhone.
 
+## 2026-12-04 — Nave: crew, you choose who moves (only with ?dev)
+
+Owner: Nave is just for fun (no Portuguese; plan rewritten in `../ship-plan`: crew, travel map, FTL-like battles). Step 2: 4 crew (Leo, Bia, Kai, Nina). Bia, Kai and Nina are recoloured copies of the owner's character (`tools/crew_colors.py`) until there is real art. Nobody is chosen at first: tap a face in the crew list under the ship, or the person, then a room. Tapping a room alone only picks it (Decorate). Keys 1-4, controller LB / RB. People in one room stand apart; doors open for anyone walking. Nothing saved.
+- Not checked: a real iPhone. Names are placeholders.
+
 ## 2026-12-04 — Welcome and the ship's gift (only with ?dev)
 
 Owner: when the game starts, a simple overview of each game, then the awards for the free decorations. First hub visit (test mode, pt): *Bem-vindo à Estelar!* with one line per game (Atirador, Carga, Vida, Nave), Portuguese with English under it; *Continuar* → *Um presente para a sua nave!*: the 12 decorations pop in, *Ir para a nave* or *Depois*. Owner's choices: all 12 as a gift (later ones cost energy), Portuguese + English, once then a ? button on the hub. `js/welcome.js`; `content/nave.js` now also loads in index.html.

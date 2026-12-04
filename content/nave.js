@@ -1,4 +1,4 @@
-/* Estelar — Nave (the player's ship): rooms, doors and things to place. Pure data, read by js/nave.js.
+/* Estelar — Nave (the player's ship): rooms, doors and things to place. Pure data, read by js/nave.js (and the welcome in index.html).
    Room: box = [x0,y0,x1,y1] in the 1448 × 1086 ship picture (art/ship/inside.webp). Rooms with open:true can be decorated: things stand anywhere in them.
    floor = its colour (seen through an open door), stand = where the crew member stands (feet).
    shape = corners inside the box, for rooms with slanted walls (only that part can be tapped).
@@ -47,5 +47,13 @@ const THINGS=[
  {id:'screen',size:50,name:'Computer',svg:`<rect x="10" y="34" width="80" height="46" rx="8" fill="#4a4278" ${L}/><path d="M18 22h64l-6 22H24z" fill="#37e0ff" ${L}/><path d="M28 28h30M28 35h20" stroke="#dffaff" stroke-width="3"/><rect x="28" y="54" width="44" height="18" rx="4" fill="#8a80c8"/><path d="M33 60h34M33 66h34" stroke="#4a4278" stroke-width="3" stroke-dasharray="5 3"/>`},
  {id:'tank',size:62,name:'Fish tank',svg:`<rect x="6" y="22" width="88" height="56" rx="10" fill="#d9e2f5" ${L}/><rect x="13" y="29" width="74" height="42" rx="6" fill="#2f9fd6"/><path d="M28 46q10-10 20 0q-10 10-20 0zM28 46l-8-6v12z" fill="#ff9d3c"/><path d="M58 59q8-8 16 0q-8 8-16 0zM74 59l7-5v10z" fill="#ffe14d"/><circle cx="72" cy="37" r="3" fill="#bfeaff"/><circle cx="24" cy="63" r="3" fill="#bfeaff"/>`}
 ];
-window.ESTELAR_NAVE={W:1448,H:1086,ROOMS,DOORS,THINGS};
+// Crew: art = a 12-picture walking sheet (art/ship/; the extra ones are recoloured copies of the owner's character,
+// tools/crew_colors.py); room = where they start (where they are is not saved).
+const CREW=[
+ {id:'leo',name:'Leo',art:'crew.webp',room:'hall'},
+ {id:'bia',name:'Bia',art:'crew-bia.webp',room:'garden'},
+ {id:'kai',name:'Kai',art:'crew-kai.webp',room:'bedroom'},
+ {id:'nina',name:'Nina',art:'crew-nina.webp',room:'free1'}
+];
+window.ESTELAR_NAVE={W:1448,H:1086,ROOMS,DOORS,THINGS,CREW};
 })();

@@ -57,13 +57,20 @@ def swipe(page, a, b):  # a real finger: the browser may take the gesture for sc
     page.wait_for_timeout(150)
 
 
+def room_tap(page, rid):  # a real tap on a part of the room nobody stands on
+    p = page.evaluate("""id => { const e = document.querySelector(`[data-a="room:${id}"]`); e.scrollIntoView({block: "nearest", inline: "center"}); const r = e.getBoundingClientRect();
+      for (let fy = .5; fy < 1; fy += .1) for (let fx = .1; fx < 1; fx += .1) { const x = r.left + r.width * fx, y = r.top + r.height * fy;
+        if (document.elementFromPoint(x, y)?.closest('[data-a]') === e) return [x, y]; } return null; }""", rid)
+    page.mouse.click(*p)
+
+
 def near(q, x, y, by=2.5):
     return abs(q["x"] - x) < by and abs(q["y"] - y) < by
 
 
 def tap(page, a):
     if a.startswith("enter:"):  # tap the room on the ship, then Decorate (no need to wait for the walk)
-        page.click('[data-a="room:%s"]' % a[6:], position={"x": 30, "y": 30})
+        room_tap(page, a[6:])
     page.click(f'[data-a="{a}"]')
 
 
@@ -279,6 +286,43 @@ for w, h in [(375, 667), (390, 844), (844, 390), (667, 375)]:
             tap(page, "back")
         c.ok(not errs, f"errors: {errs}")
 
+# several crew: nobody is chosen at first; you pick who moves (face, the person, 1-4, LB / RB)
+with context(viewport={"width": 390, "height": 844}) as ctx:
+    errs = []
+    page = open_nave(ctx, errs, pad=True)
+    walking = "() => EstelarWalk.CREW.filter(c => EstelarWalk.where(c.id).walking).map(c => c.id)"
+    c.ok(page.locator(".nv-face").count() == 4 and page.locator(".nv-man").count() == 4 and page.locator(".nv-face.on").count() == 0, "4 crew, nobody chosen")
+    room_tap(page, "weapons")
+    c.ok(page.evaluate(walking) == [] and "crew member" in page.inner_text("#nvbar") and "Weapons" in page.inner_text("#nvbar"), "a room alone: nobody walks, the room is picked")
+    page.click('.nv-face[data-a="crew:bia"]')
+    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:bia" and page.locator('.nv-man.on').get_attribute("data-a") == "crew:bia", "a face chooses Bia, on the ship too")
+    room_tap(page, "weapons")
+    c.ok(page.evaluate(walking) == ["bia"], "only the chosen one walks")
+    c.ok(wait_until(page, "EstelarWalk.where('bia').room === 'weapons' && !EstelarWalk.where('bia').walking"), "Bia gets there")
+    page.locator('.nv-man[data-a="crew:kai"]').click()
+    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:kai", "tapping the person chooses them")
+    room_tap(page, "weapons")
+    c.ok(wait_until(page, "EstelarWalk.where('kai').room === 'weapons' && !EstelarWalk.where('kai').walking"), "Kai joins her")
+    d = page.evaluate("(() => { const a = EstelarWalk.where('bia').pos, b = EstelarWalk.where('kai').pos; return Math.hypot(a[0] - b[0], a[1] - b[1]); })()")
+    c.ok(d > 30, f"two in one room stand apart: {d:.0f}")
+    page.click('.nv-face[data-a="crew:kai"]')
+    c.ok(page.locator(".nv-face.on").count() == 0, "a second tap lets go")
+    page.keyboard.press("4")
+    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:nina", "key 4 chooses Nina")
+    pad_tap(page, 5)
+    c.ok(wait_until(page, "document.querySelector('.nv-face.on')?.dataset.a === 'crew:leo'"), "controller RB: the next one (round to the first)")
+    pad_tap(page, 4)
+    c.ok(wait_until(page, "document.querySelector('.nv-face.on')?.dataset.a === 'crew:nina'"), "controller LB: the one before")
+    tap(page, "enter:garden"); tap(page, "back")
+    c.ok(page.locator('.nv-face.on').get_attribute("data-a") == "crew:nina", "Decorate and back: still chosen")
+    c.ok(get(page) is None and not errs, f"choosing and walking save nothing {errs}")
+for w, h in [(375, 667), (667, 375), (844, 390)]:
+    with context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True) as ctx:
+        page = open_nave(ctx, [])
+        m = page.evaluate("""() => { const f = [...document.querySelectorAll('.nv-face, .nv-man')].map(e => e.getBoundingClientRect());
+          return {wide: document.documentElement.scrollWidth, small: f.filter(r => r.width < 40 || r.height < 44).length}; }""")
+        c.ok(m["wide"] <= w and not m["small"], f"{w}x{h}: crew list fits, faces and people big enough {m}")
+
 # the crew member and the doors
 with context(viewport={"width": 390, "height": 844}) as ctx:
     errs = []
@@ -296,20 +340,21 @@ with context(viewport={"width": 390, "height": 844}) as ctx:
     page.wait_for_timeout(1200)
     page.evaluate("""() => { window.__doors = new Set(); window.__most = 0; new MutationObserver(() => { const o = [...document.querySelectorAll('.nv-door.open')]; o.forEach(e => __doors.add(e.getAttribute('aria-label'))); __most = Math.max(__most, o.length); })
       .observe(document.getElementById('nave'), {subtree: true, attributes: true, attributeFilter: ['class']}); }""")
-    page.click('[data-a="room:garden"]', position={"x": 30, "y": 30})
+    page.click('.nv-face[data-a="crew:leo"]')
+    room_tap(page, "garden")
     c.ok(page.evaluate("EstelarWalk.where().walking"), "a tap on a room starts the walk")
     c.ok(wait_until(page, "!EstelarWalk.where().walking && EstelarWalk.where().room === 'garden'"), "they reach the garden")
     c.ok(wait_until(page, "!document.querySelector('.nv-door.open')"), "every door is shut again")
     c.ok(page.evaluate("[...__doors]") == ["Door: Garden and Hallway"] and page.evaluate("__most") == 1, f"only the door walked through opened: {page.evaluate('[...__doors]')}")
     # change of mind halfway
-    page.click('[data-a="room:weapons"]', position={"x": 30, "y": 30}); page.wait_for_timeout(500)
-    page.click('[data-a="room:garden"]', position={"x": 30, "y": 30})
+    room_tap(page, "weapons"); page.wait_for_timeout(500)
+    room_tap(page, "garden")
     c.ok(wait_until(page, "!EstelarWalk.where().walking && EstelarWalk.where().room === 'garden'"), "a new tap changes the way")
     # a tap holds a door open, the next lets it shut
     k = page.evaluate("EstelarWalk.DOORS.find(d => d.rooms.join() === 'garden,hall').i")
     tap(page, f"door:{k}")
     c.ok(page.locator(f'[data-a="door:{k}"].open.held').count() == 1, "a tap holds the door open")
-    page.click('[data-a="room:weapons"]', position={"x": 30, "y": 30})
+    room_tap(page, "weapons")
     c.ok(wait_until(page, "!EstelarWalk.where().walking && EstelarWalk.where().room === 'weapons'"), "they walk through a held door")
     page.wait_for_timeout(300)
     c.ok(page.locator(".nv-door.open").count() == 1, "the held door stays open")
@@ -333,7 +378,8 @@ with context(reduced_motion="reduce") as ctx:
     page = open_nave(ctx, [])
     c.ok(page.evaluate("getComputedStyle(document.querySelector('.nv-roof')).opacity") == "1", "reduced motion: the roof starts on")
     c.ok(wait_until(page, "getComputedStyle(document.querySelector('.nv-roof')).opacity === '0'"), "reduced motion: the roof fades off")
-    page.click('[data-a="room:bedroom"]', position={"x": 30, "y": 30})
+    page.click('.nv-face[data-a="crew:leo"]')
+    room_tap(page, "bedroom")
     c.ok(page.evaluate("EstelarWalk.where().walking"), "reduced motion: they still walk")
     c.ok(wait_until(page, "!EstelarWalk.where().walking && EstelarWalk.where().room === 'bedroom'"), "reduced motion: they arrive")
 
