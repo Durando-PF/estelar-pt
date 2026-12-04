@@ -4,7 +4,7 @@ Newest first.
 
 
 ## 2026-12-04 — Nave: Lia, Ken and Ayo turn their heads
-The owner's head turnaround (../ship-plan/heads-lia-ken-ayo.webp: front, back, left, right per person) is read by `tools/crew_doll.py` (`TURNS`): each head sized like that person's front head, cut at one neck line, a little extra neck behind the collar, and a few more rows of the old body's neck cleared. Then Rafa, Mei, Omar and Zuri too (heads-ayo-rafa-mei.webp, heads-omar-zuri.webp; the later Ayo picture wins). Only Davi is still front-only.
+The owner's head turnaround (../ship-plan/heads-lia-ken-ayo.webp: front, back, left, right per person) is read by `tools/crew_doll.py` (`TURNS`): each head sized like that person's front head, cut at one neck line, a little extra neck behind the collar, and a few more rows of the old body's neck cleared. Then Rafa, Mei, Omar and Zuri too (heads-ayo-rafa-mei.webp, heads-omar-zuri.webp; the later Ayo picture wins). Then Davi (heads-davi.webp): every head now has 4 views.
 ## 2026-12-04 — Nave: paper-doll crew you can change (ship save v3)
 Owner's idea: one walking body for everyone, swappable heads; start with the commander and 2 crew; change name and head.
 - `tools/crew_doll.py`: 2 suits (purple from Patrick's sheet, teal from the new Davi sheet) × 10 heads → art/ship/crew/<suit>-<head>.webp (12 walking frames each; the body's own head is taken off, the new one tucked under the collar). Patrick's and the "beto" head (from the new sheet) have 4 views; the 8 heads from the team picture show their front every way until the owner sends turnarounds (prompt in ../ship-plan/crew-walk-prompt.md; all heads in ../ship-plan/crew-heads.png).

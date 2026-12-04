@@ -21,7 +21,7 @@ SHEET_HEADS = {"patrick": BODIES["purple"], "beto": BODIES["teal"]}  # 4 views f
 CLEAR = 4  # px of the old neck under the cut line also taken off (the new head's neck fills it)
 MORE = 8  # px of extra neck under a turnaround head (the collar covers it)
 TURNS = [(SRC + "heads-lia-ken-ayo.webp", ["lia", "ken", "ayo"]), (SRC + "heads-ayo-rafa-mei.webp", ["ayo", "rafa", "mei"]),
-         (SRC + "heads-omar-zuri.webp", ["omar", "zuri"])]  # a later picture wins
+         (SRC + "heads-omar-zuri.webp", ["omar", "zuri"]), (SRC + "heads-davi.webp", ["davi"])]  # a later picture wins
 TEAM = (SRC + "crew-team-source.webp", ["davi", "lia", "ken", "ayo", "rafa", "mei", "omar", "zuri"])
 OUT = "art/ship/crew"
 
