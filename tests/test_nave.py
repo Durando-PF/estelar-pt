@@ -44,12 +44,12 @@ with game_page() as (page, errors):
     page.goto(PAGE + "?dev")
     page.wait_for_function("window.__estelar !== undefined")
     page.click("[data-place=nave]")
-    c.ok(wait_until(page, "location.pathname.endsWith('nave.html') && !!document.querySelector('[data-a=roof]')"), "the Nave card opens the ship")
+    c.ok(wait_until(page, "location.pathname.endsWith('nave.html') && !!document.querySelector('.nv-area')"), "the Nave card opens the ship")
     before = get(page, "estelar_pt_v1_dev")
-    tap(page, "roof"); tap(page, "room:garden"); tap(page, "spot:0"); tap(page, "put:plant")
+    tap(page, "room:garden"); tap(page, "spot:0"); tap(page, "put:plant")
     c.ok(put(page) == {"garden.0": "plant"}, "the plant is saved in the test ship")
     c.ok(get(page, REAL) is None and get(page, "estelar_pt_v1_dev") == before, "no other save changes")
-    page.reload(); tap(page, "roof")
+    page.reload()
     c.ok(page.locator('[data-a="room:garden"] svg').count() == 1, "after a reload the plant is still there")
     tap(page, "room:shields")
     c.ok("later" in page.inner_text(".nv-note"), "a later room says so and opens nothing")
@@ -73,7 +73,7 @@ for bad in ["{oops", json.dumps({"v": 99, "put": {}}), json.dumps({"v": 1, "put"
     with context() as ctx:
         errs = []
         page = open_nave(ctx, errs, {KEY: bad})
-        tap(page, "roof"); tap(page, "room:garden"); tap(page, "spot:0"); tap(page, "put:plant")
+        tap(page, "room:garden"); tap(page, "spot:0"); tap(page, "put:plant")
         page.reload()
         copies = page.evaluate("k => Object.keys(localStorage).filter(x => x.startsWith(k + '_backup_')).length", KEY)
         c.ok(get(page) == bad and copies == 1 and not errs, f"a refused save stays as it was, with one copy: {bad} {copies} {errs}")
@@ -106,8 +106,9 @@ with game_page() as (page, errors):
 with context() as ctx:
     errs = []
     page = open_nave(ctx, errs, pad=True)
-    page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowDown"); page.keyboard.press("Enter")
-    c.ok(page.locator(".nv-area").count() == 13, "arrows + Enter open the roof")
+    page.keyboard.press("ArrowDown"); page.keyboard.press("ArrowDown")
+    c.ok(page.locator(".nv-area").count() == 13 and page.evaluate("document.activeElement.className.startsWith('nv-area')"), "arrows reach the rooms")
+    c.ok(wait_until(page, "getComputedStyle(document.querySelector('.nv-roof')).opacity === '0'"), "the roof fades off by itself")
     page.focus('[data-a="room:bedroom"]'); page.keyboard.press("Enter"); page.keyboard.press("Enter")
     page.focus('[data-a="put:bed"]'); page.keyboard.press("Enter")
     c.ok(put(page) == {"bedroom.0": "bed"}, "the keyboard places a thing")
@@ -124,7 +125,6 @@ for w, h in [(375, 667), (390, 844), (844, 390), (667, 375)]:
     with context(viewport={"width": w, "height": h}, is_mobile=True, has_touch=True) as ctx:
         errs = []
         page = open_nave(ctx, errs)
-        tap(page, "roof")
         for r in ["garden", "bedroom", "free1"]:
             tap(page, "room:" + r); tap(page, "spot:0")
             m = page.evaluate("""() => { const b = [...document.querySelectorAll('.nv-spot')].map(e => e.getBoundingClientRect()), R = document.querySelector('.nv-room').getBoundingClientRect();
@@ -133,5 +133,9 @@ for w, h in [(375, 667), (390, 844), (844, 390), (667, 375)]:
             c.ok(m["wide"] <= w and not m["hit"] and m["min"] >= 44 and not m["out"], f"{w}x{h} {r}: {m}")
             tap(page, "back")
         c.ok(not errs, f"errors: {errs}")
+
+with context(reduced_motion="reduce") as ctx:
+    page = open_nave(ctx, [])
+    c.ok(page.evaluate("getComputedStyle(document.querySelector('.nv-roof')).opacity") == "0", "reduced motion: no roof fade")
 
 sys.exit(c.done())

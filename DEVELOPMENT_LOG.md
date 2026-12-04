@@ -4,7 +4,7 @@ Newest first.
 
 ## 2026-12-03 — Nave, slice 1 (online, only with ?dev, owner's yes)
 
-Owner: the ship is its own area like Vida; tap a room to customize it; "Yes, build step 1". New page `nave.html`: roof on / off, 3 rooms (garden, bedroom, free room), 12 free things drawn in code. Own save, carried by Exportar. Hub rows can have `dev:true`.
+Owner: the ship is its own area like Vida; tap a room to customize it; "Yes, build step 1". New page `nave.html`: the roof fades off by itself on opening (no button; owner's change), 3 rooms (garden, bedroom, free room), 12 free things drawn in code. Own save, carried by Exportar. Hub rows can have `dev:true`.
 - Nothing in it teaches or pays. No energy yet.
 - Not checked: a real iPhone; the card line *Entre na sua nave e decore.* (friend).
 
