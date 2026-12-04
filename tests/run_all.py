@@ -1,6 +1,6 @@
 """Run the tests, several at once. Exit code 0 = all pass.
 
-  python tests/run_all.py                 every test, 8 at a time (~50 s; once before every push)
+  python tests/run_all.py                 every test, 4 at a time, low priority (about 1-2 min)
   python tests/run_all.py --quick         the fast core checks (~30 s; before handing work back)
   python tests/run_all.py smoke content   only the tests whose file name contains one of these words (while working)
   python tests/run_all.py -j 1            one at a time
@@ -25,8 +25,10 @@ TIMES = {"test_trail.py": 28, "test_listen.py": 24, "test_hub.py": 24, "test_mob
 # --quick: the core (questions, content, saves, misses, memory, pictures, cargo, the trail and its runs) in ~30 s
 QUICK = ["smoke_test.py", "test_content.py", "test_save.py", "test_errors.py", "test_memory.py", "test_art.py", "test_objects.py", "test_trail.py"]
 # Tests wait for what they check (not fixed sleeps) and play runs at 8x game speed (window.__estelar.simSpeed), so
-# running many at once is safe: all 19 at once passed (2026-12-01). 8 leaves the machine usable meanwhile.
-DEFAULT_JOBS = min(8, os.cpu_count() or 4)
+# running many at once is safe: all 19 at once passed (2026-12-01). But each file opens its own browser, and 8 at once
+# slowed the owner's PC (2026-12-04): 4 at a time, at low priority, so the owner's own apps come first.
+DEFAULT_JOBS = min(4, os.cpu_count() or 4)
+LOW = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)  # Windows; children (browsers) inherit it
 
 try:
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -66,7 +68,7 @@ def run(t):
     start = time.time()
     env = dict(os.environ, PYTHONIOENCODING="utf-8")
     p = subprocess.Popen([sys.executable, str(HERE / t)], cwd=HERE, env=env,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=LOW)
     with lock:
         procs.add(p)
     out = p.communicate()[0].decode("utf-8", errors="replace")
